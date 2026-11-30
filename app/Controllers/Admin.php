@@ -486,7 +486,13 @@ class Admin extends BaseController
 	public function do_login()
 	{
 		$u 		= trim((string) ($this->input->post('u') ?? ''));
-		$ta 	= $this->input->post('ta');
+		$taRaw 	= trim((string) ($this->input->post('ta') ?? ''));
+		$ta 	= preg_match('/^\d{4}$/', $taRaw) ? $taRaw : date('Y');
+
+		if ($u === '' || strlen($u) > 100 || !preg_match('/^[a-zA-Z0-9._@-]+$/', $u)) {
+			$this->session->setFlashdata("k", "<div id=\"alert\" class=\"alert alert-danger\">Format username tidak valid.</div>");
+			return $this->response->setStatusCode(400)->setBody(view('admin/login'));
+		}
 
 		$throttler = \Config\Services::throttler();
 		$throttleKey = 'login_' . md5((string) $this->request->getIPAddress() . '|' . strtolower($u));
@@ -7848,11 +7854,39 @@ class Admin extends BaseController
 			return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Unauthorized']);
 		}
 
-		$id_karakteristik     = (int)($this->request->getVar('id_karakteristik') ?? 0);
-		$id_baris             = (int)($this->request->getVar('id_baris') ?? 0);
-		$id_periode           = (int)($this->request->getVar('id_periode') ?? 0);
-		$tipe_periode         = trim((string)($this->request->getVar('tipe_periode') ?? ''));
-		$tingkat_kolom        = trim((string)($this->request->getVar('tingkat_kolom') ?? 'semua'));
+		$rawKarakteristik = trim((string)($this->request->getVar('id_karakteristik') ?? ''));
+		$rawBaris         = trim((string)($this->request->getVar('id_baris') ?? ''));
+		$rawPeriode       = trim((string)($this->request->getVar('id_periode') ?? ''));
+		$tipe_periode     = trim((string)($this->request->getVar('tipe_periode') ?? ''));
+		$tingkat_kolom    = trim((string)($this->request->getVar('tingkat_kolom') ?? 'semua'));
+
+		foreach ([$rawKarakteristik, $rawBaris, $rawPeriode] as $numVal) {
+			if ($numVal !== '' && !preg_match('/^\d+$/', $numVal)) {
+				return $this->response->setStatusCode(400)->setJSON([
+					'status'  => 'error',
+					'message' => 'Parameter numerik tidak valid.'
+				]);
+			}
+		}
+
+		$allowedTipePeriode = ['', 'tahunan', 'tahun_ajaran', 'bulanan', 'triwulanan', 'semesteran'];
+		if (!in_array($tipe_periode, $allowedTipePeriode, true) && !preg_match('/^custom:\d+$/', $tipe_periode)) {
+			return $this->response->setStatusCode(400)->setJSON([
+				'status'  => 'error',
+				'message' => 'Parameter tipe_periode tidak valid.'
+			]);
+		}
+
+		if ($tingkat_kolom !== '' && $tingkat_kolom !== 'semua' && !preg_match('/^\d+(,\d+)*$/', $tingkat_kolom)) {
+			return $this->response->setStatusCode(400)->setJSON([
+				'status'  => 'error',
+				'message' => 'Parameter tingkat_kolom tidak valid.'
+			]);
+		}
+
+		$id_karakteristik = ($rawKarakteristik !== '') ? (int)$rawKarakteristik : 0;
+		$id_baris         = ($rawBaris !== '') ? (int)$rawBaris : 0;
+		$id_periode       = ($rawPeriode !== '') ? (int)$rawPeriode : 0;
 
 		$mTabelDinamis = new \App\Models\M_tabeldinamis();
 
