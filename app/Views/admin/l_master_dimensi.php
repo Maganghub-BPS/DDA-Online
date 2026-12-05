@@ -221,18 +221,18 @@
     border-color: #fcd34d;
 }
 .role-dropdown-menu {
-    border-radius: 8px;
-    min-width: 140px;
-    font-size: 0.78rem;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.08) !important;
-    padding: 4px;
+    border-radius: 10px;
+    min-width: 175px;
+    font-size: 0.8rem;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12) !important;
+    padding: 6px;
     z-index: 1060;
 }
 .role-dropdown-menu .dropdown-item {
-    padding: 6px 10px;
-    border-radius: 6px;
-    font-weight: 500;
+    padding: 7px 10px;
+    border-radius: 7px;
+    font-weight: 600;
     color: #334155;
     transition: all 0.12s ease;
 }
@@ -241,9 +241,9 @@
     color: #0f172a;
 }
 .role-dropdown-menu .dropdown-item.active {
-    background-color: #f8fafc;
-    color: #0f172a;
-    font-weight: 600;
+    background-color: #eef4fb;
+    color: #154679;
+    font-weight: 700;
 }
 .btn-total-pill {
     font-size: 0.72rem;
@@ -519,17 +519,18 @@
     max-width: 100%;
 }
 .search-dimensi-box {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
+    background: #f8f9fa;
+    border: none;
     border-radius: 8px;
     padding: 5px 10px;
+    height: 34px;
     display: flex;
     align-items: center;
     transition: all 0.2s ease;
 }
 .search-dimensi-box:focus-within {
-    border-color: #154679;
-    box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.15);
+    border: none;
+    box-shadow: none;
 }
 .search-dimensi-input {
     font-size: 0.84rem;
@@ -768,7 +769,7 @@
             <?php if ($active_tab === 'karakteristik'): ?>
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 flex-shrink-0">
                     <div>
-                        <h5 class="fw-bold mb-0 text-dark">Daftar Kelompok Karakteristik (Dimensi Kolom)</h5>
+                        <h5 class="fw-bold mb-0 text-dark">Daftar Kelompok Kolom</h5>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <!-- Kotak Pencarian Realtime Karakteristik -->
@@ -856,7 +857,7 @@
             <?php elseif ($active_tab === 'baris'): ?>
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 flex-shrink-0">
                     <div>
-                        <h5 class="fw-bold mb-0 text-dark">Daftar Kelompok Judul Baris (Dimensi Baris)</h5>
+                        <h5 class="fw-bold mb-0 text-dark">Daftar Kelompok Baris</h5>
                     </div>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <!-- Kotak Pencarian Realtime Judul Baris -->
@@ -906,36 +907,25 @@
                                         data-search="<?= esc(strtolower($b->nama_kelompok_ind . ' ' . ($b->nama_kelompok_en ?? '') . ' ' . ($b->judul_baris_ind ?? '') . ' ' . ($b->judul_baris_en ?? '') . ' ' . $b->total_items . ' baris' . $pipeSearchTag)); ?>">
                                         <td class="text-center fw-semibold text-muted row-number"><?= $no++; ?></td>
                                         <td>
-                                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                                <span class="item-title"><?= esc($b->nama_kelompok_ind); ?></span>
-                                                <?php if ($hasPipe): ?>
-                                                    <span class="badge bg-warning text-dark border border-warning shadow-xs px-2 py-1 fw-bold d-inline-flex align-items-center gap-1" style="font-size: 0.72rem; border-radius: 6px;" title="Terdapat <?= $b->total_pipe; ?> item dengan format satuan ||">
-                                                        <i class="bi bi-lightning-charge-fill text-danger"></i> <?= $b->total_pipe; ?> Satuan (||)
-                                                    </span>
+                                            <div class="item-title"><?= esc($b->nama_kelompok_ind); ?></div>
+                                            <div class="text-muted small mt-1">
+                                                Header: <strong><?= esc($b->judul_baris_ind ?: $b->nama_kelompok_ind); ?></strong>
+                                                <?php if (!empty($b->judul_baris_en)): ?>
+                                                    <span class="fst-italic">/ <?= esc($b->judul_baris_en); ?></span>
                                                 <?php endif; ?>
-                                            </div>
-                                            <div class="d-flex flex-wrap gap-1 align-items-center mt-1">
-                                                <span class="badge bg-light text-dark border small px-2 py-0" style="font-size: 0.75rem;" title="Judul Header Baris yang akan muncul di tabel publikasi & Excel">
-                                                    <i class="bi bi-table me-1 text-primary"></i>Header: <strong><?= esc($b->judul_baris_ind ?: $b->nama_kelompok_ind); ?></strong>
-                                                    <?php if (!empty($b->judul_baris_en)): ?>
-                                                        <span class="text-muted fst-italic"> / <?= esc($b->judul_baris_en); ?></span>
-                                                    <?php endif; ?>
-                                                </span>
                                                 <?php if (!empty($b->judul_sub_baris_ind)): ?>
-                                                    <span class="badge bg-light text-dark border small px-2 py-0" style="font-size: 0.75rem;" title="Judul Kolom Rincian (Format 2 Kolom)">
-                                                        <i class="bi bi-layout-split me-1 text-warning"></i>Rincian: <strong><?= esc($b->judul_sub_baris_ind); ?></strong>
-                                                        <?php if (!empty($b->judul_sub_baris_en)): ?>
-                                                            <span class="text-muted fst-italic"> / <?= esc($b->judul_sub_baris_en); ?></span>
-                                                        <?php endif; ?>
-                                                    </span>
+                                                    &middot; Sub-Baris: <strong><?= esc($b->judul_sub_baris_ind); ?></strong>
+                                                    <?php if (!empty($b->judul_sub_baris_en)): ?>
+                                                        <span class="fst-italic">/ <?= esc($b->judul_sub_baris_en); ?></span>
+                                                    <?php endif; ?>
                                                 <?php endif; ?>
                                             </div>
                                             <?php if (!empty($b->nama_kelompok_en)): ?>
-                                                <div class="text-primary item-sub mt-1"><i class="bi bi-globe me-1"></i><?= esc($b->nama_kelompok_en); ?></div>
+                                                <div class="text-primary item-sub mt-1"><i class="bi bi-translate me-1"></i><?= esc($b->nama_kelompok_en); ?></div>
                                             <?php endif; ?>
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge rounded-pill item-badge <?= $b->total_items > 0 ? 'bg-primary-soft text-primary border border-primary' : 'bg-light text-secondary border'; ?>">
+                                            <span class="badge rounded-pill item-badge <?= $b->total_items > 0 ? 'bg-primary-soft text-primary border' : 'bg-light text-secondary border'; ?>">
                                                 <i class="bi bi-list-ol me-1"></i> <?= $b->total_items; ?> Baris
                                             </span>
                                         </td>
@@ -977,7 +967,7 @@
             <?php elseif ($active_tab === 'periode'): ?>
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 flex-shrink-0">
                     <div>
-                        <h5 class="fw-bold mb-0 text-dark">Daftar Kelompok Periode Waktu (Dimensi Waktu)</h5>
+                        <h5 class="fw-bold mb-0 text-dark">Daftar Kelompok Periode</h5>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <!-- Kotak Pencarian Realtime Periode Waktu -->
@@ -1036,16 +1026,14 @@
                                     <td class="text-center fw-semibold text-muted row-number"><?= $no++; ?></td>
                                     <td>
                                         <div class="item-title"><?= esc($sp->nama_ind); ?></div>
-                                        <div class="d-flex flex-wrap gap-1 align-items-center mt-1">
-                                            <span class="badge bg-light text-dark border small px-2 py-0" style="font-size: 0.75rem;" title="Judul Header jika periode dijadikan baris pada tabel">
-                                                <i class="bi bi-table me-1 text-success"></i>Header: <strong><?= esc($sp->judul_ind); ?></strong>
-                                                <span class="text-muted fst-italic">/ <?= esc($sp->judul_en); ?></span>
-                                            </span>
+                                        <div class="text-muted small mt-1">
+                                            Header: <strong><?= esc($sp->judul_ind); ?></strong>
+                                            <span class="fst-italic">/ <?= esc($sp->judul_en); ?></span>
                                         </div>
-                                        <div class="text-success item-sub mt-1"><i class="bi bi-translate me-1"></i><?= esc($sp->nama_en); ?></div>
+                                        <div class="text-primary item-sub mt-1"><i class="bi bi-translate me-1"></i><?= esc($sp->nama_en); ?></div>
                                     </td>
                                     <td class="text-center">
-                                        <span class="badge rounded-pill item-badge bg-success-soft text-success border border-success">
+                                        <span class="badge rounded-pill item-badge bg-primary-soft text-primary border">
                                             <i class="bi bi-clock-history me-1"></i> <?= esc($sp->jumlah); ?>
                                         </span>
                                     </td>
@@ -1073,25 +1061,18 @@
                                         <td class="text-center fw-semibold text-muted row-number"><?= $no++; ?></td>
                                         <td>
                                             <div class="item-title"><?= esc($p->nama_kelompok_ind); ?></div>
-                                            <div class="d-flex flex-wrap gap-1 align-items-center mt-1">
-                                                <?php if (($p->kategori_periode ?? '') !== 'standar'): ?>
-                                                    <span class="badge bg-secondary-subtle text-secondary border small px-2 py-0" style="font-size: 0.75rem;" title="Periode Kustom">
-                                                        <i class="bi bi-gear-fill me-1"></i>Periode Kustom
-                                                    </span>
+                                            <div class="text-muted small mt-1">
+                                                Header: <strong><?= esc($p->judul_periode_ind ?: 'Tahun'); ?></strong>
+                                                <?php if (!empty($p->judul_periode_en)): ?>
+                                                    <span class="fst-italic">/ <?= esc($p->judul_periode_en); ?></span>
                                                 <?php endif; ?>
-                                                <span class="badge bg-light text-dark border small px-2 py-0" style="font-size: 0.75rem;" title="Judul Header jika periode dijadikan baris pada tabel">
-                                                    <i class="bi bi-table me-1 text-success"></i>Header: <strong><?= esc($p->judul_periode_ind ?: 'Tahun'); ?></strong>
-                                                    <?php if (!empty($p->judul_periode_en)): ?>
-                                                        <span class="text-muted fst-italic">/ <?= esc($p->judul_periode_en); ?></span>
-                                                    <?php endif; ?>
-                                                </span>
                                             </div>
                                             <?php if (!empty($p->nama_kelompok_en)): ?>
-                                                <div class="text-success item-sub mt-1"><i class="bi bi-translate me-1"></i><?= esc($p->nama_kelompok_en); ?></div>
+                                                <div class="text-primary item-sub mt-1"><i class="bi bi-translate me-1"></i><?= esc($p->nama_kelompok_en); ?></div>
                                             <?php endif; ?>
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge rounded-pill item-badge <?= $p->total_items > 0 ? 'bg-success-soft text-success border border-success' : 'bg-light text-secondary border'; ?>">
+                                            <span class="badge rounded-pill item-badge <?= $p->total_items > 0 ? 'bg-primary-soft text-primary border' : 'bg-light text-secondary border'; ?>">
                                                 <i class="bi bi-clock-history me-1"></i> <?= $p->total_items; ?> Periode
                                             </span>
                                         </td>
@@ -1144,12 +1125,14 @@
 <div class="modal fade" id="modalAddKarakteristik" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow" style="border-radius: 16px;">
-            <div class="modal-header border-bottom py-3 px-4" style="background: #eef4fb;">
-                <div>
-                    <h5 class="modal-title fw-bold text-dark mb-0"><i class="bi bi-plus-circle-fill text-primary me-2"></i>Tambah Kelompok Karakteristik (Kolom)</h5>
-                    <div class="small text-muted">Input nama kelompok, sub-kolom dwibahasa, dan pantau Live Preview struktur tabelnya secara real-time</div>
+            <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center border-radius-lg text-white flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); box-shadow: 0 4px 12px rgba(21, 70, 121, 0.18);">
+                        <i class="bi bi-layout-three-columns fs-5"></i>
+                    </div>
+                    <h5 class="modal-title fw-bold text-dark mb-0">Tambah Kelompok Karakteristik (Kolom)</h5>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form action="<?= base_url('admin/master_dimensi/add_karakteristik'); ?>" method="post">
                 <?= csrf_field(); ?>
@@ -1158,59 +1141,54 @@
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label class="form-label fw-bold text-dark small mb-1">Nama Kelompok (Bahasa Indonesia) <span class="text-danger">*</span></label>
-                            <input type="text" name="nama_kelompok_ind" id="add_karakteristik_nama_ind" class="form-control" required>
+                            <input type="text" name="nama_kelompok_ind" id="add_karakteristik_nama_ind" class="form-control" placeholder="Contoh: Jenis Kelamin" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-bold text-dark small mb-1">Nama Kelompok (English)</label>
-                            <input type="text" name="nama_kelompok_en" class="form-control">
+                            <input type="text" name="nama_kelompok_en" class="form-control" placeholder="e.g. Sex">
                         </div>
                     </div>
 
                     <!-- Baris 2: Dynamic Tree Builder Karakteristik (Kolom) -->
                     <div class="mb-3">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label class="form-label fw-bold text-dark small mb-0">
-                                <i class="bi bi-layout-three-columns text-primary me-1"></i> Item Karakteristik Kolom
-                            </label>
+                            <label class="form-label fw-bold text-dark small mb-0">Item Karakteristik Kolom</label>
                             <span class="badge bg-primary-soft text-primary border" id="add_kolom_count">0 Kolom</span>
                         </div>
                         <div class="tree-builder-card">
                             <div class="tree-builder-header d-flex justify-content-between align-items-center">
-                                <div style="flex: 1;"><i class="bi bi-flag-fill text-danger me-1"></i> Item Kolom (Indonesia)</div>
-                                <div style="flex: 1; margin-left: 8px;"><i class="bi bi-globe text-primary me-1"></i> Item Kolom (Inggris)</div>
+                                <div style="flex: 1;">Item Kolom (Indonesia)</div>
+                                <div style="flex: 1; margin-left: 8px;">Item Kolom (English)</div>
                                 <div style="width: 100px;" class="text-center">Aksi</div>
                             </div>
                             <div class="tree-items-list" id="add_kolom_items_list"></div>
                             <button type="button" class="btn btn-outline-primary btn-sm rounded-3 mt-2 fw-bold d-inline-flex align-items-center gap-1" id="btn_add_kolom_root">
-                                <i class="bi bi-plus-circle-fill"></i> Tambah Item Kolom Baru
+                                <i class="bi bi-plus-circle"></i> Tambah Item Kolom
                             </button>
                         </div>
                         <input type="hidden" name="items_text_ind" id="add_kolom_text_ind">
                         <input type="hidden" name="items_text_en" id="add_kolom_text_en">
                         <input type="hidden" name="items_json" id="add_kolom_json">
-                        <div class="form-text small text-muted mt-2">
-                            <i class="bi bi-info-circle me-1 text-primary"></i> Klik tombol <strong>+ Sub</strong> untuk membuat sub-kolom di bawah kolom induk. Item tanpa sub-kolom otomatis menjadi kolom mandiri (rowspan 2).
+                        <div class="form-text text-xxs text-muted mt-1">
+                            Klik <strong>+ Sub</strong> untuk membuat sub-kolom di bawah kolom induk.
                         </div>
                     </div>
 
-                    <!-- Baris 3: Live Preview Header Box -->
-                    <div class="border rounded-3 p-3 bg-light shadow-inner">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                            <div class="fw-bold text-dark small"><i class="bi bi-eye-fill text-primary me-1"></i> Live Visual Header Preview (Real-Time)</div>
-                            <span class="badge bg-primary-soft text-primary border small px-2 py-1"><i class="bi bi-translate me-1"></i> Dwibahasa (ID / EN)</span>
-                        </div>
-                        <div class="table-responsive bg-white rounded-2 border" style="min-height: 120px; overflow-x: auto;">
+                    <!-- Baris 3: Preview Header Box -->
+                    <div class="border rounded-3 p-3 bg-light">
+                        <div class="fw-bold text-dark small mb-2">Preview Struktur Tabel</div>
+                        <div class="table-responsive bg-white rounded-2 border" style="min-height: 110px; overflow-x: auto;">
                             <table class="table table-bordered text-center align-middle mb-0" id="table_preview_add_kolom">
                                 <thead>
-                                    <tr><th class="py-4 text-muted fst-italic">Ketik daftar kolom di atas untuk melihat preview visual otomatis...</th></tr>
+                                    <tr><th class="py-4 text-muted fw-normal small">Preview akan tampil otomatis saat item kolom diisi.</th></tr>
                                 </thead>
                             </table>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer border-top px-4 py-3 bg-light">
-                    <button type="button" class="btn btn-secondary btn-sm px-3 rounded-3" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold" style="background: #154679; border: none;">Simpan Kelompok</button>
+                <div class="modal-footer border-top px-4 py-3 bg-white justify-content-between">
+                    <button type="button" class="btn btn-light btn-sm border text-secondary px-3 rounded-3 mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold mb-0" style="background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); border: none;">Simpan Kelompok</button>
                 </div>
             </form>
         </div>
@@ -1221,9 +1199,14 @@
 <div class="modal fade" id="modalEditKarakteristik" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow" style="border-radius: 16px;">
-            <div class="modal-header border-bottom py-3 px-4">
-                <h5 class="modal-title fw-bold text-dark"><i class="bi bi-pencil-square me-2 text-primary"></i>Edit Kelompok Karakteristik</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center border-radius-lg text-white flex-shrink-0" style="width: 36px; height: 36px; background: linear-gradient(135deg, #154679 0%, #1e5b99 100%);">
+                        <i class="bi bi-pencil-square"></i>
+                    </div>
+                    <h5 class="modal-title fw-bold text-dark mb-0">Edit Kelompok Kolom</h5>
+                </div>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form action="<?= base_url('admin/master_dimensi/edt_karakteristik'); ?>" method="post">
                 <?= csrf_field(); ?>
@@ -1233,14 +1216,14 @@
                         <label class="form-label fw-bold small">Nama Kelompok (Bahasa Indonesia) <span class="text-danger">*</span></label>
                         <input type="text" name="nama_kelompok_ind" id="edit_kolom_ind" class="form-control" required>
                     </div>
-                    <div class="mb-3">
+                    <div class="mb-0">
                         <label class="form-label fw-bold small">Nama Kelompok (English)</label>
                         <input type="text" name="nama_kelompok_en" id="edit_kolom_en" class="form-control">
                     </div>
                 </div>
-                <div class="modal-footer border-top px-4 py-3 bg-light">
-                    <button type="button" class="btn btn-secondary btn-sm px-3 rounded-3" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold">Perbarui</button>
+                <div class="modal-footer border-top px-4 py-3 bg-white justify-content-between">
+                    <button type="button" class="btn btn-light btn-sm border text-secondary px-3 rounded-3 mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold mb-0" style="background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); border: none;">Perbarui</button>
                 </div>
             </form>
         </div>
@@ -1251,12 +1234,14 @@
 <div class="modal fade" id="modalManageKolom" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow" style="border-radius: 16px;">
-            <div class="modal-header border-bottom py-3 px-4 bg-white">
-                <div>
-                    <h5 class="modal-title fw-bold mb-0 text-dark"><i class="bi bi-layout-three-columns text-primary me-2"></i>Kelola Item Kolom: <span id="manage_kolom_title"></span></h5>
-                    <div class="small text-muted">Pengaturan sub-kolom dwibahasa (Indonesia & English) dengan live preview otomatis</div>
+            <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center border-radius-lg text-white flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); box-shadow: 0 4px 12px rgba(21, 70, 121, 0.18);">
+                        <i class="bi bi-layout-three-columns fs-5"></i>
+                    </div>
+                    <h5 class="modal-title fw-bold mb-0 text-dark">Kelola Item Kolom: <span id="manage_kolom_title"></span></h5>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form action="<?= base_url('admin/master_dimensi/sync_karakteristik_items'); ?>" method="post" id="formSyncKolom">
                 <?= csrf_field(); ?>
@@ -1265,20 +1250,18 @@
                     <!-- Baris 2: Dynamic Tree Builder Karakteristik (Kolom) -->
                     <div class="mb-3">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label class="form-label fw-bold text-dark small mb-0">
-                                <i class="bi bi-layout-three-columns text-primary me-1"></i> Item Karakteristik Kolom
-                            </label>
+                            <label class="form-label fw-bold text-dark small mb-0">Item Karakteristik Kolom</label>
                             <span class="badge bg-primary-soft text-primary border" id="manage_kolom_count">0 Kolom</span>
                         </div>
                         <div class="tree-builder-card">
                             <div class="tree-builder-header d-flex justify-content-between align-items-center">
-                                <div style="flex: 1;"><i class="bi bi-flag-fill text-danger me-1"></i> Item Kolom (Indonesia)</div>
-                                <div style="flex: 1; margin-left: 8px;"><i class="bi bi-globe text-primary me-1"></i> Item Kolom (Inggris)</div>
+                                <div style="flex: 1;">Item Kolom (Indonesia)</div>
+                                <div style="flex: 1; margin-left: 8px;">Item Kolom (English)</div>
                                 <div style="width: 100px;" class="text-center">Aksi</div>
                             </div>
                             <div class="tree-items-list" id="manage_kolom_items_list"></div>
                             <button type="button" class="btn btn-outline-primary btn-sm rounded-3 mt-2 fw-bold d-inline-flex align-items-center gap-1" id="btn_manage_kolom_root">
-                                <i class="bi bi-plus-circle-fill"></i> Tambah Item Kolom Baru
+                                <i class="bi bi-plus-circle"></i> Tambah Item Kolom
                             </button>
                         </div>
                         <input type="hidden" name="items_text_ind" id="manage_kolom_textarea_ind">
@@ -1286,22 +1269,19 @@
                         <input type="hidden" name="items_json" id="manage_kolom_json">
                     </div>
 
-                    <!-- Live Matrix Preview Box -->
-                    <div class="border rounded-3 p-3 bg-light shadow-inner">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                            <h6 class="fw-bold text-dark mb-0"><i class="bi bi-eye-fill text-primary me-1"></i> Live Visual Header Preview</h6>
-                            <span class="badge bg-primary-soft text-primary border small px-2 py-1"><i class="bi bi-translate me-1"></i> Dwibahasa (ID / EN)</span>
-                        </div>
-                        <div class="border rounded-2 p-2 bg-white table-responsive" style="min-height: 120px; overflow-x: auto;">
+                    <!-- Preview Box -->
+                    <div class="border rounded-3 p-3 bg-light">
+                        <div class="fw-bold text-dark small mb-2">Preview Struktur Tabel</div>
+                        <div class="border rounded-2 p-2 bg-white table-responsive" style="min-height: 110px; overflow-x: auto;">
                             <table class="table table-bordered text-center align-middle mb-0" id="preview_table_kolom">
                                 <thead id="preview_table_thead"></thead>
                             </table>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer border-top px-4 py-3 bg-light d-flex justify-content-between">
-                    <button type="button" class="btn btn-secondary btn-sm px-4 rounded-3" data-bs-dismiss="modal">Tutup</button>
-                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold" style="background: #154679; border: none;">
+                <div class="modal-footer border-top px-4 py-3 bg-white d-flex justify-content-between">
+                    <button type="button" class="btn btn-light btn-sm border text-secondary px-4 rounded-3 mb-0 shadow-none" data-bs-dismiss="modal">Tutup</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold mb-0" style="background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); border: none;">
                         <i class="bi bi-check2-circle me-1"></i> Simpan Kolom
                     </button>
                 </div>
@@ -1314,12 +1294,14 @@
 <div class="modal fade" id="modalAddBaris" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow" style="border-radius: 16px;">
-            <div class="modal-header border-bottom py-3 px-4" style="background: #EFF6FF;">
-                <div>
-                    <h5 class="modal-title fw-bold text-dark mb-0"><i class="bi bi-plus-circle-fill text-primary me-2"></i>Tambah Kelompok Baris (Bertingkat)</h5>
-                    <div class="small text-muted">Input judul baris bertingkat dwibahasa dengan awalan <code>-- </code> dan lihat live render hierarkinya</div>
+            <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center border-radius-lg text-white flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); box-shadow: 0 4px 12px rgba(21, 70, 121, 0.18);">
+                        <i class="bi bi-list-nested fs-5"></i>
+                    </div>
+                    <h5 class="modal-title fw-bold text-dark mb-0">Tambah Kelompok Baris</h5>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form action="<?= base_url('admin/master_dimensi/add_baris'); ?>" method="post">
                 <?= csrf_field(); ?>
@@ -1328,43 +1310,29 @@
                     <div class="bg-light p-3 rounded-3 border mb-3">
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label fw-bold text-dark small mb-1">
-                                    <i class="bi bi-tag-fill text-primary me-1"></i>Nama Pilihan Master (Bahasa Indonesia) <span class="text-danger">*</span>
-                                </label>
-                                <input type="text" name="nama_kelompok_ind" id="add_baris_nama_ind" class="form-control form-control-sm" required>
-                                <div class="form-text text-xxs text-muted">Nama unik untuk pilihan dropdown generator tabel admin (tidak boleh kembar).</div>
+                                <label class="form-label fw-bold text-dark small mb-1">Nama Pilihan Master (Indonesia) <span class="text-danger">*</span></label>
+                                <input type="text" name="nama_kelompok_ind" id="add_baris_nama_ind" class="form-control form-control-sm" placeholder="Contoh: Kabupaten/Kota di Jawa Tengah" required>
+                                <div class="form-text text-xxs text-muted">Nama unik untuk pilihan dropdown generator tabel.</div>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-bold text-dark small mb-1">
-                                    <i class="bi bi-globe text-primary me-1"></i>Nama Pilihan Master (English)
-                                </label>
-                                <input type="text" name="nama_kelompok_en" id="add_baris_nama_en" class="form-control form-control-sm">
+                                <label class="form-label fw-bold text-dark small mb-1">Nama Pilihan Master (English)</label>
+                                <input type="text" name="nama_kelompok_en" id="add_baris_nama_en" class="form-control form-control-sm" placeholder="e.g. Regency/Municipality in Jawa Tengah">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-bold text-dark small mb-1">
-                                    <i class="bi bi-table text-primary me-1"></i>Judul Header Tabel Baris (Indonesia) <span class="text-danger">*</span>
-                                </label>
-                                <input type="text" name="judul_baris_ind" id="add_baris_judul_ind" class="form-control form-control-sm" required>
-                                <div class="form-text text-xxs text-muted">Judul di kepala baris tabel publikasi & Excel (boleh sama antar kelompok). Otomatis terisi.</div>
+                                <label class="form-label fw-bold text-dark small mb-1">Judul Header Tabel Baris (Indonesia) <span class="text-danger">*</span></label>
+                                <input type="text" name="judul_baris_ind" id="add_baris_judul_ind" class="form-control form-control-sm" placeholder="Contoh: Kabupaten/Kota" required>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-bold text-dark small mb-1">
-                                    <i class="bi bi-translate text-primary me-1"></i>Judul Header Tabel Baris (English)
-                                </label>
-                                <input type="text" name="judul_baris_en" id="add_baris_judul_en" class="form-control form-control-sm">
+                                <label class="form-label fw-bold text-dark small mb-1">Judul Header Tabel Baris (English)</label>
+                                <input type="text" name="judul_baris_en" id="add_baris_judul_en" class="form-control form-control-sm" placeholder="e.g. Regency/Municipality">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-bold text-dark small mb-1">
-                                    <i class="bi bi-layout-split text-primary me-1"></i>Judul Kolom Rincian / Sub-Baris (Indonesia)
-                                </label>
-                                <input type="text" name="judul_sub_baris_ind" id="add_baris_judul_sub_ind" class="form-control form-control-sm">
-                                <div class="form-text text-xxs text-muted">Kosongkan jika baris biasa (1 kolom). Isi jika baris bertingkat 2 kolom (misal: Provinsi).</div>
+                                <label class="form-label fw-bold text-dark small mb-1">Judul Kolom Sub-Baris (Indonesia)</label>
+                                <input type="text" name="judul_sub_baris_ind" id="add_baris_judul_sub_ind" class="form-control form-control-sm" placeholder="Opsional, isi jika baris bertingkat 2 kolom">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-bold text-dark small mb-1">
-                                    <i class="bi bi-translate text-primary me-1"></i>Judul Kolom Rincian / Sub-Baris (English)
-                                </label>
-                                <input type="text" name="judul_sub_baris_en" id="add_baris_judul_sub_en" class="form-control form-control-sm">
+                                <label class="form-label fw-bold text-dark small mb-1">Judul Kolom Sub-Baris (English)</label>
+                                <input type="text" name="judul_sub_baris_en" id="add_baris_judul_sub_en" class="form-control form-control-sm" placeholder="Optional, fill for 2-column nested rows">
                             </div>
                         </div>
                     </div>
@@ -1372,9 +1340,7 @@
                     <!-- Baris 2: Dynamic Tree Builder Judul Baris -->
                     <div class="mb-3">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label class="form-label fw-bold text-dark small mb-0">
-                                <i class="bi bi-list-nested text-primary me-1"></i> Item Judul Baris
-                            </label>
+                            <label class="form-label fw-bold text-dark small mb-0">Item Judul Baris</label>
                             <span class="badge bg-primary-soft text-primary border" id="add_baris_count">0 Baris</span>
                         </div>
 
@@ -1383,8 +1349,8 @@
                             <div class="auto-prefix-toolbar mb-2 d-flex flex-wrap align-items-center justify-content-between gap-2 shadow-xs">
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="badge bg-white text-secondary border shadow-xs d-inline-flex align-items-center gap-1 py-1 px-2" style="font-size: 0.75rem; height: 30px;">
-                                        <i class="bi bi-sort-numeric-down text-primary fs-6"></i>
-                                        <span class="fw-bold text-dark">Penomoran Otomatis:</span>
+                                        <i class="bi bi-sort-numeric-down text-primary"></i>
+                                        <span class="fw-bold text-dark">Penomoran:</span>
                                     </span>
                                 </div>
                                 <div class="d-flex flex-wrap align-items-center gap-2">
@@ -1422,38 +1388,32 @@
                                         <button type="button" class="btn btn-prefix-clean" id="btn_add_clean_prefix" title="Bersihkan nomor / huruf">
                                             <i class="bi bi-eraser"></i> Bersihkan
                                         </button>
-                                        <button type="button" class="btn btn-outline-primary fw-bold" id="btn_add_split_satuan" title="Pisahkan otomatis teks satuan (||) menjadi Sub-Baris">
-                                            <i class="bi bi-diagram-3-fill"></i> Pisah Satuan
-                                        </button>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="tree-builder-header d-flex justify-content-between align-items-center" style="background: #eff6ff; color: #1e40af;">
-                                <div style="flex: 1;"><i class="bi bi-flag-fill text-danger me-1"></i> Baris (Indonesia)</div>
-                                <div style="flex: 1; margin-left: 8px;"><i class="bi bi-globe text-primary me-1"></i> Baris (Inggris)</div>
+                            <div class="tree-builder-header d-flex justify-content-between align-items-center">
+                                <div style="flex: 1;">Baris (Indonesia)</div>
+                                <div style="flex: 1; margin-left: 8px;">Baris (English)</div>
                                 <div style="width: 100px;" class="text-center">Aksi</div>
                             </div>
                             <div class="tree-items-list" id="add_baris_items_list"></div>
                             <button type="button" class="btn btn-outline-primary btn-sm rounded-3 mt-2 fw-bold d-inline-flex align-items-center gap-1" id="btn_add_baris_root">
-                                <i class="bi bi-plus-circle-fill"></i> Tambah Item Baris Baru
+                                <i class="bi bi-plus-circle"></i> Tambah Item Baris
                             </button>
                         </div>
                         <input type="hidden" name="items_text_ind" id="add_baris_text_ind">
                         <input type="hidden" name="items_text_en" id="add_baris_text_en">
                         <input type="hidden" name="items_json" id="add_baris_json">
-                        <div class="form-text small text-muted mt-2">
-                            <i class="bi bi-info-circle me-1 text-primary"></i> Klik tombol <strong>+ Sub</strong> untuk membuat baris bertingkat (anak kategori/data). Baris bertipe Total otomatis ditebalkan.
+                        <div class="form-text text-xxs text-muted mt-1">
+                            Klik <strong>+ Sub</strong> untuk membuat baris bertingkat. Baris bertipe Total otomatis ditebalkan.
                         </div>
                     </div>
 
-                    <!-- Baris 3: Live Preview Hierarki Baris -->
-                    <div class="border rounded-3 p-3 bg-light shadow-inner">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                            <div class="fw-bold text-dark small"><i class="bi bi-eye-fill text-primary me-1"></i> Live Render Hierarki Baris (Real-Time)</div>
-                            <span class="badge bg-primary-soft text-primary border small px-2 py-1"><i class="bi bi-translate me-1"></i> Dwibahasa (ID / EN)</span>
-                        </div>
-                        <div class="table-responsive bg-white rounded-2 border" style="min-height: 120px; overflow-x: auto;">
+                    <!-- Baris 3: Preview Hierarki Baris -->
+                    <div class="border rounded-3 p-3 bg-light">
+                        <div class="fw-bold text-dark small mb-2">Preview Hierarki Baris</div>
+                        <div class="table-responsive bg-white rounded-2 border" style="min-height: 110px; overflow-x: auto;">
                             <table class="table table-hover align-middle mb-0" id="table_preview_add_baris">
                                 <thead class="table-light sticky-top">
                                     <tr>
@@ -1463,15 +1423,15 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr><td colspan="3" class="text-center py-4 text-muted fst-italic">Ketik daftar baris di atas untuk melihat preview hierarki otomatis...</td></tr>
+                                    <tr><td colspan="3" class="text-center py-4 text-muted small">Preview akan tampil otomatis saat item baris diisi.</td></tr>
                                 </tbody>
                             </table>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer border-top px-4 py-3 bg-light">
-                    <button type="button" class="btn btn-secondary btn-sm px-3 rounded-3" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold" style="background: #154679; border: none;">Simpan Kelompok Baris</button>
+                <div class="modal-footer border-top px-4 py-3 bg-white justify-content-between">
+                    <button type="button" class="btn btn-light btn-sm border text-secondary px-3 rounded-3 mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold mb-0" style="background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); border: none;">Simpan Kelompok Baris</button>
                 </div>
             </form>
         </div>
@@ -1482,46 +1442,49 @@
 <div class="modal fade" id="modalEditBaris" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow" style="border-radius: 16px;">
-            <div class="modal-header border-bottom py-3 px-4">
-                <h5 class="modal-title fw-bold text-dark"><i class="bi bi-pencil-square me-2 text-primary"></i>Edit Kelompok Baris</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center border-radius-lg text-white flex-shrink-0" style="width: 36px; height: 36px; background: linear-gradient(135deg, #154679 0%, #1e5b99 100%);">
+                        <i class="bi bi-pencil-square"></i>
+                    </div>
+                    <h5 class="modal-title fw-bold text-dark mb-0">Edit Kelompok Baris</h5>
+                </div>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form action="<?= base_url('admin/master_dimensi/edt_baris'); ?>" method="post">
                 <?= csrf_field(); ?>
                 <input type="hidden" name="id" id="edit_baris_id">
                 <div class="modal-body p-4">
                     <div class="mb-3">
-                        <label class="form-label fw-bold small text-dark"><i class="bi bi-tag-fill text-primary me-1"></i>Nama Pilihan Master (Bahasa Indonesia) <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small text-dark">Nama Pilihan Master (Indonesia) <span class="text-danger">*</span></label>
                         <input type="text" name="nama_kelompok_ind" id="edit_baris_ind" class="form-control" required>
-                        <div class="form-text small text-muted">Nama unik di daftar master dan dropdown pilihan generator tabel.</div>
+                        <div class="form-text text-xxs text-muted">Nama unik di dropdown pilihan generator tabel.</div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold small text-dark"><i class="bi bi-globe text-primary me-1"></i>Nama Pilihan Master (English)</label>
+                        <label class="form-label fw-bold small text-dark">Nama Pilihan Master (English)</label>
                         <input type="text" name="nama_kelompok_en" id="edit_baris_en" class="form-control">
                     </div>
                     <hr class="my-3">
                     <div class="mb-3">
-                        <label class="form-label fw-bold small text-primary"><i class="bi bi-table me-1"></i>Judul Header Tabel Baris (Bahasa Indonesia) <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small text-dark">Judul Header Tabel Baris (Indonesia) <span class="text-danger">*</span></label>
                         <input type="text" name="judul_baris_ind" id="edit_baris_judul_ind" class="form-control" required>
-                        <div class="form-text small text-muted">Teks kepala baris di web publikasi dan Excel (boleh sama antar kelompok).</div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold small text-primary"><i class="bi bi-translate me-1"></i>Judul Header Tabel Baris (English)</label>
+                        <label class="form-label fw-bold small text-dark">Judul Header Tabel Baris (English)</label>
                         <input type="text" name="judul_baris_en" id="edit_baris_judul_en" class="form-control">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold small text-primary"><i class="bi bi-layout-split me-1"></i>Judul Kolom Rincian / Sub-Baris (Bahasa Indonesia)</label>
-                        <input type="text" name="judul_sub_baris_ind" id="edit_baris_judul_sub_ind" class="form-control">
-                        <div class="form-text small text-muted">Kosongkan jika baris biasa (1 kolom). Isi jika baris bertingkat 2 kolom (misal: Provinsi).</div>
+                        <label class="form-label fw-bold small text-dark">Judul Kolom Sub-Baris (Indonesia)</label>
+                        <input type="text" name="judul_sub_baris_ind" id="edit_baris_judul_sub_ind" class="form-control" placeholder="Opsional, isi jika baris bertingkat 2 kolom">
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small text-primary"><i class="bi bi-translate me-1"></i>Judul Kolom Rincian / Sub-Baris (English)</label>
+                    <div class="mb-0">
+                        <label class="form-label fw-bold small text-dark">Judul Kolom Sub-Baris (English)</label>
                         <input type="text" name="judul_sub_baris_en" id="edit_baris_judul_sub_en" class="form-control">
                     </div>
                 </div>
-                <div class="modal-footer border-top px-4 py-3 bg-light">
-                    <button type="button" class="btn btn-secondary btn-sm px-3 rounded-3" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold">Perbarui</button>
+                <div class="modal-footer border-top px-4 py-3 bg-white justify-content-between">
+                    <button type="button" class="btn btn-light btn-sm border text-secondary px-3 rounded-3 mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold mb-0" style="background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); border: none;">Perbarui</button>
                 </div>
             </form>
         </div>
@@ -1532,12 +1495,14 @@
 <div class="modal fade" id="modalManageBaris" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow" style="border-radius: 16px;">
-            <div class="modal-header border-bottom py-3 px-4 bg-white">
-                <div>
-                    <h5 class="modal-title fw-bold mb-0 text-dark"><i class="bi bi-list-nested text-primary me-2"></i>Kelola Item Baris: <span id="manage_baris_title"></span></h5>
-                    <div class="small text-muted">Pengaturan baris bertingkat dwibahasa dengan visualisasi hierarki</div>
+            <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center border-radius-lg text-white flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); box-shadow: 0 4px 12px rgba(21, 70, 121, 0.18);">
+                        <i class="bi bi-list-nested fs-5"></i>
+                    </div>
+                    <h5 class="modal-title fw-bold mb-0 text-dark">Kelola Item Baris: <span id="manage_baris_title"></span></h5>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form action="<?= base_url('admin/master_dimensi/sync_baris_items'); ?>" method="post" id="formSyncBaris">
                 <?= csrf_field(); ?>
@@ -1546,29 +1511,18 @@
                     <!-- Baris 2: Dynamic Tree Builder Judul Baris -->
                     <div class="mb-3">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label class="form-label fw-bold text-dark small mb-0">
-                                <i class="bi bi-list-nested text-info me-1"></i> Item Judul Baris
-                            </label>
+                            <label class="form-label fw-bold text-dark small mb-0">Item Judul Baris</label>
                             <span class="badge bg-primary-soft text-primary border" id="manage_baris_count">0 Baris</span>
                         </div>
-                        <!-- Smart Alert Deteksi Satuan || -->
-                        <div id="manage_baris_satuan_alert" class="alert alert-warning py-2 px-3 mb-2 rounded-3 small d-none align-items-center justify-content-between border border-warning shadow-xs">
-                            <div class="d-flex align-items-center gap-2">
-                                <i class="bi bi-lightning-charge-fill text-warning fs-5"></i>
-                                <span>Terdeteksi <strong><span id="manage_baris_satuan_count">0</span> item</strong> baris memiliki format satuan (<code>||</code>). Ingin dipisahkan otomatis ke Sub-Baris?</span>
-                            </div>
-                            <button type="button" class="btn btn-sm btn-primary fw-bold" id="btn_alert_split_satuan" style="background: #154679; border: none;">
-                                <i class="bi bi-magic me-1"></i> Pisahkan Sekarang
-                            </button>
-                        </div>
+                        <div id="manage_baris_satuan_alert" class="d-none"></div>
 
                         <div class="tree-builder-card">
                             <!-- Toolbar Penomoran & Huruf Otomatis -->
                             <div class="auto-prefix-toolbar mb-2 d-flex flex-wrap align-items-center justify-content-between gap-2 shadow-xs">
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="badge bg-white text-secondary border shadow-xs d-inline-flex align-items-center gap-1 py-1 px-2" style="font-size: 0.75rem; height: 30px;">
-                                        <i class="bi bi-sort-numeric-down text-primary fs-6"></i>
-                                        <span class="fw-bold text-dark">Penomoran Otomatis:</span>
+                                        <i class="bi bi-sort-numeric-down text-primary"></i>
+                                        <span class="fw-bold text-dark">Penomoran:</span>
                                     </span>
                                 </div>
                                 <div class="d-flex flex-wrap align-items-center gap-2">
@@ -1606,21 +1560,18 @@
                                         <button type="button" class="btn btn-prefix-clean" id="btn_manage_clean_prefix" title="Bersihkan nomor / huruf">
                                             <i class="bi bi-eraser"></i> Bersihkan
                                         </button>
-                                        <button type="button" class="btn btn-outline-primary fw-bold" id="btn_manage_split_satuan" title="Pisahkan otomatis teks satuan (||) menjadi Sub-Baris">
-                                            <i class="bi bi-diagram-3-fill"></i> Pisah Satuan
-                                        </button>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="tree-builder-header d-flex justify-content-between align-items-center" style="background: #eff6ff; color: #1e40af;">
-                                <div style="flex: 1;"><i class="bi bi-flag-fill text-danger me-1"></i> Baris (Indonesia)</div>
-                                <div style="flex: 1; margin-left: 8px;"><i class="bi bi-globe text-primary me-1"></i> Baris (Inggris)</div>
+                            <div class="tree-builder-header d-flex justify-content-between align-items-center">
+                                <div style="flex: 1;">Baris (Indonesia)</div>
+                                <div style="flex: 1; margin-left: 8px;">Baris (English)</div>
                                 <div style="width: 100px;" class="text-center">Aksi</div>
                             </div>
                             <div class="tree-items-list" id="manage_baris_items_list"></div>
                             <button type="button" class="btn btn-outline-primary btn-sm rounded-3 mt-2 fw-bold d-inline-flex align-items-center gap-1" id="btn_manage_baris_root">
-                                <i class="bi bi-plus-circle-fill"></i> Tambah Item Baris Baru
+                                <i class="bi bi-plus-circle"></i> Tambah Item Baris
                             </button>
                         </div>
                         <input type="hidden" name="items_text_ind" id="manage_baris_textarea_ind">
@@ -1628,13 +1579,10 @@
                         <input type="hidden" name="items_json" id="manage_baris_json">
                     </div>
 
-                    <!-- Live Render Hierarki Box -->
-                    <div class="border rounded-3 p-3 bg-light shadow-inner">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                            <h6 class="fw-bold text-dark mb-0"><i class="bi bi-eye-fill text-primary me-1"></i> Live Render Hierarki Baris</h6>
-                            <span class="badge bg-primary-soft text-primary border small px-2 py-1"><i class="bi bi-translate me-1"></i> Dwibahasa (ID / EN)</span>
-                        </div>
-                        <div class="border rounded-2 bg-white table-responsive" style="min-height: 120px; overflow-x: auto;">
+                    <!-- Preview Hierarki Box -->
+                    <div class="border rounded-3 p-3 bg-light">
+                        <div class="fw-bold text-dark small mb-2">Preview Hierarki Baris</div>
+                        <div class="border rounded-2 bg-white table-responsive" style="min-height: 110px; overflow-x: auto;">
                             <table class="table table-hover align-middle mb-0" id="preview_table_baris">
                                 <thead class="table-light sticky-top">
                                     <tr>
@@ -1648,9 +1596,9 @@
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer border-top px-4 py-3 bg-light d-flex justify-content-between">
-                    <button type="button" class="btn btn-secondary btn-sm px-4 rounded-3" data-bs-dismiss="modal">Tutup</button>
-                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold" style="background: #154679; border: none;">
+                <div class="modal-footer border-top px-4 py-3 bg-white d-flex justify-content-between">
+                    <button type="button" class="btn btn-light btn-sm border text-secondary px-4 rounded-3 mb-0 shadow-none" data-bs-dismiss="modal">Tutup</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold mb-0" style="background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); border: none;">
                         <i class="bi bi-check2-circle me-1"></i> Simpan Baris
                     </button>
                 </div>
@@ -1663,12 +1611,14 @@
 <div class="modal fade" id="modalAddPeriode" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow" style="border-radius: 16px;">
-            <div class="modal-header border-bottom py-3 px-4" style="background: #F0FDF4;">
-                <div>
-                    <h5 class="modal-title fw-bold text-dark mb-0"><i class="bi bi-calendar-plus text-success me-2"></i>Tambah Kelompok Periode (Dimensi Waktu)</h5>
-                    <div class="small text-muted">Input periode waktu (Tahunan, Triwulan, Bulanan, Semester) dwibahasa dengan Live Preview otomatis</div>
+            <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center border-radius-lg text-white flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); box-shadow: 0 4px 12px rgba(21, 70, 121, 0.18);">
+                        <i class="bi bi-calendar3 fs-5"></i>
+                    </div>
+                    <h5 class="modal-title fw-bold text-dark mb-0">Tambah Kelompok Periode (Dimensi Waktu)</h5>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form action="<?= base_url('admin/master_dimensi/add_periode'); ?>" method="post">
                 <?= csrf_field(); ?>
@@ -1677,82 +1627,66 @@
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label class="form-label fw-bold text-dark small mb-1">Nama Kelompok (Bahasa Indonesia) <span class="text-danger">*</span></label>
-                            <input type="text" name="nama_kelompok_ind" id="add_periode_nama_ind" class="form-control" required>
-                            <div class="text-xxs text-muted mt-1">Nama untuk pilihan dropdown di aplikasi.</div>
+                            <input type="text" name="nama_kelompok_ind" id="add_periode_nama_ind" class="form-control" placeholder="Contoh: Tahun 2021-2025" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-bold text-dark small mb-1">Nama Kelompok (English)</label>
-                            <input type="text" name="nama_kelompok_en" id="add_periode_nama_en" class="form-control">
-                            <div class="text-xxs text-muted mt-1">Label kelompok bahasa Inggris (opsional).</div>
+                            <input type="text" name="nama_kelompok_en" id="add_periode_nama_en" class="form-control" placeholder="e.g. Year 2021-2025">
                         </div>
                     </div>
 
                     <!-- Baris 1b: Judul Kolom Periode di Tabel -->
                     <div class="row g-3 mb-3 p-2 rounded-3 border" style="background: #f8fafc;">
                         <div class="col-md-6">
-                            <label class="form-label fw-bold text-dark small mb-1">
-                                <i class="bi bi-table text-success me-1"></i> Judul Kolom Header (Indonesia) <span class="text-danger">*</span>
-                            </label>
-                            <input type="text" name="judul_periode_ind" id="add_periode_judul_ind" class="form-control form-control-sm" value="Tahun" required>
-                            <div class="text-xxs text-muted mt-1">Teks header tabel jika periode dijadikan kolom/baris (misal: <b>Tahun</b>).</div>
+                            <label class="form-label fw-bold text-dark small mb-1">Judul Kolom Header (Indonesia) <span class="text-danger">*</span></label>
+                            <input type="text" name="judul_periode_ind" id="add_periode_judul_ind" class="form-control form-control-sm" value="Tahun" placeholder="Contoh: Tahun / Bulan / Triwulan" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold text-dark small mb-1">
-                                <i class="bi bi-translate text-primary me-1"></i> Judul Kolom Header (English)
-                            </label>
-                            <input type="text" name="judul_periode_en" id="add_periode_judul_en" class="form-control form-control-sm">
-                            <div class="text-xxs text-muted mt-1">Label header bahasa Inggris (misal: <b>Year</b>).</div>
+                            <label class="form-label fw-bold text-dark small mb-1">Judul Kolom Header (English)</label>
+                            <input type="text" name="judul_periode_en" id="add_periode_judul_en" class="form-control form-control-sm" placeholder="e.g. Year / Month / Quarter">
                         </div>
                     </div>
 
                     <!-- Baris 2: Dynamic List Builder Periode (Tanpa Sub) -->
                     <div class="mb-3">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label class="form-label fw-bold text-dark small mb-0">
-                                <i class="bi bi-calendar3 text-success me-1"></i> Daftar Periode Waktu
-                            </label>
-                            <span class="badge bg-success-soft text-success border fw-normal" id="add_periode_count">0 Periode</span>
+                            <label class="form-label fw-bold text-dark small mb-0">Daftar Periode Waktu</label>
+                            <span class="badge bg-primary-soft text-primary border" id="add_periode_count">0 Periode</span>
                         </div>
                         <div class="tree-builder-card">
-                            <div class="tree-builder-header d-flex justify-content-between align-items-center" style="background: #f0fdf4; color: #166534;">
-                                <div style="flex: 1;"><i class="bi bi-flag-fill text-danger me-1"></i> Periode (Indonesia)</div>
-                                <div style="flex: 1; margin-left: 8px;"><i class="bi bi-globe text-primary me-1"></i> Periode (Inggris)</div>
+                            <div class="tree-builder-header d-flex justify-content-between align-items-center">
+                                <div style="flex: 1;">Periode (Indonesia)</div>
+                                <div style="flex: 1; margin-left: 8px;">Periode (English)</div>
                                 <div style="width: 60px;" class="text-center">Aksi</div>
                             </div>
                             <div class="tree-items-list" id="add_periode_items_list"></div>
-                            <button type="button" class="btn btn-outline-success btn-sm rounded-3 mt-2 fw-bold d-inline-flex align-items-center gap-1" id="btn_add_periode_root">
-                                <i class="bi bi-plus-circle-fill"></i> Tambah Periode Baru
+                            <button type="button" class="btn btn-outline-primary btn-sm rounded-3 mt-2 fw-bold d-inline-flex align-items-center gap-1" id="btn_add_periode_root">
+                                <i class="bi bi-plus-circle"></i> Tambah Periode
                             </button>
                         </div>
                         <input type="hidden" name="items_text_ind" id="add_periode_text_ind">
                         <input type="hidden" name="items_text_en" id="add_periode_text_en">
                         <input type="hidden" name="items_json" id="add_periode_json">
-                        <div class="form-text small text-muted mt-2">
-                            <i class="bi bi-info-circle me-1 text-success"></i> Input periode waktu (misal: <code>2025</code>, <code>Triwulan I</code>, atau <code>Januari</code>). Tampil rapi di bawah kolom pada preview.
+                        <div class="form-text text-xxs text-muted mt-1">
+                            Masukkan periode waktu, misalnya <code>2025</code>, <code>Triwulan I</code>, atau <code>Januari</code>.
                         </div>
                     </div>
 
-                    <!-- Baris 3: Live Preview Header Penempatan Periode di Bawah Kolom Karakteristik -->
-                    <div class="border rounded-3 p-3 bg-light shadow-inner">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                            <div>
-                                <h6 class="fw-bold text-dark mb-0"><i class="bi bi-eye-fill text-success me-1"></i> Live Visual Header Preview</h6>
-                                <div class="text-muted" style="font-size: 11px;">Simulasi posisi kolom periode waktu pada tabel seperti dalam publikasi BPS</div>
-                            </div>
-                            <span class="badge bg-success-subtle text-success border small px-2 py-1"><i class="bi bi-translate me-1"></i> Dwibahasa (ID / EN)</span>
-                        </div>
-                        <div class="table-responsive bg-white rounded-2 border" style="min-height: 120px; overflow-x: auto;">
+                    <!-- Baris 3: Preview Header Penempatan Periode -->
+                    <div class="border rounded-3 p-3 bg-light">
+                        <div class="fw-bold text-dark small mb-2">Preview Struktur Periode</div>
+                        <div class="table-responsive bg-white rounded-2 border" style="min-height: 110px; overflow-x: auto;">
                             <table class="table table-bordered text-center align-middle mb-0" id="table_preview_add_periode">
                                 <thead>
-                                    <tr><th class="py-4 text-muted fst-italic">Ketik daftar periode di atas untuk melihat preview visual otomatis...</th></tr>
+                                    <tr><th class="py-4 text-muted fw-normal small">Preview akan tampil otomatis saat daftar periode diisi.</th></tr>
                                 </thead>
                             </table>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer border-top px-4 py-3 bg-light">
-                    <button type="button" class="btn btn-secondary btn-sm px-3 rounded-3" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold" style="background: #154679; border: none;">Simpan Kelompok Periode</button>
+                <div class="modal-footer border-top px-4 py-3 bg-white justify-content-between">
+                    <button type="button" class="btn btn-light btn-sm border text-secondary px-3 rounded-3 mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold mb-0" style="background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); border: none;">Simpan Kelompok Periode</button>
                 </div>
             </form>
         </div>
@@ -1763,9 +1697,14 @@
 <div class="modal fade" id="modalEditPeriode" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow" style="border-radius: 16px;">
-            <div class="modal-header border-bottom py-3 px-4">
-                <h5 class="modal-title fw-bold text-dark"><i class="bi bi-pencil-square me-2 text-primary"></i>Edit Kelompok Periode</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center border-radius-lg text-white flex-shrink-0" style="width: 36px; height: 36px; background: linear-gradient(135deg, #154679 0%, #1e5b99 100%);">
+                        <i class="bi bi-pencil-square"></i>
+                    </div>
+                    <h5 class="modal-title fw-bold text-dark mb-0">Edit Kelompok Periode</h5>
+                </div>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form action="<?= base_url('admin/master_dimensi/edt_periode'); ?>" method="post">
                 <?= csrf_field(); ?>
@@ -1779,20 +1718,20 @@
                         <label class="form-label fw-bold small">Nama Kelompok (English)</label>
                         <input type="text" name="nama_kelompok_en" id="edit_periode_en" class="form-control">
                     </div>
-                    <div class="row g-2 p-2 rounded-3 border bg-light mb-2">
+                    <div class="row g-2 p-2 rounded-3 border bg-light mb-0">
                         <div class="col-md-6">
-                            <label class="form-label fw-bold small mb-1"><i class="bi bi-table text-success me-1"></i>Judul Kolom Header (ID) <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small mb-1">Judul Kolom Header (ID) <span class="text-danger">*</span></label>
                             <input type="text" name="judul_periode_ind" id="edit_periode_judul_ind" class="form-control form-control-sm" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold small mb-1"><i class="bi bi-translate text-primary me-1"></i>Judul Kolom Header (EN)</label>
+                            <label class="form-label fw-bold small mb-1">Judul Kolom Header (EN)</label>
                             <input type="text" name="judul_periode_en" id="edit_periode_judul_en" class="form-control form-control-sm">
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer border-top px-4 py-3 bg-light">
-                    <button type="button" class="btn btn-secondary btn-sm px-3 rounded-3" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold">Perbarui</button>
+                <div class="modal-footer border-top px-4 py-3 bg-white justify-content-between">
+                    <button type="button" class="btn btn-light btn-sm border text-secondary px-3 rounded-3 mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold mb-0" style="background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); border: none;">Perbarui</button>
                 </div>
             </form>
         </div>
@@ -1803,12 +1742,14 @@
 <div class="modal fade" id="modalManagePeriode" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow" style="border-radius: 16px;">
-            <div class="modal-header border-bottom py-3 px-4 bg-white">
-                <div>
-                    <h5 class="modal-title fw-bold mb-0 text-dark"><i class="bi bi-calendar-week text-success me-2"></i>Kelola Item Periode: <span id="manage_periode_title"></span></h5>
-                    <div class="small text-muted">Pengaturan dimensi waktu dwibahasa (Tahunan, Triwulan, Bulanan) dengan live preview posisi di bawah kolom</div>
+            <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center border-radius-lg text-white flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); box-shadow: 0 4px 12px rgba(21, 70, 121, 0.18);">
+                        <i class="bi bi-calendar3 fs-5"></i>
+                    </div>
+                    <h5 class="modal-title fw-bold mb-0 text-dark">Kelola Item Periode: <span id="manage_periode_title"></span></h5>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form action="<?= base_url('admin/master_dimensi/sync_periode_items'); ?>" method="post">
                 <?= csrf_field(); ?>
@@ -1817,20 +1758,18 @@
                     <!-- Baris 2: Dynamic List Builder Periode (Tanpa Sub) -->
                     <div class="mb-3">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label class="form-label fw-bold text-dark small mb-0">
-                                <i class="bi bi-calendar3 text-success me-1"></i> Daftar Periode Waktu
-                            </label>
-                            <span class="badge bg-success-soft text-success border fw-normal" id="manage_periode_count">0 Periode</span>
+                            <label class="form-label fw-bold text-dark small mb-0">Daftar Periode Waktu</label>
+                            <span class="badge bg-primary-soft text-primary border" id="manage_periode_count">0 Periode</span>
                         </div>
                         <div class="tree-builder-card">
-                            <div class="tree-builder-header d-flex justify-content-between align-items-center" style="background: #f0fdf4; color: #166534;">
-                                <div style="flex: 1;"><i class="bi bi-flag-fill text-danger me-1"></i> Periode (Indonesia)</div>
-                                <div style="flex: 1; margin-left: 8px;"><i class="bi bi-globe text-primary me-1"></i> Periode (Inggris)</div>
+                            <div class="tree-builder-header d-flex justify-content-between align-items-center">
+                                <div style="flex: 1;">Periode (Indonesia)</div>
+                                <div style="flex: 1; margin-left: 8px;">Periode (English)</div>
                                 <div style="width: 60px;" class="text-center">Aksi</div>
                             </div>
                             <div class="tree-items-list" id="manage_periode_items_list"></div>
-                            <button type="button" class="btn btn-outline-success btn-sm rounded-3 mt-2 fw-bold d-inline-flex align-items-center gap-1" id="btn_manage_periode_root">
-                                <i class="bi bi-plus-circle-fill"></i> Tambah Periode Baru
+                            <button type="button" class="btn btn-outline-primary btn-sm rounded-3 mt-2 fw-bold d-inline-flex align-items-center gap-1" id="btn_manage_periode_root">
+                                <i class="bi bi-plus-circle"></i> Tambah Periode
                             </button>
                         </div>
                         <input type="hidden" name="items_text_ind" id="manage_periode_textarea_ind">
@@ -1838,27 +1777,21 @@
                         <input type="hidden" name="items_json" id="manage_periode_json">
                     </div>
 
-                    <!-- Baris 3: Live Preview Header Box -->
-                    <div class="border rounded-3 p-3 bg-light shadow-inner">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                            <div>
-                                <h6 class="fw-bold text-dark mb-0"><i class="bi bi-eye-fill text-success me-1"></i> Live Visual Header Preview</h6>
-                                <div class="text-muted" style="font-size: 11px;">Simulasi posisi kolom periode waktu pada tabel seperti dalam publikasi BPS</div>
-                            </div>
-                            <span class="badge bg-success-subtle text-success border small px-2 py-1"><i class="bi bi-translate me-1"></i> Dwibahasa (ID / EN)</span>
-                        </div>
-                        <div class="table-responsive bg-white rounded-2 border" style="min-height: 120px; overflow-x: auto;">
+                    <!-- Baris 3: Preview Header Box -->
+                    <div class="border rounded-3 p-3 bg-light">
+                        <div class="fw-bold text-dark small mb-2">Preview Struktur Periode</div>
+                        <div class="table-responsive bg-white rounded-2 border" style="min-height: 110px; overflow-x: auto;">
                             <table class="table table-bordered text-center align-middle mb-0" id="preview_table_periode">
                                 <thead>
-                                    <tr><th class="py-4 text-muted fst-italic">Memuat preview periode...</th></tr>
+                                    <tr><th class="py-4 text-muted fw-normal small">Memuat preview periode...</th></tr>
                                 </thead>
                             </table>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer border-top px-4 py-3 bg-light d-flex justify-content-between">
-                    <button type="button" class="btn btn-secondary btn-sm px-4 rounded-3" data-bs-dismiss="modal">Tutup</button>
-                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold" style="background: #154679; border: none;">
+                <div class="modal-footer border-top px-4 py-3 bg-white d-flex justify-content-between">
+                    <button type="button" class="btn btn-light btn-sm border text-secondary px-4 rounded-3 mb-0 shadow-none" data-bs-dismiss="modal">Tutup</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3 fw-bold mb-0" style="background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); border: none;">
                         <i class="bi bi-check2-circle me-1"></i> Simpan Daftar Periode
                     </button>
                 </div>
@@ -2179,37 +2112,37 @@ $(document).ready(function() {
             let currentSubContainer = null;
 
             this.items.forEach(function(item) {
-                let placeholderInd = 'Indonesia';
-                let placeholderEn  = 'English (opsional)';
+                let placeholderInd = self.type === 'periode' ? 'Contoh: 2025 / Triwulan I' : 'Indonesia';
+                let placeholderEn  = self.type === 'periode' ? 'e.g. 2025 / Quarter I' : 'English (opsional)';
                 let leftBadgeHtml  = '';
 
                 if (self.type === 'baris') {
                     // Konsep B: Role Badge Dropdown Interaktif
                     const currentRole = item.tipe_baris || (item.isTotal ? 'total' : 'data');
-                    let roleIcon = '📊';
+                    let roleIcon = '<i class="bi bi-bar-chart-line"></i>';
                     let roleLabel = 'Data';
                     let roleClass = 'role-data';
 
                     if (currentRole === 'kategori') {
-                        roleIcon = '🏷️';
+                        roleIcon = '<i class="bi bi-tag"></i>';
                         roleLabel = 'Kategori';
                         roleClass = 'role-kategori';
                         placeholderInd = 'Judul Kategori / Sekat (Indonesia)';
                         placeholderEn  = 'Category Header (English)';
                     } else if (currentRole === 'subtotal') {
-                        roleIcon = '∑₍ₛ₎';
+                        roleIcon = '<i class="bi bi-layers"></i>';
                         roleLabel = 'Subtotal';
                         roleClass = 'role-subtotal';
                         placeholderInd = 'Subtotal (Indonesia)';
                         placeholderEn  = 'Subtotal (English)';
                     } else if (currentRole === 'total') {
-                        roleIcon = '∑';
+                        roleIcon = '<i class="bi bi-calculator"></i>';
                         roleLabel = 'Total';
                         roleClass = 'role-total';
                         placeholderInd = 'Grand Total (Indonesia)';
                         placeholderEn  = 'Grand Total (English)';
                     } else {
-                        roleIcon = '📊';
+                        roleIcon = '<i class="bi bi-bar-chart-line"></i>';
                         roleLabel = 'Data';
                         roleClass = 'role-data';
                         placeholderInd = `Level ${item.level + 1} (Indonesia)`;
@@ -2218,36 +2151,36 @@ $(document).ready(function() {
 
                     leftBadgeHtml = `
                         <div class="dropdown d-inline-block">
-                            <button type="button" class="btn btn-role-badge ${roleClass} dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Ubah status fungsional baris">
-                                <span>${roleIcon}</span> <span class="ms-1">${roleLabel}</span>
+                            <button type="button" class="btn btn-role-badge ${roleClass} dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Ubah tipe baris">
+                                ${roleIcon} <span class="ms-1">${roleLabel}</span>
                             </button>
                             <ul class="dropdown-menu role-dropdown-menu shadow-sm">
                                 <li>
                                     <a class="dropdown-item ${currentRole === 'data' ? 'active' : ''} set-role d-flex align-items-center gap-2" data-role="data" href="#">
-                                        <span>📊</span>
+                                        <i class="bi bi-bar-chart-line ${currentRole === 'data' ? 'text-primary' : 'text-success'}"></i>
                                         <span>Baris Data</span>
-                                        ${currentRole === 'data' ? '<i class="bi bi-check2 ms-auto text-success fw-bold"></i>' : ''}
+                                        ${currentRole === 'data' ? '<i class="bi bi-check-lg ms-auto text-primary"></i>' : ''}
                                     </a>
                                 </li>
                                 <li>
                                     <a class="dropdown-item ${currentRole === 'kategori' ? 'active' : ''} set-role d-flex align-items-center gap-2" data-role="kategori" href="#">
-                                        <span>🏷️</span>
+                                        <i class="bi bi-tag ${currentRole === 'kategori' ? 'text-primary' : 'text-warning'}"></i>
                                         <span>Kategori</span>
-                                        ${currentRole === 'kategori' ? '<i class="bi bi-check2 ms-auto text-warning fw-bold"></i>' : ''}
+                                        ${currentRole === 'kategori' ? '<i class="bi bi-check-lg ms-auto text-primary"></i>' : ''}
                                     </a>
                                 </li>
                                 <li>
                                     <a class="dropdown-item ${currentRole === 'subtotal' ? 'active' : ''} set-role d-flex align-items-center gap-2" data-role="subtotal" href="#">
-                                        <span class="fw-bold" style="font-size: 0.95em;">∑₍ₛ₎</span>
+                                        <i class="bi bi-layers text-primary"></i>
                                         <span>Subtotal</span>
-                                        ${currentRole === 'subtotal' ? '<i class="bi bi-check2 ms-auto text-primary fw-bold"></i>' : ''}
+                                        ${currentRole === 'subtotal' ? '<i class="bi bi-check-lg ms-auto text-primary"></i>' : ''}
                                     </a>
                                 </li>
                                 <li>
                                     <a class="dropdown-item ${currentRole === 'total' ? 'active' : ''} set-role d-flex align-items-center gap-2" data-role="total" href="#">
-                                        <span class="fw-bold" style="font-size: 0.95em;">∑</span>
+                                        <i class="bi bi-calculator ${currentRole === 'total' ? 'text-primary' : 'text-danger'}"></i>
                                         <span>Total</span>
-                                        ${currentRole === 'total' ? '<i class="bi bi-check2 ms-auto text-danger fw-bold"></i>' : ''}
+                                        ${currentRole === 'total' ? '<i class="bi bi-check-lg ms-auto text-primary"></i>' : ''}
                                     </a>
                                 </li>
                             </ul>
@@ -3712,14 +3645,14 @@ $(document).ready(function() {
             cancelButtonText: 'Batal',
             reverseButtons: true,
             focusCancel: true,
-            width: '420px',
+            width: '400px',
             customClass: {
-                popup: 'rounded-4 shadow border-0 p-4',
+                popup: 'swal2-aksara rounded-4 shadow-lg border-0 p-4',
                 title: 'fs-5 fw-bold text-dark mb-1',
                 htmlContainer: 'text-muted small m-0 mb-3',
                 actions: 'gap-2 mt-2 w-100 justify-content-center',
-                confirmButton: 'btn btn-danger px-4 py-2 rounded-3 fw-medium',
-                cancelButton: 'btn btn-light border px-4 py-2 rounded-3 text-secondary fw-medium'
+                confirmButton: 'btn btn-danger px-4 py-2 rounded-3 fw-semibold mb-0',
+                cancelButton: 'btn btn-light border px-4 py-2 rounded-3 text-secondary fw-semibold mb-0'
             },
             buttonsStyling: false
         }).then((result) => {

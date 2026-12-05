@@ -110,14 +110,14 @@
             <div class="col-lg-6">
                 <div class="d-flex align-items-center gap-2">
                     <div class="flex-grow-1">
-                        <div class="input-group input-group-sm input-group-alternative border-radius-lg border shadow-none px-2 py-1" style="background: #f8f9fa;">
-                            <span class="input-group-text bg-transparent border-0"><i class="bi bi-search text-muted"></i></span>
-                            <input type="text" id="inputSearchTim" class="form-control bg-transparent border-0 ps-0 text-sm" placeholder="Cari tim, anggota..." style="box-shadow: none;">
+                        <div class="input-group input-group-sm flex-nowrap" style="height: 38px;">
+                            <span class="input-group-text bg-light border-0 text-muted px-3" style="border-radius: 8px 0 0 8px; font-size: 0.82rem;"><i class="bi bi-search"></i></span>
+                            <input type="text" id="inputSearchTim" class="form-control bg-light border-0 ps-0 pe-2" placeholder="Cari tim, anggota..." style="border-radius: 0 8px 8px 0; font-size: 0.82rem; height: 38px; box-shadow: none;" autocomplete="off">
                         </div>
                     </div>
-                    <button type="button" class="btn btn-primary btn-sm px-4 border-radius-lg mb-0 shadow-none d-flex align-items-center" 
-                            data-bs-toggle="modal" data-bs-target="#modalTambahTim" style="height: 40px; white-space: nowrap; background-color: #154679; border-color: #154679;">
-                        <i class="bi bi-plus-circle me-1"></i> Tambah Tim
+                    <button type="button" class="btn btn-primary btn-sm px-3 mb-0 shadow-none d-inline-flex align-items-center gap-1 fw-semibold" 
+                            data-bs-toggle="modal" data-bs-target="#modalTambahTim" style="height: 38px; border-radius: 8px; font-size: 0.8rem; white-space: nowrap; background-color: #154679; border-color: #154679;">
+                        <i class="bi bi-plus-circle"></i> Tambah Tim
                     </button>
                 </div>
             </div>
@@ -198,9 +198,11 @@
                                     </button>
                                 <?php else: ?>
                                     <a href="<?php echo base_url('admin/master_tim/act_del_tim/' . $b->id); ?>" 
-                                       class="btn btn-icon-only btn-outline-danger btn-sm border-radius-lg shadow-none" 
+                                       class="btn btn-icon-only btn-outline-danger btn-sm border-radius-lg shadow-none btn-confirm-tim-action" 
                                        title="Hapus Tim" 
-                                       onclick="return confirm('Anda yakin ingin menghapus <?php echo htmlspecialchars(addslashes($b->nama)); ?>?');">
+                                       data-title="Hapus Tim?"
+                                       data-message="Apakah Anda yakin ingin menghapus tim <?= esc($b->nama, 'attr'); ?>?"
+                                       data-confirm-text="Ya, Hapus">
                                         <i class="bi bi-trash"></i>
                                     </a>
                                 <?php endif; ?>
@@ -232,7 +234,7 @@
                             </div>
                             <div>
                                 <h5 class="mb-0 font-weight-bolder text-dark">Kelola Anggota: <?php echo htmlspecialchars($b->nama); ?></h5>
-                                <span class="badge bg-gray-100 text-dark border px-2 py-0.5 text-xs">Kode: <?php echo htmlspecialchars($b->kode_tim); ?></span>
+                                <span class="badge bg-gray-100 text-dark border px-2 py-1 text-xs mt-2 d-inline-block">Kode: <?php echo htmlspecialchars($b->kode_tim); ?></span>
                             </div>
                         </div>
                         <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -242,14 +244,14 @@
                         <!-- Form Tambah Anggota Baru ke Tim Ini -->
                         <div class="card bg-gray-100 border-0 border-radius-lg p-3 mb-4">
                             <label class="form-label text-xs fw-bold text-dark mb-2">
-                                <i class="bi bi-person-plus-fill text-primary me-1"></i> Tambah Pegawai (LO BPS) ke Tim Ini:
+                                <i class="bi bi-person-plus-fill text-primary me-1"></i> Tambah Pegawai ke Tim Ini:
                             </label>
                             <form action="<?php echo base_url('admin/master_tim/act_add_anggota'); ?>" method="post" class="row g-2 align-items-center">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="kode_tim" value="<?php echo htmlspecialchars($b->kode_tim); ?>">
                                 <div class="col-sm-9">
-                                    <select name="id_admin" class="form-select border-0 text-sm py-2 px-3 bg-white border-radius-md shadow-none" required>
-                                        <option value="">-- Pilih Staf LO BPS --</option>
+                                    <select name="id_admin" class="form-select border-0 text-sm py-2 px-3 bg-white border-radius-md shadow-none select2-staff-lo" required>
+                                        <option value="">-- Pilih Pegawai BPS --</option>
                                         <?php if (!empty($staff_bps)): ?>
                                             <?php foreach ($staff_bps as $s): ?>
                                                 <?php 
@@ -279,7 +281,7 @@
                         <!-- Tabel Anggota Saat Ini -->
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h6 class="text-xs text-uppercase font-weight-bolder text-secondary ls-1 mb-0">
-                                Daftar Anggota Tim (<?php echo count($b->members); ?> LO)
+                                Daftar Anggota Tim (<?php echo count($b->members); ?>)
                             </h6>
                         </div>
 
@@ -288,7 +290,7 @@
                                 <thead class="bg-gray-100 sticky-top" style="z-index: 1;">
                                     <tr>
                                         <th width="40" class="text-center py-2 text-secondary text-xxs font-weight-bolder">No</th>
-                                        <th class="py-2 text-secondary text-xxs font-weight-bolder">Nama Pegawai (LO)</th>
+                                        <th class="py-2 text-secondary text-xxs font-weight-bolder">Nama Pegawai</th>
                                         <th width="180" class="py-2 text-secondary text-xxs font-weight-bolder">NIP / Username</th>
                                         <th width="80" class="text-center py-2 text-secondary text-xxs font-weight-bolder">Aksi</th>
                                     </tr>
@@ -319,8 +321,10 @@
                                                 </td>
                                                 <td class="text-center">
                                                     <a href="<?php echo base_url('admin/master_tim/act_del_anggota/' . $m->rel_id); ?>" 
-                                                       class="btn btn-icon-only btn-outline-danger btn-sm border-radius-lg p-1 shadow-none"
-                                                       onclick="return confirm('Keluarkan <?php echo htmlspecialchars(addslashes($m->nama)); ?> dari tim <?php echo htmlspecialchars(addslashes($b->kode_tim)); ?>?');"
+                                                       class="btn btn-icon-only btn-outline-danger btn-sm border-radius-lg p-1 shadow-none btn-confirm-tim-action"
+                                                       data-title="Keluarkan Anggota?"
+                                                       data-message="Keluarkan <?= esc($m->nama, 'attr'); ?> dari tim <?= esc($b->kode_tim, 'attr'); ?>?"
+                                                       data-confirm-text="Ya, Keluarkan"
                                                        data-bs-toggle="tooltip" title="Keluarkan dari Tim">
                                                         <i class="bi bi-x-circle fs-6"></i>
                                                     </a>
@@ -348,15 +352,12 @@
 <div class="modal fade" id="modalTambahTim" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg border-radius-2xl overflow-hidden">
-            <div class="modal-header bg-white border-0 pt-4 px-4 pb-0">
+            <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="icon-shape bg-primary text-white d-flex align-items-center justify-content-center border-radius-md" style="width: 40px; height: 40px;">
+                    <div class="d-flex align-items-center justify-content-center border-radius-lg text-white flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); box-shadow: 0 4px 12px rgba(21, 70, 121, 0.18);">
                         <i class="bi bi-people-fill fs-5"></i>
                     </div>
-                    <div>
-                        <h5 class="mb-0 font-weight-bolder text-dark">Buat Tim Baru</h5>
-                        <p class="text-xs text-secondary mb-0">Daftarkan kelompok kerja operasional baru</p>
-                    </div>
+                    <h5 class="mb-0 font-weight-bolder text-dark">Buat Tim Baru</h5>
                 </div>
                 <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -365,29 +366,23 @@
                 <?= csrf_field() ?>
                 <div class="modal-body p-4">
                     <div class="mb-3">
-                        <label class="form-label text-xxs font-weight-bolder text-secondary mb-1 ps-1 text-uppercase ls-1">Nama Tim</label>
-                        <div class="input-group input-group-alternative border-radius-lg border border-gray-100 overflow-hidden shadow-none">
-                            <span class="input-group-text bg-white border-0"><i class="bi bi-people text-primary"></i></span>
-                            <input type="text" name="nama_tim" required class="form-control border-0 py-2 ps-1 text-sm bg-white" placeholder="Contoh: Tim 7 Jawa Tengah Dalam Angka" autofocus>
-                        </div>
+                        <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Nama Tim</label>
+                        <input type="text" name="nama_tim" required class="form-control border-radius-lg border border-gray-100 py-2 px-3 text-sm bg-white shadow-none" placeholder="Contoh: Tim 7 Jawa Tengah Dalam Angka" autofocus>
                     </div>
 
-                    <div class="mb-2">
-                        <label class="form-label text-xxs font-weight-bolder text-secondary mb-1 ps-1 text-uppercase ls-1">Kode Tim (Username)</label>
-                        <div class="input-group input-group-alternative border-radius-lg border border-gray-100 overflow-hidden shadow-none">
-                            <span class="input-group-text bg-white border-0"><i class="bi bi-at text-primary"></i></span>
-                            <input type="text" name="kode_tim" required class="form-control border-0 py-2 ps-1 text-sm bg-white" placeholder="Contoh: tim7">
-                        </div>
+                    <div class="mb-0">
+                        <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Kode Tim (Username)</label>
+                        <input type="text" name="kode_tim" required class="form-control border-radius-lg border border-gray-100 py-2 px-3 text-sm bg-white shadow-none" placeholder="Contoh: tim7">
                         <div class="form-text text-xxs text-secondary mt-1 ps-1">
-                            <i class="bi bi-info-circle me-1"></i> Kode unik tanpa spasi, otomatis digunakan untuk penugasan di Master OPD.
+                            Kode unik tanpa spasi untuk penugasan di Master Instansi.
                         </div>
                     </div>
                 </div>
 
-                <div class="modal-footer border-0 p-4 pt-0 d-flex justify-content-between align-items-center">
-                    <button type="button" class="btn btn-link text-secondary text-sm mb-0 px-0 shadow-none font-weight-bold" data-bs-dismiss="modal">Batalkan</button>
-                    <button type="submit" class="btn btn-primary btn-sm px-4 border-radius-lg mb-0 shadow-none font-weight-bold">
-                        <i class="bi bi-check-circle-fill me-1"></i> Simpan Tim Baru
+                <div class="modal-footer bg-white border-top px-4 py-3 d-flex justify-content-between align-items-center" style="border-color: #e2e8f0 !important;">
+                    <button type="button" class="btn btn-light btn-sm border text-secondary px-3 rounded-3 mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn text-white btn-sm px-4 py-2 border-radius-lg mb-0 shadow-none fw-semibold" style="background: linear-gradient(135deg, #154679 0%, #1e5b99 100%);">
+                        <i class="bi bi-check2-circle me-1"></i> Simpan Tim Baru
                     </button>
                 </div>
             </form>
@@ -427,6 +422,126 @@ $(document).ready(function() {
             }
         } else {
             $("#noDataRowTim").hide();
+        }
+    });
+
+    if (window.jQuery && $.fn.select2) {
+        $('.select2-staff-lo').each(function () {
+            var $sel = $(this);
+            var $modalParent = $sel.closest('.modal');
+            $sel.select2({
+                theme: 'bootstrap-5',
+                dropdownParent: $modalParent.length ? $modalParent : $(document.body),
+                width: '100%',
+                placeholder: '-- Pilih Pegawai BPS --',
+                allowClear: true
+            }).on('select2:open', function () {
+                setTimeout(function () {
+                    var sf = document.querySelector('.select2-container--open .select2-search__field');
+                    if (sf) sf.focus();
+                }, 10);
+            });
+        });
+    }
+});
+</script>
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" integrity="sha384-OXVF05DQEe311p6ohU11NwlnX08FzMCsyoXzGOaL+83dKAb3qS17yZJxESl8YrJQ" crossorigin="anonymous" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" integrity="sha384-IrMr0LFnIMa9H6HhC5VVqVuWNEIwspnRLKQc0SUyPj4Cy4s02DiWDZEoJOo5WNK6" crossorigin="anonymous" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js" integrity="sha384-d3UHjPdzJkZuk5H3qKYMLRyWLAQBJbby2yr2Q58hXXtAGF8RSNO9jpLDlKKPv5v3" crossorigin="anonymous"></script>
+
+<style>
+    .modal .select2-container--bootstrap-5 {
+        width: 100% !important;
+    }
+    .modal .select2-container--bootstrap-5 .select2-selection--single {
+        min-height: 38px !important;
+        padding: 0.35rem 2rem 0.35rem 0.75rem !important;
+        font-size: 0.82rem !important;
+        border-color: #cbd5e1 !important;
+        border-radius: 0.5rem !important;
+        display: flex !important;
+        align-items: center !important;
+        background-color: #ffffff !important;
+    }
+    .modal .select2-container--bootstrap-5 .select2-dropdown {
+        z-index: 1065 !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 0.65rem !important;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14) !important;
+        overflow: hidden !important;
+    }
+    .modal .select2-container--bootstrap-5 .select2-results__options {
+        max-height: 220px !important;
+        padding: 4px 6px !important;
+    }
+    .modal .select2-container--bootstrap-5 .select2-results__option {
+        font-size: 0.8rem !important;
+        line-height: 1.35 !important;
+        padding: 0.42rem 0.7rem !important;
+        border-radius: 6px !important;
+        margin: 2px 0 !important;
+    }
+    .modal .select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option.select2-results__option--selected {
+        background-color: #eef4fb !important;
+        color: #154679 !important;
+        font-weight: 600 !important;
+    }
+    .modal .select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option.select2-results__option--highlighted {
+        background-color: #154679 !important;
+        color: #ffffff !important;
+    }
+    .modal .select2-container--bootstrap-5 .select2-search--dropdown {
+        padding: 0.45rem !important;
+    }
+    .modal .select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field {
+        font-size: 0.8rem !important;
+        padding: 0.32rem 0.6rem !important;
+        border-radius: 0.45rem !important;
+    }
+</style>
+
+<script>
+document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.btn-confirm-tim-action');
+    if (!btn) return;
+    e.preventDefault();
+    var url = btn.getAttribute('href');
+    var title = btn.getAttribute('data-title') || 'Konfirmasi Hapus?';
+    var msg = btn.getAttribute('data-message') || 'Tindakan ini tidak dapat dibatalkan.';
+    var confirmText = btn.getAttribute('data-confirm-text') || 'Ya, Hapus';
+
+    if (typeof Swal === 'undefined') {
+        if (confirm(msg)) window.location.href = url;
+        return;
+    }
+
+    var safeDiv = document.createElement('div');
+    safeDiv.textContent = msg;
+
+    Swal.fire({
+        title: title,
+        html: safeDiv.innerHTML + '<br><span class="text-danger d-inline-block mt-2">Tindakan ini tidak dapat dibatalkan.</span>',
+        icon: 'warning',
+        iconColor: '#e11d48',
+        showCancelButton: true,
+        confirmButtonText: confirmText,
+        cancelButtonText: 'Batal',
+        reverseButtons: true,
+        focusCancel: true,
+        width: '400px',
+        customClass: {
+            popup: 'swal2-aksara rounded-4 shadow-lg border-0 p-4',
+            title: 'fs-5 fw-bold text-dark mb-1',
+            htmlContainer: 'text-muted small m-0 mb-3',
+            actions: 'gap-2 mt-2 w-100 justify-content-center',
+            confirmButton: 'btn btn-danger px-4 py-2 rounded-3 fw-semibold mb-0',
+            cancelButton: 'btn btn-light border px-4 py-2 rounded-3 text-secondary fw-semibold mb-0'
+        },
+        buttonsStyling: false
+    }).then(function (result) {
+        if (result.isConfirmed && url) {
+            window.location.href = url;
         }
     });
 });

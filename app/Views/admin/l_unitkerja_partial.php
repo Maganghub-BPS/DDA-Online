@@ -33,10 +33,20 @@ if (empty($data)) {
     </td>
     <td class="text-center">
         <div class="d-flex gap-1 justify-content-center">
-            <a href="<?php echo base_URL(); ?>index.php/admin/master_opd/edt/<?php echo $b->id_unitkerja; ?>" class="btn btn-icon-only btn-outline-primary btn-sm border-radius-lg shadow-none" title="Edit OPD">
+            <button type="button"
+                class="btn btn-icon-only btn-outline-primary btn-sm border-radius-lg shadow-none btn-edit-instansi"
+                data-bs-toggle="modal"
+                data-bs-target="#modalMasterInstansi"
+                data-mode="edit"
+                data-id="<?= esc($b->id_unitkerja, 'attr') ?>"
+                data-ind="<?= esc($b->unitkerja_ind, 'attr') ?>"
+                data-en="<?= esc($b->unitkerja_en, 'attr') ?>"
+                data-jenis="<?= esc($b->jenis_instansi ?? 'vertikal', 'attr') ?>"
+                data-wali="<?= esc($b->user_wali ?? '', 'attr') ?>"
+                title="Edit OPD">
                 <i class="bi bi-pencil"></i>
-            </a>
-            <a href="<?php echo base_URL()?>index.php/admin/master_opd/del/<?php echo $b->id_unitkerja;?>" class="btn btn-icon-only btn-outline-danger btn-sm border-radius-lg shadow-none" title="Hapus OPD" onclick="return confirm('Anda Yakin Akan Menghapus OPD <?php echo $b->unitkerja_ind;?> (<?php echo $b->id_unitkerja;?>) ?')">
+            </button>
+            <a href="<?php echo base_URL()?>index.php/admin/master_opd/del/<?php echo esc($b->id_unitkerja, 'url');?>" class="btn btn-icon-only btn-outline-danger btn-sm border-radius-lg shadow-none" title="Hapus OPD" onclick="return confirm('Anda Yakin Akan Menghapus OPD <?php echo esc($b->unitkerja_ind, 'js');?> (<?php echo esc($b->id_unitkerja, 'js');?>) ?')">
                 <i class="bi bi-trash"></i>
             </a>
         </div>                  
