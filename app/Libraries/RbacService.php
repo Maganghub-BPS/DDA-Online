@@ -240,8 +240,8 @@ class RbacService
             'superadmin'        => 'Super Admin',
             'admin'             => 'Admin',
             'lo'                => 'LO',
-            'walidata_vertikal' => 'Walidata (Vertikal)',
-            'walidata_opd'      => 'Walidata (OPD)',
+            'walidata_vertikal' => 'Walidata',
+            'walidata_opd'      => 'Walidata',
         ];
 
         return $labels[$role] ?? ucfirst($role);

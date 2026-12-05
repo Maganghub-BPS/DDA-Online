@@ -67,3 +67,21 @@
 #--------------------------------------------------------------------
 
 # logger.threshold = 4
+
+#--------------------------------------------------------------------
+# SSO BPS CONFIGURATION
+#--------------------------------------------------------------------
+# SSO_ENABLED = false
+# SSO_ALLOW_LOCAL_LOGIN = true
+# SSO_KEYCLOAK_URL = https://accounts.bps.go.id
+# SSO_REALM = pegawai
+# SSO_CLIENT_ID =
+# SSO_CLIENT_SECRET =
+# SSO_REDIRECT_URI = http://localhost:8080/callback
+# SSO_POST_LOGOUT_REDIRECT_URI = http://localhost:8080/admin/login
+# SSO_SCOPES = "openid profile email"
+# SSO_ALLOWED_SATKER_CODE = 3300
+#
+# SSO_APICONNECT_URL = https://jateng.web.bps.go.id/apiconnect/login
+# SSO_APICONNECT_KEY =
+# SSO_APICONNECT_ORIGIN = http://localhost:3000

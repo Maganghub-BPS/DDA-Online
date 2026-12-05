@@ -299,17 +299,79 @@
             padding: 11px 14px;
             font-size: 0.92rem;
             width: 100%;
+            flex: 1;
+            min-width: 0;
             color: #0f172a;
             background: transparent;
             cursor: pointer;
             font-family: inherit;
             font-weight: 700;
+            align-items: center;
+        }
+
+        .form-select-custom,
+        .form-select-custom::picker(select) {
+            appearance: base-select;
+        }
+
+        .form-select-custom::picker-icon {
+            color: #64748b;
+            font-size: 0.85rem;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .form-select-custom:open::picker-icon {
+            transform: rotate(180deg);
+            color: var(--brand-navy);
+        }
+
+        .form-select-custom::picker(select) {
+            background-color: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 6px;
+            margin-top: 6px;
+            width: anchor-size(width);
+            max-height: 236px;
+            overflow-y: auto;
+            box-shadow: 0 18px 40px -8px rgba(13, 44, 77, 0.22), 0 0 1px rgba(13, 44, 77, 0.12);
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
         }
 
         .form-select-custom option {
-            background-color: #ffffff;
-            color: #0f172a;
-            padding: 6px;
+            background-color: transparent;
+            color: #334155;
+            padding: 8px 12px;
+            border-radius: 9px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.12s ease, color 0.12s ease;
+        }
+
+        .form-select-custom option[value=""] {
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .form-select-custom option:hover,
+        .form-select-custom option:focus-visible {
+            background-color: #f1f5f9;
+            color: var(--brand-navy);
+        }
+
+        .form-select-custom option:checked {
+            background-color: rgba(13, 44, 77, 0.08);
+            color: var(--brand-navy);
+            font-weight: 700;
+        }
+
+        .form-select-custom option::checkmark {
+            color: var(--brand-navy);
+            font-weight: 700;
+            order: 1;
+            margin-left: auto;
         }
 
         /* Password Toggle Button */
@@ -360,6 +422,52 @@
 
         .btn-login-navy:active {
             transform: translateY(1px);
+        }
+
+        /* Tombol SSO BPS & Pemisah */
+        .btn-sso-bps {
+            width: 100%;
+            padding: 11px 16px;
+            background: linear-gradient(135deg, #154679 0%, #1e5b99 100%);
+            border: none;
+            color: #ffffff;
+            font-size: 0.92rem;
+            font-weight: 700;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            text-decoration: none;
+            box-shadow: 0 6px 18px rgba(21, 70, 121, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .btn-sso-bps:hover {
+            background: linear-gradient(135deg, #103761 0%, #154679 100%);
+            box-shadow: 0 8px 22px rgba(21, 70, 121, 0.28);
+            transform: translateY(-1px);
+            color: #ffffff;
+        }
+
+        .login-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 16px 0 14px;
+            color: var(--text-muted);
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .login-divider::before,
+        .login-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-light);
         }
 
         /* Alert */
@@ -485,19 +593,31 @@
         <!-- SEBELAH KANAN: Card Login Frosted Glass Bersih & Mewah -->
         <section class="login-card-frosted">
             <div class="card-header-box">
-                <h4>Selamat Datang!</h4>
-                <p>Masuk Ke Sistem Pengelolaan DDA Online</p>
+                <h4>Masuk ke AKSARA</h4>
+                <p>BPS Provinsi Jawa Tengah</p>
             </div>
 
-            <!-- Flashdata Alert -->
-            <?php if (session()->getFlashdata("k")): ?>
+            <!-- Flashdata / SSO Error Alert -->
+            <?php
+            $flashMsg = session()->getFlashdata("k");
+            $ssoErr   = $ssoErrorMessage ?? '';
+            if ($flashMsg || $ssoErr !== ''):
+            ?>
                 <div class="alert-custom-danger" id="alert">
                     <i class="bi bi-exclamation-triangle-fill fs-6"></i>
                     <div class="flex-grow-1">
-                        <?php echo session()->getFlashdata("k"); ?>
+                        <?php echo $ssoErr !== '' ? esc($ssoErr) : esc(trim(strip_tags((string) $flashMsg))); ?>
                     </div>
                     <button type="button" class="btn-close" aria-label="Close" onclick="document.getElementById('alert').remove();"></button>
                 </div>
+            <?php endif; ?>
+
+            <?php if (!empty($ssoBaruEnabled)): ?>
+                <a href="<?= base_url('admin/sso/login'); ?>" class="btn-sso-bps">
+                    <i class="bi bi-shield-lock-fill"></i>
+                    <span>Masuk dengan SSO BPS</span>
+                </a>
+                <div class="login-divider">Atau</div>
             <?php endif; ?>
 
             <!-- Form Login -->
@@ -542,7 +662,10 @@
                     <div class="input-box">
                         <span class="input-box-icon"><i class="bi bi-calendar-event"></i></span>
                         <select name="ta" id="tahun" class="form-select-custom">
-                            <option value="">-- Opt. for Admin --</option>
+                            <button type="button">
+                                <selectedcontent></selectedcontent>
+                            </button>
+                            <option value="">Pilih Tahun Data</option>
                             <?php
                             for ($i = 2016; $i <= (date('Y') + 1); $i++) {
                                 if (date('Y') == $i) {
