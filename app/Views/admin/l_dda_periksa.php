@@ -100,6 +100,103 @@
         color: #0f172a !important;
         box-shadow: 0 2px 5px rgba(0,0,0,0.08) !important;
     }
+    .btn-soft-navy {
+        background-color: rgba(21, 70, 121, 0.08);
+        color: #154679;
+        border: 1px solid rgba(21, 70, 121, 0.2);
+        border-radius: 10px;
+        padding: 8px 16px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-soft-navy:hover,
+    .btn-soft-navy:focus-visible {
+        background-color: #154679;
+        border-color: #154679;
+        color: #ffffff;
+    }
+    /* Branded Select (Tema AKSARA) */
+    .aksara-select,
+    .aksara-select::picker(select) {
+        appearance: base-select;
+    }
+    .aksara-select {
+        height: 34px;
+        min-width: 108px;
+        padding: 0 12px;
+        border-radius: 8px;
+        background-color: #f8fafc;
+        background-image: none;
+        border: 1px solid #e2e8f0;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #0f172a;
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        cursor: pointer;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .aksara-select:hover {
+        background-color: #ffffff;
+        border-color: #cbd5e1;
+    }
+    .aksara-select:focus-visible,
+    .aksara-select:open {
+        outline: none;
+        background-color: #ffffff;
+        border-color: #154679;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.12);
+    }
+    .aksara-select::picker-icon {
+        color: #64748b;
+        font-size: 0.72rem;
+        transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .aksara-select:open::picker-icon {
+        transform: rotate(180deg);
+        color: #154679;
+    }
+    .aksara-select::picker(select) {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 4px;
+        margin-top: 4px;
+        min-width: anchor-size(width);
+        box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.16);
+    }
+    .aksara-select option {
+        padding: 6px 10px;
+        border-radius: 7px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #334155;
+        gap: 10px;
+        cursor: pointer;
+        transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    .aksara-select option:hover,
+    .aksara-select option:focus-visible {
+        background-color: #f1f5f9;
+        color: #154679;
+    }
+    .aksara-select option:checked {
+        background-color: rgba(21, 70, 121, 0.08);
+        color: #154679;
+        font-weight: 700;
+    }
+    .aksara-select option::checkmark {
+        color: #154679;
+        order: 1;
+        margin-left: auto;
+        font-size: 0.76rem;
+    }
     .toast-container-custom {
         position: fixed;
         bottom: 24px;
@@ -161,7 +258,6 @@
                     <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: 1.05rem;">
                         Pemeriksaan Tabel DDA
                     </h5>
-                    <p class="text-muted small mb-0" style="font-size: 0.76rem;">Verifikasi kelengkapan data sektoral</p>
                 </div>
             </div>
             <div class="d-flex align-items-center gap-2 flex-nowrap filter-search-container">
@@ -180,12 +276,12 @@
                     </div>
                 <?php endif; ?>
 
-                <?php if (!$is_bps_user && (can('usulan_tabel') || can('input_dda_input') || can('view_dda'))): ?>
-                    <a href="<?= base_url('admin/master_tabel_opd/add'); ?>" class="btn btn-sm btn-primary fw-bold d-inline-flex align-items-center gap-1 shadow-none flex-shrink-0" style="height: 34px; border-radius: 8px; font-size: 0.78rem; background: linear-gradient(45deg, #154679, #1e5c9e); border: none;">
-                        <i class="bi bi-plus-circle"></i>
-                        <span class="d-none d-sm-inline">Usulkan Tabel Baru</span>
-                    </a>
-                <?php endif; ?>
+                <!-- Filter No. Tabel (Tampil di Semua Role) -->
+                <select id="filterNoTabel" class="aksara-select flex-shrink-0" aria-label="Filter No. Tabel">
+                    <button type="button"><selectedcontent></selectedcontent></button>
+                    <option value="aktif" selected>Aktif</option>
+                    <option value="all">Semua</option>
+                </select>
 
                 <!-- Search Input -->
                 <div class="input-group input-group-sm flex-nowrap flex-shrink-0" style="width: 230px; height: 34px;">
@@ -230,8 +326,9 @@
                             $has_real_link = !empty(trim($b->link_tabel ?? ''));
                             $has_link = $has_real_link || $is_dynamic;
                             $is_sheet = $has_real_link && (stripos($b->link_tabel, 'docs.google.com') !== false || stripos($b->link_tabel, 'spreadsheet') !== false);
+                            $has_no_tabel = !empty(trim((string)($b->no_tabel ?? '')));
                     ?>
-                    <tr class="tabel-periksa-row" id="row-<?php echo $b->id; ?>" data-published="<?= $is_published ? '1' : '0' ?>" data-has-link="<?= $has_link ? '1' : '0' ?>">
+                    <tr class="tabel-periksa-row" id="row-<?php echo $b->id; ?>" data-published="<?= $is_published ? '1' : '0' ?>" data-has-link="<?= $has_link ? '1' : '0' ?>" data-has-no="<?= $has_no_tabel ? '1' : '0' ?>">
                         <td class="text-center text-muted fw-bold row-no" style="font-size: 0.78rem;"><?php echo $no++; ?></td>
                         <td class="tabel-judul-cell">
                             <?php 
@@ -309,13 +406,15 @@
                                             </span>
                                         <?php endif; ?>
                                     <?php endif; ?>
-                                    <a href="<?= base_url('admin/dda/kondef?id=' . $b->id); ?>" 
-                                       class="badge bg-secondary-subtle text-secondary border border-secondary-subtle text-decoration-none shadow-xs d-inline-flex align-items-center" 
+                                    <a href="#" 
+                                       class="badge bg-secondary-subtle text-secondary border border-secondary-subtle text-decoration-none shadow-xs d-inline-flex align-items-center btn-kondef-modal" 
+                                       data-id="<?= (int)$b->id; ?>"
+                                       data-judul="<?= esc($judul_bersih, 'attr'); ?>"
+                                       data-kondef="<?= esc($b->kondef ?? '', 'attr'); ?>"
                                        style="font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 6px;" 
                                        title="Lihat Konsep & Definisi">
                                         <i class="bi bi-info-circle me-1"></i> KONDEF
                                     </a>
-                                    <span class="text-muted" style="font-size: 10px;"><i class="bi bi-hash"></i>ID: <?php echo $b->id; ?></span>
                                 </div>
                             </div>
                         </td>
@@ -352,7 +451,8 @@
                                     <?php if($is_dynamic): ?>
                                         <?php if ($is_bps_user): ?>
                                             <div class="action-group d-flex align-items-center gap-1 flex-wrap mt-2">
-                                                <button type="button" class="btn btn-action-sm btn-outline-warning text-dark btn-catatan-admin shadow-xs" 
+                                                <button type="button" class="btn btn-action-sm btn-catatan-admin shadow-none d-inline-flex align-items-center gap-1" 
+                                                        style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; border-radius: 8px; font-weight: 600;"
                                                         data-id="<?php echo $b->id; ?>" 
                                                         data-judul="<?php echo htmlspecialchars($judul_bersih, ENT_QUOTES); ?>"
                                                         data-catatan="<?php echo htmlspecialchars($b->catatan ?? '', ENT_QUOTES); ?>"
@@ -360,22 +460,16 @@
                                                     <i class="bi bi-chat-square-text me-1"></i> <?php echo (!empty($b->catatan) && $b->catatan != '-') ? 'Ubah Catatan' : 'Tambah Catatan'; ?>
                                                 </button>
                                             </div>
-                                            <?php if (!empty($b->catatan) && $b->catatan != '-'): ?>
-                                                <div class="catatan-preview-box mt-2 p-2 rounded text-start border-start border-3 border-warning" style="background: #fff8e1;" id="catatan-box-<?= $b->id; ?>">
-                                                    <div class="fw-bold text-warning-emphasis mb-0.5"><i class="bi bi-chat-left-quote-fill me-1"></i>Catatan Anda untuk Walidata:</div>
-                                                    <div class="text-secondary catatan-text"><?= nl2br(htmlspecialchars($b->catatan)); ?></div>
-                                                </div>
-                                            <?php else: ?>
-                                                <div class="catatan-preview-box mt-2 p-2 rounded text-start border-start border-3 border-warning d-none" style="background: #fff8e1;" id="catatan-box-<?= $b->id; ?>">
-                                                    <div class="fw-bold text-warning-emphasis mb-0.5"><i class="bi bi-chat-left-quote-fill me-1"></i>Catatan Anda untuk Walidata:</div>
-                                                    <div class="text-secondary catatan-text"></div>
-                                                </div>
-                                            <?php endif; ?>
                                         <?php else: ?>
                                             <?php if (!empty($b->catatan) && $b->catatan != '-'): ?>
-                                                <div class="catatan-preview-box mt-2 p-2 rounded text-start border-start border-3 border-warning" style="background: #fff8e1;" id="catatan-box-<?= $b->id; ?>">
-                                                    <div class="fw-bold text-warning-emphasis mb-0.5"><i class="bi bi-exclamation-circle-fill me-1 text-warning"></i>Catatan dari BPS / Pembina LO:</div>
-                                                    <div class="text-secondary catatan-text"><?= nl2br(htmlspecialchars($b->catatan)); ?></div>
+                                                <div class="action-group mt-1">
+                                                    <button type="button" class="btn btn-action-sm btn-lihat-catatan shadow-none d-inline-flex align-items-center gap-1"
+                                                            style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; border-radius: 8px; font-weight: 600;"
+                                                            data-judul="<?= esc($judul_bersih, 'attr'); ?>"
+                                                            data-label="Catatan"
+                                                            data-catatan="<?= esc($b->catatan, 'attr'); ?>">
+                                                        <i class="bi bi-chat-left-text"></i> Lihat Catatan
+                                                    </button>
                                                 </div>
                                             <?php endif; ?>
                                         <?php endif; ?>
@@ -403,7 +497,8 @@
                                     <?php elseif($is_dynamic): ?>
                                         <?php if ($is_bps_user): ?>
                                             <div class="action-group d-flex align-items-center gap-1 flex-wrap mt-1">
-                                                <button type="button" class="btn btn-action-sm btn-outline-warning text-dark btn-catatan-admin shadow-xs" 
+                                                <button type="button" class="btn btn-action-sm btn-catatan-admin shadow-none d-inline-flex align-items-center gap-1" 
+                                                        style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; border-radius: 8px; font-weight: 600;"
                                                         data-id="<?php echo $b->id; ?>" 
                                                         data-judul="<?php echo htmlspecialchars($judul_bersih, ENT_QUOTES); ?>"
                                                         data-catatan="<?php echo htmlspecialchars($b->catatan ?? '', ENT_QUOTES); ?>"
@@ -436,18 +531,15 @@
                                             </a>
                                         </div>
                                     <?php endif; ?>
-                                    <?php if (!empty($b->catatan) && $b->catatan != '-'): ?>
-                                        <div class="catatan-preview-box mt-2 p-2 rounded text-start border-start border-3 border-warning" style="background: #fff8e1;" id="catatan-box-<?= $b->id; ?>">
-                                            <div class="fw-bold text-warning-emphasis mb-0.5">
-                                                <i class="bi <?= $is_bps_user ? 'bi-chat-left-quote-fill' : 'bi-exclamation-circle-fill text-warning'; ?> me-1"></i>
-                                                <?= $is_bps_user ? 'Catatan Anda untuk Walidata:' : 'Catatan dari BPS / Pembina LO:'; ?>
-                                            </div>
-                                            <div class="text-secondary catatan-text"><?= nl2br(htmlspecialchars($b->catatan)); ?></div>
-                                        </div>
-                                    <?php elseif ($is_bps_user && $is_dynamic): ?>
-                                        <div class="catatan-preview-box mt-2 p-2 rounded text-start border-start border-3 border-warning d-none" style="background: #fff8e1;" id="catatan-box-<?= $b->id; ?>">
-                                            <div class="fw-bold text-warning-emphasis mb-0.5"><i class="bi bi-chat-left-quote-fill me-1"></i>Catatan Anda untuk Walidata:</div>
-                                            <div class="text-secondary catatan-text"></div>
+                                    <?php if (!($is_bps_user && $is_dynamic) && !empty($b->catatan) && $b->catatan != '-'): ?>
+                                        <div class="action-group mt-1">
+                                            <button type="button" class="btn btn-action-sm btn-lihat-catatan shadow-none d-inline-flex align-items-center gap-1"
+                                                    style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; border-radius: 8px; font-weight: 600;"
+                                                    data-judul="<?= esc($judul_bersih, 'attr'); ?>"
+                                                    data-label="<?= $is_bps_user ? 'Catatan untuk Walidata' : 'Catatan'; ?>"
+                                                    data-catatan="<?= esc($b->catatan, 'attr'); ?>">
+                                                <i class="bi bi-chat-left-text"></i> Lihat Catatan
+                                            </button>
                                         </div>
                                     <?php endif; ?>
                                 <?php endif; ?>
@@ -461,12 +553,23 @@
                                     <span class="badge bg-primary-subtle text-primary border-0 align-self-start status-badge">
                                         <i class="bi bi-patch-check-fill me-1"></i> TERVERIFIKASI
                                     </span>
-                                    <div class="note-text">
-                                        <i class="bi bi-chat-right-text me-1 opacity-50"></i> <?php echo (!empty($b->catatan)) ? htmlspecialchars($b->catatan) : 'Tanpa catatan'; ?>
-                                    </div>
+                                    <?php $hasVerifCatatan = (!empty($b->catatan) && trim((string)$b->catatan) !== '-' && trim((string)$b->catatan) !== ''); ?>
+                                    <?php if ($hasVerifCatatan): ?>
+                                        <div class="action-group mt-1">
+                                            <button type="button" class="btn btn-action-sm btn-lihat-catatan shadow-none d-inline-flex align-items-center gap-1"
+                                                    style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; border-radius: 8px; font-weight: 600;"
+                                                    data-judul="<?= esc($judul_bersih, 'attr'); ?>"
+                                                    data-label="Catatan Pemeriksaan"
+                                                    data-catatan="<?= esc($b->catatan, 'attr'); ?>">
+                                                <i class="bi bi-chat-left-text"></i> Lihat Catatan
+                                            </button>
+                                        </div>
+                                    <?php else: ?>
+                                        <div class="note-text text-muted" style="font-size: 0.72rem;">Tanpa catatan</div>
+                                    <?php endif; ?>
                                     <?php if($is_bps_user): ?>
                                         <div class="action-group">
-                                            <a href="<?php echo base_url(); ?>admin/batal_verif/<?php echo $b->id; ?>" 
+                                            <a href="<?php echo base_url(); ?>admin/batal_verif/<?php echo $b->id; ?><?php echo !empty($target_unitkerja) ? '?unitkerja=' . urlencode($target_unitkerja) : ''; ?>" 
                                                class="btn btn-action-sm btn-outline-danger border-0 bg-danger-subtle text-danger btn-batal-verif" 
                                                data-judul="<?php echo htmlspecialchars($judul_bersih, ENT_QUOTES); ?>"
                                                title="Batalkan Verifikasi">
@@ -541,13 +644,7 @@
                         <td class="text-center" style="vertical-align: middle;">
                             <div class="d-flex flex-column align-items-center justify-content-center gap-1">
                                 <?php if ($switch_disabled): ?>
-                                    <div class="switch-wrapper d-inline-block" 
-                                         data-bs-toggle="tooltip" 
-                                         data-bs-html="true"
-                                         data-bs-placement="top" 
-                                         data-bs-custom-class="tooltip-publish-lock"
-                                         title="<?= htmlspecialchars($switch_title, ENT_QUOTES) ?>"
-                                         style="cursor: not-allowed;">
+                                    <div class="switch-wrapper d-inline-block" style="cursor: not-allowed;">
                                         <div class="form-check form-switch m-0" style="min-height: 22px; pointer-events: none;">
                                             <input class="form-check-input publish-switch" 
                                                    type="checkbox" 
@@ -594,9 +691,13 @@
                     }
                     ?>
                     <tr class="no-result-row d-none" id="noResultRow">
-                        <td colspan="<?= can('input_dda_publish') ? 5 : 4; ?>" class="text-center py-5">
-                            <i class="bi bi-search-heart display-4 text-muted opacity-25 d-block mb-3"></i>
-                            <span class="text-secondary fw-medium">Tidak ada tabel yang sesuai dengan kata kunci Anda</span>
+                        <td colspan="<?= can('input_dda_publish') ? 5 : 4; ?>" class="text-center py-5" style="background: #fff !important;">
+                            <i class="bi bi-funnel display-5 text-muted opacity-25 d-block mb-3"></i>
+                            <div class="text-secondary fw-medium mb-2" id="noResultText">Tidak ada tabel yang sesuai dengan kata kunci Anda</div>
+                            <button type="button" id="btnShowAllNoTabel" class="btn-soft-navy mt-1 d-none">
+                                <i class="bi bi-eye"></i>
+                                <span>Tampilkan Semua Tabel</span>
+                            </button>
                         </td>
                     </tr>
                 </tbody>
@@ -644,36 +745,107 @@
 <!-- Modal Verifikasi -->
 <div class="modal fade" id="ModalKonfirmasi" tabindex="-1" aria-hidden="true"></div>
 
+<!-- Modal Lihat Catatan (Read-Only) -->
+<div class="modal fade" id="ModalLihatCatatan" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-white border-bottom py-3 px-4">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background-color: #fff8e1; color: #b45309;">
+                        <i class="bi bi-chat-left-quote-fill"></i>
+                    </div>
+                    <h6 class="modal-title fw-bold text-dark mb-0" id="lihatCatatanTitle">Catatan</h6>
+                </div>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-dark text-xs mb-1">Judul Tabel</label>
+                    <div class="p-2 px-3 bg-light rounded-3 text-dark fw-semibold text-xs" id="lihatCatatanJudul">-</div>
+                </div>
+                <div>
+                    <label class="form-label fw-semibold text-dark text-xs mb-1">Isi Catatan</label>
+                    <div class="p-3 rounded-3 border-start border-3 border-warning text-dark text-xs" id="lihatCatatanIsi" style="background: #fff8e1; white-space: pre-wrap; max-height: 280px; overflow-y: auto;"></div>
+                </div>
+            </div>
+            <div class="modal-footer bg-white border-top px-4 py-2">
+                <button type="button" class="btn btn-light btn-sm border text-secondary px-3 mb-0 shadow-none" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Konsep & Definisi (KONDEF) -->
+<div class="modal fade" id="ModalKondef" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-white border-bottom py-3 px-4">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center text-white" style="width: 34px; height: 34px; background-color: #154679;">
+                        <i class="bi bi-info-circle"></i>
+                    </div>
+                    <h6 class="modal-title fw-bold text-dark mb-0">Konsep &amp; Definisi</h6>
+                </div>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="<?= base_url('index.php/admin/dda/kondef_update'); ?>" method="post">
+                <?= csrf_field(); ?>
+                <input type="hidden" name="idp" id="kondef_modal_idp" value="">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-dark text-xs mb-1">Judul Tabel</label>
+                        <div class="p-2 px-3 bg-light rounded-3 text-dark fw-semibold text-xs" id="kondef_modal_judul">-</div>
+                    </div>
+                    <div>
+                        <label class="form-label fw-semibold text-dark text-xs mb-1">Konsep &amp; Definisi</label>
+                        <textarea name="kondef" id="kondef_modal_text" class="form-control form-control-sm" rows="6" <?= !can('input_dda_input') ? 'readonly' : ''; ?> style="border-radius: 10px;"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-white border-top px-4 py-2 justify-content-between">
+                    <button type="button" class="btn btn-light btn-sm border text-secondary px-3 mb-0 shadow-none" data-bs-dismiss="modal">Tutup</button>
+                    <?php if (can('input_dda_input')): ?>
+                        <button type="submit" class="btn btn-primary btn-sm px-4 mb-0 shadow-none fw-semibold" style="background-color: #154679; border-color: #154679; border-radius: 8px;">
+                            <i class="bi bi-check2-circle me-1"></i> Simpan Kondef
+                        </button>
+                    <?php endif; ?>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <!-- Modal Catatan Admin/LO untuk Walidata -->
 <div class="modal fade" id="ModalCatatanAdmin" tabindex="-1" aria-labelledby="modalCatatanLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
-            <div class="modal-header bg-light border-0 pt-3 px-4 pb-2">
-                <h6 class="modal-title fw-bold text-dark d-flex align-items-center" id="modalCatatanLabel">
-                    <i class="bi bi-chat-square-text-fill text-warning me-2 fs-5"></i> Catatan untuk Walidata
-                </h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header bg-white border-bottom py-3 px-4">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background-color: #fff8e1; color: #b45309;">
+                        <i class="bi bi-chat-square-text-fill"></i>
+                    </div>
+                    <h6 class="modal-title fw-bold text-dark mb-0" id="modalCatatanLabel">Catatan untuk Walidata</h6>
+                </div>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body p-4">
-                <form id="formCatatanAdmin">
-                    <input type="hidden" name="id" id="catatan_admin_id" value="">
+            <form id="formCatatanAdmin">
+                <input type="hidden" name="id" id="catatan_admin_id" value="">
+                <div class="modal-body p-4">
                     <div class="mb-3">
-                        <label class="form-label text-secondary small fw-bold mb-1">JUDUL TABEL</label>
-                        <div id="catatan_admin_judul" class="p-2 bg-light rounded text-dark small fw-medium" style="border: 1px solid #e9ecef;"></div>
+                        <label class="form-label fw-semibold text-dark text-xs mb-1">Judul Tabel</label>
+                        <div id="catatan_admin_judul" class="p-2 px-3 bg-light rounded-3 text-dark fw-semibold text-xs"></div>
                     </div>
-                    <div class="mb-3">
-                        <label for="catatan_admin_text" class="form-label text-secondary small fw-bold mb-1">ISI CATATAN</label>
-                        <textarea class="form-control" id="catatan_admin_text" name="catatan" rows="4" placeholder="Tuliskan catatan arahan, klarifikasi, atau koreksi data untuk Walidata..." style="border-radius: 10px; font-size: 0.85rem;"></textarea>
-                        <div class="form-text text-muted" style="font-size: 0.72rem;">Catatan ini akan langsung dapat dibaca oleh OPD/Walidata melalui tombol "Catatan" pada halaman Input Data DDA mereka.</div>
+                    <div>
+                        <label for="catatan_admin_text" class="form-label fw-semibold text-dark text-xs mb-1">Isi Catatan</label>
+                        <textarea class="form-control form-control-sm" id="catatan_admin_text" name="catatan" rows="4" style="border-radius: 10px; font-size: 0.84rem;"></textarea>
                     </div>
-                    <div class="d-flex justify-content-end gap-2 mt-4">
-                        <button type="button" class="btn btn-sm btn-light px-3" data-bs-dismiss="modal" style="border-radius: 8px;">Batal</button>
-                        <button type="submit" class="btn btn-sm btn-primary px-4 fw-semibold shadow-sm" id="btnSimpanCatatanAdmin" style="border-radius: 8px;">
-                            <i class="bi bi-check-lg me-1"></i> Simpan Catatan
-                        </button>
-                    </div>
-                </form>
-            </div>
+                </div>
+                <div class="modal-footer bg-white border-top px-4 py-2 justify-content-between">
+                    <button type="button" class="btn btn-light btn-sm border text-secondary px-3 mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4 mb-0 shadow-none fw-semibold" id="btnSimpanCatatanAdmin" style="background-color: #154679; border-color: #154679; border-radius: 8px;">
+                        <i class="bi bi-check-lg me-1"></i> Simpan Catatan
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -692,9 +864,10 @@ $(document).ready(function() {
     // Current Active Publish Filter ('all', 'published', 'draft')
     var currentPublishFilter = 'all';
 
-    // Unified Filter Function (Keyword Search + Publish Filter)
+    // Unified Filter Function (Keyword Search + Publish Filter + No. Tabel Filter)
     function applyFilters() {
         var keyword = $('#searchTabelPeriksa').val().toLowerCase().trim();
+        var noTabelFilter = $('#filterNoTabel').val() || 'aktif';
         var $rows = $('.tabel-periksa-row');
         var $noResult = $('#noResultRow');
         var visibleCount = 0;
@@ -704,6 +877,7 @@ $(document).ready(function() {
             var $r = $(this);
             var judul = $r.find('.tabel-judul-cell').text().toLowerCase();
             var isPublished = $r.attr('data-published') === '1';
+            var hasNoTabel = $r.attr('data-has-no') === '1';
 
             var matchSearch = (keyword === '' || judul.indexOf(keyword) > -1);
             var matchPublish = (
@@ -711,8 +885,9 @@ $(document).ready(function() {
                 (currentPublishFilter === 'published' && isPublished) ||
                 (currentPublishFilter === 'draft' && !isPublished)
             );
+            var matchNoTabel = (noTabelFilter === 'all' || hasNoTabel);
 
-            if (matchSearch && matchPublish) {
+            if (matchSearch && matchPublish && matchNoTabel) {
                 $r.removeClass('d-none').show();
                 $r.find('.row-no').text(num++);
                 visibleCount++;
@@ -721,12 +896,36 @@ $(document).ready(function() {
             }
         });
 
+        if ($rows.length === 0) {
+            $noResult.addClass('d-none').hide();
+            return;
+        }
+
         if (visibleCount === 0) {
+            if (keyword === '' && noTabelFilter === 'aktif') {
+                $('#noResultText').text('Belum ada tabel aktif pada instansi ini.');
+                $('#btnShowAllNoTabel').removeClass('d-none');
+            } else {
+                $('#noResultText').text('Tidak ada tabel yang sesuai dengan filter atau kata kunci Anda.');
+                $('#btnShowAllNoTabel').addClass('d-none');
+            }
             $noResult.removeClass('d-none').show();
         } else {
             $noResult.addClass('d-none').hide();
         }
     }
+
+    // Filter No. Tabel Dropdown Event
+    $('#filterNoTabel').on('change', function() {
+        applyFilters();
+    });
+
+    $('#btnShowAllNoTabel').on('click', function() {
+        $('#filterNoTabel').val('all').trigger('change');
+    });
+
+    // Terapkan filter default (Aktif) saat halaman dimuat
+    applyFilters();
 
     // Search Input Event
     $('#searchTabelPeriksa').on('input', function() {
@@ -827,7 +1026,7 @@ $(document).ready(function() {
         $.ajax({
             url: "<?php echo site_url('admin/dda/periksa'); ?>",
             type: "GET",
-            data : {konfirmasi_id: m},
+            data : {konfirmasi_id: m, unitkerja: "<?php echo esc($target_unitkerja ?? '', 'js'); ?>"},
             success: function (ajaxData){
                 $(modalEl).html(ajaxData);
                 var myModal = bootstrap.Modal.getOrCreateInstance(modalEl);
@@ -842,11 +1041,31 @@ $(document).ready(function() {
         $('body').removeClass('modal-open').css({ overflow: '', paddingRight: '' });
     });
 
+    $(document).on('click', '.btn-lihat-catatan', function (e) {
+        e.preventDefault();
+        $('#lihatCatatanTitle').text($(this).data('label') || 'Catatan');
+        $('#lihatCatatanJudul').text($(this).data('judul') || '-');
+        $('#lihatCatatanIsi').text($(this).attr('data-catatan') || '-');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('ModalLihatCatatan')).show();
+    });
+
+    $(document).on('click', '.btn-kondef-modal', function (e) {
+        e.preventDefault();
+        var id = $(this).data('id');
+        var judul = $(this).data('judul') || '-';
+        var kondef = $(this).attr('data-kondef') || '';
+        $('#kondef_modal_idp').val(id);
+        $('#kondef_modal_judul').text(judul);
+        $('#kondef_modal_text').val(kondef);
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('ModalKondef')).show();
+    });
+
     // Trigger Modal Catatan Admin/LO
     $(document).on('click', '.btn-catatan-admin', function () {
-        var id = $(this).data('id');
-        var judul = $(this).data('judul');
-        var catatan = $(this).data('catatan') || '';
+        var id = $(this).attr('data-id');
+        var judul = $(this).attr('data-judul') || '';
+        var catatan = $(this).attr('data-catatan') || '';
+        if (catatan.trim() === '-') catatan = '';
 
         $('#catatan_admin_id').val(id);
         $('#catatan_admin_judul').text(judul);
@@ -872,7 +1091,8 @@ $(document).ready(function() {
             dataType: "json",
             data: {
                 id: id,
-                catatan: catatan
+                catatan: catatan,
+                unitkerja: "<?php echo esc($target_unitkerja ?? '', 'js'); ?>"
             },
             success: function (res) {
                 $btn.prop('disabled', false).html('<i class="bi bi-check-lg me-1"></i> Simpan Catatan');
@@ -886,18 +1106,10 @@ $(document).ready(function() {
                     // Update tombol dan data-catatan pada baris tabel
                     var $rowBtn = $('.btn-catatan-admin[data-id="' + id + '"]');
                     $rowBtn.attr('data-catatan', catatan);
-                    var $catBox = $('#catatan-box-' + id);
                     if (catatan.trim() !== '') {
                         $rowBtn.html('<i class="bi bi-chat-square-text me-1"></i> Ubah Catatan');
-                        if ($catBox.length) {
-                            $catBox.find('.catatan-text').html(catatan.replace(/\n/g, '<br>'));
-                            $catBox.removeClass('d-none');
-                        }
                     } else {
                         $rowBtn.html('<i class="bi bi-chat-square-text me-1"></i> Tambah Catatan');
-                        if ($catBox.length) {
-                            $catBox.addClass('d-none');
-                        }
                     }
                 } else {
                     showToastNotification('danger', res.message || 'Gagal menyimpan catatan');

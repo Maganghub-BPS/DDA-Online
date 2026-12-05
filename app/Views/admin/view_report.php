@@ -490,58 +490,231 @@ if ($jenis_rekap == '1') {
 
 // REPORT PORTAL 
 if ($jenis_rekap == '2') {
+    $ta = session()->get('admin_ta');
+    if (empty($ta)) $ta = date('Y');
+    $thData = ((int)$ta) - 1;
+    $thDataStr = (string)$thData;
+
+    $dbPortal = \Config\Database::connect();
+    $hasTahunTabel = $dbPortal->tableExists('t_tahun_tabel');
+    $selectTt = $hasTahunTabel ? ", tt.config_tabel as tt_config" : ", NULL as tt_config";
+    $joinTt   = $hasTahunTabel ? "LEFT JOIN t_tahun_tabel tt ON tt.id_tabel = mt.id AND tt.tahun = " . $dbPortal->escape((string)$ta) : "";
+
+    $data = $dbPortal->query("
+        SELECT 
+            mt.id,
+            mt.id_unitkerja,
+            COALESCE(u.unitkerja_ind, mt.id_unitkerja) as satker, 
+            mt.no_tabel,
+            mt.judul_ind as judul_dda, 
+            COALESCE(NULLIF(TRIM(ka.id_api), ''), mt.judul_ind) as judul_portal, 
+            ka.tahun_tersedia,
+            ka.config_tabel as ka_config
+            {$selectTt}
+        FROM m_list_tabel mt
+        JOIN m_konfigurasi_api ka ON mt.id = ka.id_tabel
+        LEFT JOIN m_unitkerja u ON mt.id_unitkerja = u.id_unitkerja
+        {$joinTt}
+        WHERE mt.is_active = 1
+            AND mt.no_tabel IS NOT NULL
+            AND TRIM(mt.no_tabel) != ''
+            AND TRIM(mt.no_tabel) != '-'
+        ORDER BY satker ASC, mt.no_tabel ASC
+    ")->getResult();
+
+    $portalOpdList = [];
+    $portalRows = [];
+    $cntTerkonfig = 0;
+    $cntAdaData = 0;
+    $cntBelumAda = 0;
+
+    $isPortalTableConfigured = static function ($rawCfg): bool {
+        $raw = trim((string)$rawCfg);
+        if ($raw === '' || $raw === '{}' || $raw === '[]' || strtolower($raw) === 'null') {
+            return false;
+        }
+        $cfg = json_decode($raw, true);
+        if (is_string($cfg)) {
+            $cfg = json_decode($cfg, true);
+        }
+        if (!is_array($cfg) || empty($cfg)) {
+            return false;
+        }
+        if (!empty($cfg['pivot']['enabled']) || !empty($cfg['pivot']['row']) || !empty($cfg['pivot']['col']) || !empty($cfg['pivot']['val'])) {
+            return true;
+        }
+        foreach (($cfg['columns'] ?? []) as $c) {
+            if (!is_array($c)) continue;
+            $k = (string)($c['key'] ?? '');
+            $lid = (string)($c['label_id'] ?? '');
+            $len = trim((string)($c['label_en'] ?? ''));
+            if (($lid !== '' && $lid !== $k) || $len !== '' || (isset($c['visible']) && $c['visible'] === false) || (isset($c['format']) && $c['format'] !== 'number')) {
+                return true;
+            }
+        }
+        foreach (($cfg['pivot']['mappings'] ?? []) as $mk => $mv) {
+            if (!is_array($mv)) continue;
+            $lid = (string)($mv['label_id'] ?? '');
+            $len = trim((string)($mv['label_en'] ?? ''));
+            if (($lid !== '' && $lid !== (string)$mk) || $len !== '') {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    foreach ($data as $b) {
+        $ukKey = trim((string)($b->id_unitkerja ?? ''));
+        $ukLabel = trim((string)($b->satker ?? $ukKey));
+        if ($ukKey !== '' && !isset($portalOpdList[$ukKey])) {
+            $portalOpdList[$ukKey] = $ukLabel;
+        }
+
+        $yearsArr = array_filter(array_map('trim', explode(',', (string)($b->tahun_tersedia ?? ''))));
+        $hasDataYear = in_array($thDataStr, $yearsArr, true);
+
+        $hasConfig = $isPortalTableConfigured($b->tt_config ?? '') || $isPortalTableConfigured($b->ka_config ?? '');
+
+        if ($hasDataYear && $hasConfig) {
+            $statusKey = 'terkonfigurasi';
+            $statusLabel = 'Terkonfigurasi';
+            $statusStyle = '';
+            $statusClass = 'bg-success-soft text-success border-success';
+            $cntTerkonfig++;
+        } elseif ($hasDataYear) {
+            $statusKey = 'ada_data';
+            $statusLabel = 'Ada Data';
+            $statusClass = '';
+            $statusStyle = 'background-color: #eef4fb; color: #154679; border-color: #93c5fd !important;';
+            $cntAdaData++;
+        } else {
+            $statusKey = 'belum_ada';
+            $statusLabel = 'Tidak Ada Data';
+            $statusStyle = '';
+            $statusClass = 'bg-danger-soft text-danger border-danger';
+            $cntBelumAda++;
+        }
+
+        $b->_uk_key = $ukKey;
+        $b->_has_data_year = $hasDataYear;
+        $b->_status_key = $statusKey;
+        $b->_status_label = $statusLabel;
+        $b->_status_class = $statusClass;
+        $b->_status_style = $statusStyle;
+        $portalRows[] = $b;
+    }
+    asort($portalOpdList);
 ?>
-    <div class="row align-items-center mb-3 flex-shrink-0">
-        <div class="col">
+    <div class="row align-items-center mb-3 g-2 flex-shrink-0">
+        <div class="col-lg-4">
             <h6 class="text-uppercase text-secondary font-weight-bold mb-0" style="letter-spacing: 1px; font-size: 0.85rem;">
                 Daftar Sinkronisasi Portal Data
             </h6>
+            <div class="text-xxs text-secondary mt-1">
+                <span id="cntPortalTerkonfig" class="fw-bold text-success"><?= $cntTerkonfig; ?></span> Terkonfigurasi &middot;
+                <span id="cntPortalAdaData" class="fw-bold" style="color: #154679;"><?= $cntAdaData; ?></span> Ada Data &middot;
+                <span id="cntPortalBelumAda" class="fw-bold text-danger"><?= $cntBelumAda; ?></span> Tidak Ada Data
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="d-flex flex-wrap justify-content-lg-end align-items-center gap-2">
+                <input type="hidden" id="portalFilterOpd" value="">
+                <input type="hidden" id="portalFilterStatus" value="">
+
+                <!-- Filter OPD (Searchable Dropdown) -->
+                <div class="dropdown" id="portalOpdDropdown">
+                    <button id="portalOpdDropdownBtn" class="btn btn-sm bg-white border fw-semibold d-inline-flex align-items-center justify-content-between gap-2 mb-0 shadow-xs dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" style="border-radius: 10px; border-color: #cbd5e1 !important; color: #154679 !important; padding: 0.42rem 0.85rem; font-size: 0.8rem; min-width: 210px; max-width: 270px; height: 34px;">
+                        <span class="d-inline-flex align-items-center gap-2 text-truncate">
+                            <i class="bi bi-building flex-shrink-0"></i>
+                            <span id="portalOpdLabel" class="text-truncate">Semua Instansi (<?= count($portalOpdList); ?>)</span>
+                        </span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end p-2 border shadow-lg" style="border-radius: 0.85rem; border-color: #e2e8f0 !important; width: 320px; z-index: 1055;">
+                        <div class="input-group input-group-sm mb-2">
+                            <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px;"><i class="bi bi-search"></i></span>
+                            <input type="text" id="portalOpdSearchInput" class="form-control bg-light border-0 ps-0 shadow-none" placeholder="Cari instansi..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: 0.8rem; height: 32px;">
+                        </div>
+                        <div id="portalOpdListWrap" style="max-height: 250px; overflow-y: auto;">
+                            <button type="button" class="dropdown-item portal-opd-option d-flex align-items-center justify-content-between rounded-2 py-2 px-2 active-opd" data-value="" data-label="Semua Instansi (<?= count($portalOpdList); ?>)" style="font-size: 0.8rem; background-color: #eef4fb; color: #154679; font-weight: 700;">
+                                <span class="text-truncate">Semua Instansi (<?= count($portalOpdList); ?>)</span>
+                                <i class="bi bi-check-lg flex-shrink-0 ms-2" style="color: #154679;"></i>
+                            </button>
+                            <?php foreach ($portalOpdList as $ukCode => $ukName): ?>
+                                <button type="button" class="dropdown-item portal-opd-option d-flex align-items-center justify-content-between rounded-2 py-2 px-2" data-value="<?= esc($ukCode, 'attr'); ?>" data-label="<?= esc($ukName, 'attr'); ?>" style="font-size: 0.8rem; color: #334155; font-weight: 600;">
+                                    <span class="text-truncate" title="<?= esc($ukName, 'attr'); ?>"><?= esc($ukName); ?></span>
+                                    <i class="bi bi-check-lg flex-shrink-0 ms-2 d-none" style="color: #154679;"></i>
+                                </button>
+                            <?php endforeach; ?>
+                            <div id="portalOpdNoMatch" class="text-center text-muted py-3 d-none" style="font-size: 0.78rem;">OPD tidak ditemukan</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Status (Styled Dropdown) -->
+                <div class="dropdown" id="portalStatusDropdown">
+                    <button id="portalStatusDropdownBtn" class="btn btn-sm bg-white border fw-semibold d-inline-flex align-items-center justify-content-between gap-2 mb-0 shadow-xs dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 10px; border-color: #cbd5e1 !important; color: #154679 !important; padding: 0.42rem 0.85rem; font-size: 0.8rem; min-width: 170px; height: 34px;">
+                        <span class="d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-funnel"></i>
+                            <span id="portalStatusLabel">Semua Status</span>
+                        </span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end p-2 border shadow-lg" style="border-radius: 0.85rem; border-color: #e2e8f0 !important; min-width: 225px; z-index: 1055;">
+                        <?php
+                        $portalStatusOptions = [
+                            ['val' => '',               'label' => 'Semua Status',             'dot' => '#64748b'],
+                            ['val' => 'terkonfigurasi', 'label' => 'Terkonfigurasi',           'dot' => '#16a34a'],
+                            ['val' => 'ada_data',       'label' => 'Ada Data (Belum Config)',  'dot' => '#154679'],
+                            ['val' => 'belum_ada',      'label' => 'Tidak Ada Data',           'dot' => '#dc2626'],
+                        ];
+                        foreach ($portalStatusOptions as $opt):
+                            $isDef = ($opt['val'] === '');
+                        ?>
+                            <li>
+                                <button type="button" class="dropdown-item portal-status-option d-flex align-items-center justify-content-between rounded-2 py-2 px-2" data-value="<?= esc($opt['val'], 'attr'); ?>" data-label="<?= esc($opt['label'], 'attr'); ?>" style="font-size: 0.8rem; <?= $isDef ? 'background-color: #eef4fb; color: #154679; font-weight: 700;' : 'color: #334155; font-weight: 600;'; ?>">
+                                    <span class="d-inline-flex align-items-center gap-2">
+                                        <span class="rounded-circle d-inline-block flex-shrink-0" style="width: 7px; height: 7px; background-color: <?= $opt['dot']; ?>;"></span>
+                                        <span><?= esc($opt['label']); ?></span>
+                                    </span>
+                                    <i class="bi bi-check-lg flex-shrink-0 ms-2 <?= $isDef ? '' : 'd-none'; ?>" style="color: #154679;"></i>
+                                </button>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+
+                <a id="btnExportPortal" href="<?php echo base_url(); ?>index.php/admin/export_excel_portal" target="_blank" class="btn btn-sm btn-outline-success border-radius-lg px-3 py-1.5 mb-0 fw-bold d-inline-flex align-items-center gap-1" style="height: 34px; border-radius: 10px !important;">
+                    <i class="bi bi-file-earmark-excel"></i> Export Excel
+                </a>
+            </div>
         </div>
     </div>
 
     <div class="table-responsive table-scroll-container flex-grow-1 bg-white rounded-3 shadow-sm border border-light p-0" style="height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden !important;">
-        <table class="table table-hover align-items-center mb-0 table-sticky-header w-100" style="table-layout: fixed; width: 100%;">
+        <table class="table table-hover align-items-center mb-0 table-sticky-header w-100" id="tblPortalSync" style="table-layout: fixed; width: 100%;">
             <thead class="bg-gray-100">
                 <tr>
                     <th class="valign-middle py-3 ps-3 text-start" style="width: 19%; font-size: 0.78rem;">Satker</th>
-                    <th class="valign-middle py-3 px-2 text-start" style="width: 32%; font-size: 0.78rem;">Judul DDA</th>
+                    <th class="valign-middle py-3 px-2 text-start" style="width: 31%; font-size: 0.78rem;">Judul DDA</th>
                     <th class="valign-middle py-3 px-2 text-start" style="width: 28%; font-size: 0.78rem;">Judul Portal</th>
-                    <th class="valign-middle text-center py-3 px-1" style="width: 7%; font-size: 0.78rem;">Tahun</th>
+                    <th class="valign-middle text-center py-3 px-1" style="width: 8%; font-size: 0.78rem;">Tahun <?= esc($thDataStr); ?></th>
                     <th class="valign-middle text-center py-3 px-1" style="width: 14%; font-size: 0.78rem;">Status</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
                 <?php
-                $ta = session()->get('admin_ta');
-                if (empty($ta)) $ta = date('Y');
-                $thData = ((int)$ta) - 1;
-                $data = \Config\Database::connect()->query("
-                    SELECT 
-                        COALESCE(u.unitkerja_ind, mt.id_unitkerja) as satker, 
-                        mt.judul_ind as judul_dda, 
-                        COALESCE(ka.id_api, mt.judul_ind) as judul_portal, 
-                        ka.tahun_tersedia
-                    FROM m_list_tabel mt
-                    JOIN m_konfigurasi_api ka ON mt.id = ka.id_tabel
-                    LEFT JOIN m_unitkerja u ON mt.id_unitkerja = u.id_unitkerja
-                    WHERE mt.is_active = 1
-                    ORDER BY satker ASC, mt.no_tabel ASC
-                ")->getResult();
-
-                if (empty($data)) {
+                if (empty($portalRows)) {
                     echo "<tr><td colspan='5' class='text-center py-5 text-secondary font-weight-bold opacity-5'>-- Belum Ada Data --</td></tr>";
                 } else {
-                    foreach ($data as $b) {
-                        $is_filled = (stripos($b->tahun_tersedia ?? '', (string)$thData) !== false);
-                        $status_label = $is_filled ? 'Sinkron' : 'Belum Sinkron';
-                        $status_class = $is_filled ? 'bg-success-soft text-success border-success' : 'bg-light text-secondary border-secondary';
-                        $tahun_display = !empty($b->tahun_tersedia) ? $b->tahun_tersedia : '-';
+                    foreach ($portalRows as $b) {
                 ?>
-                        <tr class="hover:bg-gray-50 transition-colors">
+                        <tr class="hover:bg-gray-50 transition-colors portal-sync-row" data-opd="<?= esc($b->_uk_key, 'attr'); ?>" data-status="<?= esc($b->_status_key, 'attr'); ?>">
                             <td class="ps-3 pe-2 py-2.5" style="word-break: break-word; line-height: 1.4;">
                                 <span class="fw-bold text-dark text-xs"><?php echo esc($b->satker); ?></span>
                             </td>
                             <td class="px-2 py-2.5" style="word-break: break-word; line-height: 1.4;">
+                                <?php if (!empty($b->no_tabel)): ?>
+                                    <span class="badge bg-light text-secondary border text-xxs me-1"><?php echo esc($b->no_tabel); ?></span>
+                                <?php endif; ?>
                                 <span class="fw-bold text-dark text-xs"><?php echo esc($b->judul_dda); ?></span>
                             </td>
                             <td class="px-2 py-2.5" style="word-break: break-word; line-height: 1.4;">
@@ -550,23 +723,154 @@ if ($jenis_rekap == '2') {
                                     <span class="text-secondary text-xs" style="word-break: break-word;"><?php echo esc($b->judul_portal); ?></span>
                                 </div>
                             </td>
-                            <td class="text-center px-1 py-2.5" style="word-break: break-word;">
-                                <span class="badge bg-light text-dark font-weight-bold text-xxs px-1.5 py-0.5"><?php echo esc($tahun_display); ?></span>
+                            <td class="text-center px-1 py-2.5">
+                                <?php if ($b->_has_data_year): ?>
+                                    <span class="badge bg-success-soft text-success font-weight-bold text-xxs px-2 py-1"><?php echo esc($thDataStr); ?></span>
+                                <?php else: ?>
+                                    <span class="badge bg-light text-secondary font-weight-bold text-xxs px-2 py-1">-</span>
+                                <?php endif; ?>
                             </td>
                             <td class="text-center px-1 py-2.5">
-                                <span class="badge border <?php echo $status_class; ?> text-uppercase fw-bold badge-portal-status">
-                                    <?php echo $status_label; ?>
+                                <span class="badge border <?php echo $b->_status_class; ?> text-uppercase fw-bold badge-portal-status" <?php echo $b->_status_style ? 'style="' . $b->_status_style . '"' : ''; ?>>
+                                    <?php echo esc($b->_status_label); ?>
                                 </span>
-                                <div class="text-secondary" style="font-size: 9px; margin-top: 2px;">(<?php echo $thData; ?>)</div>
+                                <div class="text-secondary" style="font-size: 9px; margin-top: 2px;">(<?php echo esc($thDataStr); ?>)</div>
                             </td>
                         </tr>
                 <?php
                     }
                 }
                 ?>
+                <tr id="portalEmptyFiltered" class="d-none">
+                    <td colspan="5" class="text-center py-5 text-secondary font-weight-bold opacity-5">
+                        -- Tidak ada tabel yang sesuai dengan filter --
+                    </td>
+                </tr>
             </tbody>
         </table>
     </div>
+
+    <script>
+    (function () {
+        var selOpd = document.getElementById('portalFilterOpd');
+        var selStatus = document.getElementById('portalFilterStatus');
+        var opdLabel = document.getElementById('portalOpdLabel');
+        var statusLabel = document.getElementById('portalStatusLabel');
+        var opdSearchInput = document.getElementById('portalOpdSearchInput');
+        var opdNoMatch = document.getElementById('portalOpdNoMatch');
+        var opdDropdownBtn = document.getElementById('portalOpdDropdownBtn');
+        var statusDropdownBtn = document.getElementById('portalStatusDropdownBtn');
+        var btnExport = document.getElementById('btnExportPortal');
+        var emptyRow = document.getElementById('portalEmptyFiltered');
+        var baseExportUrl = '<?php echo base_url(); ?>index.php/admin/export_excel_portal';
+
+        var cntTerkonfigEl = document.getElementById('cntPortalTerkonfig');
+        var cntAdaDataEl = document.getElementById('cntPortalAdaData');
+        var cntBelumAdaEl = document.getElementById('cntPortalBelumAda');
+
+        function applyPortalFilters() {
+            var opdVal = selOpd ? selOpd.value : '';
+            var statusVal = selStatus ? selStatus.value : '';
+            var rows = document.querySelectorAll('#tblPortalSync tbody tr.portal-sync-row');
+            var visibleCount = 0;
+            var cntTerkonfig = 0;
+            var cntAdaData = 0;
+            var cntBelumAda = 0;
+
+            rows.forEach(function (tr) {
+                var rowOpd = tr.getAttribute('data-opd') || '';
+                var rowStatus = tr.getAttribute('data-status') || '';
+                var matchOpd = (!opdVal || rowOpd === opdVal);
+                var matchStatus = (!statusVal || rowStatus === statusVal);
+                if (matchOpd && matchStatus) {
+                    tr.classList.remove('d-none');
+                    visibleCount++;
+                    if (rowStatus === 'terkonfigurasi') cntTerkonfig++;
+                    else if (rowStatus === 'ada_data') cntAdaData++;
+                    else cntBelumAda++;
+                } else {
+                    tr.classList.add('d-none');
+                }
+            });
+
+            if (cntTerkonfigEl) cntTerkonfigEl.textContent = cntTerkonfig;
+            if (cntAdaDataEl) cntAdaDataEl.textContent = cntAdaData;
+            if (cntBelumAdaEl) cntBelumAdaEl.textContent = cntBelumAda;
+
+            if (emptyRow) {
+                emptyRow.classList.toggle('d-none', visibleCount > 0 || rows.length === 0);
+            }
+
+            if (btnExport) {
+                var params = [];
+                if (opdVal) params.push('opd=' + encodeURIComponent(opdVal));
+                if (statusVal) params.push('status=' + encodeURIComponent(statusVal));
+                btnExport.href = baseExportUrl + (params.length ? ('?' + params.join('&')) : '');
+            }
+        }
+
+        function setActiveOption(selector, selectedVal) {
+            document.querySelectorAll(selector).forEach(function (btn) {
+                var isAct = (btn.getAttribute('data-value') || '') === selectedVal;
+                btn.style.backgroundColor = isAct ? '#eef4fb' : '';
+                btn.style.color = isAct ? '#154679' : '#334155';
+                btn.style.fontWeight = isAct ? '700' : '600';
+                var check = btn.querySelector('.bi-check-lg');
+                if (check) check.classList.toggle('d-none', !isAct);
+            });
+        }
+
+        document.querySelectorAll('.portal-opd-option').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var val = btn.getAttribute('data-value') || '';
+                var lbl = btn.getAttribute('data-label') || 'Semua Instansi';
+                if (selOpd) selOpd.value = val;
+                if (opdLabel) opdLabel.textContent = lbl;
+                setActiveOption('.portal-opd-option', val);
+                applyPortalFilters();
+                if (opdDropdownBtn && window.bootstrap && bootstrap.Dropdown) {
+                    var inst = bootstrap.Dropdown.getInstance(opdDropdownBtn);
+                    if (inst) inst.hide();
+                }
+            });
+        });
+
+        document.querySelectorAll('.portal-status-option').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var val = btn.getAttribute('data-value') || '';
+                var lbl = btn.getAttribute('data-label') || 'Semua Status';
+                if (selStatus) selStatus.value = val;
+                if (statusLabel) statusLabel.textContent = lbl;
+                setActiveOption('.portal-status-option', val);
+                applyPortalFilters();
+            });
+        });
+
+        if (opdSearchInput) {
+            opdSearchInput.addEventListener('input', function () {
+                var q = (opdSearchInput.value || '').toLowerCase().trim();
+                var matches = 0;
+                document.querySelectorAll('.portal-opd-option').forEach(function (btn) {
+                    var lbl = (btn.getAttribute('data-label') || '').toLowerCase();
+                    var show = (!q || lbl.indexOf(q) !== -1);
+                    btn.classList.toggle('d-none', !show);
+                    if (show) matches++;
+                });
+                if (opdNoMatch) opdNoMatch.classList.toggle('d-none', matches > 0);
+            });
+        }
+
+        if (opdDropdownBtn) {
+            opdDropdownBtn.addEventListener('shown.bs.dropdown', function () {
+                if (opdSearchInput) {
+                    opdSearchInput.value = '';
+                    opdSearchInput.dispatchEvent(new Event('input'));
+                    setTimeout(function () { opdSearchInput.focus(); }, 20);
+                }
+            });
+        }
+    })();
+    </script>
 <?php
 }
 ?>

@@ -247,6 +247,7 @@
             flex-direction: column;
             height: 100vh;
             flex-shrink: 0;
+            position: relative;
             z-index: 1000;
         }
 
@@ -359,12 +360,9 @@
         }
 
         .sidebar-copyright {
-            font-size: 0.68rem;
+            font-size: 0.72rem;
             color: #94a3b8;
             line-height: 1.35;
-            border-top: 1px dashed #e2e8f0;
-            padding-top: 5px;
-            margin-top: 5px;
         }
 
         /* ===== MAIN CONTENT AREA (HANYA SECTION INI YANG SCROLLABLE) ===== */
@@ -416,27 +414,42 @@
         }
 
         .sidebar-toggle {
-            background: none;
+            position: absolute;
+            right: -14px;
+            top: 21px;
+            width: 28px;
+            height: 28px;
+            background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 8px 10px;
+            border-radius: 50%;
+            padding: 0;
             color: #64748b;
             cursor: pointer;
             transition: all 0.2s ease;
             display: flex;
             align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+            z-index: 1010;
         }
 
         .sidebar-toggle:hover {
-            background: #f8fafc;
+            background: #eef4fb;
             color: var(--primary-color);
             border-color: var(--primary-color);
+            box-shadow: 0 3px 10px rgba(21, 70, 121, 0.16);
+        }
+
+        .sidebar-toggle i {
+            font-size: 0.78rem;
+            line-height: 1;
+            transition: transform 0.25s ease;
         }
 
         .navbar-greeting {
             font-size: 0.9rem;
             color: #64748b;
-            margin-left: 20px;
+            margin-left: 0;
         }
 
         .user-avatar {
@@ -660,6 +673,53 @@
             min-height: 0;
         }
 
+        /* Penyesuaian tinggi kartu tabel agar pas dengan viewport tanpa memicu scroll luar (specificity > inline view <style>) */
+        body #wrapper #content .main-content {
+            padding: 16px 24px !important;
+        }
+        body #wrapper #content #mainDdaAdminCard,
+        body #wrapper #content #mainDdaPeriksaCard,
+        body #wrapper #content #mainForumCard,
+        body #wrapper #content #mainManageAdminCard,
+        body #wrapper #content #mainMasterTabelCard,
+        body #wrapper #content #mainMasterTabelOpdCard,
+        body #wrapper #content #mainMasterTimCard,
+        body #wrapper #content #mainMasterOpdCard,
+        body #wrapper #content #mainReportCard {
+            max-height: calc(100vh - 106px) !important;
+        }
+        body #wrapper #content #mainReportCard {
+            height: calc(100vh - 106px) !important;
+            min-height: 0 !important;
+        }
+        body #wrapper #content #mainDdaAdminCard > .card-body,
+        body #wrapper #content #mainDdaPeriksaCard > .card-body,
+        body #wrapper #content #mainForumCard > .card-body,
+        body #wrapper #content #mainManageAdminCard > .card-body,
+        body #wrapper #content #mainMasterTabelCard > .card-body,
+        body #wrapper #content #mainMasterTabelOpdCard > .card-body,
+        body #wrapper #content #mainMasterTimCard > .card-body,
+        body #wrapper #content #mainMasterOpdCard > .card-body,
+        body #wrapper #content #mainReportCard > .card-body {
+            min-height: 0 !important;
+            overflow: hidden !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        body #wrapper #content #mainDdaAdminCard .table-scroll-container,
+        body #wrapper #content #mainDdaPeriksaCard .table-scroll-container,
+        body #wrapper #content #mainForumCard .table-scroll-container,
+        body #wrapper #content #mainManageAdminCard .table-scroll-container,
+        body #wrapper #content #mainMasterTabelCard .table-scroll-container,
+        body #wrapper #content #mainMasterTabelOpdCard .table-scroll-container,
+        body #wrapper #content #mainMasterTimCard .table-scroll-container,
+        body #wrapper #content #mainMasterOpdCard .table-scroll-container,
+        body #wrapper #content #mainReportCard .table-scroll-container {
+            max-height: none !important;
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+        }
+
         .breadcrumb-container {
             margin-bottom: 16px;
         }
@@ -690,7 +750,15 @@
 
         /* ===== DESKTOP SIDEBAR COLLAPSE ===== */
         @media (min-width: 769px) {
-            #sidebar.active {
+            html.sidebar-precollapsed #sidebar,
+            html.sidebar-precollapsed #content,
+            html.sidebar-precollapsed .sidebar-toggle,
+            html.sidebar-precollapsed #sidebar * {
+                transition: none !important;
+            }
+
+            #sidebar.active,
+            html.sidebar-precollapsed #sidebar {
                 min-width: var(--sidebar-collapsed-width);
                 max-width: var(--sidebar-collapsed-width);
                 width: var(--sidebar-collapsed-width);
@@ -700,26 +768,35 @@
             #sidebar.active .menu-label,
             #sidebar.active .sidebar-footer-text,
             #sidebar.active .sidebar-copyright,
-            #sidebar.active .brand-text {
+            #sidebar.active .brand-text,
+            html.sidebar-precollapsed #sidebar .link-text,
+            html.sidebar-precollapsed #sidebar .menu-label,
+            html.sidebar-precollapsed #sidebar .sidebar-footer-text,
+            html.sidebar-precollapsed #sidebar .sidebar-copyright,
+            html.sidebar-precollapsed #sidebar .brand-text {
                 display: none;
             }
 
-            #sidebar.active .sidebar-header {
+            #sidebar.active .sidebar-header,
+            html.sidebar-precollapsed #sidebar .sidebar-header {
                 justify-content: center;
                 padding: 0 10px;
             }
 
-            #sidebar.active .sidebar-link {
+            #sidebar.active .sidebar-link,
+            html.sidebar-precollapsed #sidebar .sidebar-link {
                 justify-content: center;
                 padding: 12px 10px;
                 border-left-width: 3px;
             }
 
-            #sidebar.active .sidebar-link i {
+            #sidebar.active .sidebar-link i,
+            html.sidebar-precollapsed #sidebar .sidebar-link i {
                 font-size: 1.35rem;
             }
 
-            #sidebar.active .sidebar-footer {
+            #sidebar.active .sidebar-footer,
+            html.sidebar-precollapsed #sidebar .sidebar-footer {
                 text-align: center;
             }
         }
@@ -736,8 +813,16 @@
                 margin-left: 0;
             }
 
+            #sidebar .sidebar-toggle {
+                right: -38px;
+            }
+
+            #sidebar.active .sidebar-toggle {
+                right: -14px;
+            }
+
             .top-navbar {
-                padding: 0 16px;
+                padding: 0 16px 0 48px;
             }
 
             .main-content {
@@ -766,7 +851,178 @@
             background: #f8fafc;
             border-color: #cbd5e1;
         }
+
+        /* Hilangkan focus ring saat kotak pencarian bg-light border-0 diklik */
+        .input-group .form-control.bg-light.border-0:focus {
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        /* SweetAlert2 Konfirmasi Ringkas Tema AKSARA */
+        .swal2-aksara .swal2-icon {
+            transform: scale(0.68);
+            margin: 0.1rem auto 0.1rem !important;
+        }
+        .swal2-aksara .swal2-title {
+            font-size: 1rem !important;
+            font-weight: 700 !important;
+            color: #1e293b !important;
+            padding: 0.2rem 0 0 !important;
+        }
+        .swal2-aksara .swal2-html-container {
+            font-size: 0.8rem !important;
+            color: #64748b !important;
+            line-height: 1.45 !important;
+            margin: 0.35rem 0 0.9rem !important;
+            padding: 0 !important;
+        }
+        .swal2-aksara .swal2-actions {
+            margin: 0 !important;
+            gap: 0.5rem !important;
+        }
+        .swal2-aksara .btn {
+            font-size: 0.8rem !important;
+            padding: 0.42rem 1rem !important;
+            border-radius: 8px !important;
+        }
+        .aksara-toast.swal2-popup {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12) !important;
+            padding: 0.65rem 1rem !important;
+            width: auto !important;
+            max-width: 560px !important;
+            display: flex !important;
+            align-items: center !important;
+        }
+        .aksara-toast .swal2-icon {
+            width: 1.6rem !important;
+            height: 1.6rem !important;
+            min-width: 1.6rem !important;
+            margin: 0 0.6rem 0 0 !important;
+            border-width: 2px !important;
+        }
+        .aksara-toast .swal2-icon .swal2-icon-content {
+            font-size: 0.95rem !important;
+        }
+        .aksara-toast .swal2-success-ring,
+        .aksara-toast .swal2-success-fix {
+            display: none !important;
+        }
+        .aksara-toast .swal2-title {
+            font-size: 0.84rem !important;
+            font-weight: 600 !important;
+            color: #0f172a !important;
+            line-height: 1.35 !important;
+            margin: 0 0.5rem 0 0 !important;
+            text-align: left !important;
+        }
+        .aksara-toast .swal2-close {
+            color: #94a3b8 !important;
+            box-shadow: none !important;
+            font-size: 1.1rem !important;
+            width: 1.5rem !important;
+            height: 1.5rem !important;
+        }
+        .aksara-toast .swal2-close:hover {
+            color: #0f172a !important;
+        }
+        /* Sembunyikan alert flashdata mentah sebelum dikonversi ke toast agar tidak berkedip */
+        #aksaraFlashPool,
+        .content-body > .alert,
+        .content-body #alert {
+            display: none !important;
+        }
+
+        /* Aksen blur backdrop seragam untuk seluruh modal (Bootstrap, Native Dialog, SweetAlert2) */
+        .modal-backdrop {
+            --bs-backdrop-bg: rgba(15, 23, 42, 0.45);
+            background-color: rgba(15, 23, 42, 0.45) !important;
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+        }
+        .modal-backdrop.show {
+            opacity: 1 !important;
+        }
+        dialog::backdrop {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+        }
+        .swal2-container.swal2-center.swal2-backdrop-show {
+            background: rgba(15, 23, 42, 0.45) !important;
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+        }
+
+        /* Header Judul & Breadcrumb Top Navbar (Tema AKSARA) */
+        .top-page-header {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+        }
+        .top-page-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            margin: 0;
+        }
+        .top-breadcrumb {
+            margin-top: 3px;
+        }
+        .top-breadcrumb .breadcrumb {
+            background: none;
+            padding: 0;
+            margin: 0;
+            font-size: 0.74rem;
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 5px;
+        }
+        .top-breadcrumb .breadcrumb-item {
+            display: inline-flex;
+            align-items: center;
+            padding-left: 0;
+        }
+        .top-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+            content: "\F285";
+            font-family: "bootstrap-icons";
+            font-size: 0.62rem;
+            color: #cbd5e1;
+            padding-right: 5px;
+            line-height: 1;
+        }
+        .top-breadcrumb .breadcrumb-item a {
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.15s ease;
+        }
+        .top-breadcrumb .breadcrumb-item a:hover {
+            color: #154679;
+        }
+        .top-breadcrumb .breadcrumb-item.active {
+            color: #154679;
+            background: rgba(21, 70, 121, 0.08);
+            padding: 1px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.72rem;
+        }
     </style>
+    <script>
+        try {
+            if (window.innerWidth > 768 && localStorage.getItem('aksara_sidebar_collapsed') === '1') {
+                document.documentElement.classList.add('sidebar-precollapsed');
+            }
+        } catch (e) {}
+    </script>
 </head>
 
 <body>
@@ -779,12 +1035,23 @@
     $tahun = session()->get('admin_ta');
     $page = $page ?? 'dashboard';
     
+    $currentRoleKey = function_exists('current_user_role') ? current_user_role() : '';
+    $ddaMenuLabel = 'Input Data DDA';
+    $ddaMenuIcon  = 'bi-pencil-square';
+    if ($currentRoleKey === 'walidata_opd') {
+        $ddaMenuLabel = 'Lihat Data DDA';
+        $ddaMenuIcon  = 'bi-table';
+    } elseif ($currentRoleKey === 'lo') {
+        $ddaMenuLabel = 'Pemeriksaan Data DDA';
+        $ddaMenuIcon  = 'bi-clipboard-check';
+    }
+
     // Page title mapping
     $title_map = [
         'dashboard'      => 'Dashboard Overview',
         'd_amain'        => 'Dashboard Utama',
-        'l_dda'          => 'Input Data DDA',
-        'l_dda_admin'    => 'Input Data DDA (Admin)',
+        'l_dda'          => $ddaMenuLabel,
+        'l_dda_admin'    => ($currentRoleKey === 'lo') ? 'Pemeriksaan Data DDA' : 'Input Data DDA (Admin)',
         'l_dda_new'      => 'Input Data DDA Baru',
         'l_dda_periksa'  => 'Pemeriksaan Data DDA',
         'l_master_tabel' => 'Master Tabel DDA',
@@ -793,7 +1060,7 @@
         'l_master_tabel_opd' => (session()->get('admin_unitkerja') !== 'bps') ? 'Usulan Tabel Baru' : 'Review Tabel Usulan OPD',
         'l_unitkerja'    => 'Manajemen Instansi',
         'f_unitkerja'    => 'Form Master Instansi',
-        'l_manage_admin' => 'Manajemen Admin',
+        'l_manage_admin' => 'Manajemen User',
         'f_manage_admin' => 'Form Manajemen Admin',
         'l_master_tim'   => 'Master Tim',
         'f_pengguna'     => 'Instansi Pengguna',
@@ -814,11 +1081,47 @@
     $page_key = is_scalar($page) ? $page : 'dashboard';
     $page_title = isset($title_map[$page_key]) ? $title_map[$page_key] : ucfirst(str_replace('_', ' ', (string)$page_key));
     $initial = strtoupper(substr((string)$nama, 0, 1));
+
+    // Dynamic hierarchical breadcrumb trail per route/page
+    $breadcrumb_trail = [];
+    if (!in_array($page_key, ['dashboard', 'd_amain'], true)) {
+        $req = service('request');
+        $ukParam = (string)($req->getGet('id_unitkerja') ?? $req->getGet('id') ?? '');
+        $parent_map = [
+            'l_dda_periksa'      => [['label' => $ddaMenuLabel, 'url' => base_url('admin/dda')]],
+            'v_portal_tabel'     => [['label' => $ddaMenuLabel, 'url' => base_url('admin/dda')]],
+            'v_tabel_dinamis'    => [['label' => $ddaMenuLabel, 'url' => base_url('admin/dda')]],
+            'l_master_tabel_opd' => [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
+            'f_generator_tabel'  => [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
+            'v_preview_bulk'     => [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
+            'l_forum_topik'      => [['label' => 'Forum Diskusi', 'url' => base_url('admin/forum_diskusi')]],
+            'l_forum_komen'      => [
+                ['label' => 'Forum Diskusi', 'url' => base_url('admin/forum_diskusi')],
+                ['label' => 'Forum Topik', 'url' => base_url('admin/forum_diskusi/view_topik') . ($ukParam !== '' ? '?id=' . urlencode($ukParam) : '')],
+            ],
+        ];
+        if (isset($parent_map[$page_key])) {
+            $breadcrumb_trail = $parent_map[$page_key];
+        }
+        $currentLabel = $page_title;
+        if ($page_key === 'l_master_dimensi') {
+            $dimTab = (string)($req->getGet('tab') ?? 'karakteristik');
+            $tabLabels = ['karakteristik' => 'Kolom', 'baris' => 'Baris', 'periode' => 'Periode'];
+            $breadcrumb_trail[] = ['label' => 'Master Dimensi Tabel', 'url' => base_url('admin/master_dimensi')];
+            $currentLabel = $tabLabels[$dimTab] ?? 'Kolom';
+        }
+        $breadcrumb_trail[] = ['label' => $currentLabel, 'url' => null];
+    } else {
+        $breadcrumb_trail[] = ['label' => $page_title, 'url' => null];
+    }
     ?>
 
     <div id="wrapper">
         <!-- ===== SIDEBAR ===== -->
         <aside id="sidebar">
+            <button class="sidebar-toggle" id="sidebarCollapse" type="button" title="Tutup / Buka Sidebar">
+                <i class="bi bi-chevron-left"></i>
+            </button>
             <div class="sidebar-header">
                 <img src="<?php echo base_url(); ?>aset/images/logo-aksara.png?v=1.0" alt="Logo AKSARA">
                 <div class="brand-text" title="Akses Data Provinsi Jawa Tengah Dalam Angka">AKSARA</div>
@@ -837,8 +1140,8 @@
 
                 <?php if (can('input_dda_input') || can('view_dda')): ?>
                     <a href="<?php echo base_url(); ?>admin/dda" class="sidebar-link <?php echo (strpos($page, 'l_dda') !== false) ? 'active' : ''; ?>">
-                        <i class="bi bi-pencil-square"></i>
-                        <span class="link-text"><?php echo (current_user_role() === 'walidata_opd') ? 'Lihat Data DDA' : 'Input Data DDA'; ?></span>
+                        <i class="bi <?php echo $ddaMenuIcon; ?>"></i>
+                        <span class="link-text"><?php echo esc($ddaMenuLabel); ?></span>
                     </a>
 
                     <?php if (session()->get('admin_unitkerja') !== 'bps'): ?>
@@ -906,7 +1209,7 @@
                     <?php if (can('manage_admin')): ?>
                         <a href="<?php echo base_url(); ?>admin/manage_admin/" class="sidebar-link <?php echo (strpos($page, 'manage_admin') !== false) ? 'active' : ''; ?>">
                             <i class="bi bi-person-gear"></i>
-                            <span class="link-text">Manajemen Admin</span>
+                            <span class="link-text">Manajemen User</span>
                         </a>
                     <?php endif; ?>
 
@@ -918,31 +1221,11 @@
                     <?php endif; ?>
                 <?php endif; ?>
 
-                <!-- ACCOUNT -->
-                <div class="menu-label">Account Settings</div>
-
-                <?php if (can('ganti_password')): ?>
-                    <a href="<?php echo base_url(); ?>admin/password" class="sidebar-link <?php echo ($page == 'f_passwod') ? 'active' : ''; ?>">
-                        <i class="bi bi-key"></i>
-                        <span class="link-text">Ganti Password</span>
-                    </a>
-                <?php endif; ?>
-
-                <?php if (can('logout')): ?>
-                    <a href="<?php echo base_url(); ?>admin/logout" class="sidebar-link">
-                        <i class="bi bi-box-arrow-right"></i>
-                        <span class="link-text">Logout</span>
-                    </a>
-                <?php endif; ?>
             </div>
 
             <div class="sidebar-footer">
-                <div class="d-flex align-items-center justify-content-between">
-                    <span class="sidebar-footer-text font-weight-bold">Tahun Data Aktif</span>
-                    <span class="badge"><?php echo $tahun ?: date('Y'); ?></span>
-                </div>
                 <div class="sidebar-copyright">
-                    <span>BPS Provinsi Jawa Tengah — DDA Online</span>
+                    <span>BPS Provinsi Jawa Tengah — AKSARA</span>
                 </div>
             </div>
         </aside>
@@ -951,11 +1234,20 @@
         <main id="content">
             <!-- Top Navbar -->
             <nav class="top-navbar">
-                <div class="d-flex align-items-center">
-                    <button class="sidebar-toggle" id="sidebarCollapse" type="button">
-                        <i class="bi bi-list" style="font-size: 1.3rem;"></i>
-                    </button>
-                    <span class="navbar-greeting">Halo, selamat datang kembali!</span>
+                <div class="top-page-header">
+                    <h2 class="top-page-title text-truncate"><?php echo esc($page_title); ?></h2>
+                    <nav aria-label="breadcrumb" class="top-breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="<?php echo base_url('admin/'); ?>"><i class="bi bi-house-door me-1"></i>Home</a></li>
+                            <?php foreach ($breadcrumb_trail as $bc): ?>
+                                <?php if (!empty($bc['url'])): ?>
+                                    <li class="breadcrumb-item"><a href="<?php echo esc($bc['url'], 'attr'); ?>"><?php echo esc($bc['label']); ?></a></li>
+                                <?php else: ?>
+                                    <li class="breadcrumb-item active" aria-current="page"><?php echo esc($bc['label']); ?></li>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        </ol>
+                    </nav>
                 </div>
 
                 <div class="d-flex align-items-center">
@@ -995,13 +1287,34 @@
                                 <div class="user-name"><?php echo esc($nama); ?></div>
                                 <div class="user-role"><?php echo esc(function_exists('current_user_role_label') ? current_user_role_label() : $level); ?></div>
                             </div>
-                            <div class="user-avatar"><?php echo esc($initial); ?></div>
+                            <?php
+                            if (!session()->has('admin_foto') && session()->get('admin_id')) {
+                                $fotoRow = \Config\Database::connect()->query("SELECT foto FROM t_admin WHERE id = ? LIMIT 1", [(int) session()->get('admin_id')])->getRow();
+                                session()->set('admin_foto', $fotoRow->foto ?? '');
+                            }
+                            $adminFoto = (string) (session()->get('admin_foto') ?? '');
+                            ?>
+                            <div class="user-avatar overflow-hidden">
+                                <?php if ($adminFoto !== ''): ?>
+                                    <img src="<?= esc($adminFoto, 'attr'); ?>" alt="" class="w-100 h-100" style="object-fit: cover;" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+                                    <span style="display: none;"><?php echo esc($initial); ?></span>
+                                <?php else: ?>
+                                    <?php echo esc($initial); ?>
+                                <?php endif; ?>
+                            </div>
                             <i class="bi bi-chevron-down text-muted ms-2" style="font-size: 0.72rem;"></i>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end user-dropdown-menu">
                             <li>
                                 <div class="user-dropdown-header">
-                                    <div class="user-avatar-sm"><?php echo esc($initial); ?></div>
+                                    <div class="user-avatar-sm overflow-hidden">
+                                        <?php if ($adminFoto !== ''): ?>
+                                            <img src="<?= esc($adminFoto, 'attr'); ?>" alt="" class="w-100 h-100" style="object-fit: cover;" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+                                            <span style="display: none;"><?php echo esc($initial); ?></span>
+                                        <?php else: ?>
+                                            <?php echo esc($initial); ?>
+                                        <?php endif; ?>
+                                    </div>
                                     <div class="overflow-hidden">
                                         <div class="fw-semibold text-dark text-truncate" style="font-size: 0.86rem; line-height: 1.25;"><?php echo esc($nama); ?></div>
                                         <div class="text-muted text-truncate" style="font-size: 0.72rem; letter-spacing: 0.3px;"><?php echo esc(function_exists('current_user_role_label') ? current_user_role_label() : $level); ?></div>
@@ -1012,12 +1325,6 @@
                                 <a class="dropdown-item" href="<?php echo base_url(); ?>admin/profil">
                                     <span class="dropdown-icon"><i class="bi bi-person-circle"></i></span>
                                     <span>Profil Saya</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="<?php echo base_url(); ?>admin/password">
-                                    <span class="dropdown-icon"><i class="bi bi-key"></i></span>
-                                    <span>Ganti Password</span>
                                 </a>
                             </li>
                             <li>
@@ -1035,22 +1342,11 @@
             </nav>
 
             <!-- Page Content -->
-            <div class="main-content">
-                <!-- Breadcrumb -->
-                <div class="breadcrumb-container">
-                    <h2 class="page-title"><?php echo $page_title; ?></h2>
-                    <nav aria-label="breadcrumb">
-                        <ol class="breadcrumb">
-                            <li class="breadcrumb-item"><a href="<?php echo base_url(); ?>admin/"><i class="bi bi-house"></i> Home</a></li>
-                            <li class="breadcrumb-item active" aria-current="page"><?php echo $page_title; ?></li>
-                        </ol>
-                    </nav>
-                </div>
-
+            <div class="main-content" style="padding-top: 20px;">
                 <!-- Content Body -->
                 <div class="content-body">
                     <?php if (session()->getFlashdata('k')): ?>
-                        <?= session()->getFlashdata('k') ?>
+                        <div id="aksaraFlashPool" class="d-none"><?= session()->getFlashdata('k') ?></div>
                     <?php endif; ?>
 
                     <?php echo view('admin/' . $page); ?>
@@ -1119,14 +1415,74 @@
                 }
             });
 
+            if (document.documentElement.classList.contains('sidebar-precollapsed')) {
+                $('#sidebar').addClass('active');
+                $('#sidebarCollapse i').removeClass('bi-chevron-left').addClass('bi-chevron-right');
+                setTimeout(function() {
+                    document.documentElement.classList.remove('sidebar-precollapsed');
+                }, 60);
+            }
+
             $('#sidebarCollapse').on('click', function() {
                 $('#sidebar').toggleClass('active');
+                var isCollapsed = $('#sidebar').hasClass('active');
+                $(this).find('i').toggleClass('bi-chevron-left', !isCollapsed).toggleClass('bi-chevron-right', isCollapsed);
+                try {
+                    if (window.innerWidth > 768) {
+                        localStorage.setItem('aksara_sidebar_collapsed', isCollapsed ? '1' : '0');
+                    }
+                } catch (e) {}
             });
 
-            // Auto-dismiss alerts
-            setTimeout(function() {
-                $("#alert").fadeOut(800);
-            }, 5000);
+            // Modernisasi flashdata alert menjadi AKSARA Toast
+            (function () {
+                var alertEls = document.querySelectorAll('#aksaraFlashPool .alert, #aksaraFlashPool > div, .content-body > .alert, .content-body #alert');
+                if (!alertEls.length) return;
+                if (typeof Swal === 'undefined') {
+                    var pool = document.getElementById('aksaraFlashPool');
+                    if (pool) pool.classList.remove('d-none');
+                    alertEls.forEach(function (el) { el.style.setProperty('display', 'block', 'important'); });
+                    setTimeout(function () { $('#alert').fadeOut(800); }, 5000);
+                    return;
+                }
+                var shownMessages = {};
+                alertEls.forEach(function (el) {
+                    if (el.classList.contains('d-none')) return;
+                    var msg = (el.textContent || '').replace(/\s+/g, ' ').trim();
+                    var cls = el.className || '';
+                    el.remove();
+                    if (!msg || shownMessages[msg]) return;
+                    shownMessages[msg] = true;
+
+                    var iconType = 'success';
+                    var iconColor = '#16a34a';
+                    if (cls.indexOf('alert-danger') !== -1 || cls.indexOf('alert-error') !== -1) {
+                        iconType = 'error';
+                        iconColor = '#dc2626';
+                    } else if (cls.indexOf('alert-warning') !== -1) {
+                        iconType = 'warning';
+                        iconColor = '#d97706';
+                    } else if (cls.indexOf('alert-info') !== -1) {
+                        iconType = 'info';
+                        iconColor = '#154679';
+                    }
+
+                    Swal.fire({
+                        position: 'center',
+                        icon: iconType,
+                        iconColor: iconColor,
+                        title: msg,
+                        showConfirmButton: false,
+                        timer: 1800,
+                        width: '380px',
+                        backdrop: 'rgba(15, 23, 42, 0.22)',
+                        customClass: {
+                            popup: 'swal2-aksara rounded-4 shadow-lg border-0 p-4',
+                            title: 'fs-6 fw-bold text-dark mb-0'
+                        }
+                    });
+                });
+            })();
 
             // Global Handler: SweetAlert2 Konfirmasi Batal Verifikasi
             $(document).on('click', '.btn-batal-verif', function(e) {
@@ -1143,14 +1499,14 @@
                     cancelButtonText: 'Batal',
                     reverseButtons: true,
                     focusCancel: true,
-                    width: '390px',
+                    width: '360px',
                     customClass: {
-                        popup: 'rounded-4 shadow border-0 p-4',
-                        title: 'fs-5 fw-bold text-dark mb-1',
-                        htmlContainer: 'text-muted small m-0 mb-3',
-                        actions: 'gap-2 mt-1 w-100 justify-content-center',
-                        confirmButton: 'btn btn-danger px-3 py-2 rounded-3 fw-medium',
-                        cancelButton: 'btn btn-light border px-3 py-2 rounded-3 text-secondary fw-medium'
+                        popup: 'swal2-aksara rounded-4 shadow-lg border-0 p-4',
+                        title: 'mb-1',
+                        htmlContainer: 'm-0',
+                        actions: 'w-100 justify-content-center',
+                        confirmButton: 'btn btn-danger fw-semibold shadow-none',
+                        cancelButton: 'btn btn-light border text-secondary fw-semibold shadow-none'
                     },
                     buttonsStyling: false
                 }).then((result) => {
@@ -1175,14 +1531,14 @@
                     cancelButtonText: 'Batal',
                     reverseButtons: true,
                     focusCancel: true,
-                    width: '390px',
+                    width: '360px',
                     customClass: {
-                        popup: 'rounded-4 shadow border-0 p-4',
-                        title: 'fs-5 fw-bold text-dark mb-1',
-                        htmlContainer: 'text-muted small m-0 mb-3',
-                        actions: 'gap-2 mt-1 w-100 justify-content-center',
-                        confirmButton: 'btn btn-danger px-3 py-2 rounded-3 fw-medium',
-                        cancelButton: 'btn btn-light border px-3 py-2 rounded-3 text-secondary fw-medium'
+                        popup: 'swal2-aksara rounded-4 shadow-lg border-0 p-4',
+                        title: 'mb-1',
+                        htmlContainer: 'm-0',
+                        actions: 'w-100 justify-content-center',
+                        confirmButton: 'btn btn-danger fw-semibold shadow-none',
+                        cancelButton: 'btn btn-light border text-secondary fw-semibold shadow-none'
                     },
                     buttonsStyling: false
                 }).then((result) => {

@@ -67,11 +67,11 @@ $unitkerjalogin = session()->get('admin_unitkerja');
     <div class="card-header pb-2 pt-3 px-4 bg-white border-0 flex-shrink-0">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <h5 class="fw-bold mb-0 text-primary">
-                <i class="bi bi-chat-square-text me-2"></i>FORUM DISKUSI
+                <i class="bi bi-chat-square-text me-2"></i>Forum Diskusi
             </h5>
-            <div class="input-group input-group-sm" style="max-width: 280px;">
-                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                <input type="text" class="form-control border-start-0 ps-0" id="searchOPD" placeholder="Cari OPD (otomatis)..." autocomplete="off">
+            <div class="input-group input-group-sm flex-nowrap" style="max-width: 260px; height: 34px;">
+                <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px; font-size: 0.8rem;"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control bg-light border-0 ps-0 pe-2" id="searchOPD" placeholder="Cari instansi..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: 0.8rem; height: 34px;">
             </div>
         </div>
     </div>
@@ -99,8 +99,8 @@ $unitkerjalogin = session()->get('admin_unitkerja');
                     <tr class="opd-row">
                         <td class="text-center forum-no"><?php echo $no;?></td>
                         <td class="opd-name">
-                            <a href="<?php echo base_URL()?>index.php/admin/forum_diskusi/view_topik?id=<?php echo esc($b->id_unitkerja, 'url');?>" class="text-decoration-none fw-medium text-primary">
-                                <i class="bi bi-folder2-open me-2 text-warning"></i><?php echo esc($b->unitkerja_ind);?>
+                            <a href="<?php echo base_URL()?>index.php/admin/forum_diskusi/view_topik?id=<?php echo esc($b->id_unitkerja, 'url');?>" class="text-decoration-none fw-medium text-dark d-inline-flex align-items-center">
+                                <i class="bi bi-folder2-open me-2 text-primary"></i><?php echo esc($b->unitkerja_ind);?>
                             </a>
                         </td>
                     </tr>

@@ -83,38 +83,38 @@ if (!empty($data)) {
     }
 </style>
 
-<div class="header-container mb-3 flex-shrink-0">
-    <div class="d-flex justify-content-between align-items-center">
-        <div class="d-flex align-items-center">
-            <a href="<?php echo base_url(); ?>index.php/admin/forum_diskusi" class="btn btn-sm btn-light border-0 me-3 shadow-none bg-light-subtle d-flex align-items-center justify-content-center" style="border-radius: 10px; width: 40px; height: 40px;"><i class="bi bi-arrow-left fs-5"></i></a>
-            <div>
-                <h4 class="fw-bold text-dark mb-1" style="letter-spacing: -0.04em;">Forum Diskusi</h4>
-                <p class="text-muted small mb-0"><i class="bi bi-building me-1"></i> <?php echo esc($nama_opd); ?></p>
+<div class="card border-0 shadow-sm border-radius-2xl mb-0" style="height: auto; max-height: calc(100vh - 82px); display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;">
+    <div class="card-header pb-2 pt-3 px-4 bg-white border-0 flex-shrink-0">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center">
+                <a href="<?php echo base_url(); ?>index.php/admin/forum_diskusi" class="btn btn-sm btn-light border-0 me-3 shadow-none bg-light-subtle d-inline-flex align-items-center justify-content-center" style="border-radius: 8px; width: 34px; height: 34px;" title="Kembali"><i class="bi bi-arrow-left"></i></a>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: 1.05rem;">Forum Diskusi</h5>
+                    <span class="badge bg-light text-secondary border fw-semibold px-2.5 py-1" style="font-size: 0.74rem; border-radius: 8px;">
+                        <i class="bi bi-building me-1"></i><?php echo esc($nama_opd); ?>
+                    </span>
+                </div>
             </div>
-        </div>
-        <div class="d-flex gap-2">
-            <div class="input-group search-container shadow-sm p-0" style="width: 280px; border-radius: 12px; overflow: hidden; background: #fff; border: 1px solid #eee;">
-                <span class="input-group-text bg-white border-0 text-muted px-3"><i class="bi bi-search"></i></span>
-                <input type="text" class="form-control border-0 ps-0 py-2 fw-medium" id="searchTopik" placeholder="Cari topik diskusi..." autocomplete="off" style="font-size: 0.85rem;">
+            <div class="d-flex align-items-center gap-2">
+                <div class="input-group input-group-sm flex-nowrap" style="width: 240px; height: 34px;">
+                    <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px; font-size: 0.8rem;"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control bg-light border-0 ps-0 pe-2" id="searchTopik" placeholder="Cari topik diskusi..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: 0.8rem; height: 34px;">
+                </div>
+                <button type="button" class="btn btn-primary btn-sm px-3 mb-0 shadow-none fw-semibold d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#ModalTambahTopik" style="height: 34px; border-radius: 8px; font-size: 0.8rem; background-color: #154679; border-color: #154679; white-space: nowrap;">
+                    <i class="bi bi-plus-circle"></i> Tambah Topik
+                </button>
             </div>
-            <a href="<?php echo base_URL(); ?>index.php/admin/forum_diskusi/add_topik?id=<?php echo esc($id_unitkerja, 'url');?>" class="btn btn-theme px-4 py-2 shadow-sm d-flex align-items-center" style="border-radius: 12px; height: 42px; font-weight: 700;">
-                <i class="bi bi-plus-lg me-2"></i> Tambah Topik
-            </a>
         </div>
     </div>
-</div>
 
-<hr class="text-secondary opacity-10 mb-3 flex-shrink-0">
-
-<div class="card border-0 shadow-sm flex-grow-1 d-flex flex-column mb-0" style="min-height: 0; border-radius: 20px; overflow: hidden; border: 1px solid rgba(0,0,0,0.03) !important;">
     <div class="card-body p-0 flex-grow-1 d-flex flex-column" style="min-height: 0; overflow: hidden;">
-        <div class="table-responsive table-scroll-container flex-grow-1" style="height: 100%;">
+        <div class="table-responsive table-scroll-container flex-grow-1" style="height: auto; min-height: 0; overflow-y: auto; overflow-x: hidden;">
             <table class="table table-hover align-middle mb-0" id="tableTopik">
-                <thead>
-                    <tr class="bg-light-subtle">
-                        <th width="8%" class="text-center py-3">#</th>
-                        <th width="72%" class="py-3">TOPIK DISKUSI</th>
-                        <th width="20%" class="text-center py-3">KOMENTAR</th>
+                <thead class="table-light">
+                    <tr>
+                        <th width="8%" class="text-center py-2.5">#</th>
+                        <th width="72%" class="py-2.5">TOPIK DISKUSI</th>
+                        <th width="20%" class="text-center py-2.5">KOMENTAR</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -125,8 +125,9 @@ if (!empty($data)) {
                         $no = 1;
                         foreach ($data as $b) {
                             $jmlhcomment = $commentCounts[(int)$b->id_topik] ?? 0;
+                            $topikUrl = base_URL() . 'index.php/admin/forum_diskusi/view_comment?id_unitkerja=' . urlencode((string)$id_unitkerja) . '&id_topik=' . (int)$b->id_topik;
                     ?>
-                    <tr class="topik-row">
+                    <tr class="topik-row" style="cursor: pointer;" onclick="window.location.href='<?php echo esc($topikUrl, 'js'); ?>'">
                         <td class="text-center text-muted fw-bold topik-no" style="font-size: 0.85rem;"><?php echo $no;?></td>
                         <td>
                             <div class="d-flex align-items-center py-1">
@@ -140,7 +141,8 @@ if (!empty($data)) {
                             </div>
                         </td>
                         <td class="text-center">
-                            <a href="<?php echo base_URL()?>index.php/admin/forum_diskusi/view_comment?id_unitkerja=<?php echo urlencode((string)$id_unitkerja).'&id_topik='.(int)$b->id_topik; ?>" 
+                            <a href="<?php echo esc($topikUrl, 'attr'); ?>" 
+                               onclick="event.stopPropagation();"
                                class="btn btn-sm btn-light border-0 px-3 py-2 text-decoration-none shadow-none bg-light-subtle rounded-pill" 
                                style="font-size: 0.75rem; font-weight: 600;">
                                 <i class="bi bi-chat-dots me-1 text-primary"></i> <span class="text-dark"><?php echo $jmlhcomment;?> Komentar</span>
@@ -154,6 +156,43 @@ if (!empty($data)) {
                     ?>
                 </tbody>
             </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tambah Topik Diskusi -->
+<div class="modal fade" id="ModalTambahTopik" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-white border-bottom py-3 px-4">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center text-white" style="width: 34px; height: 34px; background-color: #154679;">
+                        <i class="bi bi-chat-square-text"></i>
+                    </div>
+                    <h6 class="modal-title fw-bold text-dark mb-0">Tambah Topik Diskusi</h6>
+                </div>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="<?php echo base_URL(); ?>index.php/admin/forum_diskusi/act_add_topik" method="post">
+                <?= csrf_field(); ?>
+                <input type="hidden" name="id_unitkerja" value="<?php echo esc($id_unitkerja, 'attr'); ?>">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-dark text-xs mb-1">Instansi</label>
+                        <div class="p-2 px-3 bg-light rounded-3 text-dark fw-semibold text-xs"><?php echo esc($nama_opd); ?></div>
+                    </div>
+                    <div>
+                        <label for="inputNamaTopik" class="form-label fw-semibold text-dark text-xs mb-1">Judul / Topik Diskusi</label>
+                        <textarea id="inputNamaTopik" name="nama_topik" class="form-control form-control-sm" rows="3" required style="border-radius: 10px; font-size: 0.84rem;"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-white border-top px-4 py-2 justify-content-between">
+                    <button type="button" class="btn btn-light btn-sm border text-secondary px-3 mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4 mb-0 shadow-none fw-semibold" style="background-color: #154679; border-color: #154679; border-radius: 8px;">
+                        <i class="bi bi-check-lg me-1"></i> Simpan Topik
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>

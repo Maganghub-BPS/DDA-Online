@@ -5,40 +5,49 @@
     }
 
     .card-stat:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12) !important;
     }
 
     .stat-icon {
-        transition: transform 0.3s ease;
+        transition: transform 0.25s ease;
     }
 
     .card-stat:hover .stat-icon {
-        transform: scale(1.1);
+        transform: scale(1.06);
     }
 </style>
 
-<!-- Welcome Alert -->
-<div class="alert alert-light alert-dismissible fade show border shadow-sm" role="alert" id="alert" style="border-radius: 12px;">
-    <div class="d-flex align-items-center">
-        <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 42px; height: 42px; background: rgba(21, 70, 121, 0.08); flex-shrink: 0;">
-            <i class="bi bi-hand-thumbs-up text-primary" style="font-size: 1.2rem;"></i>
-        </div>
-        <div>
-            Selamat datang <strong><?php echo esc(session()->get('admin_nama')); ?></strong>
-            <?php if (!empty($user_role_scope)): ?>
-                <?php if ($user_role_scope === 'walidata'): ?>
-                    <span class="badge border ms-1 fw-semibold" style="background-color: rgba(21, 70, 121, 0.08) !important; color: #154679 !important; border-color: rgba(21, 70, 121, 0.2) !important;"><i class="bi bi-building me-1"></i>Walidata</span>
-                <?php elseif ($user_role_scope === 'lo'): ?>
-                    <span class="badge border ms-1 fw-semibold" style="background-color: rgba(21, 70, 121, 0.08) !important; color: #154679 !important; border-color: rgba(21, 70, 121, 0.2) !important;"><i class="bi bi-person-badge me-1"></i>LO</span>
-                <?php else: ?>
-                    <span class="badge border ms-1 fw-semibold" style="background-color: rgba(21, 70, 121, 0.08) !important; color: #154679 !important; border-color: rgba(21, 70, 121, 0.2) !important;"><i class="bi bi-shield-check me-1"></i>Admin</span>
-                <?php endif; ?>
-            <?php endif; ?>.
-            Berikut adalah Statistik Progres Data DDA untuk <strong><?php echo esc($scope_label ?? 'Provinsi Jawa Tengah'); ?></strong> Tahun <strong><?php echo session()->get("admin_ta"); ?></strong>.
-        </div>
+<?php
+$rawLevel = strtolower(trim((string)session()->get('admin_level')));
+if (($user_role_scope ?? '') === 'walidata') {
+    $badgeIcon = 'bi-building';
+    $badgeText = 'Walidata';
+} elseif (($user_role_scope ?? '') === 'lo') {
+    $badgeIcon = 'bi-person-badge';
+    $badgeText = 'LO';
+} elseif (in_array($rawLevel, ['super admin', 'superadmin'], true)) {
+    $badgeIcon = 'bi-shield-check';
+    $badgeText = 'Super Admin';
+} else {
+    $badgeIcon = 'bi-shield-check';
+    $badgeText = 'Admin';
+}
+?>
+
+<!-- Ringkasan Konteks Dashboard -->
+<div class="bg-white border shadow-xs px-3 py-2 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2" style="border-radius: 12px; border-color: #e2e8f0 !important;">
+    <div class="d-flex flex-wrap align-items-center gap-2 text-sm text-dark">
+        <span class="fw-bold"><?= esc(session()->get('admin_nama')); ?></span>
+        <span class="badge rounded-pill d-inline-flex align-items-center gap-1 fw-semibold px-2.5 py-1" style="background-color: #eef4fb; color: #154679; border: 1px solid #c9dcf0; font-size: 0.72rem;">
+            <i class="bi <?= $badgeIcon; ?>"></i> <?= $badgeText; ?>
+        </span>
+        <span class="text-muted">—</span>
+        <span class="text-secondary">Progres DDA <strong class="text-dark"><?= esc($scope_label ?? 'Provinsi Jawa Tengah'); ?></strong></span>
     </div>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    <span class="badge bg-light text-secondary border px-2.5 py-1 fw-semibold" style="font-size: 0.75rem;">
+        Tahun <?= esc(session()->get('admin_ta')); ?>
+    </span>
 </div>
 
 <!-- Info Cards -->
@@ -51,66 +60,66 @@
     $val_belum_diverifikasi = isset($stat_diisi_waiting) ? $stat_diisi_waiting : ($val_diisi - $val_sudah_acc);
     ?>
     <div class="col">
-        <div class="card card-stat border-0 text-white p-3 h-100" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); border-radius: 14px; box-shadow: 0 4px 15px rgba(30, 58, 138, 0.2);">
+        <div class="card card-stat border-0 text-white p-3 h-100" style="background: linear-gradient(135deg, #154679 0%, #1e5b9e 100%); border-radius: 14px; box-shadow: 0 4px 12px rgba(21, 70, 121, 0.18);">
             <div class="d-flex align-items-center justify-content-between">
                 <div>
                     <h3 class="fw-bold mb-1"><?php echo number_format($total_tabel); ?></h3>
                     <p class="small mb-0 opacity-75">Total Tabel DDA</p>
                 </div>
-                <div class="stat-icon rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background: rgba(255,255,255,0.18); backdrop-filter: blur(4px);">
-                    <i class="bi bi-table" style="font-size: 1.35rem;"></i>
+                <div class="stat-icon rounded-circle d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background: rgba(255,255,255,0.16);">
+                    <i class="bi bi-table" style="font-size: 1.25rem;"></i>
                 </div>
             </div>
         </div>
     </div>
     <div class="col">
-        <div class="card card-stat border-0 text-white p-3 h-100" style="background: linear-gradient(135deg, #be123c 0%, #f43f5e 100%); border-radius: 14px; box-shadow: 0 4px 15px rgba(190, 18, 60, 0.2);">
+        <div class="card card-stat border-0 text-white p-3 h-100" style="background: linear-gradient(135deg, #b91c3c 0%, #d94660 100%); border-radius: 14px; box-shadow: 0 4px 12px rgba(185, 28, 60, 0.18);">
             <div class="d-flex align-items-center justify-content-between">
                 <div>
                     <h3 class="fw-bold mb-1"><?php echo number_format($val_belum_diisi); ?></h3>
                     <p class="small mb-0 opacity-75">Belum Diisi</p>
                 </div>
-                <div class="stat-icon rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background: rgba(255,255,255,0.18); backdrop-filter: blur(4px);">
-                    <i class="bi bi-exclamation-triangle" style="font-size: 1.35rem;"></i>
+                <div class="stat-icon rounded-circle d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background: rgba(255,255,255,0.16);">
+                    <i class="bi bi-exclamation-triangle" style="font-size: 1.25rem;"></i>
                 </div>
             </div>
         </div>
     </div>
     <div class="col">
-        <div class="card card-stat border-0 text-white p-3 h-100" style="background: linear-gradient(135deg, #1d4ed8 0%, #38bdf8 100%); border-radius: 14px; box-shadow: 0 4px 15px rgba(29, 78, 216, 0.2);">
+        <div class="card card-stat border-0 text-white p-3 h-100" style="background: linear-gradient(135deg, #1d5fa7 0%, #2b77c9 100%); border-radius: 14px; box-shadow: 0 4px 12px rgba(29, 95, 167, 0.18);">
             <div class="d-flex align-items-center justify-content-between">
                 <div>
                     <h3 class="fw-bold mb-1"><?php echo number_format($val_diisi); ?></h3>
                     <p class="small mb-0 opacity-75">Sudah Diisi</p>
                 </div>
-                <div class="stat-icon rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background: rgba(255,255,255,0.18); backdrop-filter: blur(4px);">
-                    <i class="bi bi-pencil-square" style="font-size: 1.35rem;"></i>
+                <div class="stat-icon rounded-circle d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background: rgba(255,255,255,0.16);">
+                    <i class="bi bi-pencil-square" style="font-size: 1.25rem;"></i>
                 </div>
             </div>
         </div>
     </div>
     <div class="col">
-        <div class="card card-stat border-0 text-white p-3 h-100" style="background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%); border-radius: 14px; box-shadow: 0 4px 15px rgba(217, 119, 6, 0.2);">
+        <div class="card card-stat border-0 text-white p-3 h-100" style="background: linear-gradient(135deg, #c26a0a 0%, #de861c 100%); border-radius: 14px; box-shadow: 0 4px 12px rgba(194, 106, 10, 0.18);">
             <div class="d-flex align-items-center justify-content-between">
                 <div>
                     <h3 class="fw-bold mb-1"><?php echo number_format($val_belum_diverifikasi); ?></h3>
                     <p class="small mb-0 opacity-75">Belum Diverifikasi</p>
                 </div>
-                <div class="stat-icon rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background: rgba(255,255,255,0.18); backdrop-filter: blur(4px);">
-                    <i class="bi bi-hourglass-split" style="font-size: 1.35rem;"></i>
+                <div class="stat-icon rounded-circle d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background: rgba(255,255,255,0.16);">
+                    <i class="bi bi-hourglass-split" style="font-size: 1.25rem;"></i>
                 </div>
             </div>
         </div>
     </div>
     <div class="col">
-        <div class="card card-stat border-0 text-white p-3 h-100" style="background: linear-gradient(135deg, #047857 0%, #10b981 100%); border-radius: 14px; box-shadow: 0 4px 15px rgba(4, 120, 87, 0.2);">
+        <div class="card card-stat border-0 text-white p-3 h-100" style="background: linear-gradient(135deg, #047857 0%, #0d9468 100%); border-radius: 14px; box-shadow: 0 4px 12px rgba(4, 120, 87, 0.18);">
             <div class="d-flex align-items-center justify-content-between">
                 <div>
                     <h3 class="fw-bold mb-1"><?php echo number_format($val_sudah_acc); ?></h3>
                     <p class="small mb-0 opacity-75">Sudah Diverifikasi</p>
                 </div>
-                <div class="stat-icon rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background: rgba(255,255,255,0.18); backdrop-filter: blur(4px);">
-                    <i class="bi bi-check-circle" style="font-size: 1.35rem;"></i>
+                <div class="stat-icon rounded-circle d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background: rgba(255,255,255,0.16);">
+                    <i class="bi bi-check-circle" style="font-size: 1.25rem;"></i>
                 </div>
             </div>
         </div>
@@ -187,7 +196,7 @@
                         <?php elseif (isset($user_role_scope) && $user_role_scope === 'lo'): ?>
                             Progres OPD Binaan (<?= esc($scope_label ?? 'Tim LO'); ?>)
                         <?php else: ?>
-                            Progres per Perangkat Daerah (OPD)
+                            Progres per Instansi
                         <?php endif; ?>
                     </h6>
                     <div class="d-flex gap-2">
@@ -196,16 +205,23 @@
                                 <i class="bi bi-table me-1"></i><?= (function_exists('current_user_role') && current_user_role() === 'walidata_opd') ? 'Lihat Data DDA' : 'Input Data DDA'; ?>
                             </a>
                         <?php else: ?>
-                            <div class="input-group input-group-sm" style="width: 220px;">
-                                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-                                <input type="text" class="form-control" id="searchOPD" placeholder="Cari OPD...">
+                            <div class="input-group input-group-sm flex-nowrap" style="width: 220px; height: 34px;">
+                                <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px; font-size: 0.8rem;"><i class="bi bi-search"></i></span>
+                                <input type="text" class="form-control bg-light border-0 ps-0 pe-2" id="searchOPD" placeholder="Cari instansi..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: 0.8rem; height: 34px;">
                             </div>
-                            <select class="form-select form-select-sm" id="sortOPD" style="width: auto;">
-                                <option value="name-asc">Nama A-Z</option>
-                                <option value="name-desc">Nama Z-A</option>
-                                <option value="progress-desc">Progres Tertinggi</option>
-                                <option value="progress-asc">Progres Terendah</option>
-                            </select>
+                            <input type="hidden" id="sortOPD" value="name-asc">
+                            <div class="dropdown">
+                                <button class="btn btn-sm bg-white border fw-semibold d-inline-flex align-items-center gap-2 mb-0 shadow-xs dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="height: 31px; border-radius: 8px; font-size: 0.8rem; border-color: #cbd5e1 !important; color: #154679 !important;">
+                                    <i class="bi bi-sort-alpha-down" style="color: #154679;"></i>
+                                    <span id="sortOPDLabel">Nama A-Z</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end p-2 border shadow-lg" id="sortOPDMenu" style="border-radius: 0.85rem; border-color: #e2e8f0 !important; min-width: 195px;">
+                                    <li><button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2 sort-opd-opt" data-val="name-asc" data-label="Nama A-Z" style="font-size: 0.8rem; background-color: #eef4fb; color: #154679; font-weight: 700;"><span>Nama A-Z</span><i class="bi bi-check-lg" style="color: #154679;"></i></button></li>
+                                    <li><button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2 sort-opd-opt" data-val="name-desc" data-label="Nama Z-A" style="font-size: 0.8rem; color: #334155; font-weight: 600;"><span>Nama Z-A</span></button></li>
+                                    <li><button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2 sort-opd-opt" data-val="progress-desc" data-label="Progres Tertinggi" style="font-size: 0.8rem; color: #334155; font-weight: 600;"><span>Progres Tertinggi</span></button></li>
+                                    <li><button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2 sort-opd-opt" data-val="progress-asc" data-label="Progres Terendah" style="font-size: 0.8rem; color: #334155; font-weight: 600;"><span>Progres Terendah</span></button></li>
+                                </ul>
+                            </div>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -216,7 +232,7 @@
                         <thead class="table-light">
                             <tr>
                                 <th width="5%" class="text-center">No</th>
-                                <th width="25%">Perangkat Daerah</th>
+                                <th width="25%">Instansi</th>
                                 <th width="20%">Progres</th>
                                 <th width="12%" class="text-center">Belum Diisi</th>
                                 <th width="12%" class="text-center">Belum Diverifikasi</th>
@@ -255,153 +271,68 @@
         var dTimWait = <?php echo (isset($grafik_tim_menunggu) && $grafik_tim_menunggu != '') ? $grafik_tim_menunggu : '[]'; ?>;
         var dTimBelum = <?php echo (isset($grafik_tim_belum) && $grafik_tim_belum != '') ? $grafik_tim_belum : '[]'; ?>;
 
-        // --- 1. PIE CHART: Pengisian ---
-        Highcharts.chart('container_pengisian', {
-            chart: {
-                type: 'pie',
-                backgroundColor: 'transparent',
-                style: {
-                    fontFamily: "'Public Sans', sans-serif"
+        function escapeHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function renderPieChart(containerId, colors, seriesData) {
+            Highcharts.chart(containerId, {
+                chart: {
+                    type: 'pie',
+                    backgroundColor: 'transparent',
+                    style: { fontFamily: "'Public Sans', sans-serif" },
+                    marginTop: 0,
+                    spacingTop: 0
                 },
-                marginTop: 0,
-                spacingTop: 0
-            },
-            title: {
-                text: null
-            }, // Sudah ada di card header
-            tooltip: {
-                pointFormat: '<b>{point.y}</b> Tabel ({point.percentage:.1f}%)'
-            },
-            plotOptions: {
-                pie: {
-                    size: '68%',
-                    center: ['50%', '46%'],
-                    innerSize: '55%',
-                    allowPointSelect: true,
-                    cursor: 'pointer',
-                    dataLabels: {
-                        enabled: true,
-                        format: '{point.name}: {point.percentage:.1f}%',
-                        distance: 12,
-                        style: {
-                            fontWeight: '500',
-                            fontSize: '11px',
-                            color: '#64748b',
-                            textOutline: 'none'
-                        }
-                    },
-                    showInLegend: true,
-                    borderWidth: 2,
-                    borderColor: '#fff'
-                }
-            },
-            legend: {
-                itemStyle: {
-                    fontSize: '11px',
-                    fontWeight: '500',
-                    color: '#64748b'
-                },
-                align: 'center',
-                verticalAlign: 'bottom',
-                layout: 'horizontal'
-            },
-            colors: ['#2563eb', '#e11d48'],
-            series: [{
-                name: 'Status',
-                colorByPoint: true,
-                data: [{
-                        name: 'Sudah Diisi',
-                        y: valDiisi,
-                        color: '#2563eb'
-                    },
-                    {
-                        name: 'Belum Diisi',
-                        y: valBelumDiisi,
-                        color: '#e11d48'
+                title: { text: null },
+                tooltip: { pointFormat: '<b>{point.y}</b> Tabel ({point.percentage:.1f}%)' },
+                plotOptions: {
+                    pie: {
+                        size: '68%',
+                        center: ['50%', '46%'],
+                        innerSize: '55%',
+                        allowPointSelect: true,
+                        cursor: 'pointer',
+                        dataLabels: {
+                            enabled: true,
+                            format: '{point.name}: {point.percentage:.1f}%',
+                            distance: 12,
+                            style: { fontWeight: '500', fontSize: '11px', color: '#64748b', textOutline: 'none' }
+                        },
+                        showInLegend: true,
+                        borderWidth: 2,
+                        borderColor: '#fff'
                     }
-                ]
-            }],
-            exporting: {
-                enabled: false
-            },
-            credits: {
-                enabled: false
-            }
-        });
+                },
+                legend: {
+                    itemStyle: { fontSize: '11px', fontWeight: '500', color: '#64748b' },
+                    align: 'center',
+                    verticalAlign: 'bottom',
+                    layout: 'horizontal'
+                },
+                colors: colors,
+                series: [{ name: 'Status', colorByPoint: true, data: seriesData }],
+                exporting: { enabled: false },
+                credits: { enabled: false }
+            });
+        }
+
+        // --- 1. PIE CHART: Pengisian ---
+        renderPieChart('container_pengisian', ['#1d5fa7', '#c8374b'], [
+            { name: 'Sudah Diisi', y: valDiisi, color: '#1d5fa7' },
+            { name: 'Belum Diisi', y: valBelumDiisi, color: '#c8374b' }
+        ]);
 
         // --- 2. PIE CHART: Pemeriksaan ---
-        Highcharts.chart('container_acc', {
-            chart: {
-                type: 'pie',
-                backgroundColor: 'transparent',
-                style: {
-                    fontFamily: "'Public Sans', sans-serif"
-                },
-                marginTop: 0,
-                spacingTop: 0
-            },
-            title: {
-                text: null
-            }, // Sudah ada di card header
-            tooltip: {
-                pointFormat: '<b>{point.y}</b> Tabel ({point.percentage:.1f}%)'
-            },
-            plotOptions: {
-                pie: {
-                    size: '68%',
-                    center: ['50%', '46%'],
-                    innerSize: '55%',
-                    allowPointSelect: true,
-                    cursor: 'pointer',
-                    dataLabels: {
-                        enabled: true,
-                        format: '{point.name}: {point.percentage:.1f}%',
-                        distance: 12,
-                        style: {
-                            fontWeight: '500',
-                            fontSize: '11px',
-                            color: '#64748b',
-                            textOutline: 'none'
-                        }
-                    },
-                    showInLegend: true,
-                    borderWidth: 2,
-                    borderColor: '#fff'
-                }
-            },
-            legend: {
-                itemStyle: {
-                    fontSize: '11px',
-                    fontWeight: '500',
-                    color: '#64748b'
-                },
-                align: 'center',
-                verticalAlign: 'bottom',
-                layout: 'horizontal'
-            },
-            colors: ['#059669', '#d97706'],
-            series: [{
-                name: 'Status',
-                colorByPoint: true,
-                data: [{
-                        name: 'Sudah Diverifikasi',
-                        y: valSudahAcc,
-                        color: '#059669'
-                    },
-                    {
-                        name: 'Belum Diverifikasi',
-                        y: valBelumDiverifikasi,
-                        color: '#d97706'
-                    }
-                ]
-            }],
-            exporting: {
-                enabled: false
-            },
-            credits: {
-                enabled: false
-            }
-        });
+        renderPieChart('container_acc', ['#059669', '#d97706'], [
+            { name: 'Sudah Diverifikasi', y: valSudahAcc, color: '#059669' },
+            { name: 'Belum Diverifikasi', y: valBelumDiverifikasi, color: '#d97706' }
+        ]);
 
         // --- 3. TABEL: Progres Tim Kerja ---
         function renderTimTable() {
@@ -424,12 +355,12 @@
 
                     html += '<tr>';
                     html += '<td class="text-center">' + (i + 1) + '</td>';
-                    html += '<td class="fw-medium">' + listTim[i] + '</td>';
+                    html += '<td class="fw-medium">' + escapeHtml(listTim[i]) + '</td>';
                     html += '<td>';
                     html += '<div class="progress" style="height: 10px; border-radius: 5px;" data-bs-toggle="tooltip" title="Sudah Diverifikasi: ' + accPct + '% | Belum Diverifikasi: ' + waitPct + '% | Belum Diisi: ' + belumPct + '%">';
                     html += '<div class="progress-bar" style="width: ' + accPct + '%; background: #059669;"></div>';
                     html += '<div class="progress-bar" style="width: ' + waitPct + '%; background: #d97706;"></div>';
-                    html += '<div class="progress-bar" style="width: ' + belumPct + '%; background: #e11d48;"></div>';
+                    html += '<div class="progress-bar" style="width: ' + belumPct + '%; background: #c8374b;"></div>';
                     html += '</div>';
                     html += '<small class="text-muted">' + progress + '% terisi</small>';
                     html += '</td>';
@@ -478,12 +409,12 @@
                     var belumPct = item.total > 0 ? ((item.belum / item.total) * 100).toFixed(1) : 0;
                     html += '<tr>';
                     html += '<td class="text-center">' + (idx + 1) + '</td>';
-                    html += '<td class="fw-medium text-uppercase">' + item.name + '</td>';
+                    html += '<td class="fw-medium text-uppercase">' + escapeHtml(item.name) + '</td>';
                     html += '<td>';
                     html += '<div class="progress" style="height: 10px; border-radius: 5px;" data-bs-toggle="tooltip" title="Sudah Diverifikasi: ' + accPct + '% | Belum Diverifikasi: ' + waitPct + '% | Belum Diisi: ' + belumPct + '%">';
                     html += '<div class="progress-bar" style="width: ' + accPct + '%; background: #059669;"></div>';
                     html += '<div class="progress-bar" style="width: ' + waitPct + '%; background: #d97706;"></div>';
-                    html += '<div class="progress-bar" style="width: ' + belumPct + '%; background: #e11d48;"></div>';
+                    html += '<div class="progress-bar" style="width: ' + belumPct + '%; background: #c8374b;"></div>';
                     html += '</div>';
                     html += '<small class="text-muted">' + item.progress + '% terisi</small>';
                     html += '</td>';
@@ -525,6 +456,29 @@
         }
 
         if (searchInput) searchInput.addEventListener('keyup', filterAndSort);
-        if (sortSelect) sortSelect.addEventListener('change', filterAndSort);
+        document.querySelectorAll('.sort-opd-opt').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var val = btn.getAttribute('data-val') || 'name-asc';
+                var label = btn.getAttribute('data-label') || 'Nama A-Z';
+                if (sortSelect) sortSelect.value = val;
+                var lblEl = document.getElementById('sortOPDLabel');
+                if (lblEl) lblEl.textContent = label;
+                document.querySelectorAll('.sort-opd-opt').forEach(function (other) {
+                    var isAct = (other === btn);
+                    other.style.backgroundColor = isAct ? '#eef4fb' : '';
+                    other.style.color = isAct ? '#154679' : '#334155';
+                    other.style.fontWeight = isAct ? '700' : '600';
+                    var oldChk = other.querySelector('.bi-check-lg');
+                    if (oldChk) oldChk.remove();
+                    if (isAct) {
+                        var chk = document.createElement('i');
+                        chk.className = 'bi bi-check-lg';
+                        chk.style.color = '#154679';
+                        other.appendChild(chk);
+                    }
+                });
+                filterAndSort();
+            });
+        });
     });
 </script>

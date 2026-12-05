@@ -688,6 +688,22 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             }
         }
 
+        /* Aksen blur backdrop seragam untuk seluruh modal */
+        .modal-backdrop {
+            --bs-backdrop-bg: rgba(15, 23, 42, 0.45);
+            background-color: rgba(15, 23, 42, 0.45) !important;
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+        }
+        .modal-backdrop.show {
+            opacity: 1 !important;
+        }
+        dialog::backdrop {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+        }
+
     </style>
 </head>
 <body <?= !$isHome ? 'class="has-fixed-navbar"' : '' ?>>
