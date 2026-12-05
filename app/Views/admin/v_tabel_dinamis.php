@@ -599,6 +599,45 @@ $isConfigured  = ($indikator && $dimCount >= 2);
                 </div>
             <?php endif; ?>
 
+            <!-- Dropdown Sumber Data Multi-Instansi (Admin, LO, Super Admin) -->
+            <?php if (!empty($is_multi_kontributor) && !empty($is_bps_admin)): ?>
+                <?php $curSumber = $sumber_aktif ?? 'SUM'; ?>
+                <div class="dropdown sumber-dropdown-aksara" title="Pilih sumber data instansi atau Total Gabungan">
+                    <button class="btn-rounded-modern btn-back-modern shadow-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi <?= ($curSumber === 'SUM') ? 'bi-layers-fill' : 'bi-building'; ?> me-1" style="color: #154679;"></i>
+                        <span><?= ($curSumber === 'SUM') ? 'Total Gabungan' : esc($curSumber); ?></span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end p-2 border shadow-lg" style="border-radius: 0.9rem; border-color: #e2e8f0 !important; min-width: 215px;">
+                        <li>
+                            <h6 class="dropdown-header px-2 py-1 mb-1 fw-bold text-uppercase" style="font-size: 10.5px; letter-spacing: 0.6px; color: #64748b;">Sumber Data</h6>
+                        </li>
+                        <li>
+                            <?php $isSumAct = ($curSumber === 'SUM'); ?>
+                            <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2" style="font-size: 0.8rem; <?= $isSumAct ? 'background-color: #eef4fb; color: #154679; font-weight: 700;' : 'color: #334155; font-weight: 600;'; ?>" onclick="changeSumberKontributor('SUM')">
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <i class="bi bi-calculator" style="color: <?= $isSumAct ? '#154679' : '#64748b'; ?>;"></i>
+                                    <span>Total Gabungan</span>
+                                </span>
+                                <?php if ($isSumAct): ?><i class="bi bi-check-lg" style="color: #154679;"></i><?php endif; ?>
+                            </button>
+                        </li>
+                        <li><hr class="dropdown-divider my-1" style="border-color: #e2e8f0;"></li>
+                        <?php foreach (($kontributors ?? []) as $kodeUk): ?>
+                            <?php $isActUk = ($curSumber === $kodeUk); ?>
+                            <li>
+                                <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2" style="font-size: 0.8rem; <?= $isActUk ? 'background-color: #eef4fb; color: #154679; font-weight: 700;' : 'color: #334155; font-weight: 600;'; ?>" onclick="changeSumberKontributor('<?= esc($kodeUk, 'js'); ?>')">
+                                    <span class="d-inline-flex align-items-center gap-2">
+                                        <i class="bi bi-building" style="color: <?= $isActUk ? '#154679' : '#64748b'; ?>;"></i>
+                                        <span><?= esc($kodeUk); ?></span>
+                                    </span>
+                                    <?php if ($isActUk): ?><i class="bi bi-check-lg" style="color: #154679;"></i><?php endif; ?>
+                                </button>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endif; ?>
+
             <!-- Tombol Konfigurasi Tabel (Khusus Admin BPS) -->
             <?php if (!empty($is_admin_bps)): ?>
                 <button type="button" class="btn-rounded-modern btn-back-modern shadow-sm" data-bs-toggle="modal" data-bs-target="#configModalDinamis">
@@ -608,12 +647,16 @@ $isConfigured  = ($indikator && $dimCount >= 2);
 
             <!-- Tombol Upload Excel & Unduh Template (Super Admin, Admin, & Walidata Vertikal; tidak untuk LO & Walidata OPD) -->
             <?php if (can('input_dda_input')): ?>
-                <button type="button" class="btn-rounded-modern upload-btn-modern shadow-success" data-bs-toggle="modal" data-bs-target="#ModalUploadExcelDinamis">
+                <?php $isSumReadOnly = (!empty($is_multi_kontributor) && !empty($is_bps_admin) && (($sumber_aktif ?? 'SUM') === 'SUM')); ?>
+                <button type="button" class="btn-rounded-modern upload-btn-modern shadow-success" <?= $isSumReadOnly ? 'disabled title="Pilih kode instansi pada dropdown terlebih dahulu untuk mengunggah data" style="opacity:0.55;cursor:not-allowed;"' : 'data-bs-toggle="modal" data-bs-target="#ModalUploadExcelDinamis"'; ?>>
                     <i class="bi bi-cloud-arrow-up-fill"></i> <span class="d-none d-sm-inline">UPLOAD EXCEL</span><span class="d-inline d-sm-none">UPLOAD</span>
                 </button>
-                <?php $thDataOtomatis = (int)$ta - 1; ?>
+                <?php
+                $thDataOtomatis = (int)$ta - 1;
+                $tplSumberQuery = (!empty($is_multi_kontributor) && !empty($sumber_aktif)) ? ('?sumber=' . urlencode($sumber_aktif)) : '';
+                ?>
                 <!-- Tombol Unduh Template Excel Otomatis Sesuai Tahun Publikasi ($ta - 1) -->
-                <a href="<?= base_url('admin/download_template_tabel/' . $tabel->id . '/' . $thDataOtomatis); ?>" class="btn-rounded-modern export-btn-modern shadow-primary" title="Unduh Template Excel Resmi Data Tahun <?= $thDataOtomatis; ?>">
+                <a href="<?= base_url('admin/download_template_tabel/' . $tabel->id . '/' . $thDataOtomatis) . $tplSumberQuery; ?>" class="btn-rounded-modern export-btn-modern shadow-primary" title="Unduh Template Excel Resmi Data Tahun <?= $thDataOtomatis; ?>">
                     <i class="bi bi-file-earmark-excel"></i> <span class="d-none d-sm-inline">UNDUH TEMPLATE</span><span class="d-inline d-sm-none">UNDUH</span>
                 </a>
             <?php else: ?>
@@ -774,6 +817,7 @@ $isConfigured  = ($indikator && $dimCount >= 2);
                     <input type="hidden" name="id_tabel" value="<?= esc($tabel->id); ?>">
                     <input type="hidden" name="id_tahun_tabel" value="<?= esc($tabel->id); ?>">
                     <input type="hidden" name="tahun_data" value="<?= $thDataOtomatis; ?>">
+                    <input type="hidden" name="target_unitkerja" id="uploadTargetUnitkerja" value="<?= esc($sumber_aktif ?? '', 'attr'); ?>">
                 
                 <div class="modal-body p-4">
                     <div class="mb-3 p-2.5 bg-light rounded-3 border d-flex align-items-center justify-content-between">
@@ -791,7 +835,7 @@ $isConfigured  = ($indikator && $dimCount >= 2);
                             <i class="bi bi-table text-primary fs-5 mt-0.5"></i>
                             <div class="fw-semibold text-dark" style="font-size: 0.95rem; line-height: 1.4;"><?= esc($tabel->judul_ind); ?></div>
                         </div>
-                        <a href="<?= base_url('admin/download_template_tabel/' . $tabel->id . '/' . $thDataOtomatis); ?>" class="btn btn-sm btn-outline-success text-nowrap d-inline-flex align-items-center gap-1 shadow-xs fw-semibold flex-shrink-0" style="font-size: 0.75rem; border-radius: 6px;">
+                        <a href="<?= base_url('admin/download_template_tabel/' . $tabel->id . '/' . $thDataOtomatis) . ($tplSumberQuery ?? ''); ?>" class="btn btn-sm btn-outline-success text-nowrap d-inline-flex align-items-center gap-1 shadow-xs fw-semibold flex-shrink-0" style="font-size: 0.75rem; border-radius: 6px;">
                             <i class="bi bi-download"></i> Unduh Template (<?= $thDataOtomatis; ?>)
                         </a>
                     </div>
@@ -1099,7 +1143,8 @@ $(document).ready(function() {
 
         var postData = {
             upload_token: token,
-            id_tahun_tabel: idTabel
+            id_tahun_tabel: idTabel,
+            target_unitkerja: $('#uploadTargetUnitkerja').val() || ''
         };
         if (currentCsrfToken && currentCsrfHash) {
             postData[currentCsrfToken] = currentCsrfHash;
@@ -1249,6 +1294,12 @@ $(document).ready(function() {
 ]); ?>
 
 <script>
+function changeSumberKontributor(val) {
+    var url = new URL(window.location.href);
+    url.searchParams.set('sumber', val);
+    window.location.href = url.toString();
+}
+
 function applyYearFilter() {
     var checked = Array.from(document.querySelectorAll('.year-filter-check:checked')).map(function(cb) { return cb.value; });
     if (!checked.length) {

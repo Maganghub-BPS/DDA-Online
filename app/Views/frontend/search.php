@@ -1140,11 +1140,24 @@
                         <div class="col-lg-3 col-md-6">
                             <div class="table-clean-card">
                                 <!-- 1. Instansi -->
-                                <div class="tcc-header d-flex align-items-center">
-                                    <span class="tcc-agency text-truncate" title="<?= htmlspecialchars(formatInstansiName($row->unitkerja_ind ?? 'Instansi Daerah', $row->id_unitkerja ?? '')) ?>">
+                                <?php
+                                    $contributors = !empty($row->contributors) ? $row->contributors : [(object)[
+                                        'id_unitkerja' => $row->id_unitkerja ?? '',
+                                        'unitkerja_ind' => $row->unitkerja_ind ?? 'Instansi Daerah'
+                                    ]];
+                                    $agencyNames = array_map(
+                                        fn($c) => formatInstansiName($c->unitkerja_ind ?? 'Instansi Daerah', $c->id_unitkerja ?? ''),
+                                        $contributors
+                                    );
+                                    $agencyTitle = implode(' • ', $agencyNames);
+                                ?>
+                                <div class="tcc-header d-flex align-items-center flex-wrap gap-1">
+                                    <?php foreach ($agencyNames as $agencyLabel): ?>
+                                    <span class="tcc-agency text-truncate" title="<?= htmlspecialchars($agencyTitle) ?>">
                                         <i class="fa-solid fa-building-columns"></i>
-                                        <span><?= htmlspecialchars(formatInstansiName($row->unitkerja_ind ?? 'Instansi Daerah', $row->id_unitkerja ?? '')) ?></span>
+                                        <span><?= htmlspecialchars($agencyLabel) ?></span>
                                     </span>
+                                    <?php endforeach; ?>
                                 </div>
 
                                 <!-- 2. Judul -->
@@ -1200,11 +1213,19 @@
                                     <?= htmlspecialchars($display_title) ?>
                                 </a>
                                 
-                                <div class="rc-meta">
+                                <div class="rc-meta d-flex flex-wrap gap-2">
+                                    <?php
+                                        $contributors = !empty($row->contributors) ? $row->contributors : [(object)[
+                                            'id_unitkerja' => $row->id_unitkerja ?? '',
+                                            'unitkerja_ind' => $row->unitkerja_ind ?? '-'
+                                        ]];
+                                        foreach ($contributors as $contrib):
+                                    ?>
                                     <span class="rc-badge rc-badge-opd">
                                         <i class="fa-solid fa-building"></i> 
-                                        <?= htmlspecialchars(formatInstansiName($row->unitkerja_ind ?? '-', $row->id_unitkerja ?? '')) ?>
+                                        <?= htmlspecialchars(formatInstansiName($contrib->unitkerja_ind ?? '-', $contrib->id_unitkerja ?? '')) ?>
                                     </span>
+                                    <?php endforeach; ?>
                                 </div>
                             </div>
                             

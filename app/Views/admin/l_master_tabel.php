@@ -347,20 +347,20 @@ if ($isBidangAll || count($selBidangArr) === 0) {
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
             <!-- Sisi Kiri: Tombol Aksi + Form Filter (Menyatu 1 Baris) -->
             <div class="d-flex flex-wrap align-items-center gap-2">
-                <!-- Tombol Tambah Tabel Baru Secara Manual -->
-                <a href="<?php echo base_URL(); ?>index.php/admin/master_tabel/add" class="btn btn-primary btn-sm px-3 mb-0 shadow-sm fw-bold d-inline-flex align-items-center gap-1" style="background: linear-gradient(45deg, #154679, #1e5c9e); border: none; height: 35px; border-radius: 8px;">
+                <!-- Tombol Tambah Tabel Baru Secara Manual (Modal) -->
+                <button type="button" id="btnTambahMasterTabel" class="btn btn-primary btn-sm px-3 mb-0 shadow-none fw-semibold d-inline-flex align-items-center gap-1" style="background-color: #154679; border-color: #154679; height: 35px; border-radius: 8px; font-size: 0.8rem;">
                     <i class="bi bi-plus-circle"></i>
                     <span>Tambah Data</span>
-                </a>
+                </button>
 
                 <!-- Tombol Menuju Daftar Usulan Tabel yang Diajukan oleh OPD -->
-                <a href="<?php echo base_URL(); ?>index.php/admin/master_tabel_opd/" class="btn btn-sm px-3 mb-0 shadow-none d-inline-flex align-items-center gap-1 fw-bold" style="background: #eef4fb; color: #154679; border: 1px solid #c9dcf0; height: 35px; border-radius: 8px;">
+                <a href="<?php echo base_URL(); ?>index.php/admin/master_tabel_opd/" class="btn btn-sm px-3 mb-0 shadow-none d-inline-flex align-items-center gap-1 fw-semibold" style="background: #eef4fb; color: #154679; border: 1px solid #c9dcf0; height: 35px; border-radius: 8px; font-size: 0.8rem;">
                     <i class="bi bi-patch-question"></i>
                     <span>Tabel Usulan</span>
                 </a>
 
                 <!-- Tombol Sinkronisasi Massal via CSV ke Portal Data Jateng -->
-                <button type="button" class="btn btn-sm btn-outline-secondary px-3 mb-0 shadow-none d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#ModalBulkPortal" style="height: 35px; border-radius: 8px;">
+                <button type="button" class="btn btn-sm btn-outline-secondary px-3 mb-0 shadow-none fw-semibold d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#ModalBulkPortal" style="height: 35px; border-radius: 8px; font-size: 0.8rem;">
                     <i class="bi bi-cloud-upload"></i>
                     <span>Bulk Portal</span>
                 </button>
@@ -622,7 +622,13 @@ if ($isBidangAll || count($selBidangArr) === 0) {
                                 </td>
                                 <td>
                                     <div class="d-flex flex-column">
-                                        <span class="text-xs font-weight-bold text-dark lh-sm"><?php echo esc($b->unitkerja_ind); ?></span>
+                                        <?php if (!empty($b->kontributor_names) && count($b->kontributor_names) > 1): ?>
+                                            <?php foreach ($b->kontributor_names as $kName): ?>
+                                                <span class="text-xs font-weight-bold text-dark lh-sm mb-1"><?php echo esc($kName); ?></span>
+                                            <?php endforeach; ?>
+                                        <?php else: ?>
+                                            <span class="text-xs font-weight-bold text-dark lh-sm"><?php echo esc($b->unitkerja_ind); ?></span>
+                                        <?php endif; ?>
                                         <span class="text-xxs text-secondary opacity-7 mt-1 text-uppercase fw-bold"><?php echo esc($b->user_wali ?: 'NASIONAL'); ?></span>
                                     </div>
                                 </td>
@@ -633,7 +639,7 @@ if ($isBidangAll || count($selBidangArr) === 0) {
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 border-radius-lg p-2">
                                             <li>
-                                                <a href="<?php echo base_URL() ?>index.php/admin/master_tabel/edt/<?php echo $b->id; ?>/1" class="dropdown-item border-radius-md py-2 text-sm">
+                                                <a href="#" class="dropdown-item border-radius-md py-2 text-sm btn-edit-master-tabel" data-id="<?php echo (int)$b->id; ?>">
                                                     <i class="bi bi-pencil me-2 text-secondary"></i> Edit Master
                                                 </a>
                                             </li>
@@ -691,51 +697,491 @@ if ($isBidangAll || count($selBidangArr) === 0) {
 <!-- Fitur ini memungkinkan admin memperbarui tautan (link_tabel) banyak tabel  -->
 <!-- sekaligus ke Portal Data Open Data Jawa Tengah menggunakan file CSV mapping.-->
 <!-- Alur: Upload CSV -> Pratinjau perubahan link -> Simpan perubahan massal.   -->
-<!-- Endpoint: admin/preview_bulk_portal                                       -->
-<!-- ========================================================================= -->
-<!-- Modal Bulk Update Portal (BS5) -->
-<div id="ModalBulkPortal" class="modal fade" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 shadow-lg border-0 overflow-hidden">
-            <div class="modal-header bg-gray-100 border-0 pt-4 px-4 pb-3">
-                <h5 class="modal-title fw-bold text-dark"><i class="bi bi-cloud-upload me-2 text-primary"></i>Bulk Update Portal</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <!-- Form pengunggahan file CSV mapping -->
-            <form action="<?php echo base_url(); ?>index.php/admin/preview_bulk_portal" method="post" enctype="multipart/form-data">
-                <input type="hidden" name="tahun" value="<?= esc($ta ?? session()->get('admin_ta') ?? date('Y')) ?>">
-                <?php echo csrf_field(); ?>
-                <div class="modal-body p-4">
-                    <div class="alert bg-gray-100 border-0 text-dark text-sm mb-4">
-                        <i class="bi bi-info-circle-fill text-primary me-2"></i>
-                        Gunakan file CSV mapping untuk memperbarui tautan tabel secara massal ke Portal Data Jawa Tengah pada DDA <b>Tahun <?= esc($ta ?? session()->get('admin_ta') ?? date('Y')) ?></b>.
-                    </div>
+<!-- Select2 CSS & JS (Bootstrap 5 Theme) untuk Dropdown Pencarian Padanan Tabel -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" integrity="sha384-OXVF05DQEe311p6ohU11NwlnX08FzMCsyoXzGOaL+83dKAb3qS17yZJxESl8YrJQ" crossorigin="anonymous" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" integrity="sha384-IrMr0LFnIMa9H6HhC5VVqVuWNEIwspnRLKQc0SUyPj4Cy4s02DiWDZEoJOo5WNK6" crossorigin="anonymous" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js" integrity="sha384-d3UHjPdzJkZuk5H3qKYMLRyWLAQBJbby2yr2Q58hXXtAGF8RSNO9jpLDlKKPv5v3" crossorigin="anonymous"></script>
 
-                    <div class="mb-4">
-                        <label class="form-label text-uppercase text-xxs font-weight-bolder text-secondary mb-2 ls-1">1. Download Panduan</label>
-                        <a href="<?php echo base_url(); ?>index.php/admin/download_xlsx_template" class="btn btn-outline-primary btn-sm w-100 border-radius-lg py-2">
-                            <i class="bi bi-download me-2"></i> Download Template CSV
+<style>
+    #ModalBulkPortal .select2-container--bootstrap-5 {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    #ModalBulkPortal .select2-container--bootstrap-5 .select2-selection--single {
+        min-height: 31px !important;
+        padding: 0.2rem 2rem 0.2rem 0.55rem !important;
+        font-size: 0.78rem !important;
+        border-color: #cbd5e1 !important;
+        border-radius: 0.4rem !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+    #ModalBulkPortal .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        line-height: 1.3 !important;
+        padding-left: 0 !important;
+    }
+    #ModalBulkPortal .select2-container--bootstrap-5 .select2-dropdown {
+        border-color: #cbd5e1 !important;
+        border-radius: 0.55rem !important;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14) !important;
+        z-index: 1065 !important;
+        overflow: hidden;
+    }
+    #ModalBulkPortal .select2-container--bootstrap-5 .select2-results__options {
+        max-height: 220px !important;
+    }
+    #ModalBulkPortal .select2-container--bootstrap-5 .select2-results__option {
+        font-size: 0.78rem !important;
+        line-height: 1.35 !important;
+        padding: 0.4rem 0.7rem !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+    }
+    #ModalBulkPortal .select2-container--bootstrap-5 .select2-search--dropdown {
+        padding: 0.4rem !important;
+    }
+    #ModalBulkPortal .select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field {
+        font-size: 0.8rem !important;
+        padding: 0.3rem 0.55rem !important;
+        border-radius: 0.4rem !important;
+    }
+    #ModalBulkPortal .select2-container--bootstrap-5 .select2-results__option--highlighted {
+        background-color: #154679 !important;
+        color: #fff !important;
+    }
+</style>
+
+<!-- Modal Bulk Update Portal (2-Step: Upload CSV -> Preview & Simpan) -->
+<div id="ModalBulkPortal" class="modal fade" tabindex="-1" aria-hidden="true">
+    <div id="modalBulkPortalDialog" class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 560px; transition: max-width 0.2s ease;">
+        <form id="formBulkPortal" action="<?php echo base_url(); ?>index.php/admin/bulk_portal_save" method="post" class="modal-content rounded-4 shadow-lg border-0 overflow-hidden">
+            <input type="hidden" name="tahun" id="bulkPortalTahun" value="<?= esc($ta ?? session()->get('admin_ta') ?? date('Y')) ?>">
+            <?php echo csrf_field(); ?>
+
+            <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
+                <div class="d-flex align-items-center">
+                    <div class="d-flex align-items-center justify-content-center border-radius-lg me-3 text-white flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); box-shadow: 0 4px 12px rgba(21, 70, 121, 0.18);">
+                        <i class="bi bi-cloud-upload fs-5"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title mb-0 fw-bold text-dark">Bulk Update Portal</h5>
+                    </div>
+                </div>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body px-4 py-3">
+                <!-- Step 1: Upload CSV -->
+                <div id="bulkPortalStep1">
+                    <div class="p-3 rounded-3 border bg-light mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div>
+                            <div class="text-xs fw-bold text-dark">Template CSV Mapping Portal</div>
+                            <div class="text-xxs text-secondary">DDA Tahun <b><?= esc($ta ?? session()->get('admin_ta') ?? date('Y')) ?></b> — kolom 1: ID/No/Judul Tabel, kolom 2: UUID/Link Portal.</div>
+                        </div>
+                        <a href="<?php echo base_url(); ?>index.php/admin/download_xlsx_template" class="btn btn-sm btn-outline-primary border-radius-lg mb-0">
+                            <i class="bi bi-download me-1"></i> Download Template CSV
                         </a>
                     </div>
 
                     <div class="mb-2">
-                        <label class="form-label text-uppercase text-xxs font-weight-bolder text-secondary mb-2 ls-1">2. Unggah File Mapping</label>
-                        <div class="input-group">
-                            <input type="file" name="file_mapping" class="form-control" accept=".csv" required style="border-radius: 0.6rem;">
+                        <label class="form-label text-xs fw-bold text-dark mb-1" for="bulkPortalFile">Pilih File Mapping (.csv)</label>
+                        <input type="file" id="bulkPortalFile" name="file_mapping" class="form-control form-control-sm" accept=".csv,.txt">
+                    </div>
+
+                    <div id="bulkPortalUploadError" class="alert alert-danger py-2 px-3 text-xs mt-3 mb-0 d-none"></div>
+                </div>
+
+                <!-- Step 2: Preview & Konfirmasi -->
+                <div id="bulkPortalStep2" class="d-none">
+                    <div id="bulkPortalSaveError" class="alert alert-danger py-2 px-3 text-xs d-none mb-3"></div>
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <div class="d-flex flex-wrap align-items-center gap-2" id="bulkPortalSummaryBadges"></div>
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" id="btnBulkPortalSelectAll" class="btn btn-light btn-sm border text-xs px-2 py-1 mb-0">Semua</button>
+                            <button type="button" id="btnBulkPortalSelectNone" class="btn btn-light btn-sm border text-xs px-2 py-1 mb-0">Batal Pilih</button>
+                            <button type="button" id="btnBulkPortalSelectValid" class="btn btn-light btn-sm border text-xs px-2 py-1 mb-0">Hanya Sesuai</button>
                         </div>
                     </div>
+
+                    <div class="table-responsive rounded-3 border" style="max-height: 360px; overflow-y: auto;">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="bg-light sticky-top">
+                                <tr>
+                                    <th width="40" class="text-center py-2">
+                                        <input type="checkbox" class="form-check-input" id="bulkPortalCheckAll" title="Pilih semua">
+                                    </th>
+                                    <th class="text-xxs text-uppercase text-secondary fw-bold py-2">Judul Tabel (DDA)</th>
+                                    <th width="260" class="text-xxs text-uppercase text-secondary fw-bold py-2">ID Portal Data Jateng</th>
+                                    <th width="130" class="text-xxs text-uppercase text-secondary fw-bold py-2 text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bulkPortalPreviewBody"></tbody>
+                        </table>
+                    </div>
                 </div>
-                <div class="modal-footer bg-light-subtle border-top py-3 px-4 d-flex justify-content-end gap-2">
-                    <button type="button" class="btn btn-light px-4 border" style="border-radius: 8px;" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary px-4 shadow-sm d-inline-flex align-items-center gap-2 fw-semibold" style="border-radius: 8px; background: linear-gradient(135deg, #154679 0%, #1e5c9e 100%); border: none;">
-                        <i class="bi bi-cloud-upload"></i>
-                        <span>Mulai Sinkronisasi</span>
+            </div>
+
+            <div class="modal-footer bg-white border-top px-4 py-2 justify-content-between" style="border-color: #e2e8f0 !important;">
+                <div>
+                    <button type="button" id="btnBulkPortalCancel" class="btn btn-light btn-sm border text-secondary px-3 mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" id="btnBulkPortalBack" class="btn btn-light btn-sm border text-secondary px-3 mb-0 shadow-none d-none">
+                        <i class="bi bi-arrow-left me-1"></i> Kembali
                     </button>
                 </div>
-            </form>
-        </div>
+                <div>
+                    <button type="button" id="btnBulkPortalPreview" class="btn text-white btn-sm border-radius-lg px-4 py-2 mb-0" style="background: linear-gradient(135deg, #154679 0%, #1e5b9e 100%);">
+                        <i class="bi bi-search me-1"></i> Tarik Data &amp; Preview
+                    </button>
+                    <button type="submit" id="btnBulkPortalSave" class="btn text-white btn-sm border-radius-lg px-4 py-2 mb-0 d-none" style="background: linear-gradient(135deg, #154679 0%, #1e5b9e 100%);">
+                        <i class="bi bi-check2-circle me-1"></i> Konfirmasi &amp; Update
+                    </button>
+                </div>
+            </div>
+        </form>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var modalEl = document.getElementById('ModalBulkPortal');
+    if (!modalEl) return;
+
+    var dialogEl = document.getElementById('modalBulkPortalDialog');
+    var formEl = document.getElementById('formBulkPortal');
+    var tahunIn = document.getElementById('bulkPortalTahun');
+    var fileIn = document.getElementById('bulkPortalFile');
+    var step1El = document.getElementById('bulkPortalStep1');
+    var step2El = document.getElementById('bulkPortalStep2');
+    var uploadErr = document.getElementById('bulkPortalUploadError');
+    var saveErr = document.getElementById('bulkPortalSaveError');
+    var summaryBadges = document.getElementById('bulkPortalSummaryBadges');
+    var tbodyEl = document.getElementById('bulkPortalPreviewBody');
+    var checkAllBox = document.getElementById('bulkPortalCheckAll');
+    var btnCancel = document.getElementById('btnBulkPortalCancel');
+    var btnBack = document.getElementById('btnBulkPortalBack');
+    var btnPreview = document.getElementById('btnBulkPortalPreview');
+    var btnSave = document.getElementById('btnBulkPortalSave');
+
+    var csrfName = '<?= esc(csrf_token(), 'js'); ?>';
+    var previewUrl = '<?= base_url('index.php/admin/ajax_preview_bulk_portal'); ?>';
+    var bulkRows = [];
+    var allTables = [];
+
+    function getCsrfVal() {
+        var inp = formEl ? formEl.querySelector('input[name="' + csrfName + '"]') : null;
+        return inp ? inp.value : '';
+    }
+
+    function updateCsrf(tokenName, tokenHash) {
+        if (!tokenName || !tokenHash) return;
+        document.querySelectorAll('input[name="' + tokenName + '"]').forEach(function (el) {
+            el.value = tokenHash;
+        });
+    }
+
+    function showStep(step) {
+        var isStep2 = (step === 2);
+        step1El.classList.toggle('d-none', isStep2);
+        step2El.classList.toggle('d-none', !isStep2);
+        btnCancel.classList.toggle('d-none', isStep2);
+        btnBack.classList.toggle('d-none', !isStep2);
+        btnPreview.classList.toggle('d-none', isStep2);
+        btnSave.classList.toggle('d-none', !isStep2);
+        if (dialogEl) {
+            dialogEl.style.maxWidth = isStep2 ? '960px' : '560px';
+        }
+    }
+
+    function refreshSummary() {
+        var total = bulkRows.length;
+        var matched = 0;
+        var missing = 0;
+        var selected = 0;
+        bulkRows.forEach(function (r) {
+            if (r.exists || r.manual_id) matched++; else missing++;
+            if (r.checked) selected++;
+        });
+
+        summaryBadges.innerHTML = '';
+        [
+            { cls: 'bg-light text-dark border-light', text: 'Total: ' + total },
+            { cls: 'bg-success-subtle text-success border-success-subtle', text: 'Sesuai: ' + matched },
+            { cls: 'bg-danger-subtle text-danger border-danger-subtle', text: 'Perlu Dicek: ' + missing },
+            { cls: 'bg-primary text-white border-primary', text: 'Terpilih: ' + selected }
+        ].forEach(function (b) {
+            var sp = document.createElement('span');
+            sp.className = 'badge border px-2 py-1 text-xxs fw-semibold ' + b.cls;
+            sp.textContent = b.text;
+            summaryBadges.appendChild(sp);
+        });
+
+        if (checkAllBox) {
+            checkAllBox.checked = (total > 0 && selected === total);
+        }
+    }
+
+    function renderTable() {
+        if (window.jQuery && $.fn.select2) {
+            $(tbodyEl).find('select.bulk-portal-select').each(function () {
+                if ($(this).hasClass('select2-hidden-accessible')) {
+                    $(this).select2('destroy');
+                }
+            });
+        }
+        tbodyEl.innerHTML = '';
+        bulkRows.forEach(function (row, idx) {
+            var tr = document.createElement('tr');
+            if (!row.exists && !row.manual_id) {
+                tr.className = 'table-danger';
+            }
+
+            // Checkbox
+            var tdChk = document.createElement('td');
+            tdChk.className = 'text-center';
+            var chk = document.createElement('input');
+            chk.type = 'checkbox';
+            chk.name = 'id_selected[]';
+            chk.value = String(idx);
+            chk.className = 'form-check-input';
+            chk.checked = !!row.checked;
+            chk.addEventListener('change', function () {
+                row.checked = chk.checked;
+                refreshSummary();
+            });
+            tdChk.appendChild(chk);
+            tr.appendChild(tdChk);
+
+            // Judul / Manual Select
+            var tdJudul = document.createElement('td');
+            if (row.exists) {
+                var meta = document.createElement('div');
+                meta.className = 'd-flex align-items-center gap-1 mb-1';
+                var bId = document.createElement('span');
+                bId.className = 'badge bg-light text-dark border text-xxs';
+                bId.textContent = 'ID: ' + row.id_tabel;
+                meta.appendChild(bId);
+                if (row.no_tabel) {
+                    var bNo = document.createElement('span');
+                    bNo.className = 'badge bg-primary-soft text-primary text-xxs';
+                    bNo.textContent = 'No. ' + row.no_tabel;
+                    meta.appendChild(bNo);
+                }
+                var ttl = document.createElement('div');
+                ttl.className = 'text-xs fw-semibold text-dark';
+                ttl.textContent = row.judul;
+                var hid = document.createElement('input');
+                hid.type = 'hidden';
+                hid.name = 'id_tabel_final[' + idx + ']';
+                hid.value = String(row.id_tabel);
+                tdJudul.appendChild(meta);
+                tdJudul.appendChild(ttl);
+                tdJudul.appendChild(hid);
+            } else {
+                var warn = document.createElement('div');
+                warn.className = 'text-xs fw-bold text-danger mb-1';
+                warn.textContent = 'Tidak Ditemukan: "' + row.input_key + '"';
+                var sel = document.createElement('select');
+                sel.name = 'id_tabel_final[' + idx + ']';
+                sel.className = 'form-select form-select-sm text-xs bulk-portal-select';
+                var optDef = document.createElement('option');
+                optDef.value = '';
+                optDef.textContent = '- Pilih tabel padanan DDA secara manual -';
+                sel.appendChild(optDef);
+                allTables.forEach(function (t) {
+                    var opt = document.createElement('option');
+                    opt.value = String(t.id);
+                    opt.textContent = (t.no_tabel ? '[' + t.no_tabel + '] ' : '') + t.judul_ind;
+                    if (String(row.manual_id || '') === String(t.id)) opt.selected = true;
+                    sel.appendChild(opt);
+                });
+                var onManualSelectChange = function () {
+                    row.manual_id = sel.value;
+                    row.checked = (sel.value !== '');
+                    renderTable();
+                };
+                if (window.jQuery && $.fn.select2) {
+                    $(sel).on('change', onManualSelectChange);
+                } else {
+                    sel.addEventListener('change', onManualSelectChange);
+                }
+                tdJudul.style.maxWidth = '420px';
+                tdJudul.appendChild(warn);
+                tdJudul.appendChild(sel);
+            }
+            tr.appendChild(tdJudul);
+
+            // ID Portal
+            var tdPortal = document.createElement('td');
+            var inp = document.createElement('input');
+            inp.type = 'text';
+            inp.name = 'portal_ids[' + idx + ']';
+            inp.value = row.ids || '';
+            inp.className = 'form-control form-control-sm font-monospace text-xs';
+            inp.addEventListener('input', function () {
+                row.ids = inp.value;
+            });
+            tdPortal.appendChild(inp);
+            tr.appendChild(tdPortal);
+
+            // Status
+            var tdStatus = document.createElement('td');
+            tdStatus.className = 'text-center';
+            var st = document.createElement('span');
+            if (row.exists) {
+                st.className = 'badge bg-success-subtle text-success border border-success-subtle text-xxs px-2 py-1';
+                st.textContent = 'Ditemukan';
+            } else if (row.manual_id) {
+                st.className = 'badge bg-info-subtle text-info border border-info-subtle text-xxs px-2 py-1';
+                st.textContent = 'Dipilih Manual';
+            } else {
+                st.className = 'badge bg-danger-subtle text-danger border border-danger-subtle text-xxs px-2 py-1';
+                st.textContent = 'Tidak Sesuai';
+            }
+            tdStatus.appendChild(st);
+            tr.appendChild(tdStatus);
+
+            tbodyEl.appendChild(tr);
+        });
+        if (window.jQuery && $.fn.select2) {
+            $(tbodyEl).find('select.bulk-portal-select').each(function () {
+                $(this).select2({
+                    theme: 'bootstrap-5',
+                    dropdownParent: $(modalEl),
+                    width: '100%',
+                    placeholder: '- Cari nomor atau judul tabel DDA -',
+                    allowClear: true
+                }).on('select2:open', function () {
+                    setTimeout(function () {
+                        var sf = document.querySelector('#ModalBulkPortal .select2-search__field');
+                        if (sf) sf.focus();
+                    }, 10);
+                });
+            });
+        }
+        refreshSummary();
+    }
+
+    if (btnPreview) {
+        btnPreview.addEventListener('click', function () {
+            uploadErr.classList.add('d-none');
+            if (!fileIn || !fileIn.files || !fileIn.files.length) {
+                uploadErr.textContent = 'Pilih file CSV mapping terlebih dahulu.';
+                uploadErr.classList.remove('d-none');
+                return;
+            }
+
+            var fd = new FormData();
+            fd.append(csrfName, getCsrfVal());
+            fd.append('tahun', tahunIn ? tahunIn.value : '');
+            fd.append('file_mapping', fileIn.files[0]);
+
+            btnPreview.disabled = true;
+            btnPreview.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Memproses...';
+
+            fetch(previewUrl, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: fd
+            })
+            .then(function (res) {
+                return res.json().then(function (data) { return { ok: res.ok, data: data }; });
+            })
+            .then(function (result) {
+                if (result.data && result.data.csrf_token && result.data.csrf_hash) {
+                    updateCsrf(result.data.csrf_token, result.data.csrf_hash);
+                }
+                if (!result.ok || !result.data || result.data.status !== 'ok') {
+                    throw new Error((result.data && result.data.message) || 'Gagal memproses file CSV.');
+                }
+                allTables = result.data.all_tables || [];
+                bulkRows = (result.data.rows || []).map(function (r) {
+                    r.manual_id = '';
+                    r.checked = !!r.exists;
+                    return r;
+                });
+                saveErr.classList.add('d-none');
+                renderTable();
+                showStep(2);
+            })
+            .catch(function (err) {
+                uploadErr.textContent = (err && err.message) ? err.message : 'Gagal memproses file.';
+                uploadErr.classList.remove('d-none');
+            })
+            .finally(function () {
+                btnPreview.disabled = false;
+                btnPreview.innerHTML = '<i class="bi bi-search me-1"></i> Tarik Data &amp; Preview';
+            });
+        });
+    }
+
+    if (btnBack) {
+        btnBack.addEventListener('click', function () {
+            saveErr.classList.add('d-none');
+            showStep(1);
+        });
+    }
+
+    if (checkAllBox) {
+        checkAllBox.addEventListener('change', function () {
+            bulkRows.forEach(function (r) { r.checked = checkAllBox.checked; });
+            renderTable();
+        });
+    }
+
+    document.getElementById('btnBulkPortalSelectAll').addEventListener('click', function () {
+        bulkRows.forEach(function (r) { r.checked = true; });
+        renderTable();
+    });
+    document.getElementById('btnBulkPortalSelectNone').addEventListener('click', function () {
+        bulkRows.forEach(function (r) { r.checked = false; });
+        renderTable();
+    });
+    document.getElementById('btnBulkPortalSelectValid').addEventListener('click', function () {
+        bulkRows.forEach(function (r) { r.checked = !!(r.exists || r.manual_id); });
+        renderTable();
+    });
+
+    if (formEl) {
+        formEl.addEventListener('submit', function (ev) {
+            saveErr.classList.add('d-none');
+            var chosen = bulkRows.filter(function (r) { return r.checked; });
+            if (chosen.length === 0) {
+                ev.preventDefault();
+                saveErr.textContent = 'Centang minimal satu baris untuk diperbarui.';
+                saveErr.classList.remove('d-none');
+                return;
+            }
+            var invalid = chosen.some(function (r) {
+                return (!r.exists && !r.manual_id) || !String(r.ids || '').trim();
+            });
+            if (invalid) {
+                ev.preventDefault();
+                saveErr.textContent = 'Pastikan semua baris yang dicentang sudah memiliki Tabel DDA dan ID Portal.';
+                saveErr.classList.remove('d-none');
+                return;
+            }
+            if (fileIn) fileIn.disabled = true;
+            btnSave.disabled = true;
+            btnSave.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...';
+        });
+    }
+
+    modalEl.addEventListener('show.bs.modal', function () {
+        if (formEl) formEl.reset();
+        if (fileIn) fileIn.disabled = false;
+        bulkRows = [];
+        allTables = [];
+        if (tbodyEl) tbodyEl.innerHTML = '';
+        uploadErr.classList.add('d-none');
+        saveErr.classList.add('d-none');
+        showStep(1);
+    });
+});
+</script>
 
 <!-- Modal Delete (BS5) -->
 <div id="ModalDelete" class="modal fade" tabindex="-1" aria-hidden="true"></div>
@@ -1063,5 +1509,445 @@ if ($isBidangAll || count($selBidangArr) === 0) {
 
 
 
+</script>
+
+<!-- MODAL TAMBAH / EDIT MASTER TABEL -->
+<div id="ModalMasterTabel" class="modal fade" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 820px;">
+        <form id="formMasterTabel" action="<?php echo base_url('index.php/admin/master_tabel/act_add'); ?>" method="post" class="modal-content rounded-4 shadow-lg border-0 overflow-hidden">
+            <?php echo csrf_field(); ?>
+            <input type="hidden" name="idp" id="mt_idp" value="">
+            <input type="hidden" name="simpan_lanjut_generator" id="mt_simpan_lanjut_generator" value="0">
+            <input type="hidden" name="conflict_resolution" id="mt_conflict_resolution" value="keep">
+
+            <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center border-radius-lg text-white flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); box-shadow: 0 4px 12px rgba(21, 70, 121, 0.18);">
+                        <i class="bi bi-table fs-5"></i>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <h5 class="modal-title mb-0 font-weight-bolder text-dark" id="mtModalTitle" style="font-size: 1.05rem;">Tambah Master Tabel</h5>
+                        <span class="badge bg-light text-secondary border text-xxs d-none" id="mtModalIdBadge">#0</span>
+                    </div>
+                </div>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body bg-white px-4 py-3">
+                <div id="mtLoadError" class="alert alert-danger py-2 text-xs d-none"></div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3">
+                        <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">No. Tabel</label>
+                        <input type="text" name="no_tabel" id="mt_no_tabel" class="form-control border-radius-lg border border-gray-100 py-2 px-3 text-sm bg-white shadow-none" style="height: 38px;" placeholder="1.1.1">
+                        <div id="mt_no_tabel_suggestion" class="mt-1 d-none"></div>
+                    </div>
+                    <div class="col-md-9">
+                        <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Instansi Penanggung Jawab</label>
+                        <select name="id_unitkerja[]" id="mt_id_unitkerja" class="form-select form-select-sm" multiple="multiple" required>
+                            <?php foreach (($list_opd ?? []) as $opdItem): ?>
+                                <?php $ukCode = trim((string)($opdItem->id_unitkerja ?? '')); ?>
+                                <option value="<?= esc($ukCode, 'attr'); ?>"><?= esc($opdItem->unitkerja_ind ?? $ukCode); ?> (<?= esc($ukCode); ?>)</option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Judul Tabel (Indonesia)</label>
+                        <textarea name="judul_ind" id="mt_judul_ind" required class="form-control border-radius-lg border border-gray-100 py-2 px-3 text-sm bg-white shadow-none" rows="2" placeholder="Masukkan judul tabel (Indonesia)..."></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Judul Tabel (English)</label>
+                        <textarea name="judul_en" id="mt_judul_en" required class="form-control border-radius-lg border border-gray-100 py-2 px-3 text-sm bg-white shadow-none" rows="2" placeholder="Enter table title (English)..."></textarea>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Sumber Data</label>
+                    <div class="mt-mode-pill p-1 d-flex align-items-center gap-1 w-100">
+                        <label class="btn btn-sm fw-semibold mt-sumber-pill flex-fill py-2 mb-0 d-flex align-items-center justify-content-center gap-1" data-val="api_kominfo" style="cursor: pointer;">
+                            <input class="d-none" type="radio" name="jenis_sumber" id="mt_sumber_api" value="api_kominfo" checked>
+                            <i class="bi bi-link-45deg"></i> API Satu Data
+                        </label>
+                        <label class="btn btn-sm fw-semibold mt-sumber-pill flex-fill py-2 mb-0 d-flex align-items-center justify-content-center gap-1" data-val="dinamis" style="cursor: pointer;">
+                            <input class="d-none" type="radio" name="jenis_sumber" id="mt_sumber_dinamis" value="dinamis">
+                            <i class="bi bi-boxes"></i> Tabel Dinamis
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Konten API Satu Data -->
+                <div id="mt_section_api" class="mt-3">
+                    <label class="form-label text-xs fw-bold text-dark ps-1 d-flex align-items-center justify-content-between mb-1">
+                        <span>ID / Link API Portal Satu Data Jateng</span>
+                        <span id="mt_badge_uuid" class="badge bg-light text-primary border d-none" style="font-size: 11px;">
+                            UUID: <span id="mt_text_uuid"></span>
+                        </span>
+                    </label>
+                    <input type="text" name="link_api" id="mt_link_api" class="form-control border-radius-lg border border-gray-100 py-2 px-3 text-sm bg-white shadow-none" style="height: 38px;" placeholder="Tempel UUID dataset atau URL API Satu Data Jateng...">
+                </div>
+
+                <!-- Konten Tabel Dinamis -->
+                <div id="mt_section_dinamis" class="mt-3 d-none">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <span class="text-xs text-dark fw-bold ps-1">Struktur Dimensi Matriks</span>
+                        <a href="#" id="mt_generator_link" class="text-decoration-none fw-semibold text-xs d-none align-items-center gap-1" style="color: #154679;">
+                            Buka Generator <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div id="mt_dimensi_summary" class="row g-2 d-none">
+                        <div class="col-md-4">
+                            <div class="p-2 px-3 rounded-3 border bg-white h-100">
+                                <div class="text-muted text-xxs fw-bold text-uppercase">Kolom</div>
+                                <div class="fw-semibold text-dark text-xs text-truncate mt-1" id="mt_dim_kolom">-</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-2 px-3 rounded-3 border bg-white h-100">
+                                <div class="text-muted text-xxs fw-bold text-uppercase">Baris</div>
+                                <div class="fw-semibold text-dark text-xs text-truncate mt-1" id="mt_dim_baris">-</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-2 px-3 rounded-3 border bg-white h-100">
+                                <div class="text-muted text-xxs fw-bold text-uppercase">Periode</div>
+                                <div class="fw-semibold text-dark text-xs text-truncate mt-1" id="mt_dim_periode">-</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="mt_dimensi_hint" class="text-muted text-xs ps-1">
+                        Dimensi kolom, baris, dan periode dapat dirakit melalui <b>Generator Matriks</b> setelah tabel disimpan.
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer bg-white border-top px-4 py-2 justify-content-between" style="border-color: #e2e8f0 !important;">
+                <button type="button" class="btn btn-light btn-sm border text-secondary px-3 mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" id="btnMtSaveGenerator" class="btn btn-outline-primary btn-sm border-radius-lg px-3 py-2 mb-0 d-none fw-semibold">
+                        <i class="bi bi-boxes me-1"></i> Simpan &amp; Buka Generator
+                    </button>
+                    <button type="submit" id="btnMtSave" class="btn text-white btn-sm border-radius-lg px-4 py-2 mb-0" style="background: linear-gradient(135deg, #154679 0%, #1e5b9e 100%);">
+                        <i class="bi bi-check2-circle me-1"></i> Simpan
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    #ModalMasterTabel .select2-container--bootstrap-5 {
+        width: 100% !important;
+    }
+    #ModalMasterTabel .select2-container--bootstrap-5 .select2-selection--multiple {
+        min-height: 38px !important;
+        height: auto !important;
+        font-size: 0.85rem !important;
+        border-color: #e2e8f0 !important;
+        background-color: #ffffff !important;
+        border-radius: 0.5rem !important;
+        padding: 3px 26px 3px 6px !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 4px !important;
+    }
+    #ModalMasterTabel .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__rendered {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 4px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    #ModalMasterTabel .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice {
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        padding: 2px 8px !important;
+        margin: 0 !important;
+        background-color: #eef4fb !important;
+        border: 1px solid #c9dcf0 !important;
+        color: #154679 !important;
+        border-radius: 6px !important;
+        line-height: 1.35 !important;
+    }
+    #ModalMasterTabel .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice__remove {
+        color: #154679 !important;
+        margin-right: 4px !important;
+    }
+    #ModalMasterTabel .select2-container--bootstrap-5 .select2-search--inline {
+        margin: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+    }
+    #ModalMasterTabel .select2-container--bootstrap-5 .select2-search--inline .select2-search__field {
+        margin: 0 !important;
+        padding: 0 4px !important;
+        height: 24px !important;
+        min-height: 24px !important;
+        font-size: 0.8rem !important;
+    }
+    #ModalMasterTabel .select2-container--bootstrap-5 .select2-dropdown {
+        z-index: 1065 !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 0.65rem !important;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14) !important;
+        padding: 4px 0 !important;
+        overflow: hidden !important;
+    }
+    #ModalMasterTabel .select2-container--bootstrap-5 .select2-results__options {
+        max-height: 220px !important;
+        padding: 2px 6px !important;
+    }
+    #ModalMasterTabel .select2-container--bootstrap-5 .select2-results__option {
+        font-size: 0.8rem !important;
+        line-height: 1.35 !important;
+        padding: 0.42rem 0.75rem !important;
+        border-radius: 6px !important;
+        margin: 2px 0 !important;
+        color: #334155 !important;
+    }
+    #ModalMasterTabel .select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option.select2-results__option--selected,
+    #ModalMasterTabel .select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option[aria-selected="true"] {
+        background-color: #eef4fb !important;
+        color: #154679 !important;
+        font-weight: 600 !important;
+    }
+    #ModalMasterTabel .select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option.select2-results__option--highlighted {
+        background-color: #154679 !important;
+        color: #ffffff !important;
+    }
+    #ModalMasterTabel .form-control::placeholder,
+    #ModalMasterTabel .select2-search__field::placeholder {
+        color: #94a3b8;
+        font-size: 0.8rem;
+        opacity: 1;
+    }
+    #ModalMasterTabel .mt-mode-pill {
+        background-color: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+    }
+    #ModalMasterTabel .mt-sumber-pill {
+        color: #475569;
+        background: transparent;
+        border: none;
+        border-radius: 9px !important;
+        box-shadow: none !important;
+        transition: all 0.2s ease;
+    }
+    #ModalMasterTabel .mt-sumber-pill:hover {
+        color: #154679;
+    }
+    #ModalMasterTabel .mt-sumber-pill.active {
+        background: linear-gradient(135deg, #154679 0%, #1e5b99 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 3px 10px rgba(21, 70, 121, 0.22) !important;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var modalEl = document.getElementById('ModalMasterTabel');
+    if (!modalEl) return;
+
+    var bsModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    var formEl = document.getElementById('formMasterTabel');
+    var titleEl = document.getElementById('mtModalTitle');
+    var idBadgeEl = document.getElementById('mtModalIdBadge');
+    var errEl = document.getElementById('mtLoadError');
+    var idpIn = document.getElementById('mt_idp');
+    var noTabelIn = document.getElementById('mt_no_tabel');
+    var noSugEl = document.getElementById('mt_no_tabel_suggestion');
+    var judulIndIn = document.getElementById('mt_judul_ind');
+    var judulEnIn = document.getElementById('mt_judul_en');
+    var linkApiIn = document.getElementById('mt_link_api');
+    var badgeUuidEl = document.getElementById('mt_badge_uuid');
+    var textUuidEl = document.getElementById('mt_text_uuid');
+    var secApi = document.getElementById('mt_section_api');
+    var secDinamis = document.getElementById('mt_section_dinamis');
+    var genLinkEl = document.getElementById('mt_generator_link');
+    var dimSummaryEl = document.getElementById('mt_dimensi_summary');
+    var dimHintEl = document.getElementById('mt_dimensi_hint');
+    var btnSaveGen = document.getElementById('btnMtSaveGenerator');
+    var simpanGenIn = document.getElementById('mt_simpan_lanjut_generator');
+
+    var addAction = '<?php echo base_url('index.php/admin/master_tabel/act_add'); ?>';
+    var editAction = '<?php echo base_url('index.php/admin/master_tabel/act_edt'); ?>';
+    var detailBaseUrl = '<?php echo base_url('index.php/admin/ajax_detail_master_tabel'); ?>/';
+    var lastNoUrl = '<?php echo base_url('index.php/admin/ajax_get_last_table_number'); ?>';
+    var currentTA = '<?php echo esc($ta ?? date('Y'), 'js'); ?>';
+    var noTabelTimer = null;
+
+    if (window.jQuery && $.fn.select2) {
+        $('#mt_id_unitkerja').select2({
+            theme: 'bootstrap-5',
+            dropdownParent: $(modalEl),
+            width: '100%',
+            placeholder: 'Pilih instansi penanggung jawab...',
+            allowClear: true
+        }).on('select2:open', function () {
+            setTimeout(function () {
+                var sf = document.querySelector('#ModalMasterTabel .select2-search__field');
+                if (sf) sf.focus();
+            }, 10);
+        });
+    }
+
+    function setSumberUI(val) {
+        var isDin = (val === 'dinamis');
+        document.getElementById('mt_sumber_dinamis').checked = isDin;
+        document.getElementById('mt_sumber_api').checked = !isDin;
+        document.querySelectorAll('#ModalMasterTabel .mt-sumber-pill').forEach(function (pill) {
+            pill.classList.toggle('active', pill.getAttribute('data-val') === val);
+        });
+        secApi.classList.toggle('d-none', isDin);
+        secDinamis.classList.toggle('d-none', !isDin);
+        btnSaveGen.classList.toggle('d-none', !isDin);
+    }
+
+    function updateUuidPreview() {
+        var raw = (linkApiIn.value || '').trim();
+        var m = raw.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+        if (m) {
+            textUuidEl.textContent = m[0];
+            badgeUuidEl.classList.remove('d-none');
+        } else {
+            badgeUuidEl.classList.add('d-none');
+        }
+    }
+
+    function fetchNoTabelSuggestion() {
+        var val = (noTabelIn.value || '').trim();
+        if (!val || val.length < 2 || !/^\d+(\.\d*)?/.test(val)) {
+            noSugEl.classList.add('d-none');
+            noSugEl.innerHTML = '';
+            return;
+        }
+        clearTimeout(noTabelTimer);
+        noTabelTimer = setTimeout(function () {
+            $.getJSON(lastNoUrl, { prefix: val, tahun: currentTA }, function (res) {
+                if (res && res.status && res.has_tables) {
+                    var html = '<span class="badge bg-light text-secondary border px-2 py-1 me-1" style="font-size:11px;">Terakhir: <b>' + res.last_no + '</b></span>';
+                    if (val !== res.next_no) {
+                        html += '<button type="button" class="btn btn-xs btn-outline-primary py-0 px-2 rounded-pill btn-mt-apply-no" data-next="' + res.next_no + '" style="font-size:11px;">Pakai ' + res.next_no + '</button>';
+                    } else {
+                        html += '<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1" style="font-size:11px;">Siap dipakai</span>';
+                    }
+                    noSugEl.innerHTML = html;
+                    noSugEl.classList.remove('d-none');
+                } else {
+                    noSugEl.classList.add('d-none');
+                }
+            });
+        }, 300);
+    }
+
+    function resetModal(mode) {
+        errEl.classList.add('d-none');
+        simpanGenIn.value = '0';
+        noSugEl.classList.add('d-none');
+        noSugEl.innerHTML = '';
+        if (mode === 'add') {
+            formEl.action = addAction;
+            titleEl.textContent = 'Tambah Master Tabel';
+            idBadgeEl.classList.add('d-none');
+            idpIn.value = '';
+            noTabelIn.value = '';
+            judulIndIn.value = '';
+            judulEnIn.value = '';
+            linkApiIn.value = '';
+            if (window.jQuery && $.fn.select2) {
+                $('#mt_id_unitkerja').val([]).trigger('change');
+            }
+            genLinkEl.classList.add('d-none');
+            dimSummaryEl.classList.add('d-none');
+            dimHintEl.classList.remove('d-none');
+            setSumberUI('api_kominfo');
+            updateUuidPreview();
+        }
+    }
+
+    document.querySelectorAll('#ModalMasterTabel .mt-sumber-pill').forEach(function (pill) {
+        pill.addEventListener('click', function () {
+            setSumberUI(pill.getAttribute('data-val'));
+        });
+    });
+
+    linkApiIn.addEventListener('input', updateUuidPreview);
+    noTabelIn.addEventListener('input', fetchNoTabelSuggestion);
+    $(document).on('click', '.btn-mt-apply-no', function () {
+        noTabelIn.value = $(this).data('next');
+        fetchNoTabelSuggestion();
+    });
+
+    btnSaveGen.addEventListener('click', function () {
+        simpanGenIn.value = '1';
+        if (formEl.reportValidity()) formEl.submit();
+    });
+
+    formEl.addEventListener('submit', function () {
+        if (simpanGenIn.value !== '1') simpanGenIn.value = '0';
+    });
+
+    var btnTambah = document.getElementById('btnTambahMasterTabel');
+    if (btnTambah) {
+        btnTambah.addEventListener('click', function () {
+            resetModal('add');
+            bsModal.show();
+        });
+    }
+
+    $(document).on('click', '.btn-edit-master-tabel', function (e) {
+        e.preventDefault();
+        var id = $(this).data('id');
+        if (!id) return;
+        resetModal('add');
+        formEl.action = editAction;
+        titleEl.textContent = 'Edit Master Tabel';
+        idBadgeEl.textContent = '#' + id;
+        idBadgeEl.classList.remove('d-none');
+
+        fetch(detailBaseUrl + encodeURIComponent(id), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+                if (!res || res.status !== 'ok' || !res.data) {
+                    throw new Error((res && res.message) || 'Gagal memuat detail tabel.');
+                }
+                var d = res.data;
+                idpIn.value = d.id;
+                noTabelIn.value = d.no_tabel || '';
+                judulIndIn.value = d.judul_ind || '';
+                judulEnIn.value = d.judul_en || '';
+                linkApiIn.value = d.link_api || '';
+                if (window.jQuery && $.fn.select2) {
+                    $('#mt_id_unitkerja').val(d.unitkerja_list || []).trigger('change');
+                }
+                setSumberUI(d.jenis_sumber === 'dinamis' ? 'dinamis' : 'api_kominfo');
+                updateUuidPreview();
+
+                if (d.generator_url) {
+                    genLinkEl.href = d.generator_url;
+                    genLinkEl.classList.remove('d-none');
+                    genLinkEl.classList.add('d-inline-flex');
+                }
+                document.getElementById('mt_dim_kolom').textContent = d.nama_karakteristik_ind || 'Belum ditentukan';
+                document.getElementById('mt_dim_baris').textContent = d.nama_baris_ind || 'Belum ditentukan';
+                document.getElementById('mt_dim_periode').textContent = d.nama_periode_ind || 'Belum ditentukan';
+                dimSummaryEl.classList.remove('d-none');
+                dimHintEl.classList.add('d-none');
+
+                bsModal.show();
+            })
+            .catch(function (err) {
+                errEl.textContent = err.message || 'Gagal memuat data tabel.';
+                errEl.classList.remove('d-none');
+                bsModal.show();
+            });
+    });
+});
 </script>
 

@@ -35,7 +35,7 @@ class ExcelTemplateGenerator
      * @return Spreadsheet
      * @throws \Exception
      */
-    public function generate(int $id_param, ?string $customFilename = null, ?int $tahunInput = null): Spreadsheet
+    public function generate(int $id_param, ?string $customFilename = null, ?int $tahunInput = null, ?string $unitkerjaFilter = null): Spreadsheet
     {
         // 1. Resolusi konteks tabel (m_list_tabel.id)
         $context = $this->mTabelDinamis->resolveTableContext($id_param, $tahunInput, true);
@@ -2051,12 +2051,14 @@ class ExcelTemplateGenerator
         $dataEndRow = $curRow - 1;
 
         // Prefill data yang sudah tersimpan di database untuk tahun data ini (jika ada)
-        $existingCells = $this->db->table('t_nilai_dinamis')
+        $existingBuilder = $this->db->table('t_nilai_dinamis')
             ->select('id_baris_item, id_karakteristik_item, id_periode_item, nilai, simbol')
             ->where('id_indikator', (int)$indikator->id)
-            ->where('tahun_data', (int)$tahunInput)
-            ->get()
-            ->getResult();
+            ->where('tahun_data', (int)$tahunInput);
+        if ($unitkerjaFilter !== null && strtoupper(trim($unitkerjaFilter)) !== 'SUM') {
+            $existingBuilder->where('id_unitkerja', trim($unitkerjaFilter));
+        }
+        $existingCells = $existingBuilder->get()->getResult();
 
         if (!empty($existingCells)) {
             $existingMap = [];
@@ -2064,10 +2066,21 @@ class ExcelTemplateGenerator
                 $bId = (int)$ec->id_baris_item;
                 $kId = (int)$ec->id_karakteristik_item;
                 $pId = (int)$ec->id_periode_item;
-                $existingMap[$bId][$kId][$pId] = [
-                    'nilai'  => $ec->nilai,
-                    'simbol' => $ec->simbol
-                ];
+                if (!isset($existingMap[$bId][$kId][$pId])) {
+                    $existingMap[$bId][$kId][$pId] = [
+                        'nilai'  => $ec->nilai !== null ? (float)$ec->nilai : null,
+                        'simbol' => $ec->simbol
+                    ];
+                } else {
+                    $cur = &$existingMap[$bId][$kId][$pId];
+                    if ($ec->nilai !== null) {
+                        $cur['nilai'] = ($cur['nilai'] !== null ? (float)$cur['nilai'] : 0.0) + (float)$ec->nilai;
+                        $cur['simbol'] = null;
+                    } elseif ($cur['nilai'] === null && !empty($ec->simbol) && empty($cur['simbol'])) {
+                        $cur['simbol'] = $ec->simbol;
+                    }
+                    unset($cur);
+                }
             }
 
             foreach ($rowItemsMeta as $rMeta) {
@@ -2260,14 +2273,14 @@ class ExcelTemplateGenerator
      * @param int $id_tahun_tabel
      * @return void
      */
-    public function download(int $id_param, ?int $tahunInput = null)
+    public function download(int $id_param, ?int $tahunInput = null, ?string $unitkerjaFilter = null)
     {
         if ($tahunInput === null || $tahunInput <= 0) {
             $activeTa = (int)(session()->get('admin_ta') ?: session()->get('tahun') ?: date('Y'));
             $tahunInput = $activeTa - 1;
         }
 
-        $spreadsheet = $this->generate($id_param, null, $tahunInput);
+        $spreadsheet = $this->generate($id_param, null, $tahunInput, $unitkerjaFilter);
 
         $context = $this->mTabelDinamis->resolveTableContext($id_param, $tahunInput, true);
         $tabel = $context['tabel'];

@@ -64,7 +64,13 @@ if (empty($data)) {
                                 </td>
                                 <td>
                                     <div class="d-flex flex-column">
-                                        <span class="text-xs font-weight-bold text-dark lh-sm"><?php echo esc($b->unitkerja_ind); ?></span>
+                                        <?php if (!empty($b->kontributor_names) && count($b->kontributor_names) > 1): ?>
+                                            <?php foreach ($b->kontributor_names as $kName): ?>
+                                                <span class="text-xs font-weight-bold text-dark lh-sm mb-1"><?php echo esc($kName); ?></span>
+                                            <?php endforeach; ?>
+                                        <?php else: ?>
+                                            <span class="text-xs font-weight-bold text-dark lh-sm"><?php echo esc($b->unitkerja_ind); ?></span>
+                                        <?php endif; ?>
                                         <span class="text-xxs text-secondary opacity-7 mt-1 text-uppercase fw-bold"><?php echo esc($b->user_wali ?: 'NASIONAL'); ?></span>
                                     </div>
                                 </td>
@@ -75,7 +81,7 @@ if (empty($data)) {
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 border-radius-lg p-2">
                                             <li>
-                                                <a href="<?php echo base_URL() ?>index.php/admin/master_tabel/edt/<?php echo $b->id; ?>/1" class="dropdown-item border-radius-md py-2 text-sm">
+                                                <a href="#" class="dropdown-item border-radius-md py-2 text-sm btn-edit-master-tabel" data-id="<?php echo (int)$b->id; ?>">
                                                     <i class="bi bi-pencil me-2 text-secondary"></i> Edit Master
                                                 </a>
                                             </li>
