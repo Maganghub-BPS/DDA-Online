@@ -940,8 +940,37 @@ $(document).ready(function() {
         applyFilters();
     });
 
-    // Toast Notification Helper
+    // Toast Notification Helper (selaras dengan AKSARA Swal flash di index.php)
     function showToastNotification(type, message) {
+        if (typeof Swal !== 'undefined') {
+            var iconType = 'success';
+            var iconColor = '#16a34a';
+            if (type === 'danger' || type === 'error') {
+                iconType = 'error';
+                iconColor = '#dc2626';
+            } else if (type === 'warning') {
+                iconType = 'warning';
+                iconColor = '#d97706';
+            } else if (type === 'info') {
+                iconType = 'info';
+                iconColor = '#154679';
+            }
+            Swal.fire({
+                position: 'center',
+                icon: iconType,
+                iconColor: iconColor,
+                title: message,
+                showConfirmButton: false,
+                timer: 1800,
+                width: '380px',
+                backdrop: 'rgba(15, 23, 42, 0.22)',
+                customClass: {
+                    popup: 'swal2-aksara rounded-4 shadow-lg border-0 p-4',
+                    title: 'fs-6 fw-bold text-dark mb-0'
+                }
+            });
+            return;
+        }
         var icon = type === 'success' ? 'bi-check-circle-fill text-success' : (type === 'danger' ? 'bi-exclamation-octagon-fill text-danger' : 'bi-info-circle-fill text-info');
         var toastHtml = `
             <div class="toast align-items-center border-0 shadow-lg text-dark bg-white show mb-2" role="alert" aria-live="assertive" aria-atomic="true" style="border-radius: 12px; min-width: 290px; box-shadow: 0 10px 30px rgba(0,0,0,0.12) !important;">

@@ -10,7 +10,7 @@ $formattedSize = ($file_size > 1048576)
     : number_format($file_size / 1024, 1, ',', '.') . ' KB';
 ?>
 
-<div class="preview-upload-dinamis-wrapper">
+<div class="preview-upload-dinamis-wrapper d-flex flex-column flex-grow-1" style="min-height: 0; overflow: hidden;">
     <style>
         /* ==========================================================================
            STYLING PRATINJAU TABEL UPLOAD DINAMIS
@@ -169,59 +169,44 @@ $formattedSize = ($file_size > 1048576)
             background: #ffffff !important;
         }
     </style>
-    <!-- Header Informasi Berkas & Status -->
-    <div class="p-3 mb-3 bg-light rounded-3 border" style="border-color: #e2e8f0 !important;">
-        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
-            <div>
-                <div class="fw-bold text-dark" style="font-size: 1rem; line-height: 1.4;">
+    <!-- Body tanpa scroll luar; hanya area matriks tabel yang di-scroll -->
+    <div class="modal-body px-4 py-3 d-flex flex-column" style="overflow: hidden; flex: 1 1 auto; min-height: 0;">
+        <!-- Baris Info Berkas & Ringkasan Metrik Kompak -->
+        <div class="p-3 mb-2 rounded-3 border d-flex flex-wrap align-items-center justify-content-between gap-2 flex-shrink-0" style="background: #f8fafc; border-color: #e2e8f0 !important;">
+            <div class="min-w-0">
+                <div class="fw-bold text-dark" style="font-size: 0.92rem; line-height: 1.35;">
                     <?= esc($tabel->judul_ind); ?>
                 </div>
-                <div class="text-secondary small mt-1" style="font-size: 0.8rem;">
-                    <span>Berkas: <b><?= esc($file_name); ?></b> (<?= $formattedSize; ?>)</span>
-                    <span class="mx-2">&bull;</span>
-                    <span>Tahun Data: <b><?= esc($tahun_data); ?></b></span>
+                <div class="text-secondary mt-1" style="font-size: 0.76rem;">
+                    <span>Berkas: <strong class="text-dark"><?= esc($file_name); ?></strong> (<?= $formattedSize; ?>)</span>
+                    <span class="mx-1">&middot;</span>
+                    <span>Data Tahun: <strong class="text-dark"><?= esc($tahun_data); ?></strong></span>
                     <?php if (!empty($indikator->satuan)): ?>
-                        <span class="mx-2">&bull;</span>
-                        <span>Satuan: <b><?= esc($indikator->satuan); ?></b></span>
+                        <span class="mx-1">&middot;</span>
+                        <span>Satuan: <strong class="text-dark"><?= esc($indikator->satuan); ?></strong></span>
                     <?php endif; ?>
                 </div>
             </div>
-            <div class="text-md-end flex-shrink-0">
-                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5 fw-semibold" style="font-size: 0.82rem;">
-                    Struktur 100% sesuai master
+            <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+                <span class="d-inline-flex align-items-center gap-1 bg-white text-dark border px-2 py-1 rounded-2 fw-semibold" style="font-size: 0.8rem; border-color: #cbd5e1 !important;">
+                    Total: <strong><?= number_format($summary['total_cells'] ?? 0, 0, ',', '.'); ?></strong>
+                </span>
+                <span class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-2 fw-semibold" style="font-size: 0.8rem; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
+                    Terisi: <strong><?= number_format($summary['filled_cells'] ?? 0, 0, ',', '.'); ?></strong>
+                </span>
+                <span class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-2 fw-semibold" style="font-size: 0.8rem; <?= ((int)($summary['empty_cells'] ?? 0) > 0) ? 'background: #fffbeb; color: #b45309; border: 1px solid #fde68a;' : 'background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;'; ?>">
+                    Kosong: <strong><?= number_format($summary['empty_cells'] ?? 0, 0, ',', '.'); ?></strong>
+                </span>
+                <?php if (!empty($hasExistingData) && (int)($summary['modified_cells'] ?? 0) > 0): ?>
+                    <span class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-2 fw-semibold" style="font-size: 0.8rem; background: #fefce8; color: #854d0e; border: 1px solid #fde047;">
+                        Diubah: <strong><?= (int)$summary['modified_cells']; ?></strong>
+                    </span>
+                <?php endif; ?>
+                <span class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-2 fw-semibold" style="font-size: 0.8rem; background: #eef4fb; color: #154679; border: 1px solid #c9dcf0;">
+                    <i class="bi bi-check-circle-fill"></i> Struktur sesuai
                 </span>
             </div>
         </div>
-    </div>
-
-    <!-- 3 Kartu Metrik Cepat -->
-    <div class="row g-3 mb-3">
-        <div class="col-4">
-            <div class="p-3 rounded-3 border bg-white text-center shadow-xs" style="border-color: #e2e8f0 !important;">
-                <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Total Sel Data</div>
-                <div class="h3 fw-bold text-dark mb-0 mt-1"><?= number_format($summary['total_cells'] ?? 0, 0, ',', '.'); ?></div>
-            </div>
-        </div>
-        <div class="col-4">
-            <div class="p-3 rounded-3 border bg-white text-center shadow-xs" style="border-color: #e2e8f0 !important;">
-                <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Sel Terisi</div>
-                <div class="h3 fw-bold text-success mb-0 mt-1">
-                    <?= number_format($summary['filled_cells'] ?? 0, 0, ',', '.'); ?>
-                    <?php if (!empty($hasExistingData) && (int)($summary['modified_cells'] ?? 0) > 0): ?>
-                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1" style="font-size: 0.68rem; vertical-align: middle;">
-                            <?= (int)$summary['modified_cells']; ?> diubah
-                        </span>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
-        <div class="col-4">
-            <div class="p-3 rounded-3 border bg-white text-center shadow-xs" style="border-color: #e2e8f0 !important;">
-                <div class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Sel Kosong</div>
-                <div class="h3 fw-bold <?= ((int)($summary['empty_cells'] ?? 0) > 0) ? 'text-warning' : 'text-secondary'; ?> mb-0 mt-1"><?= number_format($summary['empty_cells'] ?? 0, 0, ',', '.'); ?></div>
-            </div>
-        </div>
-    </div>
 
     <?php if (!empty($hasExistingData) && (int)($summary['modified_cells'] ?? 0) > 0): ?>
         <div class="alert alert-warning d-flex align-items-center gap-2 mb-3 py-2 px-3 border-0 rounded-3 shadow-xs" style="background: #fefce8; color: #854d0e; border: 1px solid #fde047 !important; font-size: 0.85rem;">
@@ -248,8 +233,8 @@ $formattedSize = ($file_size > 1048576)
         </div>
     <?php endif; ?>
 
-    <!-- Kontainer Matriks Tabel dengan Sticky Header & Sticky Kolom -->
-    <div class="preview-matrix-scroll-wrapper mb-3" style="max-height: 460px; overflow: auto; border: 1px solid #dee2e6; border-radius: 8px; background: #ffffff;">
+    <!-- Kontainer Matriks Tabel dengan Sticky Header & Sticky Kolom (satu-satunya area scroll) -->
+    <div class="preview-matrix-scroll-wrapper mb-2" style="flex: 1 1 auto; min-height: 160px; overflow: auto; border: 1px solid #dee2e6; border-radius: 8px; background: #ffffff;">
         <?= view('admin/parts/table_matrix_dinamis', [
             'tabel'             => $tabel,
             'indikator'         => $indikator,
@@ -272,39 +257,40 @@ $formattedSize = ($file_size > 1048576)
     </div>
 
     <!-- Keterangan Pewarnaan Sel -->
-    <div class="d-flex flex-wrap align-items-center gap-3 px-1 mb-3" style="font-size: 0.82rem;">
-        <span class="text-muted fw-semibold">Keterangan:</span>
-        <span class="d-inline-flex align-items-center gap-1.5 text-secondary">
-            <span style="display: inline-block; width: 14px; height: 14px; background: #dcfce7; border: 1.5px solid #86efac; border-radius: 3px;"></span>
-            <span>Hijau: Nilai diisi (data dari berkas Excel)</span>
+    <div class="d-flex flex-wrap align-items-center gap-3 px-1 mb-0 flex-shrink-0" style="font-size: 0.78rem;">
+        <span class="text-secondary fw-semibold">Keterangan:</span>
+        <span class="d-inline-flex align-items-center gap-2 text-secondary">
+            <span style="display: inline-block; width: 13px; height: 13px; background: #dcfce7; border: 1.5px solid #86efac; border-radius: 3px;"></span>
+            <span>Diisi</span>
         </span>
-        <span class="d-inline-flex align-items-center gap-1.5 text-secondary">
-            <span style="display: inline-block; width: 14px; height: 14px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 3px;"></span>
-            <span>Abu-abu: Tidak diisi (sel kosong / tanda &mdash;)</span>
+        <span class="d-inline-flex align-items-center gap-2 text-secondary">
+            <span style="display: inline-block; width: 13px; height: 13px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 3px;"></span>
+            <span>Kosong (&mdash;)</span>
         </span>
         <?php if (!empty($hasExistingData)): ?>
-            <span class="d-inline-flex align-items-center gap-1.5 text-secondary">
-                <span style="display: inline-block; width: 14px; height: 14px; background: #fef3c7; border: 1.5px solid #f59e0b; border-radius: 3px;"></span>
-                <span>Kuning: Perubahan nilai (berbeda dari database)</span>
+            <span class="d-inline-flex align-items-center gap-2 text-secondary">
+                <span style="display: inline-block; width: 13px; height: 13px; background: #fef3c7; border: 1.5px solid #f59e0b; border-radius: 3px;"></span>
+                <span>Diubah</span>
             </span>
-            <span class="d-inline-flex align-items-center gap-1.5 text-secondary">
-                <span style="display: inline-block; width: 14px; height: 14px; background: #ffffff; border: 1.5px solid #dee2e6; border-radius: 3px;"></span>
-                <span>Putih: Nilai tetap (sama dengan database)</span>
+            <span class="d-inline-flex align-items-center gap-2 text-secondary">
+                <span style="display: inline-block; width: 13px; height: 13px; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 3px;"></span>
+                <span>Tetap</span>
             </span>
         <?php endif; ?>
     </div>
+    </div>
 
-    <!-- Action Buttons -->
-    <div class="d-flex align-items-center justify-content-between pt-3 border-top" style="border-color: #e2e8f0 !important;">
-        <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-2 text-xs fw-semibold" id="btnPreviewBackToFile">
-            Ganti Berkas
+    <!-- Action Buttons (Sticky Footer) -->
+    <div class="modal-footer bg-white border-top px-4 py-3 justify-content-between flex-shrink-0" style="border-color: #e2e8f0 !important;">
+        <button type="button" class="btn btn-light btn-sm border px-3 py-2 fw-semibold text-secondary shadow-none" style="border-radius: 8px;" id="btnPreviewBackToFile">
+            <i class="bi bi-arrow-left me-1"></i> Ganti Berkas
         </button>
         <div class="d-flex align-items-center gap-2">
-            <button type="button" class="btn btn-light border rounded-pill px-4 py-2 text-xs fw-semibold text-secondary" data-bs-dismiss="modal">
+            <button type="button" class="btn btn-light btn-sm border px-3 py-2 fw-semibold text-secondary shadow-none" style="border-radius: 8px;" data-bs-dismiss="modal">
                 Batal
             </button>
-            <button type="button" class="btn btn-success rounded-pill px-4 py-2 text-xs fw-semibold shadow-xs" id="btnPreviewConfirmCommit" data-token="<?= esc($upload_token); ?>" <?= ((int)($summary['filled_cells'] ?? 0) === 0) ? 'disabled style="background: #94a3b8 !important; border-color: #94a3b8 !important; cursor: not-allowed;" title="Tidak ada sel terisi untuk disimpan"' : 'style="background: #059669 !important; border-color: #059669 !important;"'; ?>>
-                Simpan ke Database
+            <button type="button" class="btn btn-sm text-white px-4 py-2 fw-semibold shadow-none" id="btnPreviewConfirmCommit" data-token="<?= esc($upload_token); ?>" <?= ((int)($summary['filled_cells'] ?? 0) === 0) ? 'disabled style="background: #94a3b8; border-radius: 8px; cursor: not-allowed;" title="Tidak ada sel terisi untuk disimpan"' : 'style="background: #154679; border-radius: 8px;"'; ?>>
+                <i class="bi bi-check2-circle me-1"></i> Simpan Data
             </button>
         </div>
     </div>
