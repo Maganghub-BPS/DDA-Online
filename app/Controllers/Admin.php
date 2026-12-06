@@ -222,7 +222,7 @@ class Admin extends BaseController
 
 		//ambil variabel Postingan
 		$idp					= $this->input->post('idp');
-		$nama					= $this->input->post('nama');
+		$nama					= trim((string) ($this->input->post('nama') ?? ''));
 		$alamat					= $this->input->post('alamat');
 		$kepsek					= $this->input->post('kepsek');
 		$nip_kepsek				= $this->input->post('nip_kepsek');
@@ -285,11 +285,11 @@ class Admin extends BaseController
 		$rawPass				= (string) ($this->input->post('password') ?? '');
 		$rawPass2				= (string) ($this->input->post('password2') ?? '');
 		$password				= md5($rawPass);
-		$nama					= $this->input->post('nama');
+		$nama					= trim((string) ($this->input->post('nama') ?? ''));
 		$nip					= $this->input->post('nip');
 		$level					= $this->input->post('level');
 		$unitkerja				= $this->input->post('unitkerja');
-		$email					= $this->input->post('email');
+		$email					= strtolower(trim((string) ($this->input->post('email') ?? '')));
 		$foto					= \App\Libraries\BpsSsoService::sanitizePhotoUrl((string) ($this->input->post('foto') ?? ''));
 		$cari					= $this->input->post('q');
 		$currentAdminId			= (int) $this->session->get('admin_id');
@@ -331,8 +331,14 @@ class Admin extends BaseController
 			if (strlen($username) < 4 || strlen($username) > 100 || !preg_match('/^[a-zA-Z0-9._@-]+$/', $username)) {
 				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Username minimal 4 karakter dan hanya boleh huruf, angka, titik, garis bawah, @, atau strip.</div>");
 				return redirect()->to('admin/manage_admin');
-			} else if ($accountType === 'local' && ($rawPass === '' || $rawPass !== $rawPass2)) {
-				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Password wajib diisi dan harus cocok dengan konfirmasi password.</div>");
+			} else if ($accountType === 'local' && ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL))) {
+				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Email Google yang valid wajib diisi.</div>");
+				return redirect()->to('admin/manage_admin');
+			} else if ($accountType === 'local' && str_ends_with($email, '@bps.go.id')) {
+				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Email @bps.go.id harus didaftarkan melalui tab SSO BPS.</div>");
+				return redirect()->to('admin/manage_admin');
+			} else if ($accountType === 'local' && $rawPass !== '' && $rawPass !== $rawPass2) {
+				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Konfirmasi password tidak cocok.</div>");
 				return redirect()->to('admin/manage_admin');
 			} else if ($cek_user_exist > 0) {
 				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Username telah dipakai. Ganti yang lain..!</div>");
@@ -343,7 +349,23 @@ class Admin extends BaseController
 					$password = '!SSO!' . bin2hex(random_bytes(24));
 					$unitkerja = 'bps';
 				} else {
-					$level = 'walidata';
+					if ($nama === '') {
+						$nama = $username;
+					}
+					if (empty($level)) {
+						$level = 'walidata';
+					}
+					if (!str_ends_with($email, '@bps.go.id')) {
+						$dupEmail = $this->db->query("SELECT id FROM t_admin WHERE LOWER(TRIM(email)) = ? LIMIT 1", [$email])->getNumRows();
+						if ($dupEmail > 0) {
+							$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Email Google tersebut sudah terdaftar pada akun lain.</div>");
+							return redirect()->to('admin/manage_admin');
+						}
+					}
+					if ($rawPass === '') {
+						// Akun Google tanpa password lokal MD5
+						$password = '!GOOGLE!' . bin2hex(random_bytes(24));
+					}
 				}
 				$this->db->query("INSERT INTO t_admin (username, password, nama, nip, level, id_unitkerja, email, foto) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [$username, $password, $nama, $nip, $level, $unitkerja, $email, $foto !== '' ? $foto : null]);
 				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been added</div>");
@@ -370,26 +392,41 @@ class Admin extends BaseController
 			}
 
 			$fotoToSave = ($foto !== '') ? $foto : ($target->foto ?? null);
+			$oldEmail = strtolower(trim((string) ($target->email ?? '')));
+			$emailChanged = ($email !== $oldEmail);
 
-			if ($rawPass === '-') {
-				$this->db->query("UPDATE t_admin SET username = ?, nama = ?, nip = ?, level = ?, email=?, id_unitkerja=?, foto=? WHERE id = ?", [$username, $nama, $nip, $level, $email, $unitkerja, $fotoToSave, $idp]);
+			if ($email !== '' && $emailChanged && !str_ends_with($email, '@bps.go.id')) {
+				$dupEmail = $this->db->query("SELECT id FROM t_admin WHERE LOWER(TRIM(email)) = ? AND id != ? LIMIT 1", [$email, (int) $idp])->getNumRows();
+				if ($dupEmail > 0) {
+					$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Email Google tersebut sudah dipakai oleh akun lain.</div>");
+					return redirect()->to('admin/manage_admin');
+				}
+			}
+
+			// Reset google_id saat email diganti agar PIC pengganti dapat menautkan akun Google barunya
+			$googleIdToSave = $emailChanged ? null : ($target->google_id ?? null);
+
+			if ($rawPass === '-' || $rawPass === '') {
+				$this->db->query("UPDATE t_admin SET username = ?, nama = ?, nip = ?, level = ?, email = ?, google_id = ?, id_unitkerja = ?, foto = ? WHERE id = ?", [$username, $nama, $nip, $level, $email, $googleIdToSave, $unitkerja, $fotoToSave, $idp]);
 			} else {
-				if ($rawPass === '' || $rawPass !== $rawPass2) {
+				if ($rawPass !== $rawPass2) {
 					$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Konfirmasi password baru tidak cocok.</div>");
 					return redirect()->to('admin/manage_admin');
 				}
-				$this->db->query("UPDATE t_admin SET username = ?, password = ?, nama = ?, nip = ?, level = ?, email=?, id_unitkerja=?, foto=? WHERE id = ?", [$username, $password, $nama, $nip, $level, $email, $unitkerja, $fotoToSave, $idp]);
+				$this->db->query("UPDATE t_admin SET username = ?, password = ?, nama = ?, nip = ?, level = ?, email = ?, google_id = ?, id_unitkerja = ?, foto = ? WHERE id = ?", [$username, $password, $nama, $nip, $level, $email, $googleIdToSave, $unitkerja, $fotoToSave, $idp]);
 			}
 
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been updated </div>");
 			return redirect()->to('admin/manage_admin');
 		} else {
 			$sso = new \App\Libraries\BpsSsoService();
+			$googleAuth = new \App\Libraries\GoogleAuthService();
 			$a['data']                      = $this->db->query("SELECT * FROM t_admin ORDER BY id ASC")->getResult();
 			$a['page']                      = "l_manage_admin";
 			$a['login_methods']             = $sso->getLoginMethods($this->db);
 			$a['sso_oidc_configured']       = $sso->isOidcConfigured();
 			$a['sso_apiconnect_configured'] = $sso->isApiConnectConfigured();
+			$a['google_oauth_configured']   = $googleAuth->isConfigured();
 			$a['is_superadmin']             = $this->isSuperAdminLevel($this->session->get('admin_level'));
 		}
 
@@ -416,33 +453,56 @@ class Admin extends BaseController
 			return redirect()->to('admin');
 		}
 
+		$sso = new \App\Libraries\BpsSsoService();
+		$currentMethods = $sso->getLoginMethods($this->db);
+
 		$ssoMode = $this->input->post('sso_mode');
 		if ($ssoMode === 'sso_lama') {
 			$ssoBaru = false;
 			$ssoLama = true;
+			$googleLogin = !empty($currentMethods['google']);
+			$localLogin = !empty($currentMethods['local']);
 		} elseif ($ssoMode === 'sso_baru') {
 			$ssoBaru = true;
 			$ssoLama = false;
+			$googleLogin = !empty($currentMethods['google']);
+			$localLogin = !empty($currentMethods['local']);
 		} else {
 			$ssoBaru = !empty($this->input->post('sso_baru'));
 			$ssoLama = !empty($this->input->post('sso_lama'));
+			$googleLogin = !empty($this->input->post('google_login'));
+			$localLogin = !empty($this->input->post('local_login'));
 		}
 
-		$sso = new \App\Libraries\BpsSsoService();
-		$sso->setLoginMethods($this->db, $ssoBaru, $ssoLama);
+		if (!$ssoBaru && !$ssoLama && !$googleLogin && !$localLogin) {
+			if ($this->request->isAJAX()) {
+				return $this->response->setStatusCode(422)->setJSON([
+					'status'     => 'error',
+					'csrf_token' => csrf_token(),
+					'csrf_hash'  => csrf_hash(),
+					'message'    => 'Minimal satu metode login harus tetap aktif.',
+				]);
+			}
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Minimal satu metode login harus tetap aktif.</div>');
+			return redirect()->to('admin/manage_admin');
+		}
+
+		$sso->setLoginMethods($this->db, $ssoBaru, $ssoLama, $googleLogin, $localLogin);
 
 		if ($this->request->isAJAX()) {
 			return $this->response->setJSON([
-				'status'     => 'ok',
-				'sso_baru'   => $ssoBaru,
-				'sso_lama'   => $ssoLama,
-				'csrf_token' => csrf_token(),
-				'csrf_hash'  => csrf_hash(),
-				'message'    => 'Metode login SSO diperbarui.',
+				'status'       => 'ok',
+				'sso_baru'     => $ssoBaru,
+				'sso_lama'     => $ssoLama,
+				'google_login' => $googleLogin,
+				'local_login'  => $localLogin,
+				'csrf_token'   => csrf_token(),
+				'csrf_hash'    => csrf_hash(),
+				'message'      => 'Pengaturan metode login diperbarui.',
 			]);
 		}
 
-		$this->session->setFlashdata('k', '<div class="alert alert-success" id="alert"><i class="bi bi-check-circle me-2"></i>Pengaturan metode login SSO berhasil diperbarui.</div>');
+		$this->session->setFlashdata('k', '<div class="alert alert-success" id="alert"><i class="bi bi-check-circle me-2"></i>Pengaturan metode login berhasil diperbarui.</div>');
 		return redirect()->to('admin/manage_admin');
 	}
 
@@ -811,6 +871,381 @@ class Admin extends BaseController
 		]);
 	}
 
+	/**
+	 * Unduh template Excel Bulk User Google (kolom Email & Asal Instansi + sheet referensi instansi).
+	 */
+	public function template_bulk_user_google()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return redirect()->to("admin/login");
+		}
+		if (!$this->isSuperAdminLevel($this->session->get('admin_level'))) {
+			return redirect()->to('admin');
+		}
+
+		$spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+		$sheet = $spreadsheet->getActiveSheet();
+		$sheet->setTitle('Template');
+		$sheet->setCellValue('A1', 'email');
+		$sheet->setCellValue('B1', 'asal_instansi');
+		$sheet->getStyle('A1:B1')->applyFromArray([
+			'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+			'fill' => ['fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 'startColor' => ['rgb' => '154679']],
+		]);
+		$sheet->getColumnDimension('A')->setWidth(36);
+		$sheet->getColumnDimension('B')->setWidth(42);
+
+		$refSheet = $spreadsheet->createSheet();
+		$refSheet->setTitle('Referensi Instansi');
+		$refSheet->setCellValue('A1', 'id_unitkerja');
+		$refSheet->setCellValue('B1', 'nama_instansi');
+		$refSheet->getStyle('A1:B1')->applyFromArray([
+			'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+			'fill' => ['fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 'startColor' => ['rgb' => '154679']],
+		]);
+		$refSheet->getColumnDimension('A')->setWidth(24);
+		$refSheet->getColumnDimension('B')->setWidth(56);
+
+		$units = $this->db->query("SELECT id_unitkerja, unitkerja_ind FROM m_unitkerja ORDER BY unitkerja_ind ASC")->getResult();
+		$rIdx = 2;
+		foreach ($units as $u) {
+			$refSheet->setCellValue('A' . $rIdx, (string) $u->id_unitkerja);
+			$refSheet->setCellValue('B' . $rIdx, (string) $u->unitkerja_ind);
+			$rIdx++;
+		}
+
+		$spreadsheet->setActiveSheetIndex(0);
+
+		$writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+		ob_start();
+		$writer->save('php://output');
+		$binary = ob_get_clean();
+
+		return $this->response
+			->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+			->setHeader('Content-Disposition', 'attachment; filename="template_bulk_user_google.xlsx"')
+			->setHeader('Cache-Control', 'max-age=0')
+			->setBody($binary);
+	}
+
+	/**
+	 * AJAX: Parse Excel Email & Asal Instansi untuk preview Bulk User Google.
+	 */
+	public function ajax_bulk_preview_google()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Sesi login berakhir.']);
+		}
+		if (!$this->isSuperAdminLevel($this->session->get('admin_level'))) {
+			return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Akses ditolak.']);
+		}
+
+		$file = $this->request->getFile('file_excel');
+		if (!$file || !$file->isValid()) {
+			return $this->response->setStatusCode(400)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Berkas Excel belum dipilih atau tidak valid.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		$uploadErr = $this->validateUploadedAsset(
+			$file,
+			['xlsx'],
+			['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip', 'application/octet-stream'],
+			2 * 1024 * 1024,
+			'PK'
+		);
+		if ($uploadErr !== null) {
+			return $this->response->setStatusCode(400)->setJSON([
+				'status'     => 'error',
+				'message'    => $uploadErr,
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		try {
+			$spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($file->getTempName());
+			$sheetRows = $spreadsheet->getActiveSheet()->toArray(null, false, false, false);
+		} catch (\Throwable $e) {
+			return $this->response->setStatusCode(400)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Gagal membaca file Excel. Pastikan format .xlsx valid.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		$unitRows = $this->db->query("SELECT id_unitkerja, unitkerja_ind FROM m_unitkerja")->getResult();
+		$unitById = [];
+		$unitByName = [];
+		foreach ($unitRows as $ur) {
+			$idKey = strtolower(trim((string) $ur->id_unitkerja));
+			$nameKey = strtolower(preg_replace('/\s+/', ' ', trim((string) $ur->unitkerja_ind)));
+			if ($idKey !== '') $unitById[$idKey] = (string) $ur->id_unitkerja;
+			if ($nameKey !== '') $unitByName[$nameKey] = (string) $ur->id_unitkerja;
+		}
+
+		$parsedInputs = [];
+		foreach ($sheetRows as $idx => $r) {
+			$rawEmail = strtolower(trim((string) ($r[0] ?? '')));
+			$rawUnit  = trim((string) ($r[1] ?? ''));
+			if ($rawEmail === '' && $rawUnit === '') {
+				continue;
+			}
+			if ($idx === 0 && str_contains($rawEmail, 'email') && !filter_var($rawEmail, FILTER_VALIDATE_EMAIL)) {
+				continue;
+			}
+			$parsedInputs[] = ['email' => $rawEmail, 'instansi' => $rawUnit];
+			if (count($parsedInputs) >= 50) {
+				break;
+			}
+		}
+
+		if (empty($parsedInputs)) {
+			return $this->response->setStatusCode(422)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Tidak ada data email yang ditemukan di kolom A.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		$currentAdminId = (int) $this->session->get('admin_id');
+		$seenEmails = [];
+		$rows = [];
+
+		foreach ($parsedInputs as $item) {
+			$email = $item['email'];
+			$rawInstansi = $item['instansi'];
+
+			if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 120) {
+				$rows[] = [
+					'email'          => $email,
+					'username'       => '',
+					'nama'           => $email ?: '-',
+					'id_unitkerja'   => '',
+					'row_status'     => 'error',
+					'error_message'  => 'Format email tidak valid.',
+					'existing_level' => '',
+					'selected_level' => '',
+					'checked'        => false,
+				];
+				continue;
+			}
+
+			if (str_ends_with($email, '@bps.go.id')) {
+				$rows[] = [
+					'email'          => $email,
+					'username'       => '',
+					'nama'           => $email,
+					'id_unitkerja'   => '',
+					'row_status'     => 'error',
+					'error_message'  => 'Email @bps.go.id wajib lewat tab SSO BPS.',
+					'existing_level' => '',
+					'selected_level' => '',
+					'checked'        => false,
+				];
+				continue;
+			}
+
+			if (isset($seenEmails[$email])) {
+				$rows[] = [
+					'email'          => $email,
+					'username'       => '',
+					'nama'           => $email,
+					'id_unitkerja'   => '',
+					'row_status'     => 'error',
+					'error_message'  => 'Email duplikat di dalam file Excel.',
+					'existing_level' => '',
+					'selected_level' => '',
+					'checked'        => false,
+				];
+				continue;
+			}
+			$seenEmails[$email] = true;
+
+			// Cocokkan instansi berdasarkan kode atau nama
+			$matchedUnitId = '';
+			if ($rawInstansi !== '') {
+				$normCode = strtolower($rawInstansi);
+				$normName = strtolower(preg_replace('/\s+/', ' ', $rawInstansi));
+				if (isset($unitById[$normCode])) {
+					$matchedUnitId = $unitById[$normCode];
+				} elseif (isset($unitByName[$normName])) {
+					$matchedUnitId = $unitByName[$normName];
+				}
+			}
+
+			$baseUsername = preg_replace('/[^a-zA-Z0-9._-]/', '', explode('@', $email)[0] ?? '');
+			if (strlen($baseUsername) < 4) {
+				$baseUsername = str_pad($baseUsername, 4, '0');
+			}
+			$baseUsername = substr($baseUsername, 0, 20);
+
+			$existing = $this->db->query(
+				"SELECT id, username, nama, level, id_unitkerja FROM t_admin WHERE LOWER(TRIM(email)) = ? LIMIT 1",
+				[$email]
+			)->getRow();
+
+			if ($existing) {
+				$isProtected = ((int) $existing->id === $currentAdminId) || $this->isSuperAdminLevel($existing->level);
+				$rows[] = [
+					'email'          => $email,
+					'username'       => (string) $existing->username,
+					'nama'           => (string) $existing->nama,
+					'id_unitkerja'   => $matchedUnitId !== '' ? $matchedUnitId : (string) ($existing->id_unitkerja ?? ''),
+					'row_status'     => $isProtected ? 'protected' : 'existing',
+					'error_message'  => $isProtected ? 'Akun Super Admin / diri sendiri tidak dapat diubah massal.' : '',
+					'existing_level' => (string) $existing->level,
+					'selected_level' => (string) $existing->level,
+					'checked'        => false,
+				];
+			} else {
+				// Pastikan username unik jika sudah dipakai user lain
+				$uCandidate = $baseUsername;
+				$suffix = 1;
+				while ($this->db->query("SELECT id FROM t_admin WHERE LOWER(username) = ? LIMIT 1", [strtolower($uCandidate)])->getNumRows() > 0) {
+					$uCandidate = substr($baseUsername, 0, 17) . $suffix;
+					$suffix++;
+				}
+
+				$rows[] = [
+					'email'          => $email,
+					'username'       => $uCandidate,
+					'nama'           => $uCandidate,
+					'id_unitkerja'   => $matchedUnitId,
+					'row_status'     => 'new',
+					'error_message'  => '',
+					'existing_level' => '',
+					'selected_level' => 'walidata',
+					'checked'        => ($matchedUnitId !== ''),
+				];
+			}
+		}
+
+		return $this->response->setJSON([
+			'status'     => 'ok',
+			'rows'       => $rows,
+			'csrf_token' => csrf_token(),
+			'csrf_hash'  => csrf_hash(),
+		]);
+	}
+
+	/**
+	 * AJAX: Simpan hasil preview Bulk User Google ke t_admin.
+	 */
+	public function ajax_bulk_save_google()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Sesi login berakhir.']);
+		}
+		if (!$this->isSuperAdminLevel($this->session->get('admin_level'))) {
+			return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Akses ditolak.']);
+		}
+
+		$json = $this->request->getJSON(true);
+		$rows = is_array($json['rows'] ?? null) ? $json['rows'] : [];
+		if (empty($rows) || count($rows) > 50) {
+			return $this->response->setStatusCode(422)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Daftar user yang dipilih tidak valid atau melebihi 50 baris.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		$allowedLevels = ['Super Admin', 'Admin', 'lo', 'walidata'];
+		$validUnits = [];
+		foreach ($this->db->query("SELECT id_unitkerja FROM m_unitkerja")->getResult() as $ur) {
+			$validUnits[(string) $ur->id_unitkerja] = true;
+		}
+
+		$currentAdminId = (int) $this->session->get('admin_id');
+		$inserted = 0;
+		$updated = 0;
+		$skipped = 0;
+
+		$this->db->transStart();
+		foreach ($rows as $row) {
+			$email = strtolower(trim((string) ($row['email'] ?? '')));
+			$username = trim((string) ($row['username'] ?? ''));
+			$unitkerja = trim((string) ($row['id_unitkerja'] ?? ''));
+			$level = trim((string) ($row['level'] ?? ''));
+
+			if (
+				$email === ''
+				|| !filter_var($email, FILTER_VALIDATE_EMAIL)
+				|| str_ends_with($email, '@bps.go.id')
+				|| $username === ''
+				|| strlen($username) < 4
+				|| strlen($username) > 20
+				|| !preg_match('/^[a-zA-Z0-9._-]+$/', $username)
+				|| !isset($validUnits[$unitkerja])
+				|| !in_array($level, $allowedLevels, true)
+			) {
+				$skipped++;
+				continue;
+			}
+
+			$existing = $this->db->query(
+				"SELECT id, level FROM t_admin WHERE LOWER(TRIM(email)) = ? LIMIT 1",
+				[$email]
+			)->getRow();
+
+			if ($existing) {
+				if ((int) $existing->id === $currentAdminId || $this->isSuperAdminLevel($existing->level)) {
+					$skipped++;
+					continue;
+				}
+				$this->db->query(
+					"UPDATE t_admin SET level = ?, id_unitkerja = ? WHERE id = ?",
+					[$level, $unitkerja, (int) $existing->id]
+				);
+				$updated++;
+			} else {
+				$uCandidate = $username;
+				$suffix = 1;
+				while ($this->db->query("SELECT id FROM t_admin WHERE LOWER(username) = ? LIMIT 1", [strtolower($uCandidate)])->getNumRows() > 0) {
+					$uCandidate = substr($username, 0, 17) . $suffix;
+					$suffix++;
+				}
+				$password = '!GOOGLE!' . bin2hex(random_bytes(24));
+				$this->db->query(
+					"INSERT INTO t_admin (username, password, nama, nip, level, id_unitkerja, email, foto) VALUES (?, ?, ?, '-', ?, ?, ?, NULL)",
+					[$uCandidate, $password, $uCandidate, $level, $unitkerja, $email]
+				);
+				$inserted++;
+			}
+		}
+		$this->db->transComplete();
+
+		if ($this->db->transStatus() === false) {
+			return $this->response->setStatusCode(500)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Gagal menyimpan data ke database.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		$this->session->setFlashdata(
+			'k',
+			'<div class="alert alert-success" id="alert"><i class="bi bi-check-circle me-2"></i>Bulk user Google selesai: ' . $inserted . ' ditambahkan, ' . $updated . ' diperbarui' . ($skipped > 0 ? ', ' . $skipped . ' dilewati' : '') . '.</div>'
+		);
+
+		return $this->response->setJSON([
+			'status'     => 'ok',
+			'inserted'   => $inserted,
+			'updated'    => $updated,
+			'skipped'    => $skipped,
+			'csrf_token' => csrf_token(),
+			'csrf_hash'  => csrf_hash(),
+		]);
+	}
+
 
 	public function profil()
 	{
@@ -847,7 +1282,10 @@ class Admin extends BaseController
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Profil berhasil diperbarui</div>");
 			return redirect()->to('admin/profil');
 		} else {
-			$a['datpil']	= $this->db->query("SELECT * FROM t_admin WHERE id = ?", [$idu])->getRow();
+			$a['datpil']	= $this->db->query(
+				"SELECT a.*, u.unitkerja_ind AS nama_instansi FROM t_admin a LEFT JOIN m_unitkerja u ON u.id_unitkerja = a.id_unitkerja WHERE a.id = ?",
+				[$idu]
+			)->getRow();
 			$a['page']		= "f_profil";
 		}
 
@@ -877,8 +1315,9 @@ class Admin extends BaseController
 		if ($ke == "simpan") {
 			$cek_password_lama	= $this->db->query("SELECT password FROM t_admin WHERE id = ?", [$id_user])->getRow();
 
-			if (!$cek_password_lama || str_starts_with((string)($cek_password_lama->password ?? ''), '!SSO!')) {
-				$this->session->setFlashdata('k', '<div id="alert" class="alert alert-danger">Akun SSO tidak menggunakan password lokal.</div>');
+			$pwdMarker = (string)($cek_password_lama->password ?? '');
+			if (!$cek_password_lama || str_starts_with($pwdMarker, '!SSO!') || str_starts_with($pwdMarker, '!GOOGLE!')) {
+				$this->session->setFlashdata('k', '<div id="alert" class="alert alert-danger">Akun SSO / Google tidak menggunakan password lokal.</div>');
 				return redirect()->to('admin/profil');
 			}
 
@@ -901,16 +1340,25 @@ class Admin extends BaseController
 	/**
 	 * Render halaman login beserta status sakelar SSO dan pesan error allowlist.
 	 */
-	private function renderLoginView(int $statusCode = 200, ?string $ssoErrorCode = null)
+	private function renderLoginView(int $statusCode = 200, ?string $ssoErrorCode = null, ?string $googleErrorCode = null)
 	{
 		$sso = new \App\Libraries\BpsSsoService();
+		$googleAuth = new \App\Libraries\GoogleAuthService();
+		$ssoConfig = $sso->getConfig();
 		$methods = $sso->getLoginMethods($this->db);
+
+		$errMessage = \App\Libraries\BpsSsoService::getErrorMessage($ssoErrorCode);
+		if ($errMessage === '' && $googleErrorCode !== null) {
+			$errMessage = \App\Libraries\GoogleAuthService::getErrorMessage($googleErrorCode);
+		}
 
 		$this->response->setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
 		$body = view('admin/login', [
-			'ssoBaruEnabled'  => !empty($methods['sso_baru']) && $sso->isOidcConfigured(),
-			'ssoLamaEnabled'  => !empty($methods['sso_lama']),
-			'ssoErrorMessage' => \App\Libraries\BpsSsoService::getErrorMessage($ssoErrorCode),
+			'ssoBaruEnabled'    => !empty($methods['sso_baru']) && $sso->isOidcConfigured(),
+			'ssoLamaEnabled'    => !empty($methods['sso_lama']),
+			'googleEnabled'     => !empty($methods['google']) && $googleAuth->isConfigured(),
+			'localLoginEnabled' => !empty($methods['local']) && !empty($ssoConfig['allow_local_login']),
+			'ssoErrorMessage'   => $errMessage,
 		]);
 
 		return ($statusCode === 200)
@@ -985,7 +1433,12 @@ class Admin extends BaseController
 		}
 
 		$ssoError = $this->request->getGet('sso_error');
-		return $this->renderLoginView(200, is_string($ssoError) ? $ssoError : null);
+		$googleError = $this->request->getGet('google_error');
+		return $this->renderLoginView(
+			200,
+			is_string($ssoError) ? $ssoError : null,
+			is_string($googleError) ? $googleError : null
+		);
 	}
 
 	public function do_login()
@@ -1043,14 +1496,22 @@ class Admin extends BaseController
 			$apiconnectCode = $apiRes['code'] ?? 'service_unavailable';
 		}
 
-		// 2. Fallback login lokal `t_admin` (wajib untuk akun Walidata/OPD dan admin lokal)
-		if (!empty($ssoConfig['allow_local_login'])) {
+		// 2. Fallback login lokal `t_admin` jika sakelar Login Lokal aktif
+		if (!empty($methods['local']) && !empty($ssoConfig['allow_local_login'])) {
 			$p = md5($rawPassword);
 			$q_cek = $this->db->query("SELECT * FROM t_admin WHERE username = ? AND password = ?", [$u, $p]);
 			if ($q_cek->getNumRows() == 1) {
-				$this->establishAdminSession($q_cek->getRow(), $ta, 'local');
+				$localUser = $q_cek->getRow();
+				if (isset($localUser->is_active) && (int) $localUser->is_active !== 1) {
+					$this->session->setFlashdata("k", "<div id=\"alert\" class=\"alert alert-danger\">Akun Anda sedang dinonaktifkan. Hubungi Admin BPS Provinsi Jawa Tengah.</div>");
+					return redirect()->to('admin/login');
+				}
+				$this->establishAdminSession($localUser, $ta, 'local');
 				return redirect()->to('admin');
 			}
+		} elseif (empty($methods['sso_lama'])) {
+			$this->session->setFlashdata("k", "<div id=\"alert\" class=\"alert alert-warning\">Login dengan password sedang dinonaktifkan. Gunakan SSO BPS atau Login Google.</div>");
+			return redirect()->to('admin/login');
 		}
 
 		if ($apiconnectCode === 'domain_mismatch') {
@@ -1151,6 +1612,168 @@ class Admin extends BaseController
 
 		$this->establishAdminSession($matched, date('Y'), 'keycloak', $tokenRes['id_token'] ?? null);
 		return redirect()->to('admin');
+	}
+
+	/**
+	 * Mulai login Google OAuth 2.0 untuk akun Walidata yang terdaftar di t_admin.
+	 */
+	public function google_login()
+	{
+		$sso = new \App\Libraries\BpsSsoService();
+		$googleAuth = new \App\Libraries\GoogleAuthService();
+		$methods = $sso->getLoginMethods($this->db);
+
+		if (empty($methods['google'])) {
+			return redirect()->to('admin/login?google_error=google_disabled');
+		}
+		if (!$googleAuth->isConfigured()) {
+			return redirect()->to('admin/login?google_error=not_configured');
+		}
+
+		$taRaw = trim((string) ($this->request->getGet('ta') ?? ''));
+		$ta = preg_match('/^\d{4}$/', $taRaw) ? $taRaw : date('Y');
+
+		return redirect()->to($googleAuth->createAuthRequest($this->session, $ta));
+	}
+
+	/**
+	 * Callback Google OAuth 2.0 dengan whitelist strict di t_admin (khusus Walidata) & binding google_id.
+	 */
+	public function google_callback()
+	{
+		$sso = new \App\Libraries\BpsSsoService();
+		$googleAuth = new \App\Libraries\GoogleAuthService();
+		$methods = $sso->getLoginMethods($this->db);
+
+		if (empty($methods['google'])) {
+			return redirect()->to('admin/login?google_error=google_disabled');
+		}
+		if (!$googleAuth->isConfigured()) {
+			return redirect()->to('admin/login?google_error=not_configured');
+		}
+
+		if (!empty($this->request->getGet('error'))) {
+			return redirect()->to('admin/login?google_error=cancelled');
+		}
+
+		$code = trim((string) ($this->request->getGet('code') ?? ''));
+		$state = trim((string) ($this->request->getGet('state') ?? ''));
+
+		$expectedState = (string) ($this->session->get('google_oauth_state') ?? '');
+		$createdAt = (int) ($this->session->get('google_oauth_created_at') ?? 0);
+		$ta = (string) ($this->session->get('google_oauth_ta') ?? date('Y'));
+		if (!preg_match('/^\d{4}$/', $ta)) {
+			$ta = date('Y');
+		}
+
+		$this->session->remove(['google_oauth_state', 'google_oauth_created_at', 'google_oauth_ta']);
+
+		if (
+			$code === ''
+			|| $state === ''
+			|| $expectedState === ''
+			|| !hash_equals($expectedState, $state)
+			|| (time() - $createdAt) > 600
+		) {
+			return redirect()->to('admin/login?google_error=invalid_state');
+		}
+
+		$tokenRes = $googleAuth->exchangeCode($code);
+		if (empty($tokenRes['ok'])) {
+			return redirect()->to('admin/login?google_error=token_failed');
+		}
+
+		$userRes = $googleAuth->fetchUserInfo((string) $tokenRes['access_token']);
+		if (empty($userRes['ok']) || !is_array($userRes['user'])) {
+			return redirect()->to('admin/login?google_error=userinfo_failed');
+		}
+
+		$gUser = $userRes['user'];
+		$email = strtolower(trim((string) ($gUser['email'] ?? '')));
+		$googleId = trim((string) ($gUser['sub'] ?? ''));
+		$emailVerified = filter_var($gUser['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+		if (!$emailVerified || $email === '' || $googleId === '') {
+			return redirect()->to('admin/login?google_error=unverified_email');
+		}
+
+		// Blokir domain @bps.go.id pada jalur Google: pegawai BPS wajib masuk melalui SSO BPS
+		if (str_ends_with($email, '@bps.go.id')) {
+			return redirect()->to('admin/login?google_error=bps_account_blocked');
+		}
+
+		// Whitelist check: cocokkan email pada seluruh akun terdaftar di t_admin (mengikuti role di Manajemen User)
+		$matches = $this->db->query(
+			"SELECT * FROM t_admin WHERE LOWER(TRIM(email)) = ?",
+			[$email]
+		)->getResult();
+
+		if (count($matches) > 1) {
+			return redirect()->to('admin/login?google_error=duplicate_email');
+		}
+
+		if (count($matches) === 0) {
+			$this->session->set('google_guest_info', [
+				'name'    => trim((string) ($gUser['name'] ?? '')),
+				'email'   => $email,
+				'picture' => \App\Libraries\BpsSsoService::sanitizePhotoUrl((string) ($gUser['picture'] ?? '')),
+			]);
+			return redirect()->to('admin/google_guest');
+		}
+
+		$matched = $matches[0];
+		if (isset($matched->is_active) && (int) $matched->is_active !== 1) {
+			return redirect()->to('admin/login?google_error=account_inactive');
+		}
+
+		// Account binding google_id pada login pertama & auto-sync nama/foto jika nama belum diisi
+		$existingGoogleId = trim((string) ($matched->google_id ?? ''));
+		$gName = trim((string) ($gUser['name'] ?? ''));
+		if ($existingGoogleId === '') {
+			if ($gName !== '' && ($matched->nama === '' || $matched->nama === $matched->username)) {
+				$this->db->query("UPDATE t_admin SET google_id = ?, nama = ? WHERE id = ?", [$googleId, $gName, $matched->id]);
+				$matched->nama = $gName;
+			} else {
+				$this->db->query("UPDATE t_admin SET google_id = ? WHERE id = ?", [$googleId, $matched->id]);
+			}
+			$matched->google_id = $googleId;
+		} elseif (!hash_equals($existingGoogleId, $googleId)) {
+			return redirect()->to('admin/login?google_error=google_mismatch');
+		}
+
+		$picture = \App\Libraries\BpsSsoService::sanitizePhotoUrl((string) ($gUser['picture'] ?? ''));
+		if ($picture !== '' && $picture !== (string) ($matched->foto ?? '')) {
+			$this->db->query("UPDATE t_admin SET foto = ? WHERE id = ?", [$picture, $matched->id]);
+			$matched->foto = $picture;
+		}
+
+		$this->establishAdminSession($matched, $ta, 'google');
+		return redirect()->to('admin');
+	}
+
+	/**
+	 * Halaman guest informatif untuk akun Google yang berhasil login namun belum terdaftar di t_admin.
+	 */
+	public function google_guest()
+	{
+		if ($this->session->get('admin_valid') == TRUE && $this->session->get('admin_id') != '') {
+			return redirect()->to('admin');
+		}
+
+		$guest = $this->session->get('google_guest_info');
+		if (!is_array($guest) || empty($guest['email'])) {
+			return redirect()->to('admin/login');
+		}
+
+		if ($this->request->getGet('clear') === '1') {
+			$this->session->remove('google_guest_info');
+			return redirect()->to('admin/login');
+		}
+
+		$this->response->setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+		return view('admin/google_guest', [
+			'guest' => $guest,
+		]);
 	}
 
 	public function logout()

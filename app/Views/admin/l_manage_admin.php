@@ -91,6 +91,54 @@
         color: #15803d;
     }
 
+    /* Pengaturan Metode Login (Pill Switch Tema AKSARA) */
+    .login-method-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 12px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        cursor: pointer;
+        user-select: none;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .login-method-pill:hover {
+        border-color: #cbd5e1;
+        background: #ffffff;
+    }
+    .login-method-pill.is-active {
+        background: rgba(21, 70, 121, 0.06);
+        border-color: rgba(21, 70, 121, 0.25);
+    }
+    .login-method-pill .form-check-input {
+        width: 2rem;
+        height: 1.05rem;
+        margin: 0;
+        cursor: pointer;
+        box-shadow: none !important;
+    }
+    .login-method-pill .form-check-input:checked {
+        background-color: #154679;
+        border-color: #154679;
+    }
+    .login-method-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #475569;
+        line-height: 1.2;
+    }
+    .login-method-pill.is-active .login-method-title {
+        color: #154679;
+    }
+    .login-method-sub {
+        font-size: 0.7rem;
+        font-weight: 500;
+        color: #94a3b8;
+        margin-left: 2px;
+    }
+
     /* Pastikan flexbox container luar tidak mengompres kartu Manajemen Admin */
     .main-content {
         min-height: auto !important;
@@ -160,32 +208,49 @@
 <?php
     $isSsoBaruActive = !empty($login_methods['sso_baru']);
     $isSsoLamaActive = !empty($login_methods['sso_lama']);
+    $isGoogleActive  = !empty($login_methods['google']);
+    $isLocalActive   = !empty($login_methods['local']);
 ?>
 <div class="card border-0 shadow-sm border-radius-2xl mb-3 flex-shrink-0">
-    <div class="card-body py-3 px-4">
-        <form id="formSsoMethods" action="<?= base_url('admin/save_login_methods'); ?>" method="post" class="row align-items-center g-3" onsubmit="return false;">
+    <div class="card-body py-2 px-4">
+        <form id="formSsoMethods" action="<?= base_url('admin/save_login_methods'); ?>" method="post" class="d-flex align-items-center justify-content-between gap-3 flex-wrap py-1" onsubmit="return false;">
             <?= csrf_field(); ?>
-            <div class="col-lg-4">
-                <h6 class="mb-0 font-weight-bolder text-dark">Pengaturan Metode Login SSO</h6>
+            <div class="d-flex align-items-center gap-2">
+                <span class="d-inline-flex align-items-center justify-content-center" style="width: 30px; height: 30px; border-radius: 8px; background: rgba(21, 70, 121, 0.08); color: #154679;">
+                    <i class="bi bi-shield-lock"></i>
+                </span>
+                <h6 class="mb-0 font-weight-bolder text-dark" style="font-size: 0.88rem;">Metode Login</h6>
+                <span id="ssoSaveStatus" class="text-xs fw-semibold text-secondary ms-2"></span>
             </div>
-            <div class="col-lg-6">
-                <div class="d-flex align-items-center justify-content-lg-center gap-4 flex-wrap">
-                    <label class="form-check d-inline-flex align-items-center gap-2 m-0" for="chkSsoBaru" style="cursor: pointer;">
-                        <input class="form-check-input m-0" type="checkbox" id="chkSsoBaru" name="sso_baru" value="1" <?= $isSsoBaruActive ? 'checked' : ''; ?> style="cursor: pointer;">
-                        <span class="fw-semibold text-sm <?= $isSsoBaruActive ? 'text-primary' : 'text-muted'; ?>" id="labelSsoBaru">
-                            SSO Baru (<code>accounts.bps.go.id</code>)
-                        </span>
-                    </label>
-                    <label class="form-check d-inline-flex align-items-center gap-2 m-0" for="chkSsoLama" style="cursor: pointer;">
-                        <input class="form-check-input m-0" type="checkbox" id="chkSsoLama" name="sso_lama" value="1" <?= $isSsoLamaActive ? 'checked' : ''; ?> style="cursor: pointer;">
-                        <span class="fw-semibold text-sm <?= $isSsoLamaActive ? 'text-primary' : 'text-muted'; ?>" id="labelSsoLama">
-                            SSO Jateng (<code>apiconnect</code>)
-                        </span>
-                    </label>
-                </div>
-            </div>
-            <div class="col-lg-2 text-lg-end">
-                <span id="ssoSaveStatus" class="text-xs fw-semibold text-secondary"></span>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <label class="login-method-pill form-switch m-0 <?= $isSsoBaruActive ? 'is-active' : ''; ?>" for="chkSsoBaru">
+                    <input class="form-check-input" type="checkbox" role="switch" id="chkSsoBaru" name="sso_baru" value="1" <?= $isSsoBaruActive ? 'checked' : ''; ?>>
+                    <span id="labelSsoBaru">
+                        <span class="login-method-title">SSO Baru</span><span class="login-method-sub">(accounts.bps.go.id)</span>
+                    </span>
+                </label>
+
+                <label class="login-method-pill form-switch m-0 <?= $isSsoLamaActive ? 'is-active' : ''; ?>" for="chkSsoLama">
+                    <input class="form-check-input" type="checkbox" role="switch" id="chkSsoLama" name="sso_lama" value="1" <?= $isSsoLamaActive ? 'checked' : ''; ?>>
+                    <span id="labelSsoLama">
+                        <span class="login-method-title">SSO Jateng</span><span class="login-method-sub">(apiconnect)</span>
+                    </span>
+                </label>
+
+                <label class="login-method-pill form-switch m-0 <?= $isGoogleActive ? 'is-active' : ''; ?>" for="chkGoogleLogin">
+                    <input class="form-check-input" type="checkbox" role="switch" id="chkGoogleLogin" name="google_login" value="1" <?= $isGoogleActive ? 'checked' : ''; ?>>
+                    <span id="labelGoogleLogin">
+                        <span class="login-method-title">Login Google</span>
+                    </span>
+                </label>
+
+                <label class="login-method-pill form-switch m-0 <?= $isLocalActive ? 'is-active' : ''; ?>" for="chkLocalLogin">
+                    <input class="form-check-input" type="checkbox" role="switch" id="chkLocalLogin" name="local_login" value="1" <?= $isLocalActive ? 'checked' : ''; ?>>
+                    <span id="labelLocalLogin">
+                        <span class="login-method-title">Login Lokal</span>
+                    </span>
+                </label>
             </div>
         </form>
     </div>
@@ -195,27 +260,43 @@ document.addEventListener('DOMContentLoaded', function () {
     var form = document.getElementById('formSsoMethods');
     var chkBaru = document.getElementById('chkSsoBaru');
     var chkLama = document.getElementById('chkSsoLama');
+    var chkGoogle = document.getElementById('chkGoogleLogin');
+    var chkLocal = document.getElementById('chkLocalLogin');
     var lBaru = document.getElementById('labelSsoBaru');
     var lLama = document.getElementById('labelSsoLama');
+    var lGoogle = document.getElementById('labelGoogleLogin');
+    var lLocal = document.getElementById('labelLocalLogin');
     var statusEl = document.getElementById('ssoSaveStatus');
     var hideTimer = null;
 
-    if (!form || !chkBaru || !chkLama) return;
+    if (!form || !chkBaru || !chkLama || !chkGoogle || !chkLocal) return;
 
     var lastSaved = {
         baru: chkBaru.checked,
-        lama: chkLama.checked
+        lama: chkLama.checked,
+        google: chkGoogle.checked,
+        local: chkLocal.checked
     };
 
     function syncLabels() {
-        if (lBaru) {
-            lBaru.classList.toggle('text-primary', chkBaru.checked);
-            lBaru.classList.toggle('text-muted', !chkBaru.checked);
-        }
-        if (lLama) {
-            lLama.classList.toggle('text-primary', chkLama.checked);
-            lLama.classList.toggle('text-muted', !chkLama.checked);
-        }
+        [
+            [chkBaru, lBaru],
+            [chkLama, lLama],
+            [chkGoogle, lGoogle],
+            [chkLocal, lLocal]
+        ].forEach(function (pair) {
+            var pill = pair[0] ? pair[0].closest('.login-method-pill') : null;
+            if (pill) {
+                pill.classList.toggle('is-active', pair[0].checked);
+            }
+        });
+    }
+
+    function setChecksDisabled(disabled) {
+        chkBaru.disabled = disabled;
+        chkLama.disabled = disabled;
+        chkGoogle.disabled = disabled;
+        chkLocal.disabled = disabled;
     }
 
     function saveSsoCheckboxes() {
@@ -226,8 +307,7 @@ document.addEventListener('DOMContentLoaded', function () {
             hideTimer = null;
         }
 
-        chkBaru.disabled = true;
-        chkLama.disabled = true;
+        setChecksDisabled(true);
         if (statusEl) {
             statusEl.className = 'text-xs fw-semibold text-primary';
             statusEl.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Menyimpan...';
@@ -241,6 +321,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         fd.append('sso_baru', chkBaru.checked ? '1' : '');
         fd.append('sso_lama', chkLama.checked ? '1' : '');
+        fd.append('google_login', chkGoogle.checked ? '1' : '');
+        fd.append('local_login', chkLocal.checked ? '1' : '');
 
         fetch(form.action, {
             method: 'POST',
@@ -258,6 +340,8 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             lastSaved.baru = chkBaru.checked;
             lastSaved.lama = chkLama.checked;
+            lastSaved.google = chkGoogle.checked;
+            lastSaved.local = chkLocal.checked;
             if (result.data.csrf_token && result.data.csrf_hash) {
                 document.querySelectorAll('input[name="' + result.data.csrf_token + '"]').forEach(function (el) {
                     el.value = result.data.csrf_hash;
@@ -274,6 +358,8 @@ document.addEventListener('DOMContentLoaded', function () {
         .catch(function (err) {
             chkBaru.checked = lastSaved.baru;
             chkLama.checked = lastSaved.lama;
+            chkGoogle.checked = lastSaved.google;
+            chkLocal.checked = lastSaved.local;
             syncLabels();
             if (statusEl) {
                 statusEl.className = 'text-xs fw-semibold text-danger';
@@ -282,13 +368,14 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         })
         .finally(function () {
-            chkBaru.disabled = false;
-            chkLama.disabled = false;
+            setChecksDisabled(false);
         });
     }
 
     chkBaru.addEventListener('change', saveSsoCheckboxes);
     chkLama.addEventListener('change', saveSsoCheckboxes);
+    chkGoogle.addEventListener('change', saveSsoCheckboxes);
+    chkLocal.addEventListener('change', saveSsoCheckboxes);
 });
 </script>
 <?php endif; ?>
@@ -311,10 +398,10 @@ document.addEventListener('DOMContentLoaded', function () {
                             <input type="text" id="inputSearchAdmin" class="form-control bg-light border-0 ps-0 pe-2" name="q" placeholder="Cari user..." style="border-radius: 0 8px 8px 0; font-size: 0.82rem; height: 38px; box-shadow: none;" autocomplete="off">
                         </div>
                     </form>
-                    <button type="button" class="btn btn-sm px-3 mb-0 shadow-none d-inline-flex align-items-center gap-1 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalBulkUser" style="height: 38px; border-radius: 8px; font-size: 0.8rem; white-space: nowrap; background: #eef4fb; color: #154679; border: 1px solid #c9dcf0;">
+                    <button type="button" class="btn btn-sm px-3 mb-0 shadow-none d-inline-flex align-items-center justify-content-center gap-2 fw-bold" data-bs-toggle="modal" data-bs-target="#modalBulkUser" style="height: 38px; min-width: 132px; border-radius: 8px; font-size: 0.8rem; white-space: nowrap; background: #eef4fb; color: #154679; border: 1px solid #c9dcf0;">
                         <i class="bi bi-cloud-upload"></i> Bulk User
                     </button>
-                    <button type="button" class="btn btn-primary btn-sm px-3 mb-0 shadow-none d-inline-flex align-items-center gap-1 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalTambahPengguna" data-mode="add" style="height: 38px; border-radius: 8px; font-size: 0.8rem; white-space: nowrap; background-color: #154679; border-color: #154679;">
+                    <button type="button" class="btn btn-primary btn-sm px-3 mb-0 shadow-none d-inline-flex align-items-center justify-content-center gap-2 fw-bold" data-bs-toggle="modal" data-bs-target="#modalTambahPengguna" data-mode="add" style="height: 38px; min-width: 132px; border-radius: 8px; font-size: 0.8rem; white-space: nowrap; background-color: #154679; border: 1px solid #154679;">
                         <i class="bi bi-person-plus"></i> Tambah User
                     </button>
                 </div>
@@ -615,9 +702,114 @@ $(document).ready(function () {
         padding: 0.32rem 0.6rem !important;
         border-radius: 0.45rem !important;
     }
-    #modalTambahPengguna .select2-container--bootstrap-5 .select2-results__option--highlighted {
+    #modalTambahPengguna .select2-container--bootstrap-5 .select2-results__option--highlighted,
+    #modalBulkUser .select2-container--bootstrap-5 .select2-results__option--highlighted {
         background-color: #154679 !important;
         color: #fff !important;
+    }
+    #modalBulkUser .select2-container--bootstrap-5 {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    #modalBulkUser .select2-container--bootstrap-5 .select2-selection--single {
+        min-height: 32px !important;
+        padding: 0.25rem 0.6rem !important;
+        font-size: 0.78rem !important;
+        border-radius: 8px !important;
+        border-color: #cbd5e1 !important;
+        background-color: #ffffff !important;
+        overflow: hidden;
+    }
+    #modalBulkUser .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+        font-size: 0.78rem !important;
+        line-height: 1.4 !important;
+        color: #0f172a !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding-right: 1.4rem !important;
+    }
+    #modalBulkUser .select2-container--bootstrap-5 .select2-results__option {
+        font-size: 0.78rem !important;
+        padding: 0.38rem 0.65rem !important;
+    }
+    #modalBulkUser .select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field {
+        font-size: 0.78rem !important;
+        padding: 0.3rem 0.55rem !important;
+        border-radius: 6px !important;
+    }
+    .aksara-select,
+    .aksara-select::picker(select) {
+        appearance: base-select;
+    }
+    .aksara-select {
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 8px;
+        background-color: #ffffff;
+        background-image: none;
+        border: 1px solid #cbd5e1;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #0f172a;
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        cursor: pointer;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .aksara-select:hover {
+        border-color: #94a3b8;
+    }
+    .aksara-select:focus-visible,
+    .aksara-select:open {
+        outline: none;
+        border-color: #154679;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.12);
+    }
+    .aksara-select::picker-icon {
+        color: #64748b;
+        font-size: 0.72rem;
+        transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .aksara-select:open::picker-icon {
+        transform: rotate(180deg);
+        color: #154679;
+    }
+    .aksara-select::picker(select) {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 4px;
+        margin-top: 4px;
+        min-width: anchor-size(width);
+        box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.18);
+    }
+    .aksara-select option {
+        padding: 6px 10px;
+        border-radius: 7px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #334155;
+        gap: 10px;
+        cursor: pointer;
+    }
+    .aksara-select option:hover,
+    .aksara-select option:focus-visible {
+        background-color: #f1f5f9;
+        color: #154679;
+    }
+    .aksara-select option:checked {
+        background-color: rgba(21, 70, 121, 0.08);
+        color: #154679;
+        font-weight: 700;
+    }
+    .aksara-select option::checkmark {
+        color: #154679;
+        order: 1;
+        margin-left: auto;
+        font-size: 0.74rem;
     }
 </style>
 
@@ -649,10 +841,10 @@ $(document).ready(function () {
                     <!-- Segmented Pill Switcher -->
                     <div class="account-mode-pill p-1 d-flex align-items-center gap-1 w-100 mb-3" id="modalAccountModePill" role="tablist" aria-label="Tipe Akun User">
                         <button type="button" id="modalTabSso" class="btn btn-sm fw-semibold account-type-tab flex-fill py-2 active">
-                            SSO
+                            SSO BPS
                         </button>
                         <button type="button" id="modalTabLocal" class="btn btn-sm fw-semibold account-type-tab flex-fill py-2">
-                            Non SSO
+                            Google
                         </button>
                     </div>
 
@@ -696,34 +888,13 @@ $(document).ready(function () {
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Username</label>
-                            <div class="input-group input-group-alternative border-radius-lg border border-gray-100 overflow-hidden shadow-none">
-                                <span class="input-group-text bg-white border-0"><i class="bi bi-at" style="color: #154679 !important;"></i></span>
-                                <input type="text" name="username" id="modalUsername" required class="form-control border-0 py-2 ps-1 text-sm bg-white">
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">NIP</label>
-                            <div class="input-group input-group-alternative border-radius-lg border border-gray-100 overflow-hidden shadow-none">
-                                <span class="input-group-text bg-white border-0"><i class="bi bi-upc" style="color: #154679 !important;"></i></span>
-                                <input type="text" name="nip" id="modalNip" required class="form-control border-0 py-2 ps-1 text-sm bg-white">
-                            </div>
-                        </div>
-
-                        <div class="col-12">
-                            <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Nama Lengkap</label>
-                            <div class="input-group input-group-alternative border-radius-lg border border-gray-100 overflow-hidden shadow-none">
-                                <span class="input-group-text bg-white border-0"><i class="bi bi-person" style="color: #154679 !important;"></i></span>
-                                <input type="text" name="nama" id="modalNama" required class="form-control border-0 py-2 ps-1 text-sm bg-white">
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
                             <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Email</label>
                             <div class="input-group input-group-alternative border-radius-lg border border-gray-100 overflow-hidden shadow-none">
                                 <span class="input-group-text bg-white border-0"><i class="bi bi-envelope" style="color: #154679 !important;"></i></span>
                                 <input type="email" name="email" id="modalEmail" required class="form-control border-0 py-2 ps-1 text-sm bg-white">
+                            </div>
+                            <div id="modalGoogleBpsWarn" class="text-danger fw-semibold mt-1 ps-1 d-none" style="font-size: 0.72rem;">
+                                Email @bps.go.id harus didaftarkan melalui tab SSO BPS.
                             </div>
                         </div>
 
@@ -754,20 +925,51 @@ $(document).ready(function () {
                             </div>
                         </div>
 
+                        <div class="col-12">
+                            <div class="d-flex align-items-center justify-content-between ps-1 mb-1">
+                                <label class="form-label text-xs fw-bold text-dark mb-0">Nama Lengkap</label>
+                                <span id="modalNamaAutoSyncBadge" class="badge bg-primary-soft text-primary d-none" style="font-size: 0.68rem;">Auto-Sync</span>
+                            </div>
+                            <div class="input-group input-group-alternative border-radius-lg border border-gray-100 overflow-hidden shadow-none">
+                                <span class="input-group-text bg-white border-0"><i class="bi bi-person" style="color: #154679 !important;"></i></span>
+                                <input type="text" name="nama" id="modalNama" required class="form-control border-0 py-2 ps-1 text-sm bg-white">
+                            </div>
+                            <div id="modalNamaAutoSyncHint" class="d-none mt-2 d-flex align-items-start gap-2 rounded-3 border px-3 py-2 text-secondary" style="background: #f8fafc; border-color: #e2e8f0 !important; font-size: 0.74rem; line-height: 1.45;">
+                                <i class="bi bi-info-circle flex-shrink-0" style="color: #154679; font-size: 0.9rem; margin-top: 1px;"></i>
+                                <span>Jika Nama Lengkap dikosongkan, sistem otomatis mengisi nama &amp; foto profil dari akun Google saat login pertama kali.</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Username</label>
+                            <div class="input-group input-group-alternative border-radius-lg border border-gray-100 overflow-hidden shadow-none">
+                                <span class="input-group-text bg-white border-0"><i class="bi bi-at" style="color: #154679 !important;"></i></span>
+                                <input type="text" name="username" id="modalUsername" required class="form-control border-0 py-2 ps-1 text-sm bg-white">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">NIP <span id="modalNipOptLabel" class="text-muted fw-normal d-none">(Opsional)</span></label>
+                            <div class="input-group input-group-alternative border-radius-lg border border-gray-100 overflow-hidden shadow-none">
+                                <span class="input-group-text bg-white border-0"><i class="bi bi-upc" style="color: #154679 !important;"></i></span>
+                                <input type="text" name="nip" id="modalNip" required class="form-control border-0 py-2 ps-1 text-sm bg-white">
+                            </div>
+                        </div>
+
                         <div class="col-12" id="modalPasswordRow" style="display: none;">
                             <div class="row g-3 w-100 m-0">
                                 <div class="col-md-6 ps-0">
-                                    <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Password</label>
+                                    <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Password <span class="text-muted fw-normal">(Opsional)</span></label>
                                     <div class="input-group input-group-alternative border-radius-lg border border-gray-100 overflow-hidden shadow-none">
                                         <span class="input-group-text bg-white border-0"><i class="bi bi-key" style="color: #154679 !important;"></i></span>
-                                        <input type="password" name="password" id="modalPassword" class="form-control border-0 py-2 ps-1 text-sm bg-white">
+                                        <input type="password" name="password" id="modalPassword" class="form-control border-0 py-2 ps-1 text-sm bg-white" placeholder="Kosongkan untuk login Google">
                                     </div>
                                 </div>
                                 <div class="col-md-6 pe-0">
                                     <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Confirm Password</label>
                                     <div class="input-group input-group-alternative border-radius-lg border border-gray-100 overflow-hidden shadow-none">
                                         <span class="input-group-text bg-white border-0"><i class="bi bi-shield-check" style="color: #154679 !important;"></i></span>
-                                        <input type="password" name="password2" id="modalPassword2" class="form-control border-0 py-2 ps-1 text-sm bg-white">
+                                        <input type="password" name="password2" id="modalPassword2" class="form-control border-0 py-2 ps-1 text-sm bg-white" placeholder="Ulangi jika isi password">
                                     </div>
                                 </div>
                             </div>
@@ -894,16 +1096,56 @@ document.addEventListener('DOMContentLoaded', function () {
         searchInput.placeholder = map[searchBy.value] || map.username;
     }
 
+    function renderRoleCards(selectedVal, onlyWalidata, lockSelf) {
+        if (!levelSel) return;
+        levelSel.value = selectedVal || 'lo';
+        var roleCardsWrap = document.getElementById('modalRoleCards');
+        if (roleCardsWrap) {
+            roleCardsWrap.querySelectorAll('.role-card').forEach(function (card) {
+                var rVal = card.getAttribute('data-role');
+                var isSelected = (rVal === levelSel.value);
+                var isDisabled = (onlyWalidata && rVal !== 'walidata') || (lockSelf && !isSelected);
+                card.disabled = isDisabled;
+                card.classList.toggle('active', isSelected);
+                card.title = lockSelf ? 'Level akun sendiri tidak dapat diubah' : '';
+            });
+        }
+    }
+
+    var roleCardsWrapEl = document.getElementById('modalRoleCards');
+    if (roleCardsWrapEl && !roleCardsWrapEl.dataset.bound) {
+        roleCardsWrapEl.dataset.bound = '1';
+        roleCardsWrapEl.addEventListener('click', function (ev) {
+            var card = ev.target.closest('.role-card');
+            if (!card || card.disabled) return;
+            var rVal = card.getAttribute('data-role');
+            renderRoleCards(rVal, false, false);
+        });
+    }
+
     function setModalMode(mode) {
         var isSso = (mode === 'sso');
         if (accountType) accountType.value = isSso ? 'sso' : 'local';
         if (tabSso) tabSso.classList.toggle('active', isSso);
         if (tabLocal) tabLocal.classList.toggle('active', !isSso);
         if (searchBox) searchBox.style.display = isSso ? 'block' : 'none';
-        if (passRow) passRow.style.display = isSso ? 'none' : 'flex';
-        if (passIn) passIn.required = !isSso;
-        if (pass2In) pass2In.required = !isSso;
+        if (passRow) passRow.style.display = (currentModalMode === 'edit' && !isSso) ? 'flex' : 'none';
+        if (passIn) passIn.required = false;
+        if (pass2In) pass2In.required = false;
+        if (emailIn) {
+            emailIn.required = !isSso;
+            emailIn.placeholder = '';
+        }
         if (nipIn) nipIn.required = isSso;
+        if (namaIn) namaIn.required = isSso;
+        var namaAutoBadge = document.getElementById('modalNamaAutoSyncBadge');
+        var namaAutoHint = document.getElementById('modalNamaAutoSyncHint');
+        var nipOptLabel = document.getElementById('modalNipOptLabel');
+        var bpsWarnEl = document.getElementById('modalGoogleBpsWarn');
+        if (namaAutoBadge) namaAutoBadge.classList.toggle('d-none', isSso || currentModalMode !== 'add');
+        if (namaAutoHint) namaAutoHint.classList.toggle('d-none', isSso || currentModalMode !== 'add');
+        if (nipOptLabel) nipOptLabel.classList.toggle('d-none', isSso);
+        if (bpsWarnEl && isSso) bpsWarnEl.classList.add('d-none');
 
         if (unitWrap && unitSsoWrap && unitSel && unitSsoVal) {
             if (isSso) {
@@ -929,43 +1171,35 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
         }
-        function renderRoleCards(selectedVal, onlyWalidata, lockSelf) {
-            if (!levelSel) return;
-            levelSel.value = selectedVal || 'lo';
-            var roleCardsWrap = document.getElementById('modalRoleCards');
-            if (roleCardsWrap) {
-                roleCardsWrap.querySelectorAll('.role-card').forEach(function (card) {
-                    var rVal = card.getAttribute('data-role');
-                    var isSelected = (rVal === levelSel.value);
-                    var isDisabled = (onlyWalidata && rVal !== 'walidata') || (lockSelf && !isSelected);
-                    card.disabled = isDisabled;
-                    card.classList.toggle('active', isSelected);
-                    card.title = lockSelf ? 'Level akun sendiri tidak dapat diubah' : '';
-                });
-            }
-        }
-
-        var roleCardsWrapEl = document.getElementById('modalRoleCards');
-        if (roleCardsWrapEl && !roleCardsWrapEl.dataset.bound) {
-            roleCardsWrapEl.dataset.bound = '1';
-            roleCardsWrapEl.addEventListener('click', function (ev) {
-                var card = ev.target.closest('.role-card');
-                if (!card || card.disabled) return;
-                var rVal = card.getAttribute('data-role');
-                var onlyWalidata = (accountType && accountType.value === 'local' && currentModalMode === 'add');
-                renderRoleCards(rVal, onlyWalidata, false);
-            });
-        }
-
         if (levelSel) {
-            var targetRole = isSso ? ((levelSel.value === '' || levelSel.value === 'walidata') ? 'lo' : levelSel.value) : 'walidata';
-            renderRoleCards(targetRole, !isSso, false);
+            var targetRole = isSso ? ((levelSel.value === '' || levelSel.value === 'walidata') ? 'lo' : levelSel.value) : (levelSel.value || 'walidata');
+            renderRoleCards(targetRole, false, false);
         }
     }
 
     if (searchBy) searchBy.addEventListener('change', updateModalPlaceholder);
     if (tabSso) tabSso.addEventListener('click', function () { setModalMode('sso'); });
     if (tabLocal) tabLocal.addEventListener('click', function () { setModalMode('local'); });
+
+    var userEditedModalUsername = false;
+    if (usernameIn) {
+        usernameIn.addEventListener('input', function () {
+            userEditedModalUsername = usernameIn.value.trim() !== '';
+        });
+    }
+    if (emailIn) {
+        emailIn.addEventListener('input', function () {
+            var isGoogleMode = accountType && accountType.value !== 'sso';
+            var val = emailIn.value.trim().toLowerCase();
+            var bpsWarnEl = document.getElementById('modalGoogleBpsWarn');
+            if (bpsWarnEl) {
+                bpsWarnEl.classList.toggle('d-none', !(isGoogleMode && val.endsWith('@bps.go.id')));
+            }
+            if (isGoogleMode && currentModalMode === 'add' && usernameIn && !userEditedModalUsername) {
+                usernameIn.value = val.split('@')[0].replace(/[^a-z0-9._-]/g, '');
+            }
+        });
+    }
 
     function setSearchStatus(type, text) {
         if (!searchStatus) return;
@@ -1125,6 +1359,7 @@ document.addEventListener('DOMContentLoaded', function () {
         currentModalMode = (btn && btn.dataset && btn.dataset.mode === 'edit') ? 'edit' : 'add';
 
         if (formEl) formEl.reset();
+        userEditedModalUsername = false;
         pendingSsoData = null;
         if (fotoIn) fotoIn.value = '';
         if (previewBox) {
@@ -1156,6 +1391,12 @@ document.addEventListener('DOMContentLoaded', function () {
             if (headerIcon) headerIcon.className = 'bi bi-pencil-square fs-5';
             if (modePill) modePill.style.setProperty('display', 'none', 'important');
             if (searchBox) searchBox.style.display = 'none';
+            var namaAutoBadge = document.getElementById('modalNamaAutoSyncBadge');
+            var namaAutoHint = document.getElementById('modalNamaAutoSyncHint');
+            var bpsWarnEl = document.getElementById('modalGoogleBpsWarn');
+            if (namaAutoBadge) namaAutoBadge.classList.add('d-none');
+            if (namaAutoHint) namaAutoHint.classList.add('d-none');
+            if (bpsWarnEl) bpsWarnEl.classList.add('d-none');
             if (passRow) passRow.style.display = 'flex';
             if (editPassHint) editPassHint.style.display = 'block';
             if (passIn) {
@@ -1199,13 +1440,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (levelSel) {
                 var editRole = btn.dataset.level || 'lo';
                 var lockSelf = (btn.dataset.self === '1');
-                levelSel.value = editRole;
-                document.querySelectorAll('#modalRoleCards .role-card').forEach(function (card) {
-                    var isSelected = (card.getAttribute('data-role') === editRole);
-                    card.classList.toggle('active', isSelected);
-                    card.disabled = lockSelf && !isSelected;
-                    card.title = lockSelf ? 'Level akun sendiri tidak dapat diubah' : '';
-                });
+                renderRoleCards(editRole, false, lockSelf);
             }
             if (submitBtn) submitBtn.innerHTML = '<i class="bi bi-check2-circle me-2"></i> Simpan Perubahan';
         } else {
@@ -1233,7 +1468,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <!-- Modal Bulk Tambah User SSO -->
 <div class="modal fade modal-aksara" id="modalBulkUser" tabindex="-1" aria-labelledby="modalBulkUserLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" style="max-width: 960px;">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" style="max-width: min(1140px, calc(100vw - 2rem));">
         <form id="modalBulkUserForm" class="modal-content shadow-lg" onsubmit="return false;">
             <?= csrf_field() ?>
             <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
@@ -1242,7 +1477,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <i class="bi bi-file-earmark-spreadsheet fs-5"></i>
                     </div>
                     <div>
-                        <h5 class="modal-title mb-0 font-weight-bolder text-dark" id="modalBulkUserLabel">Bulk Tambah User (SSO)</h5>
+                        <h5 class="modal-title mb-0 font-weight-bolder text-dark" id="modalBulkUserLabel">Bulk Tambah User</h5>
                     </div>
                 </div>
                 <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
@@ -1251,12 +1486,21 @@ document.addEventListener('DOMContentLoaded', function () {
             <div class="modal-body px-4 py-3">
                 <!-- Step 1: Upload Excel -->
                 <div id="bulkStep1">
+                    <div class="account-mode-pill p-1 d-flex align-items-center gap-1 w-100 mb-3" role="tablist" aria-label="Tipe Bulk User">
+                        <button type="button" id="bulkTabSso" class="btn btn-sm fw-semibold account-type-tab flex-fill py-2 active">
+                            SSO BPS
+                        </button>
+                        <button type="button" id="bulkTabGoogle" class="btn btn-sm fw-semibold account-type-tab flex-fill py-2">
+                            Google
+                        </button>
+                    </div>
+
                     <div class="p-3 rounded-3 border bg-light mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
                         <div>
-                            <div class="text-xs fw-bold text-dark">Template Excel Daftar NIP</div>
-                            <div class="text-xxs text-secondary">Kolom A berisi NIP pegawai (9 atau 18 digit), maksimal 50 baris per proses.</div>
+                            <div class="text-xs fw-bold text-dark" id="bulkTemplateTitle">Template Excel Daftar NIP</div>
+                            <div class="text-xxs text-secondary" id="bulkTemplateDesc">Kolom A berisi NIP pegawai (9 atau 18 digit), maksimal 50 baris per proses.</div>
                         </div>
-                        <a href="<?= base_url('admin/template_bulk_user'); ?>" class="btn btn-sm btn-outline-primary border-radius-lg mb-0">
+                        <a id="bulkTemplateLink" href="<?= base_url('admin/template_bulk_user'); ?>" class="btn btn-sm btn-outline-primary border-radius-lg mb-0">
                             <i class="bi bi-download me-1"></i> Download Template (.xlsx)
                         </a>
                     </div>
@@ -1266,7 +1510,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <input type="file" id="bulkExcelFile" name="file_excel" accept=".xlsx" class="form-control form-control-sm">
                     </div>
 
-                    <div class="text-xxs text-secondary">
+                    <div class="text-xxs text-secondary" id="bulkStep1Hint">
                         Hanya pegawai BPS Prov. Jawa Tengah yang terdaftar di direktori SSO yang akan diproses pada tahap preview.
                     </div>
 
@@ -1286,7 +1530,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         <div class="d-flex flex-wrap align-items-center gap-2" id="bulkSummaryBadges"></div>
                         <div class="d-flex align-items-center gap-2">
                             <label class="text-xs fw-bold text-dark mb-0 text-nowrap" for="bulkApplyAllRole">Terapkan Role ke Semua:</label>
-                            <select id="bulkApplyAllRole" class="form-select form-select-sm" style="width: 170px;">
+                            <select id="bulkApplyAllRole" class="aksara-select" style="width: 170px;">
+                                <button type="button"><selectedcontent></selectedcontent></button>
                                 <option value="">- Pilih Role -</option>
                                 <option value="Super Admin">SUPER ADMIN</option>
                                 <option value="Admin">ADMIN</option>
@@ -1296,16 +1541,17 @@ document.addEventListener('DOMContentLoaded', function () {
                         </div>
                     </div>
 
-                    <div class="table-responsive rounded-3 border" style="max-height: 360px; overflow-y: auto;">
-                        <table class="table table-sm table-hover align-middle mb-0">
+                    <div class="table-responsive rounded-3 border" style="max-height: 360px; overflow-y: auto; overflow-x: hidden;">
+                        <table class="table table-sm table-hover align-middle mb-0" style="table-layout: fixed; width: 100%;">
                             <thead class="bg-light sticky-top">
                                 <tr>
-                                    <th width="40" class="text-center py-2">
+                                    <th class="text-center py-2" style="width: 44px;">
                                         <input type="checkbox" class="form-check-input" id="bulkCheckAll" title="Pilih semua baris yang dapat disimpan">
                                     </th>
-                                    <th class="text-xxs text-uppercase text-secondary fw-bold py-2">Pegawai</th>
-                                    <th width="210" class="text-xxs text-uppercase text-secondary fw-bold py-2">Status</th>
-                                    <th width="175" class="text-xxs text-uppercase text-secondary fw-bold py-2">Level Akses</th>
+                                    <th class="text-xxs text-uppercase text-secondary fw-bold py-2" id="bulkColUserTh" style="width: auto;">Pegawai</th>
+                                    <th class="text-xxs text-uppercase text-secondary fw-bold py-2 d-none" id="bulkColInstansiTh" style="width: auto;">Asal Instansi</th>
+                                    <th class="text-xxs text-uppercase text-secondary fw-bold py-2" style="width: 150px;">Status</th>
+                                    <th class="text-xxs text-uppercase text-secondary fw-bold py-2" style="width: 200px;">Level Akses</th>
                                 </tr>
                             </thead>
                             <tbody id="bulkPreviewBody"></tbody>
@@ -1359,9 +1605,53 @@ document.addEventListener('DOMContentLoaded', function () {
     var btnSave = document.getElementById('btnBulkSave');
 
     var bulkRows = [];
+    var bulkMode = 'sso';
     var csrfName = '<?= esc(csrf_token(), 'js'); ?>';
-    var previewUrl = '<?= base_url('admin/ajax_bulk_preview_sso'); ?>';
-    var saveUrl = '<?= base_url('admin/ajax_bulk_save_sso'); ?>';
+    var previewUrlSso = '<?= base_url('admin/ajax_bulk_preview_sso'); ?>';
+    var saveUrlSso = '<?= base_url('admin/ajax_bulk_save_sso'); ?>';
+    var previewUrlGoogle = '<?= base_url('admin/ajax_bulk_preview_google'); ?>';
+    var saveUrlGoogle = '<?= base_url('admin/ajax_bulk_save_google'); ?>';
+    var tplUrlSso = '<?= base_url('admin/template_bulk_user'); ?>';
+    var tplUrlGoogle = '<?= base_url('admin/template_bulk_user_google'); ?>';
+    var bulkTabSso = document.getElementById('bulkTabSso');
+    var bulkTabGoogle = document.getElementById('bulkTabGoogle');
+    var bulkTemplateTitle = document.getElementById('bulkTemplateTitle');
+    var bulkTemplateDesc = document.getElementById('bulkTemplateDesc');
+    var bulkTemplateLink = document.getElementById('bulkTemplateLink');
+    var bulkStep1Hint = document.getElementById('bulkStep1Hint');
+    var bulkColUserTh = document.getElementById('bulkColUserTh');
+    var bulkColInstansiTh = document.getElementById('bulkColInstansiTh');
+    var bulkUnitOptions = <?= json_encode(array_map(static function ($u) {
+        return ['id' => (string) $u['id_unitkerja'], 'name' => (string) $u['unitkerja_ind']];
+    }, $unitkerjaModal ?? [])); ?>;
+
+    function setBulkMode(mode) {
+        bulkMode = (mode === 'google') ? 'google' : 'sso';
+        var isGoogle = (bulkMode === 'google');
+        if (bulkTabSso) bulkTabSso.classList.toggle('active', !isGoogle);
+        if (bulkTabGoogle) bulkTabGoogle.classList.toggle('active', isGoogle);
+        if (bulkTemplateTitle) bulkTemplateTitle.textContent = isGoogle ? 'Template Excel Daftar Email Google' : 'Template Excel Daftar NIP';
+        if (bulkTemplateDesc) bulkTemplateDesc.textContent = isGoogle
+            ? 'Kolom A berisi Email Google dan kolom B berisi Asal Instansi (kode/nama sesuai sheet Referensi), maks. 50 baris.'
+            : 'Kolom A berisi NIP pegawai (9 atau 18 digit), maksimal 50 baris per proses.';
+        if (bulkTemplateLink) bulkTemplateLink.href = isGoogle ? tplUrlGoogle : tplUrlSso;
+        if (bulkStep1Hint) bulkStep1Hint.textContent = isGoogle
+            ? 'Asal instansi dan level akses tetap dapat diedit pada tabel pratinjau sebelum disimpan.'
+            : 'Hanya pegawai BPS Prov. Jawa Tengah yang terdaftar di direktori SSO yang akan diproses pada tahap preview.';
+        if (btnPreview) {
+            btnPreview.innerHTML = isGoogle
+                ? '<i class="bi bi-search me-1"></i> Proses &amp; Preview'
+                : '<i class="bi bi-search me-1"></i> Tarik Data &amp; Preview';
+        }
+        if (bulkColUserTh) {
+            bulkColUserTh.textContent = isGoogle ? 'Akun Google' : 'Pegawai';
+            bulkColUserTh.style.width = isGoogle ? '28%' : 'auto';
+        }
+        if (bulkColInstansiTh) bulkColInstansiTh.classList.toggle('d-none', !isGoogle);
+    }
+
+    if (bulkTabSso) bulkTabSso.addEventListener('click', function () { setBulkMode('sso'); });
+    if (bulkTabGoogle) bulkTabGoogle.addEventListener('click', function () { setBulkMode('google'); });
 
     function getCsrfValue() {
         var inp = bulkForm ? bulkForm.querySelector('input[name="' + csrfName + '"]') : null;
@@ -1512,7 +1802,31 @@ document.addEventListener('DOMContentLoaded', function () {
             chk.checked = !!row.checked;
             chk.addEventListener('change', function () {
                 row.checked = chk.checked;
-                refreshSummaryAndAlerts();
+                if (window.jQuery && $.fn.select2) {
+            $(tbodyEl).find('.bulk-instansi-select').each(function () {
+                var el = this;
+                var rowRef = el._rowRef;
+                $(el).select2({
+                    theme: 'bootstrap-5',
+                    dropdownParent: $(bulkModalEl),
+                    width: '100%',
+                    placeholder: '- Pilih Instansi -'
+                }).on('change', function () {
+                    if (!rowRef) return;
+                    rowRef.id_unitkerja = $(el).val() || '';
+                    if (rowRef.id_unitkerja === '') {
+                        rowRef.checked = false;
+                    } else if (rowRef.selected_level !== '') {
+                        rowRef.checked = true;
+                    }
+                    refreshSummaryAndAlerts();
+                    var tr = el.closest('tr');
+                    var chk = tr ? tr.querySelector('input[type="checkbox"]') : null;
+                    if (chk) chk.checked = !!rowRef.checked;
+                });
+            });
+        }
+        refreshSummaryAndAlerts();
             });
             tdChk.appendChild(chk);
             tr.appendChild(tdChk);
@@ -1544,10 +1858,12 @@ document.addEventListener('DOMContentLoaded', function () {
             txtBox.className = 'overflow-hidden';
             var nm = document.createElement('div');
             nm.className = 'text-xs fw-bold text-dark text-truncate';
-            nm.textContent = row.nama || ('NIP: ' + (row.input_nip || ''));
+            nm.textContent = bulkMode === 'google' ? (row.email || '-') : (row.nama || ('NIP: ' + (row.input_nip || '')));
             var sub = document.createElement('div');
             sub.className = 'text-xxs text-secondary text-truncate';
-            sub.textContent = [row.username, row.nip, row.email].filter(Boolean).join(' · ');
+            sub.textContent = bulkMode === 'google'
+                ? (row.username ? ('Username: ' + row.username) : '')
+                : [row.username, row.nip, row.email].filter(Boolean).join(' · ');
             txtBox.appendChild(nm);
             txtBox.appendChild(sub);
 
@@ -1555,6 +1871,31 @@ document.addEventListener('DOMContentLoaded', function () {
             wrap.appendChild(txtBox);
             tdInfo.appendChild(wrap);
             tr.appendChild(tdInfo);
+
+            // Col 2b (Khusus Google): Dropdown Asal Instansi yang bisa diedit
+            if (bulkMode === 'google') {
+                var tdInst = document.createElement('td');
+                if (isRowEligible(row)) {
+                    var selInst = document.createElement('select');
+                    selInst.className = 'form-select form-select-sm text-xs bulk-instansi-select';
+                    var defOpt = document.createElement('option');
+                    defOpt.value = '';
+                    defOpt.textContent = '- Pilih Instansi -';
+                    selInst.appendChild(defOpt);
+                    bulkUnitOptions.forEach(function (u) {
+                        var uo = document.createElement('option');
+                        uo.value = u.id;
+                        uo.textContent = u.name;
+                        if (u.id === row.id_unitkerja) uo.selected = true;
+                        selInst.appendChild(uo);
+                    });
+                    selInst._rowRef = row;
+                    tdInst.appendChild(selInst);
+                } else {
+                    tdInst.innerHTML = '<span class="text-xxs text-muted">-</span>';
+                }
+                tr.appendChild(tdInst);
+            }
 
             // Col 3: Status
             var tdStatus = document.createElement('td');
@@ -1567,7 +1908,11 @@ document.addEventListener('DOMContentLoaded', function () {
             var tdRole = document.createElement('td');
             if (isRowEligible(row)) {
                 var sel = document.createElement('select');
-                sel.className = 'form-select form-select-sm text-xs fw-semibold';
+                sel.className = 'aksara-select w-100';
+                var selBtn = document.createElement('button');
+                selBtn.type = 'button';
+                selBtn.appendChild(document.createElement('selectedcontent'));
+                sel.appendChild(selBtn);
                 [
                     { v: '', t: '- Pilih Role -' },
                     { v: 'Super Admin', t: 'SUPER ADMIN' },
@@ -1600,6 +1945,30 @@ document.addEventListener('DOMContentLoaded', function () {
 
             tbodyEl.appendChild(tr);
         });
+        if (window.jQuery && $.fn.select2) {
+            $(tbodyEl).find('.bulk-instansi-select').each(function () {
+                var el = this;
+                var rowRef = el._rowRef;
+                $(el).select2({
+                    theme: 'bootstrap-5',
+                    dropdownParent: $(bulkModalEl),
+                    width: '100%',
+                    placeholder: '- Pilih Instansi -'
+                }).on('change', function () {
+                    if (!rowRef) return;
+                    rowRef.id_unitkerja = $(el).val() || '';
+                    if (rowRef.id_unitkerja === '') {
+                        rowRef.checked = false;
+                    } else if (rowRef.selected_level !== '') {
+                        rowRef.checked = true;
+                    }
+                    refreshSummaryAndAlerts();
+                    var tr = el.closest('tr');
+                    var chk = tr ? tr.querySelector('input[type="checkbox"]') : null;
+                    if (chk) chk.checked = !!rowRef.checked;
+                });
+            });
+        }
         refreshSummaryAndAlerts();
     }
 
@@ -1654,9 +2023,11 @@ document.addEventListener('DOMContentLoaded', function () {
             fd.append('file_excel', fileIn.files[0]);
 
             btnPreview.disabled = true;
-            btnPreview.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Menarik Data...';
+            btnPreview.innerHTML = bulkMode === 'google'
+                ? '<span class="spinner-border spinner-border-sm me-1"></span> Memproses...'
+                : '<span class="spinner-border spinner-border-sm me-1"></span> Menarik Data...';
 
-            fetch(previewUrl, {
+            fetch(bulkMode === 'google' ? previewUrlGoogle : previewUrlSso, {
                 method: 'POST',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' },
                 body: fd
@@ -1672,8 +2043,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     throw new Error((result.data && result.data.message) || 'Gagal memproses file Excel.');
                 }
                 bulkRows = (result.data.rows || []).map(function (r) {
-                    r.selected_level = '';
-                    r.checked = false;
+                    if (bulkMode !== 'google') {
+                        r.selected_level = '';
+                        r.checked = false;
+                    }
                     return r;
                 });
                 if (applyAllSel) applyAllSel.value = '';
@@ -1687,7 +2060,9 @@ document.addEventListener('DOMContentLoaded', function () {
             })
             .finally(function () {
                 btnPreview.disabled = false;
-                btnPreview.innerHTML = '<i class="bi bi-search me-1"></i> Tarik Data &amp; Preview';
+                btnPreview.innerHTML = bulkMode === 'google'
+                    ? '<i class="bi bi-search me-1"></i> Proses &amp; Preview'
+                    : '<i class="bi bi-search me-1"></i> Tarik Data &amp; Preview';
             });
         });
     }
@@ -1707,11 +2082,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 saveErr.classList.remove('d-none');
                 return;
             }
+            if (bulkMode === 'google' && selected.some(function (r) { return !r.id_unitkerja; })) {
+                saveErr.textContent = 'Pilih Asal Instansi untuk semua baris yang dicentang.';
+                saveErr.classList.remove('d-none');
+                return;
+            }
 
             btnSave.disabled = true;
             btnSave.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...';
 
-            fetch(saveUrl, {
+            fetch(bulkMode === 'google' ? saveUrlGoogle : saveUrlSso, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -1720,6 +2100,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
                 body: JSON.stringify({
                     rows: selected.map(function (r) {
+                        if (bulkMode === 'google') {
+                            return {
+                                email: r.email,
+                                username: r.username,
+                                id_unitkerja: r.id_unitkerja,
+                                level: r.selected_level
+                            };
+                        }
                         return {
                             username: r.username,
                             nama: r.nama,
@@ -1759,6 +2147,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (applyAllSel) applyAllSel.value = '';
         uploadErr.classList.add('d-none');
         saveErr.classList.add('d-none');
+        setBulkMode('sso');
         showBulkStep(1);
     });
 });
