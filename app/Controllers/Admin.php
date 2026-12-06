@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\ActivityLogService;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LoggerInterface;
@@ -302,7 +303,7 @@ class Admin extends BaseController
 			}
 
 			$targetId = (int) ($this->request->getPost('id') ?: $idu);
-			$target = $this->db->query("SELECT id, level FROM t_admin WHERE id = ? LIMIT 1", [$targetId])->getRow();
+			$target = $this->db->query("SELECT id, username, nama, level, email FROM t_admin WHERE id = ? LIMIT 1", [$targetId])->getRow();
 			if (!$target) {
 				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Akun admin tidak ditemukan.</div>");
 				return redirect()->to('admin/manage_admin');
@@ -317,6 +318,17 @@ class Admin extends BaseController
 			}
 
 			$this->db->query("DELETE FROM t_admin WHERE id = ?", [$targetId]);
+			ActivityLogService::record('user', 'Hapus User', 'Menghapus akun user ' . ($target->nama ?: $target->username) . ' (@' . $target->username . ')', [
+				'status'      => 'warning',
+				'target_type' => 'user',
+				'target_id'   => (string)$targetId,
+				'metadata'    => [
+					'Username' => (string)$target->username,
+					'Nama'     => (string)$target->nama,
+					'Role'     => (string)$target->level,
+					'Email'    => (string)($target->email ?? ''),
+				],
+			]);
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been deleted </div>");
 			return redirect()->to('admin/manage_admin');
 		} else if ($mau_ke == "cari") {
@@ -368,6 +380,19 @@ class Admin extends BaseController
 					}
 				}
 				$this->db->query("INSERT INTO t_admin (username, password, nama, nip, level, id_unitkerja, email, foto) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [$username, $password, $nama, $nip, $level, $unitkerja, $email, $foto !== '' ? $foto : null]);
+				$newUserId = (int)$this->db->insertID();
+				$jenisAkun = $accountType === 'sso' ? 'SSO BPS' : ($rawPass === '' ? 'Google' : 'Lokal');
+				ActivityLogService::record('user', 'Tambah User', "Menambahkan user baru {$nama} (@{$username}) dengan role {$level}", [
+					'target_type' => 'user',
+					'target_id'   => (string)$newUserId,
+					'metadata'    => [
+						'Jenis Akun' => $jenisAkun,
+						'Username'   => $username,
+						'Role'       => $level,
+						'Instansi'   => (string)$unitkerja,
+						'Email'      => $email,
+					],
+				]);
 				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been added</div>");
 			}
 
@@ -415,6 +440,22 @@ class Admin extends BaseController
 				}
 				$this->db->query("UPDATE t_admin SET username = ?, password = ?, nama = ?, nip = ?, level = ?, email = ?, google_id = ?, id_unitkerja = ?, foto = ? WHERE id = ?", [$username, $password, $nama, $nip, $level, $email, $googleIdToSave, $unitkerja, $fotoToSave, $idp]);
 			}
+
+			$roleChanged = strtolower((string)$target->level) !== strtolower((string)$level);
+			$aksiUser    = $roleChanged ? 'Ubah Role' : 'Edit User';
+			$descUser    = $roleChanged
+				? "Mengubah level akses user {$nama} (@{$username}) dari {$target->level} menjadi {$level}"
+				: "Memperbarui data akun user {$nama} (@{$username})";
+			ActivityLogService::record('user', $aksiUser, $descUser, [
+				'target_type' => 'user',
+				'target_id'   => (string)$idp,
+				'metadata'    => [
+					'Target User'  => "{$nama} (@{$username})",
+					'Role Sebelum' => (string)$target->level,
+					'Role Sesudah' => (string)$level,
+					'Email Diubah' => $emailChanged ? 'Ya' : 'Tidak',
+				],
+			]);
 
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been updated </div>");
 			return redirect()->to('admin/manage_admin');
@@ -488,6 +529,16 @@ class Admin extends BaseController
 		}
 
 		$sso->setLoginMethods($this->db, $ssoBaru, $ssoLama, $googleLogin, $localLogin);
+
+		ActivityLogService::record('auth', 'Ubah Metode Login', 'Memperbarui pengaturan metode login halaman admin', [
+			'status'   => 'warning',
+			'metadata' => [
+				'SSO Baru'    => $ssoBaru ? 'Aktif' : 'Nonaktif',
+				'SSO Jateng'  => $ssoLama ? 'Aktif' : 'Nonaktif',
+				'Login Google' => $googleLogin ? 'Aktif' : 'Nonaktif',
+				'Login Lokal' => $localLogin ? 'Aktif' : 'Nonaktif',
+			],
+		]);
 
 		if ($this->request->isAJAX()) {
 			return $this->response->setJSON([
@@ -855,6 +906,15 @@ class Admin extends BaseController
 				'csrf_hash'  => csrf_hash(),
 			]);
 		}
+
+		ActivityLogService::record('user', 'Bulk Import SSO', "Bulk import user SSO BPS: {$inserted} baru, {$updated} diperbarui, {$skipped} dilewati", [
+			'metadata' => [
+				'Metode'     => 'Bulk SSO BPS',
+				'Ditambahkan' => $inserted,
+				'Diperbarui' => $updated,
+				'Dilewati'   => $skipped,
+			],
+		]);
 
 		$this->session->setFlashdata(
 			'k',
@@ -1231,6 +1291,15 @@ class Admin extends BaseController
 			]);
 		}
 
+		ActivityLogService::record('user', 'Bulk Import Google', "Bulk import akun Google: {$inserted} baru, {$updated} diperbarui, {$skipped} dilewati", [
+			'metadata' => [
+				'Metode'     => 'Bulk Google',
+				'Ditambahkan' => $inserted,
+				'Diperbarui' => $updated,
+				'Dilewati'   => $skipped,
+			],
+		]);
+
 		$this->session->setFlashdata(
 			'k',
 			'<div class="alert alert-success" id="alert"><i class="bi bi-check-circle me-2"></i>Bulk user Google selesai: ' . $inserted . ' ditambahkan, ' . $updated . ' diperbarui' . ($skipped > 0 ? ', ' . $skipped . ' dilewati' : '') . '.</div>'
@@ -1278,6 +1347,16 @@ class Admin extends BaseController
 			// Sync session data
 			$this->session->set('admin_nama', $nama);
 			$this->session->set('admin_user', $username);
+
+			ActivityLogService::record('user', 'Update Profil', "Memperbarui profil akun sendiri (@{$username})", [
+				'target_type' => 'user',
+				'target_id'   => (string)$idu,
+				'metadata'    => [
+					'Nama'     => $nama,
+					'Username' => $username,
+					'Email'    => $email,
+				],
+			]);
 
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Profil berhasil diperbarui</div>");
 			return redirect()->to('admin/profil');
@@ -1329,6 +1408,11 @@ class Admin extends BaseController
 				return redirect()->to('admin/profil');
 			} else {
 				$this->db->query("UPDATE t_admin SET password = ? WHERE id = ?", [$p3, $id_user]);
+				ActivityLogService::record('auth', 'Ganti Password', 'Mengubah password lokal akun sendiri', [
+					'status'      => 'warning',
+					'target_type' => 'user',
+					'target_id'   => (string)$id_user,
+				]);
 				$this->session->setFlashdata('k', '<div id="alert" class="alert alert-success">Password berhasil diperbarui.</div>');
 				return redirect()->to('admin/profil');
 			}
@@ -1391,6 +1475,20 @@ class Admin extends BaseController
 		}
 		$this->session->set($data);
 		\App\Libraries\RbacService::resolveRole($this->session);
+
+		$providerNames = [
+			'local'      => 'Login Lokal',
+			'keycloak'   => 'SSO BPS (accounts.bps.go.id)',
+			'apiconnect' => 'SSO Jateng (apiconnect)',
+			'google'     => 'Google OAuth',
+		];
+		$provLabel = $providerNames[$provider] ?? $provider;
+		ActivityLogService::record('auth', 'Login', "Berhasil masuk ke sistem melalui {$provLabel}", [
+			'metadata' => [
+				'Provider'    => $provLabel,
+				'Tahun Aktif' => $ta,
+			],
+		]);
 	}
 
 	/**
@@ -1524,6 +1622,17 @@ class Admin extends BaseController
 			return redirect()->to('admin/login');
 		}
 
+		ActivityLogService::record('auth', 'Login Gagal', "Percobaan login gagal untuk username '{$u}'", [
+			'status'   => 'failed',
+			'user_id'  => null,
+			'username' => $u,
+			'nama'     => $u,
+			'role'     => 'GUEST',
+			'metadata' => [
+				'Alasan' => 'Username atau password tidak valid',
+			],
+		]);
+
 		$this->session->setFlashdata("k", "<div id=\"alert\" class=\"alert alert-danger\">Username atau password tidak valid.</div>");
 		return redirect()->to('admin/login');
 	}
@@ -1601,6 +1710,18 @@ class Admin extends BaseController
 
 		$matched = $this->findAdminBySsoClaims($username, $email, [$nipLama, $nipBaru]);
 		if (!$matched) {
+			ActivityLogService::record('auth', 'Login SSO Ditolak', "Percobaan login SSO BPS ditolak (belum terdaftar): " . ($username ?: $email), [
+				'status'   => 'failed',
+				'user_id'  => null,
+				'username' => (string)($username ?: $email),
+				'nama'     => (string)($username ?: 'Pengguna SSO'),
+				'role'     => 'GUEST',
+				'metadata' => [
+					'Provider' => 'SSO BPS',
+					'Email'    => (string)$email,
+					'Alasan'   => 'Belum terdaftar di t_admin',
+				],
+			]);
 			return redirect()->to('admin/login?sso_error=not_registered');
 		}
 
@@ -1713,8 +1834,21 @@ class Admin extends BaseController
 		}
 
 		if (count($matches) === 0) {
+			$gGuestName = trim((string) ($gUser['name'] ?? ''));
+			ActivityLogService::record('auth', 'Login Google Ditolak', "Percobaan login Google belum terdaftar di sistem: {$email}", [
+				'status'   => 'failed',
+				'user_id'  => null,
+				'username' => $email,
+				'nama'     => $gGuestName !== '' ? $gGuestName : 'Tamu Google',
+				'role'     => 'GUEST',
+				'metadata' => [
+					'Provider' => 'Google OAuth',
+					'Email'    => $email,
+					'Alasan'   => 'Email belum terdaftar di t_admin (diarahkan ke halaman tamu)',
+				],
+			]);
 			$this->session->set('google_guest_info', [
-				'name'    => trim((string) ($gUser['name'] ?? '')),
+				'name'    => $gGuestName,
 				'email'   => $email,
 				'picture' => \App\Libraries\BpsSsoService::sanitizePhotoUrl((string) ($gUser['picture'] ?? '')),
 			]);
@@ -1780,6 +1914,11 @@ class Admin extends BaseController
 	{
 		$provider = (string) ($this->session->get('auth_provider') ?? 'local');
 		$idToken = $this->session->get('sso_id_token');
+		if ($this->session->get('admin_id')) {
+			ActivityLogService::record('auth', 'Logout', 'Keluar dari sistem AKSARA', [
+				'metadata' => ['Provider' => $provider],
+			]);
+		}
 		session()->destroy();
 
 		if ($provider === 'keycloak') {
@@ -1932,7 +2071,7 @@ class Admin extends BaseController
 				return redirect()->back()->with('k', '<div class="alert alert-danger" id="alert"><i class="bi bi-shield-x me-2"></i>Akses ditolak: Anda tidak memiliki izin untuk memverifikasi/meng-ACC data.</div>');
 			}
 			$id_data = (int)($this->request->getPost('id') ?: $this->input->post('id'));
-			$tabelRow = $this->db->table('m_list_tabel')->select('id, id_unitkerja')->where('id', $id_data)->get()->getRow();
+			$tabelRow = $this->db->table('m_list_tabel')->select('id, id_unitkerja, no_tabel, judul_ind')->where('id', $id_data)->get()->getRow();
 			if (!$tabelRow || !$this->canManageTable($tabelRow)) {
 				return redirect()->back()->with('k', '<div class="alert alert-danger" id="alert">Akses ditolak: Tabel ini berada di luar cakupan tim/unit kerja Anda.</div>');
 			}
@@ -1945,6 +2084,17 @@ class Admin extends BaseController
 				'is_confirm' => '1',
 				'catatan'    => $catatan_verif,
 			], $statusUk);
+			$tblLabel = !empty($tabelRow->no_tabel) ? ('Tabel ' . $tabelRow->no_tabel . ' ' . $tabelRow->judul_ind) : (string)($tabelRow->judul_ind ?? ('ID ' . $id_data));
+			ActivityLogService::record('dda', 'Verifikasi ACC', 'Memverifikasi (ACC) ' . mb_strimwidth($tblLabel, 0, 220, '...') . " (Tahun {$ta})", [
+				'target_type' => 'tabel',
+				'target_id'   => (string)$id_data,
+				'metadata'    => [
+					'ID Tabel'   => $id_data,
+					'Tahun DDA'  => (int)$ta,
+					'Kontributor' => $statusUk !== '' ? $statusUk : (string)$tabelRow->id_unitkerja,
+					'Catatan'    => $catatan_verif !== '' ? $catatan_verif : '-',
+				],
+			]);
 			return redirect()->back()->with('k', '<div class="alert alert-success" id="alert">Data berhasil diverifikasi</div>');
 		} else if ($mau_ke == "kondef") {
 			$id_tabel = (int)$this->input->get('id');
@@ -1965,6 +2115,10 @@ class Admin extends BaseController
 			}
 			$kondef = $this->input->post('kondef');
 			$this->db->query("UPDATE m_list_tabel SET kondef = ? WHERE id = ?", [$kondef, $idp]);
+			ActivityLogService::record('dda', 'Edit Kondef', "Memperbarui Konsep & Definisi tabel ID {$idp}", [
+				'target_type' => 'tabel',
+				'target_id'   => (string)$idp,
+			]);
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Konsep & Definisi berhasil diperbarui.</div>");
 			return redirect()->back();
 		} else if ($mau_ke == "view_tabel") {
@@ -2973,6 +3127,18 @@ class Admin extends BaseController
 				if ($this->db->transStatus() === false) {
 					$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Gagal menghapus data tabel. Transaksi dibatalkan.</div>");
 				} else {
+					$tblDelLabel = trim((string)($ctx['tabel']->no_tabel ?? '')) !== ''
+						? ('Tabel ' . $ctx['tabel']->no_tabel . ' ' . ($ctx['tabel']->judul_ind ?? ''))
+						: (string)($ctx['tabel']->judul_ind ?? ("Tabel ID {$id_master}"));
+					ActivityLogService::record('master', 'Hapus Master Tabel', 'Menghapus ' . mb_strimwidth($tblDelLabel, 0, 220, '...') . ($scope === 'all' ? ' (Global)' : " (Tahun {$ta})"), [
+						'status'      => 'warning',
+						'target_type' => 'tabel',
+						'target_id'   => (string)$id_master,
+						'metadata'    => [
+							'ID Tabel' => (int)$id_master,
+							'Cakupan'  => $scope === 'all' ? 'Semua Tahun (Global)' : "Tahun {$ta}",
+						],
+					]);
 					$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">" . $msg . "</div>");
 				}
 			} else {
@@ -3208,6 +3374,17 @@ class Admin extends BaseController
 				'catatan'    => '-',
 			]);
 
+			ActivityLogService::record('master', 'Tambah Master Tabel', 'Menambahkan Master Tabel ' . ($no_tabel ? "No. {$no_tabel} " : '') . mb_strimwidth((string)($clean_judul_ind ?? ''), 0, 200, '...'), [
+				'target_type' => 'tabel',
+				'target_id'   => (string)$m_id,
+				'metadata'    => [
+					'ID Tabel'     => (int)$m_id,
+					'No Tabel'     => $no_tabel ?: '-',
+					'Jenis Sumber' => (string)$jenis_sumber,
+					'Instansi'     => (string)$id_unitkerja,
+				],
+			]);
+
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Master Tabel berhasil ditambahkan (ID #{$m_id})</div>");
 
 			// Jika admin memilih "Simpan & Lanjut ke Generator Tabel"
@@ -3337,6 +3514,17 @@ class Admin extends BaseController
 
 			// Inisialisasi/update t_status_tahunan untuk $ta
 			$mTabelDinamis->upsertStatusTahunan((int)$m_id, (int)$ta, []);
+
+			ActivityLogService::record('master', 'Edit Master Tabel', 'Memperbarui Master Tabel ' . ($no_tabel ? "No. {$no_tabel} " : '') . mb_strimwidth((string)($clean_judul_ind ?? ''), 0, 200, '...'), [
+				'target_type' => 'tabel',
+				'target_id'   => (string)$m_id,
+				'metadata'    => [
+					'ID Tabel'     => (int)$m_id,
+					'No Tabel'     => $no_tabel ?: '-',
+					'Jenis Sumber' => (string)$jenis_sumber,
+					'Instansi'     => (string)$id_unitkerja,
+				],
+			]);
 
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Master Tabel berhasil diperbarui</div>");
 
@@ -3517,6 +3705,11 @@ class Admin extends BaseController
 			$rowDel = $this->db->query("select * from m_master_tabel_usulan where id=?", [$id])->getRow();
 			if ($rowDel && ($this->isAdminBps() || $rowDel->id_unitkerja === $unitkerja)) {
 				$this->db->query("DELETE FROM m_master_tabel_usulan WHERE id = ?", [$id]);
+				ActivityLogService::record('master', 'Hapus Usulan Tabel', 'Menghapus usulan tabel: ' . mb_strimwidth((string)($rowDel->judul_ind ?? ''), 0, 220, '...'), [
+					'status'      => 'warning',
+					'target_type' => 'usulan_tabel',
+					'target_id'   => (string)$id,
+				]);
 				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been deleted </div>");
 			}
 			return redirect()->to('admin/master_tabel_opd/');
@@ -3581,6 +3774,15 @@ class Admin extends BaseController
 			if ($this->upload->do_upload('file_tabel')) {
 				$up_data = $this->upload->data();
 				$this->db->query("INSERT INTO m_master_tabel_usulan VALUES (NULL, ?, ?, ?, ?, ?, ?)", [$judul_ind, $judul_en, $up_data['file_name'], $is_setujui, $unitkerja, $addby]);
+				$newUsulanId = (int)$this->db->insertID();
+				ActivityLogService::record('master', 'Ajukan Usulan Tabel', 'Mengajukan usulan tabel baru: ' . mb_strimwidth((string)$judul_ind, 0, 220, '...'), [
+					'target_type' => 'usulan_tabel',
+					'target_id'   => (string)$newUsulanId,
+					'metadata'    => [
+						'Instansi' => (string)$unitkerja,
+						'Lampiran' => (string)($up_data['file_name'] ?? '-'),
+					],
+				]);
 				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Tabel usulan berhasil dikirim ke BPS untuk ditelaah.</div>");
 			} else {
 				$errMsg = $this->upload->display_errors() ?: 'Gagal mengunggah berkas tabel pendukung.';
@@ -3660,6 +3862,17 @@ class Admin extends BaseController
 			// Langkah 4: Tandai tabel usulan sebagai telah disetujui (is_setujui = '1')
 			$this->db->query("UPDATE m_master_tabel_usulan SET is_setujui = '1', judul_ind = ?, judul_en = ?, id_unitkerja = ? WHERE id = ?", [$judul_ind, $judul_en, $id_unitkerja, $idp]);
 
+			ActivityLogService::record('master', 'Setujui Usulan Tabel', 'Menyetujui usulan tabel OPD dan menautkan ke Master Tabel #' . $m_id . ': ' . mb_strimwidth((string)$judul_ind, 0, 180, '...'), [
+				'target_type' => 'usulan_tabel',
+				'target_id'   => (string)$idp,
+				'metadata'    => [
+					'ID Usulan'       => (int)$idp,
+					'ID Master Tabel' => (int)$m_id,
+					'Instansi'        => (string)$id_unitkerja,
+					'Tahun DDA'       => (int)$ta,
+				],
+			]);
+
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Tabel usulan berhasil disetujui (ACC) dan ditautkan ke Master Tabel #{$m_id} untuk DDA Tahun {$ta}</div>");
 			return redirect()->to('admin/master_tabel_opd/');
 		} else {
@@ -3710,7 +3923,13 @@ class Admin extends BaseController
 
 
 		if ($mau_ke == "del") {
+			$ukDel = $this->db->query("SELECT id_unitkerja, unitkerja_ind FROM m_unitkerja WHERE id_unitkerja = ? LIMIT 1", [$idu])->getRow();
 			$this->db->query("DELETE FROM m_unitkerja WHERE id_unitkerja = ?", [$idu]);
+			ActivityLogService::record('master', 'Hapus Instansi', 'Menghapus Master Instansi: ' . ($ukDel->unitkerja_ind ?? $idu), [
+				'status'      => 'warning',
+				'target_type' => 'instansi',
+				'target_id'   => (string)$idu,
+			]);
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been deleted </div>");
 			return redirect()->to('admin/master_opd');
 		} else if ($mau_ke == "cari") {
@@ -3734,11 +3953,27 @@ class Admin extends BaseController
 				return redirect()->to('admin/master_opd');
 			} else {
 				$this->db->query("INSERT INTO m_unitkerja (id_unitkerja, unitkerja_ind, unitkerja_en, jenis_instansi, user_wali, user_spv) VALUES (?, ?, ?, ?, ?, ?)", [$id_unitkerja, $unitkerja_ind, $unitkerja_en, $jenis_instansi, $user_wali, $user_spv]);
+				ActivityLogService::record('master', 'Tambah Instansi', "Menambahkan Master Instansi {$unitkerja_ind} ({$id_unitkerja})", [
+					'target_type' => 'instansi',
+					'target_id'   => (string)$id_unitkerja,
+					'metadata'    => [
+						'Kode Instansi' => (string)$id_unitkerja,
+						'Jenis'         => (string)$jenis_instansi,
+					],
+				]);
 				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been added</div>");
 				return redirect()->to('admin/master_opd');
 			}
 		} else if ($mau_ke == "act_edt") {
 			$this->db->query("UPDATE m_unitkerja SET id_unitkerja = ?, unitkerja_ind = ?, unitkerja_en = ?, jenis_instansi = ?, user_wali = ?, user_spv = ? WHERE id_unitkerja = ?", [$id_unitkerja, $unitkerja_ind, $unitkerja_en, $jenis_instansi, $user_wali, $user_spv, $idp]);
+			ActivityLogService::record('master', 'Edit Instansi', "Memperbarui Master Instansi {$unitkerja_ind} ({$id_unitkerja})", [
+				'target_type' => 'instansi',
+				'target_id'   => (string)$id_unitkerja,
+				'metadata'    => [
+					'Kode Instansi' => (string)$id_unitkerja,
+					'Jenis'         => (string)$jenis_instansi,
+				],
+			]);
 
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been updated </div>");
 			return redirect()->to('admin/master_opd');
@@ -3943,6 +4178,21 @@ class Admin extends BaseController
 			], '');
 		}
 
+		$tblInfo  = $ctx['tabel'] ?? null;
+		$tblNo    = trim((string)($tblInfo->no_tabel ?? ''));
+		$tblJudul = trim((string)($tblInfo->judul_ind ?? ''));
+		$tblLabel = $tblNo !== '' ? trim('Tabel ' . $tblNo . ' ' . $tblJudul) : ($tblJudul !== '' ? $tblJudul : ("Tabel ID {$id_master}"));
+		ActivityLogService::record('dda', 'Batal Verifikasi', 'Membatalkan verifikasi ' . mb_strimwidth($tblLabel, 0, 220, '...') . " (Tahun {$ta})", [
+			'status'      => 'warning',
+			'target_type' => 'tabel',
+			'target_id'   => (string)$id_master,
+			'metadata'    => [
+				'ID Tabel'    => $id_master,
+				'Tahun DDA'   => $ta,
+				'Kontributor' => $statusUk !== '' ? $statusUk : 'Semua',
+			],
+		]);
+
 		$this->session->setFlashdata('k', '<div class="alert alert-warning border-0 shadow-sm rounded-3 d-flex align-items-center mb-3" id="alert" style="background-color: #fff3cd; color: #664d03;"><i class="bi bi-exclamation-triangle-fill fs-5 me-2 flex-shrink-0 text-warning"></i><div><strong>Status Diperbarui:</strong> Verifikasi data berhasil dibatalkan. Tabel otomatis dikembalikan ke status <b>Draft</b>.</div></div>');
 		return redirect()->back();
 	}
@@ -4079,6 +4329,17 @@ class Admin extends BaseController
 		$mTabelDinamis->upsertStatusTahunan($id_master, $ta, $updatePayload);
 
 		$judul_singkat = !empty($tabel->no_tabel) ? 'Tabel ' . trim($tabel->no_tabel) : mb_strimwidth($tabel->judul_ind, 0, 30, '...');
+
+		ActivityLogService::record('dda', $is_publish === 1 ? 'Publish Tabel' : 'Tarik Publikasi', ($is_publish === 1 ? 'Mempublikasikan ' : 'Menarik publikasi ') . "{$judul_singkat} (Tahun {$ta})", [
+			'status'      => $is_publish === 1 ? 'success' : 'warning',
+			'target_type' => 'tabel',
+			'target_id'   => (string)$id_master,
+			'metadata'    => [
+				'ID Tabel'  => $id_master,
+				'Tahun DDA' => $ta,
+				'Status'    => $is_publish === 1 ? 'Published' : 'Draft',
+			],
+		]);
 
 		return $this->response->setJSON([
 			'status' => 'success',
@@ -4461,6 +4722,10 @@ class Admin extends BaseController
 				$kode_tim,
 				$nama_tim
 			]);
+			ActivityLogService::record('master', 'Tambah Tim', "Menambahkan Master Tim {$nama_tim} ({$kode_tim})", [
+				'target_type' => 'tim',
+				'target_id'   => $kode_tim,
+			]);
 
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Tim baru <strong>" . esc($nama_tim) . "</strong> (" . esc($kode_tim) . ") berhasil ditambahkan.</div>");
 			return redirect()->to('admin/master_tim');
@@ -4487,6 +4752,11 @@ class Admin extends BaseController
 			$this->db->query("DELETE FROM t_tim_anggota WHERE kode_tim = ?", [$tim_row->kode_tim]);
 			// Hapus entitas tim di m_tim (akun lama di t_admin tetap dipertahankan)
 			$this->db->query("DELETE FROM m_tim WHERE id = ?", [$id_tim]);
+			ActivityLogService::record('master', 'Hapus Tim', "Menghapus Master Tim {$tim_row->nama_tim} ({$tim_row->kode_tim})", [
+				'status'      => 'warning',
+				'target_type' => 'tim',
+				'target_id'   => (string)$tim_row->kode_tim,
+			]);
 
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Tim <strong>" . esc($tim_row->nama_tim) . "</strong> berhasil dihapus.</div>");
 			return redirect()->to('admin/master_tim');
@@ -4528,6 +4798,11 @@ class Admin extends BaseController
 
 			$this->db->query("INSERT INTO t_tim_anggota (kode_tim, id_admin) VALUES (?, ?)", [$kode_tim, $id_admin]);
 			$pegawai_nama = $this->db->query("SELECT nama FROM t_admin WHERE id = ?", [$id_admin])->getRow()->nama ?? 'Pegawai';
+			ActivityLogService::record('master', 'Tambah Anggota Tim', "Menambahkan {$pegawai_nama} ke tim {$kode_tim}", [
+				'target_type' => 'tim',
+				'target_id'   => $kode_tim,
+				'metadata'    => ['Pegawai' => (string)$pegawai_nama, 'Kode Tim' => $kode_tim],
+			]);
 
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\"><strong>" . esc($pegawai_nama) . "</strong> berhasil ditambahkan ke tim <strong>" . esc($kode_tim) . "</strong>.</div>");
 			return redirect()->to('admin/master_tim');
@@ -4540,6 +4815,11 @@ class Admin extends BaseController
 
 			if ($rel_row) {
 				$this->db->query("DELETE FROM t_tim_anggota WHERE id = ?", [$rel_id]);
+				ActivityLogService::record('master', 'Hapus Anggota Tim', "Mengeluarkan {$rel_row->nama} dari tim {$rel_row->kode_tim}", [
+					'status'      => 'warning',
+					'target_type' => 'tim',
+					'target_id'   => (string)$rel_row->kode_tim,
+				]);
 				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\"><strong>" . esc($rel_row->nama) . "</strong> berhasil dikeluarkan dari " . esc($rel_row->kode_tim) . ". Akun pegawai tetap aman.</div>");
 			} else {
 				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Data anggota tidak ditemukan!</div>");
@@ -6436,6 +6716,19 @@ class Admin extends BaseController
 		$result['pdf_mtime'] = @filemtime($pdfPath) ?: time();
 		$result['upload_time'] = date('d M Y H:i');
 		$result['file_size_mb'] = round(filesize($pdfPath) / (1024 * 1024), 1);
+
+		$matchedCount   = is_array($result['matched_in_pdf'] ?? null) ? count($result['matched_in_pdf']) : 0;
+		$unmatchedCount = is_array($result['unmatched_in_pdf'] ?? null) ? count($result['unmatched_in_pdf']) : 0;
+		ActivityLogService::record('matching', 'Proses Matching PDF', "Menjalankan Matching PDF DDA Tahun {$ta} ({$matchedCount} cocok, {$unmatchedCount} belum cocok)", [
+			'target_type' => 'matching_pdf',
+			'target_id'   => (string)$ta,
+			'metadata'    => [
+				'Tahun DDA'     => (string)$ta,
+				'Cocok'         => $matchedCount,
+				'Belum Cocok'   => $unmatchedCount,
+				'Ukuran PDF MB' => $result['file_size_mb'],
+			],
+		]);
 
 		return $this->response->setJSON($result);
 	}
@@ -8906,6 +9199,11 @@ class Admin extends BaseController
 				$mTabelDinamis->syncKarakteristikItems($idKelompok, $items);
 			}
 
+			ActivityLogService::record('master', 'Tambah Dimensi', "Menambahkan Kelompok Karakteristik Kolom: {$nama_ind}", [
+				'target_type' => 'dimensi_karakteristik',
+				'target_id'   => (string)$idKelompok,
+			]);
+
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Karakteristik Kolom '<strong>" . esc($nama_ind) . "</strong>' berhasil ditambahkan!</div>");
 			return redirect()->to('admin/master_dimensi?tab=karakteristik');
 		}
@@ -8932,6 +9230,11 @@ class Admin extends BaseController
 				'nama_kelompok_en'  => !empty($nama_en) ? $nama_en : null,
 			], $id);
 
+			ActivityLogService::record('master', 'Edit Dimensi', "Memperbarui Kelompok Karakteristik Kolom: {$nama_ind}", [
+				'target_type' => 'dimensi_karakteristik',
+				'target_id'   => (string)$id,
+			]);
+
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Karakteristik berhasil diperbarui!</div>");
 			return redirect()->to('admin/master_dimensi?tab=karakteristik');
 		}
@@ -8950,6 +9253,11 @@ class Admin extends BaseController
 				}
 
 				$mTabelDinamis->deleteKarakteristikKelompok($id);
+				ActivityLogService::record('master', 'Hapus Dimensi', "Menghapus Kelompok Karakteristik Kolom ID {$id}", [
+					'status'      => 'warning',
+					'target_type' => 'dimensi_karakteristik',
+					'target_id'   => (string)$id,
+				]);
 				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Karakteristik berhasil dihapus!</div>");
 			}
 			return redirect()->to('admin/master_dimensi?tab=karakteristik');
@@ -9071,6 +9379,11 @@ class Admin extends BaseController
 				$mTabelDinamis->parseBarisFromText($idKelompok, $items_ind, $items_en);
 			}
 
+			ActivityLogService::record('master', 'Tambah Dimensi', "Menambahkan Kelompok Baris: {$nama_ind}", [
+				'target_type' => 'dimensi_baris',
+				'target_id'   => (string)$idKelompok,
+			]);
+
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Baris '<strong>" . esc($nama_ind) . "</strong>' berhasil ditambahkan!</div>");
 			return redirect()->to('admin/master_dimensi?tab=baris');
 		}
@@ -9113,6 +9426,11 @@ class Admin extends BaseController
 				'judul_sub_baris_en'  => !empty($judul_sub_en) ? $judul_sub_en : null,
 			], $id);
 
+			ActivityLogService::record('master', 'Edit Dimensi', "Memperbarui Kelompok Baris: {$nama_ind}", [
+				'target_type' => 'dimensi_baris',
+				'target_id'   => (string)$id,
+			]);
+
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Baris berhasil diperbarui!</div>");
 			return redirect()->to('admin/master_dimensi?tab=baris');
 		}
@@ -9131,6 +9449,11 @@ class Admin extends BaseController
 				}
 
 				$mTabelDinamis->deleteBarisKelompok($id);
+				ActivityLogService::record('master', 'Hapus Dimensi', "Menghapus Kelompok Baris ID {$id}", [
+					'status'      => 'warning',
+					'target_type' => 'dimensi_baris',
+					'target_id'   => (string)$id,
+				]);
 				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Baris berhasil dihapus!</div>");
 			}
 			return redirect()->to('admin/master_dimensi?tab=baris');
@@ -9224,6 +9547,11 @@ class Admin extends BaseController
 				$mTabelDinamis->generatePeriodeYearRange($idKelompok, $year_start, $year_end, $year_order);
 			}
 
+			ActivityLogService::record('master', 'Tambah Dimensi', "Menambahkan Kelompok Periode: {$nama_ind}", [
+				'target_type' => 'dimensi_periode',
+				'target_id'   => (string)$idKelompok,
+			]);
+
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Periode '<strong>" . esc($nama_ind) . "</strong>' berhasil ditambahkan!</div>");
 			return redirect()->to('admin/master_dimensi?tab=periode');
 		}
@@ -9261,6 +9589,11 @@ class Admin extends BaseController
 				'judul_periode_en'  => $judul_en,
 			], $id);
 
+			ActivityLogService::record('master', 'Edit Dimensi', "Memperbarui Kelompok Periode: {$nama_ind}", [
+				'target_type' => 'dimensi_periode',
+				'target_id'   => (string)$id,
+			]);
+
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Periode berhasil diperbarui!</div>");
 			return redirect()->to('admin/master_dimensi?tab=periode');
 		}
@@ -9284,6 +9617,11 @@ class Admin extends BaseController
 				}
 
 				$mTabelDinamis->deletePeriodeKelompok($id);
+				ActivityLogService::record('master', 'Hapus Dimensi', "Menghapus Kelompok Periode ID {$id}", [
+					'status'      => 'warning',
+					'target_type' => 'dimensi_periode',
+					'target_id'   => (string)$id,
+				]);
 				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Periode berhasil dihapus!</div>");
 			}
 			return redirect()->to('admin/master_dimensi?tab=periode');
@@ -9715,6 +10053,16 @@ class Admin extends BaseController
 			return $this->response->setJSON(['status' => 'error', 'message' => 'Gagal mereset data nilai. Transaksi dibatalkan (rollback).']);
 		}
 
+		ActivityLogService::record('dda', 'Reset Nilai Tabel', "Mereset seluruh nilai ({$countDeleted} sel) pada indikator ID {$indikator->id}", [
+			'status'      => 'warning',
+			'target_type' => 'tabel',
+			'target_id'   => (string)($indikator->id_tabel ?? $indikator->id),
+			'metadata'    => [
+				'ID Indikator' => (int)$indikator->id,
+				'Sel Dihapus'  => $countDeleted,
+			],
+		]);
+
 		return $this->response->setJSON([
 			'status'       => 'success',
 			'message'      => 'Berhasil menghapus ' . number_format($countDeleted, 0, ',', '.') . ' data nilai sel dari seluruh tahun. Kunci dimensi telah dibuka.',
@@ -9770,6 +10118,17 @@ class Admin extends BaseController
 		if ($this->db->transStatus() === false) {
 			return $this->response->setJSON(['status' => 'error', 'message' => 'Gagal menghapus data nilai tahun ' . $tahun_data]);
 		}
+
+		ActivityLogService::record('dda', 'Hapus Nilai Tahun', "Menghapus {$countDeleted} sel nilai tahun {$tahun_data} pada indikator ID {$id_indikator}", [
+			'status'      => 'warning',
+			'target_type' => 'tabel',
+			'target_id'   => (string)($ind->id_tabel ?? $id_indikator),
+			'metadata'    => [
+				'ID Indikator' => $id_indikator,
+				'Tahun Data'   => $tahun_data,
+				'Sel Dihapus'  => $countDeleted,
+			],
+		]);
 
 		return $this->response->setJSON([
 			'status'       => 'success',
@@ -9917,6 +10276,18 @@ class Admin extends BaseController
 			$payload['created_at'] = $now;
 			$mTabelDinamis->insert($payload);
 		}
+
+		$genTblNo = trim((string)($ctx['tabel']->no_tabel ?? ''));
+		$genTblJd = trim((string)($ctx['tabel']->judul_ind ?? ''));
+		$genLabel = $genTblNo !== '' ? trim("Tabel {$genTblNo} {$genTblJd}") : ($genTblJd !== '' ? $genTblJd : "Tabel ID {$id_master}");
+		ActivityLogService::record('master', 'Simpan Generator Tabel', 'Menyimpan konfigurasi dimensi ' . mb_strimwidth($genLabel, 0, 200, '...'), [
+			'target_type' => 'tabel',
+			'target_id'   => (string)$id_master,
+			'metadata'    => [
+				'ID Tabel'     => (int)$id_master,
+				'Tipe Periode' => (string)$tipe_periode,
+			],
+		]);
 
 		// Set m_list_tabel.jenis_sumber = 'dinamis'
 		$this->db->table('m_list_tabel')->where('id', $id_master)->update(['jenis_sumber' => 'dinamis']);
@@ -10729,6 +11100,20 @@ class Admin extends BaseController
 				log_message('error', 'Gagal update snapshot JSON: ' . $eSnap->getMessage());
 			}
 
+			$tblNo    = trim((string)($tabel->no_tabel ?? ''));
+			$tblJudul = trim((string)($tabel->judul_ind ?? ''));
+			$tblLabel = $tblNo !== '' ? trim('Tabel ' . $tblNo . ' ' . $tblJudul) : ($tblJudul !== '' ? $tblJudul : ('Tabel ID ' . (int)($tabel->id ?? 0)));
+			ActivityLogService::record('dda', 'Upload Excel', 'Mengunggah Excel ' . mb_strimwidth($tblLabel, 0, 220, '...') . " ({$filledCount} sel terisi, Tahun {$ta})", [
+				'target_type' => 'tabel',
+				'target_id'   => (string)($tabel->id ?? ''),
+				'metadata'    => [
+					'ID Tabel'    => (int)($tabel->id ?? 0),
+					'Tahun DDA'   => (int)$ta,
+					'Sel Terisi'  => (int)$filledCount,
+					'Kontributor' => $uploadUk !== '' ? $uploadUk : (string)($tabel->id_unitkerja ?? ''),
+				],
+			]);
+
 			return $this->response->setJSON([
 				'status'       => 'success',
 				'message'      => 'Data pengisian tabel dinamis berhasil diverifikasi dan disimpan ke database.',
@@ -10924,6 +11309,17 @@ class Admin extends BaseController
 				log_message('error', 'Gagal sinkronisasi cache dda_db setelah upload excel: ' . $eSync->getMessage());
 			}
 
+			ActivityLogService::record('dda', 'Upload Excel', "Mengunggah Excel tabel dinamis ID {$id_tabel} ({$parseResult['filled_cells']} sel terisi)", [
+				'target_type' => 'tabel',
+				'target_id'   => (string)$id_tabel,
+				'metadata'    => [
+					'ID Tabel'     => $id_tabel,
+					'Tahun DDA'    => $tahunTabel ?? '',
+					'Sel Terisi'   => (int)$parseResult['filled_cells'],
+					'Total Sel'    => (int)$parseResult['total_cells'],
+				],
+			]);
+
 			$successMsg = "Data tabel dinamis berhasil diimpor! Total <b>{$parseResult['filled_cells']}</b> sel data berhasil disimpan.";
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success d-flex align-items-center gap-2\" id=\"alert\"><i class=\"bi bi-check-circle-fill fs-5\"></i><div>{$successMsg}</div></div>");
 
@@ -10995,6 +11391,16 @@ class Admin extends BaseController
 		$kontributors = $mTabelDinamis->getKontributorTabel((int)$id);
 		$statusUk = (count($kontributors) > 1 && $target_uk !== '' && in_array($target_uk, $kontributors, true)) ? $target_uk : '';
 		$mTabelDinamis->upsertStatusTahunan((int)$id, $ta, ['catatan' => $catatan], $statusUk);
+
+		ActivityLogService::record('dda', 'Simpan Catatan', "Menyimpan catatan pemeriksaan untuk tabel ID {$id} (Tahun {$ta})", [
+			'target_type' => 'tabel',
+			'target_id'   => (string)$id,
+			'metadata'    => [
+				'ID Tabel'  => (int)$id,
+				'Tahun DDA' => $ta,
+				'Catatan'   => $catatan !== '' ? mb_strimwidth($catatan, 0, 200, '...') : '-',
+			],
+		]);
 
 		return $this->response->setJSON([
 			'status'  => 'success',
@@ -11338,6 +11744,253 @@ class Admin extends BaseController
 			'status' => 'success',
 			'html'   => $html,
 		]);
+	}
+
+	/**
+	 * Helper: parse & sanitize query filters for Log Aktivitas.
+	 */
+	private function parseActivityLogFilters(): array
+	{
+		$q        = trim((string)($this->request->getGet('q') ?? ''));
+		$modul    = strtolower(trim((string)($this->request->getGet('modul') ?? 'all')));
+		$status   = strtolower(trim((string)($this->request->getGet('status') ?? 'all')));
+		$dateFrom = trim((string)($this->request->getGet('date_from') ?? ''));
+		$dateTo   = trim((string)($this->request->getGet('date_to') ?? ''));
+
+		if ($modul !== 'all' && !array_key_exists($modul, ActivityLogService::MODUL_LABELS)) {
+			$modul = 'all';
+		}
+		if ($status !== 'all' && !in_array($status, ActivityLogService::STATUS_ALLOWED, true)) {
+			$status = 'all';
+		}
+		if ($dateFrom !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateFrom)) {
+			$dateFrom = '';
+		}
+		if ($dateTo !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateTo)) {
+			$dateTo = '';
+		}
+
+		return [
+			'q'         => $q,
+			'modul'     => $modul,
+			'status'    => $status,
+			'date_from' => $dateFrom,
+			'date_to'   => $dateTo,
+		];
+	}
+
+	/**
+	 * Helper: build parameterized WHERE clause for t_activity_log.
+	 */
+	private function buildActivityLogWhere(array $filters): array
+	{
+		$where  = [];
+		$params = [];
+
+		if ($filters['modul'] !== 'all') {
+			$where[]  = 'l.modul = ?';
+			$params[] = $filters['modul'];
+		}
+		if ($filters['status'] !== 'all') {
+			$where[]  = 'l.status = ?';
+			$params[] = $filters['status'];
+		}
+		if ($filters['date_from'] !== '') {
+			$where[]  = 'l.created_at >= ?';
+			$params[] = $filters['date_from'] . ' 00:00:00';
+		}
+		if ($filters['date_to'] !== '') {
+			$where[]  = 'l.created_at <= ?';
+			$params[] = $filters['date_to'] . ' 23:59:59';
+		}
+		if ($filters['q'] !== '') {
+			$like     = '%' . $filters['q'] . '%';
+			$where[]  = '(l.nama LIKE ? OR l.username LIKE ? OR l.deskripsi LIKE ? OR l.aksi LIKE ? OR l.ip_address LIKE ?)';
+			$params[] = $like;
+			$params[] = $like;
+			$params[] = $like;
+			$params[] = $like;
+			$params[] = $like;
+		}
+
+		$whereSql = !empty($where) ? ('WHERE ' . implode(' AND ', $where)) : '';
+		return [$whereSql, $params];
+	}
+
+	/**
+	 * Halaman Log Aktivitas (Super Admin & Admin).
+	 */
+	public function log_aktivitas()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return redirect()->to('admin/login');
+		}
+		if (!\App\Libraries\RbacService::can('activity_log', $this->session)) {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Akses ditolak.</div>');
+			return redirect()->to('admin');
+		}
+
+		$filters = $this->parseActivityLogFilters();
+		$perPage = 25;
+		$curPage = max(1, (int)($this->request->getGet('page') ?? 1));
+
+		[$whereSql, $params] = $this->buildActivityLogWhere($filters);
+
+		$totalRow   = $this->db->query("SELECT COUNT(*) AS cnt FROM t_activity_log l {$whereSql}", $params)->getRow();
+		$totalRows  = (int)($totalRow->cnt ?? 0);
+		$totalPages = max(1, (int)ceil($totalRows / $perPage));
+		if ($curPage > $totalPages) {
+			$curPage = $totalPages;
+		}
+		$offset = ($curPage - 1) * $perPage;
+
+		$listParams   = array_merge($params, [$perPage, $offset]);
+		$logs = $this->db->query(
+			"SELECT l.*, u.unitkerja_ind AS nama_instansi
+			 FROM t_activity_log l
+			 LEFT JOIN m_unitkerja u ON u.id_unitkerja = l.id_unitkerja
+			 {$whereSql}
+			 ORDER BY l.id DESC
+			 LIMIT ? OFFSET ?",
+			$listParams
+		)->getResult();
+
+		$todayStart = date('Y-m-d 00:00:00');
+		$kpiRow = $this->db->query(
+			"SELECT
+				COUNT(*) AS total_today,
+				SUM(CASE WHEN modul = 'auth' THEN 1 ELSE 0 END) AS auth_today,
+				SUM(CASE WHEN modul = 'dda' THEN 1 ELSE 0 END) AS dda_today,
+				SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) AS failed_today
+			 FROM t_activity_log
+			 WHERE created_at >= ?",
+			[$todayStart]
+		)->getRow();
+
+		$a['logs']          = $logs;
+		$a['filters']       = $filters;
+		$a['kpi']           = [
+			'today'  => (int)($kpiRow->total_today ?? 0),
+			'auth'   => (int)($kpiRow->auth_today ?? 0),
+			'dda'    => (int)($kpiRow->dda_today ?? 0),
+			'failed' => (int)($kpiRow->failed_today ?? 0),
+		];
+		$a['pagination']    = [
+			'page'        => $curPage,
+			'per_page'    => $perPage,
+			'total'       => $totalRows,
+			'total_pages' => $totalPages,
+		];
+		$a['is_superadmin'] = (\App\Libraries\RbacService::resolveRole($this->session) === 'superadmin');
+		$a['page']          = 'l_log_aktivitas';
+
+		return view('admin/index', $a);
+	}
+
+	/**
+	 * Export CSV Log Aktivitas sesuai filter aktif (maks 10.000 baris).
+	 */
+	public function export_log_aktivitas()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return redirect()->to('admin/login');
+		}
+		if (!\App\Libraries\RbacService::can('activity_log', $this->session)) {
+			return redirect()->to('admin');
+		}
+
+		$filters = $this->parseActivityLogFilters();
+		[$whereSql, $params] = $this->buildActivityLogWhere($filters);
+
+		$rows = $this->db->query(
+			"SELECT l.created_at, l.nama, l.username, l.role, COALESCE(u.unitkerja_ind, l.id_unitkerja, '-') AS instansi,
+			        l.modul, l.aksi, l.status, l.deskripsi, l.ip_address
+			 FROM t_activity_log l
+			 LEFT JOIN m_unitkerja u ON u.id_unitkerja = l.id_unitkerja
+			 {$whereSql}
+			 ORDER BY l.id DESC
+			 LIMIT 10000",
+			$params
+		)->getResultArray();
+
+		ActivityLogService::record('user', 'Export Log', 'Mengekspor ' . count($rows) . ' baris log aktivitas ke CSV', [
+			'metadata' => [
+				'Jumlah Baris' => count($rows),
+				'Filter Modul' => $filters['modul'],
+				'Filter Status' => $filters['status'],
+			],
+		]);
+
+		$safeCsvCell = static function ($val): string {
+			$str = (string)($val ?? '');
+			if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+				return "'" . $str;
+			}
+			return $str;
+		};
+
+		$fh = fopen('php://temp', 'r+');
+		fwrite($fh, "\xEF\xBB\xBF");
+		fputcsv($fh, ['Waktu', 'Nama', 'Username', 'Role', 'Instansi', 'Modul', 'Aksi', 'Status', 'Deskripsi', 'IP Address']);
+		foreach ($rows as $r) {
+			fputcsv($fh, [
+				$safeCsvCell($r['created_at']),
+				$safeCsvCell($r['nama']),
+				$safeCsvCell($r['username']),
+				$safeCsvCell($r['role']),
+				$safeCsvCell($r['instansi']),
+				$safeCsvCell(ActivityLogService::getModulLabel((string)$r['modul'])),
+				$safeCsvCell($r['aksi']),
+				$safeCsvCell($r['status']),
+				$safeCsvCell($r['deskripsi']),
+				$safeCsvCell($r['ip_address']),
+			]);
+		}
+		rewind($fh);
+		$csv = stream_get_contents($fh);
+		fclose($fh);
+
+		$filename = 'log_aktivitas_aksara_' . date('Ymd_His') . '.csv';
+		return $this->response
+			->setHeader('Content-Type', 'text/csv; charset=UTF-8')
+			->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
+			->setBody($csv);
+	}
+
+	/**
+	 * Bersihkan log aktivitas yang lebih lama dari N hari (Khusus Super Admin).
+	 */
+	public function cleanup_log_aktivitas()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return redirect()->to('admin/login');
+		}
+		if (\App\Libraries\RbacService::resolveRole($this->session) !== 'superadmin') {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Akses ditolak: Hanya Super Admin yang dapat membersihkan log lama.</div>');
+			return redirect()->to('admin/log_aktivitas');
+		}
+
+		$days = (int)($this->request->getPost('retention_days') ?? 0);
+		if (!in_array($days, [30, 90, 180, 365], true)) {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Rentang retensi tidak valid.</div>');
+			return redirect()->to('admin/log_aktivitas');
+		}
+
+		$cutoff = date('Y-m-d H:i:s', strtotime('-' . $days . ' days'));
+		$this->db->query("DELETE FROM t_activity_log WHERE created_at < ?", [$cutoff]);
+		$deleted = (int)$this->db->affectedRows();
+
+		ActivityLogService::record('user', 'Bersihkan Log Lama', "Membersihkan {$deleted} log aktivitas yang lebih lama dari {$days} hari", [
+			'status'   => 'warning',
+			'metadata' => [
+				'Retensi'       => $days . ' hari',
+				'Batas Tanggal' => $cutoff,
+				'Baris Dihapus' => $deleted,
+			],
+		]);
+
+		$this->session->setFlashdata('k', '<div class="alert alert-success" id="alert">Berhasil membersihkan ' . number_format($deleted) . ' log aktivitas yang lebih lama dari ' . $days . ' hari.</div>');
+		return redirect()->to('admin/log_aktivitas');
 	}
 
 }

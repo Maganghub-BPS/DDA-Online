@@ -1051,7 +1051,7 @@
         'dashboard'      => 'Dashboard Overview',
         'd_amain'        => 'Dashboard Utama',
         'l_dda'          => $ddaMenuLabel,
-        'l_dda_admin'    => ($currentRoleKey === 'lo') ? 'Pemeriksaan Data DDA' : 'Input Data DDA (Admin)',
+        'l_dda_admin'    => ($currentRoleKey === 'lo') ? 'Pemeriksaan Data DDA' : 'Input Data DDA',
         'l_dda_new'      => 'Input Data DDA Baru',
         'l_dda_periksa'  => 'Pemeriksaan Data DDA',
         'l_master_tabel' => 'Master Tabel DDA',
@@ -1076,6 +1076,7 @@
         'v_preview_bulk' => 'Preview Bulk Update',
         'f_generator_tabel' => 'Generator Indikator Tabel & Matriks Dinamis',
         'v_tabel_dinamis' => 'View Tabel Dinamis',
+        'l_log_aktivitas' => 'Log Aktivitas',
     ];
 
     $page_key = is_scalar($page) ? $page : 'dashboard';
@@ -1159,7 +1160,7 @@
                     </a>
                 <?php endif; ?>
 
-                <?php if (can('matching_pdf') || can('report') || can('master_tabel') || can('master_dimensi') || can('master_opd') || can('pengguna') || can('manage_admin') || can('master_tim')): ?>
+                <?php if (can('matching_pdf') || can('report') || can('master_tabel') || can('master_dimensi') || can('master_opd') || can('pengguna') || can('manage_admin') || can('master_tim') || can('activity_log')): ?>
                     <!-- SYSTEM ADMIN -->
                     <div class="menu-label">System Admin</div>
 
@@ -1217,6 +1218,13 @@
                         <a href="<?php echo base_url(); ?>admin/master_tim/" class="sidebar-link <?php echo ($page == 'l_master_tim') ? 'active' : ''; ?>">
                             <i class="bi bi-diagram-3"></i>
                             <span class="link-text">Master Tim</span>
+                        </a>
+                    <?php endif; ?>
+
+                    <?php if (can('activity_log')): ?>
+                        <a href="<?php echo base_url(); ?>admin/log_aktivitas" class="sidebar-link <?php echo ($page == 'l_log_aktivitas') ? 'active' : ''; ?>">
+                            <i class="bi bi-clock-history"></i>
+                            <span class="link-text">Log Aktivitas</span>
                         </a>
                     <?php endif; ?>
                 <?php endif; ?>

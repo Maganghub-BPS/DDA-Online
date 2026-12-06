@@ -226,6 +226,14 @@ class RbacService
                 'walidata_vertikal' => true,
                 'walidata_opd'      => true,
             ],
+            // 19. Log Aktivitas (Audit Trail — Super Admin & Admin)
+            'activity_log' => [
+                'superadmin'        => true,
+                'admin'             => true,
+                'lo'                => false,
+                'walidata_vertikal' => false,
+                'walidata_opd'      => false,
+            ],
         ];
 
         return $matrix[$permission][$role] ?? false;

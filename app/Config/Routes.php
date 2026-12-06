@@ -41,4 +41,7 @@ $routes->post('admin/ajax_hapus_nilai_tahun', 'Admin::ajax_hapus_nilai_tahun');
 $routes->post('admin/ajax_save_konfigurasi_tampilan_dinamis', 'Admin::ajax_save_konfigurasi_tampilan_dinamis');
 $routes->post('admin/ajax_save_default_tahun_tampil', 'Admin::ajax_save_default_tahun_tampil');
 $routes->post('admin/ajax_preview_matrix_dinamis', 'Admin::ajax_preview_matrix_dinamis');
+$routes->get('admin/log_aktivitas', 'Admin::log_aktivitas', ['filter' => 'rbac:activity_log']);
+$routes->get('admin/log_aktivitas/export', 'Admin::export_log_aktivitas', ['filter' => 'rbac:activity_log']);
+$routes->post('admin/log_aktivitas/cleanup', 'Admin::cleanup_log_aktivitas', ['filter' => 'rbac:activity_log']);
 $routes->get('home/view_dinamis/(:num)', 'Home::view_dinamis/$1');
