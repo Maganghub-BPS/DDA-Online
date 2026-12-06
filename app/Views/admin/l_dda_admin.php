@@ -79,11 +79,11 @@ $unitkerjalogin = session()->get('admin_unitkerja');
                     <?php
                     $curJenis = $selected_jenis ?? 'all';
                     $jenisLabels = [
-                        'all'      => 'Semua Organisasi',
-                        'opd'      => 'Organisasi Perangkat Daerah',
-                        'vertikal' => 'Organisasi Vertikal',
+                        'all'      => 'Semua Instansi',
+                        'opd'      => 'OPD',
+                        'vertikal' => 'Vertikal',
                     ];
-                    $curJenisLabel = $jenisLabels[$curJenis] ?? 'Semua Organisasi';
+                    $curJenisLabel = $jenisLabels[$curJenis] ?? 'Semua Instansi';
                     ?>
                     <input type="hidden" name="filter_jenis" id="filterJenisInstansiInput" value="<?php echo esc($curJenis, 'attr'); ?>">
                     <div class="dropdown">
@@ -91,7 +91,7 @@ $unitkerjalogin = session()->get('admin_unitkerja');
                             <i class="bi bi-funnel" style="color: #154679;"></i>
                             <span><?php echo esc($curJenisLabel); ?></span>
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end p-2 border shadow-lg" style="border-radius: 0.85rem; border-color: #e2e8f0 !important; min-width: 235px;">
+                        <ul class="dropdown-menu dropdown-menu-end p-2 border shadow-lg" style="border-radius: 0.85rem; border-color: #e2e8f0 !important; min-width: 175px;">
                             <?php foreach ($jenisLabels as $jVal => $jText): ?>
                                 <?php $isActJ = ($curJenis === $jVal); ?>
                                 <li>
