@@ -12,7 +12,7 @@ class RbacFilter implements FilterInterface
     /**
      * Daftar aksi publik di bawah /admin/ yang boleh diakses tanpa login
      */
-    protected array $publicActions = ['login', 'do_login', 'logout', 'set_tahun', 'sso'];
+    protected array $publicActions = ['login', 'do_login', 'logout', 'set_tahun', 'sso', 'google_login', 'google_callback', 'google_guest'];
 
     /**
      * Inspect incoming request and enforce RBAC permission arguments.

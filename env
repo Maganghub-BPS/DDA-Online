@@ -85,3 +85,11 @@
 # SSO_APICONNECT_URL = https://jateng.web.bps.go.id/apiconnect/login
 # SSO_APICONNECT_KEY =
 # SSO_APICONNECT_ORIGIN = http://localhost:3000
+
+#--------------------------------------------------------------------
+# GOOGLE OAUTH 2.0 (LOGIN WALIDATA)
+#--------------------------------------------------------------------
+# GOOGLE_CLIENT_ID = ''
+# GOOGLE_CLIENT_SECRET = ''
+# GOOGLE_REDIRECT_URI = 'http://127.0.0.1:8081/admin/google_callback'
+# GOOGLE_SSL_VERIFY = true

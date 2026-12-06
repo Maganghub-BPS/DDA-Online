@@ -79,7 +79,12 @@ class BpsSsoService
      */
     public function getLoginMethods($db): array
     {
-        $defaults = ['sso_baru' => true, 'sso_lama' => true];
+        $defaults = [
+            'sso_baru' => true,
+            'sso_lama' => true,
+            'google'   => true,
+            'local'    => true,
+        ];
         try {
             $row = $db->table('t_app_settings')
                 ->select('setting_value')
@@ -99,6 +104,8 @@ class BpsSsoService
             return [
                 'sso_baru' => array_key_exists('sso_baru', $decoded) ? (bool) $decoded['sso_baru'] : true,
                 'sso_lama' => array_key_exists('sso_lama', $decoded) ? (bool) $decoded['sso_lama'] : true,
+                'google'   => array_key_exists('google', $decoded) ? (bool) $decoded['google'] : true,
+                'local'    => array_key_exists('local', $decoded) ? (bool) $decoded['local'] : true,
             ];
         } catch (\Throwable $e) {
             return $defaults;
@@ -108,11 +115,13 @@ class BpsSsoService
     /**
      * Simpan status sakelar metode login ke tabel `t_app_settings`.
      */
-    public function setLoginMethods($db, bool $ssoBaru, bool $ssoLama): bool
+    public function setLoginMethods($db, bool $ssoBaru, bool $ssoLama, bool $google = true, bool $local = true): bool
     {
         $payload = json_encode([
             'sso_baru' => $ssoBaru,
             'sso_lama' => $ssoLama,
+            'google'   => $google,
+            'local'    => $local,
         ]);
 
         $sql = 'INSERT INTO t_app_settings (setting_key, setting_value) VALUES (?, ?)
@@ -573,7 +582,8 @@ class BpsSsoService
         if ($scheme !== 'https' || $host === '') {
             return '';
         }
-        if ($host !== 'bps.go.id' && !str_ends_with($host, '.bps.go.id')) {
+        $allowedHost = ($host === 'bps.go.id' || str_ends_with($host, '.bps.go.id') || $host === 'googleusercontent.com' || str_ends_with($host, '.googleusercontent.com'));
+        if (!$allowedHost) {
             return '';
         }
         return $url;

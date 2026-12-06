@@ -6,6 +6,7 @@ use CodeIgniter\Router\RouteCollection;
  * @var RouteCollection $routes
  */
 $routes->get('/', 'Home::index');
+$routes->get('kebijakan-privasi', 'Home::kebijakan_privasi');
 $routes->setAutoRoute(true);
 
 $routes->get('admin/login', 'Admin::login');
@@ -13,11 +14,17 @@ $routes->post('admin/do_login', 'Admin::do_login');
 $routes->get('admin/sso/login', 'Admin::sso_login');
 $routes->get('admin/sso/callback', 'Admin::sso_callback');
 $routes->get('callback', 'Admin::sso_callback');
+$routes->get('admin/google_login', 'Admin::google_login');
+$routes->get('admin/google_callback', 'Admin::google_callback');
+$routes->get('admin/google_guest', 'Admin::google_guest');
 $routes->post('admin/save_login_methods', 'Admin::save_login_methods');
 $routes->get('admin/ajax_cari_pegawai_sso', 'Admin::ajax_cari_pegawai_sso');
 $routes->get('admin/template_bulk_user', 'Admin::template_bulk_user');
+$routes->get('admin/template_bulk_user_google', 'Admin::template_bulk_user_google');
 $routes->post('admin/ajax_bulk_preview_sso', 'Admin::ajax_bulk_preview_sso');
 $routes->post('admin/ajax_bulk_save_sso', 'Admin::ajax_bulk_save_sso');
+$routes->post('admin/ajax_bulk_preview_google', 'Admin::ajax_bulk_preview_google');
+$routes->post('admin/ajax_bulk_save_google', 'Admin::ajax_bulk_save_google');
 $routes->post('admin/ajax_preview_bulk_portal', 'Admin::ajax_preview_bulk_portal');
 $routes->get('admin/ajax_detail_master_tabel/(:num)', 'Admin::ajax_detail_master_tabel/$1');
 $routes->get('admin', 'Admin::index');

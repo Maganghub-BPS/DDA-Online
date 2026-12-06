@@ -602,4 +602,12 @@ class Home extends BaseController
 
         return view('frontend/layout', $data);
     }
+
+    public function kebijakan_privasi()
+    {
+        return view('frontend/layout', [
+            'title' => 'Kebijakan Privasi — AKSARA',
+            'page'  => 'frontend/kebijakan_privasi',
+        ]);
+    }
 }

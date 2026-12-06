@@ -41,7 +41,7 @@ class SecurityHeadersFilter implements FilterInterface
             "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://code.jquery.com https://unpkg.com",
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://fonts.googleapis.com",
             "font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com",
-            "img-src 'self' data: blob: https://community.bps.go.id",
+            "img-src 'self' data: blob: https://community.bps.go.id https://*.googleusercontent.com",
             "connect-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
             "frame-src 'self' https://docs.google.com",
         ]);

@@ -801,6 +801,10 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                             <i class="fa-solid fa-chevron-right footer-link-icon"></i>
                             <span>Portal Pengelola Data</span>
                         </a>
+                        <a href="<?= base_url('kebijakan-privasi') ?>" class="footer-link">
+                            <i class="fa-solid fa-chevron-right footer-link-icon"></i>
+                            <span>Kebijakan Privasi</span>
+                        </a>
                     </div>
                 </div>
                 
