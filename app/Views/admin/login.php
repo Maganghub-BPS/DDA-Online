@@ -212,7 +212,7 @@
         .card-header-box h4 {
             font-size: 1.5rem;
             font-weight: 800;
-            color: var(--brand-navy);
+            color: #154679;
             margin-bottom: 4px;
             letter-spacing: -0.4px;
         }
@@ -428,9 +428,9 @@
         .btn-sso-bps {
             width: 100%;
             padding: 9.5px 14px;
-            background: linear-gradient(135deg, #154679 0%, #1e5b99 100%);
-            border: none;
-            color: #ffffff;
+            background: #eef4fb;
+            border: 1.5px solid #bfd4ec;
+            color: #154679;
             font-size: 0.92rem;
             font-weight: 700;
             border-radius: 10px;
@@ -439,15 +439,61 @@
             justify-content: center;
             gap: 9px;
             text-decoration: none;
-            box-shadow: 0 6px 18px rgba(21, 70, 121, 0.2);
+            box-shadow: 0 2px 8px rgba(21, 70, 121, 0.06);
             transition: all 0.2s ease;
         }
 
         .btn-sso-bps:hover {
-            background: linear-gradient(135deg, #103761 0%, #154679 100%);
-            box-shadow: 0 8px 22px rgba(21, 70, 121, 0.28);
+            background: #e1ecf9;
+            border-color: #154679;
+            box-shadow: 0 6px 16px rgba(21, 70, 121, 0.14);
             transform: translateY(-1px);
-            color: #ffffff;
+            color: #0d2c4d;
+        }
+
+        .tahun-pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #0d2c4d;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .tahun-pill-btn:hover {
+            background: #eef4fb;
+            border-color: #bfd4ec;
+        }
+
+        .tahun-pill-menu {
+            min-width: 112px;
+            border-radius: 14px !important;
+            border: 1px solid #e2e8f0 !important;
+            box-shadow: 0 14px 32px rgba(13, 44, 77, 0.14) !important;
+            padding: 6px !important;
+        }
+
+        .tahun-pill-item {
+            border-radius: 8px !important;
+            font-size: 0.8rem !important;
+            font-weight: 600 !important;
+            color: #334155 !important;
+            padding: 6px 10px !important;
+            display: flex !important;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tahun-pill-item.active {
+            background: #eef4fb !important;
+            color: #154679 !important;
+            font-weight: 700 !important;
         }
 
         .btn-google-login {
@@ -474,6 +520,23 @@
             box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
             transform: translateY(-1px);
             color: #0f172a;
+        }
+
+        .bps-logo-icon {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .login-audience-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #64748b;
+            margin-bottom: 5px;
+            display: block;
         }
 
         .login-divider {
@@ -618,9 +681,29 @@
 
         <!-- SEBELAH KANAN: Card Login Frosted Glass Bersih & Mewah -->
         <section class="login-card-frosted">
-            <div class="card-header-box">
-                <h4>Masuk ke AKSARA</h4>
-                <p>BPS Provinsi Jawa Tengah</p>
+            <?php $defaultYear = date('Y'); ?>
+            <div class="card-header-box d-flex align-items-start justify-content-between gap-2">
+                <div>
+                    <h4>Masuk ke AKSARA</h4>
+                    <p>BPS Provinsi Jawa Tengah</p>
+                </div>
+                <div class="dropdown flex-shrink-0">
+                    <button type="button" class="tahun-pill-btn" data-bs-toggle="dropdown" aria-expanded="false" title="Pilih Tahun Data">
+                        <i class="bi bi-calendar3" style="color: #154679; font-size: 0.85rem;"></i>
+                        <span id="tahunPillLabel"><?php echo esc($defaultYear); ?></span>
+                        <i class="bi bi-chevron-down" style="font-size: 0.7rem;"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end tahun-pill-menu">
+                        <?php for ($i = (int)date('Y') + 1; $i >= 2016; $i--): $isCurY = ((int)$defaultYear === $i); ?>
+                            <li>
+                                <button type="button" class="dropdown-item tahun-pill-item <?php echo $isCurY ? 'active' : ''; ?>" data-year="<?php echo $i; ?>">
+                                    <span><?php echo $i; ?></span>
+                                    <i class="bi bi-check-lg <?php echo $isCurY ? '' : 'd-none'; ?>" style="color: #154679;"></i>
+                                </button>
+                            </li>
+                        <?php endfor; ?>
+                    </ul>
+                </div>
             </div>
 
             <!-- Flashdata / SSO Error Alert -->
@@ -642,119 +725,83 @@
             $showSsoBtn = !empty($ssoBaruEnabled);
             $showGoogleBtn = !empty($googleEnabled);
             $showPasswordForm = !empty($ssoLamaEnabled) || !empty($localLoginEnabled);
+            $showBpsGroup = $showSsoBtn || $showPasswordForm;
             ?>
 
-            <?php if (!$showPasswordForm && ($showSsoBtn || $showGoogleBtn)): ?>
-                <div class="form-group-item">
-                    <label class="form-label-custom" for="tahun">Tahun</label>
-                    <div class="input-box">
-                        <span class="input-box-icon"><i class="bi bi-calendar-event"></i></span>
-                        <select id="tahun" class="form-select-custom">
-                            <button type="button">
-                                <selectedcontent></selectedcontent>
-                            </button>
-                            <?php
-                            for ($i = 2016; $i <= (date('Y') + 1); $i++) {
-                                $sel = (date('Y') == $i) ? ' selected' : '';
-                                echo "<option value='$i'$sel>$i</option>";
-                            }
-                            ?>
-                        </select>
-                    </div>
+            <?php if ($showGoogleBtn): ?>
+                <div>
+                    <span class="login-audience-label">Walidata</span>
+                    <a href="<?= base_url('admin/google_login'); ?>" id="btnGoogleLogin" class="btn-google-login">
+                        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                        </svg>
+                        <span>Masuk dengan Google</span>
+                    </a>
                 </div>
             <?php endif; ?>
 
-            <?php if ($showSsoBtn || $showGoogleBtn): ?>
-                <div class="d-flex flex-column gap-2">
+            <?php if ($showGoogleBtn && $showBpsGroup): ?>
+                <hr style="border-color: #cbd5e1; margin: 14px 0;">
+            <?php endif; ?>
+
+            <?php if ($showBpsGroup): ?>
+                <div>
+                    <span class="login-audience-label" style="color: #154679;">Pegawai BPS</span>
                     <?php if ($showSsoBtn): ?>
                         <a href="<?= base_url('admin/sso/login'); ?>" id="btnSsoLogin" class="btn-sso-bps">
-                            <i class="bi bi-shield-lock-fill"></i>
+                            <img src="<?php echo base_url('aset/images/' . rawurlencode('logo bps transparan.png')); ?>" alt="Logo BPS" class="bps-logo-icon">
                             <span>Masuk dengan SSO BPS</span>
                         </a>
                     <?php endif; ?>
-                    <?php if ($showGoogleBtn): ?>
-                        <a href="<?= base_url('admin/google_login'); ?>" id="btnGoogleLogin" class="btn-google-login">
-                            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-                            </svg>
-                            <span>Masuk dengan Google</span>
-                        </a>
+
+                    <?php if ($showSsoBtn && $showPasswordForm): ?>
+                        <div class="login-divider">Atau</div>
+                    <?php endif; ?>
+
+                    <?php if ($showPasswordForm): ?>
+                        <form action="<?php echo base_URL(); ?>index.php/admin/do_login" method="post">
+                            <?= csrf_field(); ?>
+                            <input type="hidden" name="ta" id="loginTaHidden" value="<?php echo esc($defaultYear); ?>">
+
+                            <div class="form-group-item">
+                                <div class="input-box">
+                                    <span class="input-box-icon"><i class="bi bi-person"></i></span>
+                                    <input type="text"
+                                           id="username"
+                                           name="u"
+                                           class="form-control-custom"
+                                           placeholder="Username SSO BPS"
+                                           required
+                                           autocomplete="username">
+                                </div>
+                            </div>
+
+                            <div class="form-group-item">
+                                <div class="input-box">
+                                    <span class="input-box-icon"><i class="bi bi-lock"></i></span>
+                                    <input type="password"
+                                           id="password"
+                                           name="p"
+                                           class="form-control-custom"
+                                           placeholder="Password SSO BPS"
+                                           required
+                                           autocomplete="current-password">
+                                    <button type="button" class="password-toggle" id="togglePassword" title="Lihat/Sembunyikan password">
+                                        <i class="bi bi-eye" id="eyeIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-login-navy" style="margin-top: 10px;">
+                                <i class="bi bi-box-arrow-in-right"></i>
+                                <span>Masuk</span>
+                            </button>
+                        </form>
                     <?php endif; ?>
                 </div>
-                <?php if ($showPasswordForm): ?>
-                    <div class="login-divider">Atau</div>
-                <?php endif; ?>
-            <?php endif; ?>
-
-            <?php if ($showPasswordForm): ?>
-            <!-- Form Login -->
-            <form action="<?php echo base_URL(); ?>index.php/admin/do_login" method="post">
-                <?= csrf_field(); ?>
-
-                <div class="form-group-item">
-                    <label class="form-label-custom" for="username">Username</label>
-                    <div class="input-box">
-                        <span class="input-box-icon"><i class="bi bi-person"></i></span>
-                        <input type="text" 
-                               id="username" 
-                               name="u" 
-                               class="form-control-custom" 
-                               placeholder="Masukkan username" 
-                               required 
-                               autofocus 
-                               autocomplete="username">
-                    </div>
-                </div>
-
-                <div class="form-group-item">
-                    <label class="form-label-custom" for="password">Password</label>
-                    <div class="input-box">
-                        <span class="input-box-icon"><i class="bi bi-lock"></i></span>
-                        <input type="password" 
-                               id="password" 
-                               name="p" 
-                               class="form-control-custom" 
-                               placeholder="Masukkan password" 
-                               required 
-                               autocomplete="current-password">
-                        <button type="button" class="password-toggle" id="togglePassword" title="Lihat/Sembunyikan password">
-                            <i class="bi bi-eye" id="eyeIcon"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Tahun -->
-                <div class="form-group-item">
-                    <label class="form-label-custom" for="tahun">Tahun</label>
-                    <div class="input-box">
-                        <span class="input-box-icon"><i class="bi bi-calendar-event"></i></span>
-                        <select name="ta" id="tahun" class="form-select-custom">
-                            <button type="button">
-                                <selectedcontent></selectedcontent>
-                            </button>
-                            <option value="">Pilih Tahun Data</option>
-                            <?php
-                            for ($i = 2016; $i <= (date('Y') + 1); $i++) {
-                                if (date('Y') == $i) {
-                                    echo "<option value='$i' selected>$i</option>";
-                                } else {
-                                    echo "<option value='$i'>$i</option>";
-                                }
-                            }
-                            ?>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Submit Button -->
-                <button type="submit" class="btn-login-navy">
-                    <i class="bi bi-box-arrow-in-right"></i>
-                    <span>Masuk</span>
-                </button>
-            </form>
             <?php endif; ?>
         </section>
     </main>
@@ -792,15 +839,30 @@
                 });
             }
 
+            let selectedYear = '<?php echo esc($defaultYear); ?>';
+            const yearLabelEl = document.getElementById('tahunPillLabel');
+            const loginTaHidden = document.getElementById('loginTaHidden');
+            document.querySelectorAll('.tahun-pill-item').forEach(function(item) {
+                item.addEventListener('click', function() {
+                    selectedYear = item.getAttribute('data-year') || selectedYear;
+                    if (yearLabelEl) yearLabelEl.textContent = selectedYear;
+                    if (loginTaHidden) loginTaHidden.value = selectedYear;
+                    document.querySelectorAll('.tahun-pill-item').forEach(function(el) {
+                        const act = (el === item);
+                        el.classList.toggle('active', act);
+                        const chk = el.querySelector('i.bi-check-lg');
+                        if (chk) chk.classList.toggle('d-none', !act);
+                    });
+                });
+            });
+
             const btnGoogle = document.getElementById('btnGoogleLogin');
-            const tahunSel = document.getElementById('tahun');
-            if (btnGoogle && tahunSel) {
+            if (btnGoogle) {
                 btnGoogle.addEventListener('click', function(e) {
-                    const taVal = (tahunSel.value || '').trim();
-                    if (/^\d{4}$/.test(taVal)) {
+                    if (/^\d{4}$/.test(selectedYear)) {
                         e.preventDefault();
                         const baseHref = btnGoogle.getAttribute('href').split('?')[0];
-                        window.location.href = baseHref + '?ta=' + encodeURIComponent(taVal);
+                        window.location.href = baseHref + '?ta=' + encodeURIComponent(selectedYear);
                     }
                 });
             }
