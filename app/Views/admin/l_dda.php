@@ -78,9 +78,9 @@
     ?>
     <div class="row g-2 align-items-end">
         <div class="col-sm-6 col-md-5">
-            <div class="input-group">
-                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                <input type="text" class="form-control border-start-0 ps-0" id="searchTabel" placeholder="Cari judul tabel (otomatis)..." autocomplete="off">
+            <div class="input-group input-group-sm flex-nowrap" style="height: 34px;">
+                <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px; font-size: 0.8rem;"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control bg-light border-0 ps-0 pe-2" id="searchTabel" placeholder="Cari judul tabel..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: 0.8rem; height: 34px;">
             </div>
             <div class="search-tabel-info" id="searchTabelInfo">
                 <i class="bi bi-info-circle me-1"></i>Menampilkan <strong id="searchTabelCount" class="text-primary">0</strong> dari <strong id="totalTabelCount">0</strong> tabel

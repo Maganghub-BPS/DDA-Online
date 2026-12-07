@@ -1,66 +1,49 @@
 <?php
-
-	$id			= $datpil->id;
-
-	$judul_ind		= $datpil->judul_ind;
-
-	$judul_en		= $datpil->judul_en;
-
-	$id_unitkerja	= $datpil->id_unitkerja;
-
-	$unitkerja_ind  = $datpil->unitkerja_ind;
-
+$id            = $datpil->id;
+$judul_ind     = $datpil->judul_ind;
+$unitkerja_ind = $datpil->unitkerja_ind;
 ?>
 
 <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow-lg" style="border-radius: 1.25rem; overflow: hidden;">
-        <div class="modal-header bg-gray-100 border-0 pt-4 px-4 pb-2">
-            <h5 class="modal-title fw-bold text-dark" id="myModalLabel">
-                <i class="bi bi-clipboard-check me-2 text-primary"></i>Verifikasi Pemeriksaan Data
-            </h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+        <div class="modal-header bg-white border-bottom py-3 px-4">
+            <div class="d-flex align-items-center gap-2">
+                <div class="rounded-3 d-flex align-items-center justify-content-center text-white" style="width: 34px; height: 34px; background-color: #154679;">
+                    <i class="bi bi-clipboard-check"></i>
+                </div>
+                <h6 class="modal-title fw-bold text-dark mb-0" id="myModalLabel">Verifikasi Pemeriksaan Data</h6>
+            </div>
+            <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
 
-        <div class="modal-body p-4">
-            <form action="<?php echo site_url('admin/dda/act_periksa'); ?>" name="modal_popup" method="POST">
-                <?= csrf_field(); ?>
-                <input type="hidden" name="id" value="<?php echo $id; ?>" />
+        <form action="<?php echo site_url('admin/dda/act_periksa'); ?>" name="modal_popup" method="POST">
+            <?= csrf_field(); ?>
+            <input type="hidden" name="id" value="<?php echo $id; ?>" />
+            <input type="hidden" name="unitkerja" value="<?php echo esc($datpil->target_unitkerja ?? ''); ?>" />
 
-                <div class="alert bg-info-soft text-info border-0 rounded-3 mb-4 d-flex align-items-center">
-                    <i class="bi bi-info-circle-fill fs-5 me-2"></i>
-                    <small>Konfirmasi bahwa data ini telah diperiksa kesesuaiannya dengan sumber.</small>
+            <div class="modal-body p-4">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-dark text-xs mb-1">Instansi</label>
+                    <div class="p-2 px-3 bg-light rounded-3 text-dark fw-semibold text-xs"><?php echo esc($unitkerja_ind); ?></div>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label text-uppercase text-xxs font-weight-bolder text-secondary ls-1 mb-1">Instansi / Asal Data</label>
-                    <input type="text" class="form-control bg-light border-0 fw-bold py-2" value="<?php echo $unitkerja_ind; ?>" readonly>
+                    <label class="form-label fw-semibold text-dark text-xs mb-1">Judul Tabel</label>
+                    <div class="p-2 px-3 bg-light rounded-3 text-dark fw-semibold text-xs"><?php echo esc($judul_ind); ?></div>
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label text-uppercase text-xxs font-weight-bolder text-secondary ls-1 mb-1">Judul Tabel</label>
-                    <textarea class="form-control bg-light border-0 fw-medium py-2" rows="2" readonly><?php echo $judul_ind; ?></textarea>
+                <div>
+                    <label class="form-label fw-semibold text-dark text-xs mb-1">Catatan Pemeriksaan</label>
+                    <textarea name="catatan" class="form-control form-control-sm" rows="3" style="border-radius: 10px; font-size: 0.84rem;"></textarea>
                 </div>
+            </div>
 
-                <div class="mb-2">
-                    <label class="form-label text-uppercase text-xxs font-weight-bolder text-secondary ls-1 mb-1">Catatan Pemeriksaan</label>
-                    <textarea name="catatan" class="form-control border-radius-md" rows="3" placeholder="Tambahkan catatan jika diperlukan..."></textarea>
-                </div>
-
-                <div class="modal-footer border-0 px-0 pb-0 pt-3">
-                    <button type="button" class="btn btn-link text-secondary mb-0 fw-bold" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary px-4 py-2 shadow-sm d-flex align-items-center" style="border-radius: 10px;">
-                        <i class="bi bi-check-lg me-2"></i> Konfirmasi Selesai
-                    </button>
-                </div>
-            </form>
-        </div>
+            <div class="modal-footer bg-white border-top px-4 py-2 justify-content-between">
+                <button type="button" class="btn btn-light btn-sm border text-secondary px-3 mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary btn-sm px-4 mb-0 shadow-none fw-semibold" style="background-color: #154679; border-color: #154679; border-radius: 8px;">
+                    <i class="bi bi-check-lg me-1"></i> Konfirmasi Selesai
+                </button>
+            </div>
+        </form>
     </div>
 </div>
-
-<style>
-    .bg-info-soft { background-color: rgba(17, 205, 239, 0.08) !important; color: #11cdef !important; }
-    .text-xxs { font-size: 0.7rem !important; }
-    .ls-1 { letter-spacing: 0.8px; }
-    .border-radius-md { border-radius: 0.6rem !important; }
-    .bg-gray-100 { background-color: #f8f9fa !important; }
-</style>

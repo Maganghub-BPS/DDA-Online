@@ -39,17 +39,19 @@ class M_tabeldinamis extends Model
     protected $useTimestamps    = true;
 
     /**
-     * Upsert status operasional tahunan ke t_status_tahunan berdasarkan (id_tabel, tahun).
+     * Upsert status operasional tahunan ke t_status_tahunan berdasarkan (id_tabel, tahun, id_unitkerja).
      */
-    public function upsertStatusTahunan(int $idTabel, int $tahun, array $data): bool
+    public function upsertStatusTahunan(int $idTabel, int $tahun, array $data, string $idUnitkerja = ''): bool
     {
         if ($idTabel <= 0 || $tahun <= 0) {
             return false;
         }
 
+        $idUnitkerja = trim($idUnitkerja);
         $existing = $this->db->table('t_status_tahunan')
             ->where('id_tabel', $idTabel)
             ->where('tahun', $tahun)
+            ->where('id_unitkerja', $idUnitkerja)
             ->get()
             ->getRowArray();
 
@@ -64,6 +66,7 @@ class M_tabeldinamis extends Model
         $insertData = array_merge([
             'id_tabel'        => $idTabel,
             'tahun'           => $tahun,
+            'id_unitkerja'    => $idUnitkerja,
             'is_periksa'      => 0,
             'catatan_periksa' => null,
             'is_confirm'      => '0',
@@ -74,6 +77,90 @@ class M_tabeldinamis extends Model
         ], $data);
 
         return (bool)$this->db->table('t_status_tahunan')->insert($insertData);
+    }
+
+    /**
+     * Ambil daftar kode id_unitkerja kontributor untuk 1 tabel (jika multi-instansi).
+     */
+    public function getKontributorTabel(int $idTabel): array
+    {
+        if ($idTabel <= 0 || !$this->db->tableExists('t_tabel_kontributor')) {
+            return [];
+        }
+
+        $rows = $this->db->table('t_tabel_kontributor')
+            ->select('id_unitkerja')
+            ->where('id_tabel', $idTabel)
+            ->orderBy('urutan', 'ASC')
+            ->orderBy('id', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        return array_values(array_filter(array_map(function ($r) {
+            return trim((string)($r['id_unitkerja'] ?? ''));
+        }, $rows)));
+    }
+
+    /**
+     * Batch ambil peta kontributor [id_tabel => [id_unitkerja, ...]].
+     */
+    public function getKontributorMap(array $idTabels): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $idTabels))));
+        if (empty($ids) || !$this->db->tableExists('t_tabel_kontributor')) {
+            return [];
+        }
+
+        $rows = $this->db->table('t_tabel_kontributor')
+            ->select('id_tabel, id_unitkerja')
+            ->whereIn('id_tabel', $ids)
+            ->orderBy('urutan', 'ASC')
+            ->orderBy('id', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        $map = [];
+        foreach ($rows as $r) {
+            $tid = (int)$r['id_tabel'];
+            $uk = trim((string)($r['id_unitkerja'] ?? ''));
+            if ($tid > 0 && $uk !== '') {
+                $map[$tid][] = $uk;
+            }
+        }
+        return $map;
+    }
+
+    /**
+     * Sinkronisasi daftar kontributor tabel. Hanya menyimpan jika > 1 instansi.
+     */
+    public function syncKontributorTabel(int $idTabel, array $unitkerjaList): void
+    {
+        if ($idTabel <= 0 || !$this->db->tableExists('t_tabel_kontributor')) {
+            return;
+        }
+
+        $clean = [];
+        foreach ($unitkerjaList as $uk) {
+            $uk = trim((string)$uk);
+            if ($uk !== '' && !in_array($uk, $clean, true)) {
+                $clean[] = $uk;
+            }
+        }
+
+        $this->db->table('t_tabel_kontributor')->where('id_tabel', $idTabel)->delete();
+        if (count($clean) > 1) {
+            $now = date('Y-m-d H:i:s');
+            $batch = [];
+            foreach ($clean as $idx => $uk) {
+                $batch[] = [
+                    'id_tabel'     => $idTabel,
+                    'id_unitkerja' => $uk,
+                    'urutan'       => $idx + 1,
+                    'created_at'   => $now,
+                ];
+            }
+            $this->db->table('t_tabel_kontributor')->insertBatch($batch);
+        }
     }
 
     // =========================================================================
@@ -1485,38 +1572,77 @@ class M_tabeldinamis extends Model
     // 5. NILAI DATA MATRIKS DINAMIS (t_nilai_dinamis)
     // =========================================================================
 
-    public function getMatrixLookup(int $id_indikator, ?int $maxDataYear = null): array
+    public function getMatrixLookup(int $id_indikator, ?int $maxDataYear = null, ?string $unitkerjaFilter = null): array
     {
-        $rows = $this->db->table('t_nilai_dinamis')
-            ->where('id_indikator', $id_indikator)
+        $builder = $this->db->table('t_nilai_dinamis')
+            ->where('id_indikator', $id_indikator);
+
+        $filterMode = trim((string)$unitkerjaFilter);
+        $isSpecificUnitkerja = ($filterMode !== '' && strtoupper($filterMode) !== 'SUM');
+        if ($isSpecificUnitkerja) {
+            $builder->where('id_unitkerja', $filterMode);
+        }
+
+        $rows = $builder
             ->orderBy('tahun_data', 'ASC')
             ->orderBy("COALESCE(updated_at, created_at, '1970-01-01 00:00:00')", 'ASC', false)
             ->orderBy('id', 'ASC')
             ->get()
             ->getResult();
 
-        $lookup = [];
+        // Agregasi per koordinat (tahun_data, baris, karakteristik, periode) agar mendukung penjumlahan multi-instansi
+        $grouped = [];
         foreach ($rows as $row) {
             $pItem = (int)$row->id_periode_item;
             $thData = (int)$row->tahun_data;
             if ($maxDataYear !== null && $thData > 0 && $thData > $maxDataYear) {
                 continue;
             }
+            $coordKey = "{$thData}_{$row->id_baris_item}_{$row->id_karakteristik_item}_{$pItem}";
+            if (!isset($grouped[$coordKey])) {
+                $grouped[$coordKey] = [
+                    'id'          => $row->id,
+                    'tahun_data'  => $thData,
+                    'b'           => (int)$row->id_baris_item,
+                    'c'           => (int)$row->id_karakteristik_item,
+                    'p'           => $pItem,
+                    'has_numeric' => false,
+                    'sum'         => 0.0,
+                    'simbol'      => null,
+                ];
+            }
+
+            if ($row->nilai !== null && $row->nilai !== '') {
+                $grouped[$coordKey]['sum'] += (float)$row->nilai;
+                $grouped[$coordKey]['has_numeric'] = true;
+                $grouped[$coordKey]['simbol'] = null;
+            } elseif (!$grouped[$coordKey]['has_numeric']) {
+                $sym = trim((string)($row->simbol ?? ''));
+                if ($sym !== '') {
+                    $grouped[$coordKey]['simbol'] = $sym;
+                }
+            }
+        }
+
+        $lookup = [];
+        foreach ($grouped as $g) {
+            $pItem = $g['p'];
+            $thData = $g['tahun_data'];
             $cellData = [
-                'id'         => $row->id,
+                'id'         => $g['id'],
                 'tahun_data' => $thData,
-                'nilai'      => $row->nilai !== null ? (float)$row->nilai : null,
-                'simbol'     => $row->simbol,
+                'nilai'      => $g['has_numeric'] ? $g['sum'] : null,
+                'simbol'     => $g['has_numeric'] ? null : $g['simbol'],
             ];
-            $key = "{$row->id_baris_item}_{$row->id_karakteristik_item}_{$pItem}";
+            $key = "{$g['b']}_{$g['c']}_{$pItem}";
             $lookup[$key] = $cellData;
 
             if ($pItem === 0 && $thData > 0) {
-                $keyYear = "{$row->id_baris_item}_{$row->id_karakteristik_item}_{$thData}";
+                $keyYear = "{$g['b']}_{$g['c']}_{$thData}";
                 $lookup[$keyYear] = $cellData;
             } elseif ($pItem > 0 && $thData > 0) {
                 $compP = ($thData * 100000) + $pItem;
-                $keyComp = "{$row->id_baris_item}_{$row->id_karakteristik_item}_{$compP}";
+                $keyComp = "{$g['b']}_{$g['c']}_{$compP}";
                 $lookup[$keyComp] = $cellData;
             }
         }
@@ -1524,12 +1650,13 @@ class M_tabeldinamis extends Model
         return $lookup;
     }
 
-    public function batchUpsertNilai(int $id_indikator, array $cells, ?int $tahun_data = null): int
+    public function batchUpsertNilai(int $id_indikator, array $cells, ?int $tahun_data = null, string $idUnitkerja = ''): int
     {
         if (empty($cells)) {
             return 0;
         }
 
+        $idUnitkerja = trim($idUnitkerja);
         $defaultTahun = $tahun_data ?: (int)(session()->get('admin_ta') ?: session()->get('tahun') ?: date('Y'));
         $now = date('Y-m-d H:i:s');
         $chunks = array_chunk($cells, 500);
@@ -1551,12 +1678,13 @@ class M_tabeldinamis extends Model
                 $simbol = !empty($c['simbol']) ? trim($c['simbol']) : null;
                 $desimal = isset($c['jumlah_desimal']) && $c['jumlah_desimal'] !== null ? (int)$c['jumlah_desimal'] : null;
 
-                $values[] = "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                $values[] = "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
                 $params[] = $id_indikator;
                 $params[] = $tahunCell;
                 $params[] = $idBaris;
                 $params[] = $idKarakteristik;
                 $params[] = $idPeriode;
+                $params[] = $idUnitkerja;
                 $params[] = $nilai;
                 $params[] = $simbol;
                 $params[] = $desimal;
@@ -1565,7 +1693,7 @@ class M_tabeldinamis extends Model
             }
 
             $sql = "INSERT INTO t_nilai_dinamis 
-                    (id_indikator, tahun_data, id_baris_item, id_karakteristik_item, id_periode_item, nilai, simbol, jumlah_desimal, created_at, updated_at)
+                    (id_indikator, tahun_data, id_baris_item, id_karakteristik_item, id_periode_item, id_unitkerja, nilai, simbol, jumlah_desimal, created_at, updated_at)
                     VALUES " . implode(', ', $values) . "
                     ON DUPLICATE KEY UPDATE 
                         nilai = VALUES(nilai),
@@ -1590,6 +1718,7 @@ class M_tabeldinamis extends Model
                             ->where('id_baris_item', $idBaris)
                             ->where('id_karakteristik_item', $idKarakteristik)
                             ->where('id_periode_item', $tahunCell)
+                            ->where('id_unitkerja', $idUnitkerja)
                             ->delete();
                     } elseif ($idPeriode === $tahunCell) {
                         $this->db->table('t_nilai_dinamis')
@@ -1598,6 +1727,7 @@ class M_tabeldinamis extends Model
                             ->where('id_baris_item', $idBaris)
                             ->where('id_karakteristik_item', $idKarakteristik)
                             ->where('id_periode_item', 0)
+                            ->where('id_unitkerja', $idUnitkerja)
                             ->delete();
                     }
                 }
@@ -1615,16 +1745,18 @@ class M_tabeldinamis extends Model
 
     /**
      * Simpan data nilai per tahun input secara aman:
-     * 1. Hanya menghapus/menimpa data pada (id_indikator, tahun_data) tertentu
-     * 2. Menjaga data tahun historis tetap 100% utuh
+     * 1. Hanya menghapus/menimpa data pada (id_indikator, tahun_data, id_unitkerja) tertentu
+     * 2. Menjaga data tahun historis dan kontributor lain tetap 100% utuh
      * 3. Otomatis memperbarui tahun_tampil di m_indikator_tabel
      * 4. Otomatis upsert t_status_tahunan dengan status is_periksa = 1
      */
-    public function saveNilaiBatch(int $id_indikator, array $cells, ?int $tahun_data = null): int
+    public function saveNilaiBatch(int $id_indikator, array $cells, ?int $tahun_data = null, string $idUnitkerja = ''): int
     {
         if (empty($cells)) {
             return 0;
         }
+
+        $idUnitkerja = trim($idUnitkerja);
 
         // Filter sel yang benar-benar memiliki nilai numerik atau simbol statistik BPS
         $filledCells = array_filter($cells, function ($c) {
@@ -1642,14 +1774,15 @@ class M_tabeldinamis extends Model
 
         $this->db->transStart();
 
-        // 1. Hapus hanya data sel untuk tahun_data ini saja
+        // 1. Hapus hanya data sel untuk (tahun_data, id_unitkerja) ini saja
         $this->db->table('t_nilai_dinamis')
             ->where('id_indikator', $id_indikator)
             ->where('tahun_data', $tahun_data)
+            ->where('id_unitkerja', $idUnitkerja)
             ->delete();
 
         // 2. Insert sel baru
-        $affected = $this->batchUpsertNilai($id_indikator, $cells, $tahun_data);
+        $affected = $this->batchUpsertNilai($id_indikator, $cells, $tahun_data, $idUnitkerja);
 
         // 3. Mutakhirkan tahun_tampil pada m_indikator_tabel
         $indRow = $this->db->table('m_indikator_tabel')
@@ -1670,7 +1803,7 @@ class M_tabeldinamis extends Model
                     ->update(['tahun_tampil' => implode(',', $curTahunList)]);
             }
 
-            // 4. Upsert ke t_status_tahunan untuk (id_tabel, tahun DDA)
+            // 4. Upsert ke t_status_tahunan untuk (id_tabel, tahun DDA, id_unitkerja)
             if (!empty($indRow->id_tabel)) {
                 $uploaderName = (PHP_SAPI !== 'cli' && function_exists('session')) 
                     ? (session()->get('admin_nama') ?: (session()->get('admin_user') ?: 'Walidata'))
@@ -1684,7 +1817,7 @@ class M_tabeldinamis extends Model
                     'is_periksa'      => 1,
                     'is_confirm'      => '2',
                     'catatan_periksa' => $catatan,
-                ]);
+                ], $idUnitkerja);
             }
         }
 
@@ -2645,6 +2778,36 @@ class M_tabeldinamis extends Model
 
         $idMaster = (int)$tabel->id;
 
+        $kontributors = $this->getKontributorTabel($idMaster);
+        if (count($kontributors) > 1) {
+            $ukRows = $this->db->table('m_unitkerja')
+                ->select('id_unitkerja, unitkerja_ind, unitkerja_en')
+                ->whereIn('id_unitkerja', $kontributors)
+                ->get()
+                ->getResult();
+            $ukByCode = [];
+            foreach ($ukRows as $ur) {
+                $ukByCode[trim((string)$ur->id_unitkerja)] = $ur;
+            }
+            $namesInd = [];
+            $namesEn  = [];
+            foreach ($kontributors as $kode) {
+                if (isset($ukByCode[$kode])) {
+                    $indName = trim((string)($ukByCode[$kode]->unitkerja_ind ?? ''));
+                    $enName  = trim((string)($ukByCode[$kode]->unitkerja_en ?? ''));
+                    if ($indName !== '') $namesInd[] = $indName;
+                    if ($enName !== '')  $namesEn[]  = $enName;
+                    elseif ($indName !== '') $namesEn[] = $indName;
+                }
+            }
+            if (!empty($namesInd)) {
+                $tabel->unitkerja_ind = implode('; ', $namesInd);
+            }
+            if (!empty($namesEn)) {
+                $tabel->unitkerja_en = implode('; ', $namesEn);
+            }
+        }
+
         // 2. Ambil konfigurasi m_indikator_tabel (1:1 dengan m_list_tabel.id)
         $indikator = $this->where('id_tabel', $idMaster)->first();
         if (($tabel->jenis_sumber ?? '') === 'api_kominfo') {
@@ -2673,6 +2836,7 @@ class M_tabeldinamis extends Model
             $statusRow = $this->db->table('t_status_tahunan')
                 ->where('id_tabel', $idMaster)
                 ->where('tahun', $tahunAktifInt)
+                ->where('id_unitkerja', '')
                 ->get()
                 ->getRow();
         }
@@ -2699,6 +2863,7 @@ class M_tabeldinamis extends Model
             'no_tabel'        => $tabel->no_tabel,
             'link_tabel'      => $apiRow->link_api ?? '',
             'id_api'          => $apiRow->id_api ?? null,
+            'tahun_tersedia'  => $apiRow->tahun_tersedia ?? null,
             'config_tabel'    => $apiRow->config_tabel ?? null,
             'is_dynamic'      => (($tabel->jenis_sumber ?? '') === 'api_kominfo') ? 0 : ((($tabel->jenis_sumber ?? '') === 'dinamis' || $indikator !== null) ? 1 : 0),
             'is_periksa'      => $statusRow ? (int)$statusRow->is_periksa : 0,
@@ -2727,6 +2892,7 @@ class M_tabeldinamis extends Model
             'indikator'   => $indikator,
             'tahun_tabel' => $tahunTabel,
             'tahunTabel'  => $tahunTabel,
+            'api'         => $apiRow,
         ];
     }
 
@@ -2734,12 +2900,15 @@ class M_tabeldinamis extends Model
      * Mengambil daftar tahun yang tersedia di t_nilai_dinamis untuk suatu indikator
      * Terurut ASC (misal [2021, 2022, 2023, 2024, 2025])
      */
-    public function getAvailableYears(int $id_indikator): array
+    public function getAvailableYears(int $id_indikator, ?string $idUnitkerja = null): array
     {
-        $rows = $this->db->table('t_nilai_dinamis')
+        $builder = $this->db->table('t_nilai_dinamis')
             ->select('DISTINCT(tahun_data) AS tahun_data')
-            ->where('id_indikator', $id_indikator)
-            ->orderBy('tahun_data', 'ASC')
+            ->where('id_indikator', $id_indikator);
+        if ($idUnitkerja !== null && $idUnitkerja !== '' && strtoupper($idUnitkerja) !== 'SUM') {
+            $builder->where('id_unitkerja', trim($idUnitkerja));
+        }
+        $rows = $builder->orderBy('tahun_data', 'ASC')
             ->get()
             ->getResultArray();
 
@@ -2749,13 +2918,16 @@ class M_tabeldinamis extends Model
     }
 
     /**
-     * Menghapus nilai t_nilai_dinamis untuk 1 tahun_data tertentu
+     * Menghapus nilai t_nilai_dinamis untuk 1 tahun_data tertentu (opsional per id_unitkerja)
      */
-    public function deleteNilaiByTahun(int $id_indikator, int $tahun_data): bool
+    public function deleteNilaiByTahun(int $id_indikator, int $tahun_data, ?string $idUnitkerja = null): bool
     {
-        return (bool)$this->db->table('t_nilai_dinamis')
+        $builder = $this->db->table('t_nilai_dinamis')
             ->where('id_indikator', $id_indikator)
-            ->where('tahun_data', $tahun_data)
-            ->delete();
+            ->where('tahun_data', $tahun_data);
+        if ($idUnitkerja !== null) {
+            $builder->where('id_unitkerja', trim($idUnitkerja));
+        }
+        return (bool)$builder->delete();
     }
 }

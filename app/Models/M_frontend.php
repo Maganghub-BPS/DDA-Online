@@ -99,6 +99,53 @@ class M_frontend extends Model
             }
         }
 
+        $results = $this->attachContributors($results ?: []);
+
+        return $results;
+    }
+
+    /**
+     * Melampirkan daftar instansi kontributor (tabel gabungan/kolaborasi) ke setiap hasil tabel.
+     */
+    private function attachContributors(array $results): array
+    {
+        if (empty($results) || !$this->db->tableExists('t_tabel_kontributor')) {
+            return $results;
+        }
+        $tableIds = array_values(array_unique(array_filter(array_map(fn($r) => (int)($r->id ?? 0), $results))));
+        if (empty($tableIds)) {
+            return $results;
+        }
+
+        $rows = $this->db->table('t_tabel_kontributor tk')
+            ->select('tk.id_tabel, tk.id_unitkerja, tk.urutan, u.unitkerja_ind, u.unitkerja_en')
+            ->join('m_unitkerja u', 'u.id_unitkerja = tk.id_unitkerja', 'left')
+            ->whereIn('tk.id_tabel', $tableIds)
+            ->orderBy('tk.urutan', 'ASC')
+            ->orderBy('tk.id', 'ASC')
+            ->get()
+            ->getResult();
+
+        $byTable = [];
+        foreach ($rows as $row) {
+            $byTable[(int)$row->id_tabel][] = $row;
+        }
+
+        foreach ($results as $r) {
+            $tid = (int)($r->id ?? 0);
+            if (!empty($byTable[$tid])) {
+                $r->contributors = $byTable[$tid];
+            } else {
+                $r->contributors = [(object)[
+                    'id_tabel'      => $tid,
+                    'id_unitkerja'  => $r->id_unitkerja ?? '',
+                    'unitkerja_ind' => $r->unitkerja_ind ?? '',
+                    'unitkerja_en'  => $r->unitkerja_en ?? '',
+                    'urutan'        => 1,
+                ]];
+            }
+        }
+
         return $results;
     }
 
@@ -166,13 +213,50 @@ class M_frontend extends Model
     public function getUniqueUnits($tahun = null)
     {
         $builder = $this->db->table('m_list_tabel')
-                        ->select('DISTINCT(m_unitkerja.unitkerja_ind) as unitkerja_ind, m_unitkerja.unitkerja_en, m_unitkerja.id_unitkerja as id, m_unitkerja.id_unitkerja');
+                        ->select('m_list_tabel.id, m_list_tabel.id_unitkerja');
         $this->applyPublishedStatusJoin($builder, $tahun);
+        $publishedRows = $builder->get()->getResult();
 
-        return $builder->where('m_unitkerja.unitkerja_ind IS NOT NULL')
-                       ->orderBy('m_unitkerja.unitkerja_ind', 'ASC')
-                       ->get()
-                       ->getResult();
+        if (empty($publishedRows)) {
+            return [];
+        }
+
+        $unitIds = [];
+        $tableIds = [];
+        foreach ($publishedRows as $r) {
+            if (!empty($r->id)) {
+                $tableIds[] = (int)$r->id;
+            }
+            if (!empty($r->id_unitkerja)) {
+                $unitIds[$r->id_unitkerja] = true;
+            }
+        }
+
+        if (!empty($tableIds) && $this->db->tableExists('t_tabel_kontributor')) {
+            $contribRows = $this->db->table('t_tabel_kontributor')
+                ->select('DISTINCT(id_unitkerja) as id_unitkerja')
+                ->whereIn('id_tabel', $tableIds)
+                ->get()
+                ->getResult();
+            foreach ($contribRows as $c) {
+                if (!empty($c->id_unitkerja)) {
+                    $unitIds[$c->id_unitkerja] = true;
+                }
+            }
+        }
+
+        if (empty($unitIds)) {
+            return [];
+        }
+
+        return $this->db->table('m_unitkerja')
+                        ->select('unitkerja_ind, unitkerja_en, id_unitkerja as id, id_unitkerja')
+                        ->whereIn('id_unitkerja', array_keys($unitIds))
+                        ->where('unitkerja_ind IS NOT NULL')
+                        ->where('unitkerja_ind !=', '')
+                        ->orderBy('unitkerja_ind', 'ASC')
+                        ->get()
+                        ->getResult();
     }
 
     /**
@@ -202,6 +286,8 @@ class M_frontend extends Model
         $builder = $this->db->table('m_list_tabel')->select($this->getBaseTableSelect());
         $this->applyPublishedStatusJoin($builder, $tahun);
 
+        $hasKontributorTable = $this->db->tableExists('t_tabel_kontributor');
+
         if (!empty($q)) {
             $q_clean = trim(preg_replace('/\s+/', ' ', (string)$q));
             $q_normalized = preg_replace('/^(nomor|no\.?|tabel)\s+/i', '', $q_clean);
@@ -215,6 +301,10 @@ class M_frontend extends Model
                     $builder->orLike('m_list_tabel.judul_en', $token);
                     $builder->orLike('m_list_tabel.no_tabel', $token);
                     $builder->orLike('m_unitkerja.unitkerja_ind', $token);
+                    if ($hasKontributorTable) {
+                        $likeEsc = $this->db->escapeLikeString($token);
+                        $builder->orWhere("EXISTS (SELECT 1 FROM t_tabel_kontributor tk INNER JOIN m_unitkerja uk ON uk.id_unitkerja = tk.id_unitkerja WHERE tk.id_tabel = m_list_tabel.id AND uk.unitkerja_ind LIKE '%{$likeEsc}%')", null, false);
+                    }
                     $builder->groupEnd();
                 }
                 $builder->groupEnd();
@@ -222,11 +312,27 @@ class M_frontend extends Model
         }
 
         if (!empty($unit)) {
-            $builder->where('m_list_tabel.id_unitkerja', $unit);
+            if ($hasKontributorTable) {
+                $unitEsc = $this->db->escape($unit);
+                $builder->groupStart()
+                        ->where('m_list_tabel.id_unitkerja', $unit)
+                        ->orWhere("EXISTS (SELECT 1 FROM t_tabel_kontributor tk WHERE tk.id_tabel = m_list_tabel.id AND tk.id_unitkerja = {$unitEsc})", null, false)
+                        ->groupEnd();
+            } else {
+                $builder->where('m_list_tabel.id_unitkerja', $unit);
+            }
         }
 
         if (!empty($opd_search)) {
-            $builder->like('m_unitkerja.unitkerja_ind', $opd_search);
+            if ($hasKontributorTable) {
+                $opdEsc = $this->db->escapeLikeString($opd_search);
+                $builder->groupStart()
+                        ->like('m_unitkerja.unitkerja_ind', $opd_search)
+                        ->orWhere("EXISTS (SELECT 1 FROM t_tabel_kontributor tk INNER JOIN m_unitkerja uk ON uk.id_unitkerja = tk.id_unitkerja WHERE tk.id_tabel = m_list_tabel.id AND uk.unitkerja_ind LIKE '%{$opdEsc}%')", null, false)
+                        ->groupEnd();
+            } else {
+                $builder->like('m_unitkerja.unitkerja_ind', $opd_search);
+            }
         }
 
         if (!empty($bab)) {
@@ -260,8 +366,10 @@ class M_frontend extends Model
             }
         }
 
+        $results = $this->attachContributors($results ?: []);
+
         return [
-            'results' => $results ?: [],
+            'results' => $results,
             'total'   => (int)$total
         ];
     }
@@ -274,20 +382,74 @@ class M_frontend extends Model
         }
 
         $builder = $this->db->table('m_list_tabel')
-                        ->select('m_unitkerja.id_unitkerja as id, m_unitkerja.id_unitkerja, m_unitkerja.unitkerja_ind, m_unitkerja.unitkerja_en, COUNT(DISTINCT m_list_tabel.id) as total_tabel');
+                        ->select('m_list_tabel.id, m_list_tabel.id_unitkerja');
         $this->applyPublishedStatusJoin($builder, $tahun);
+        $publishedRows = $builder->get()->getResult();
 
-        $builder->where('m_unitkerja.id_unitkerja IS NOT NULL');
-
-        if (!empty($q)) {
-            $builder->like('m_unitkerja.unitkerja_ind', trim($q));
+        if (empty($publishedRows)) {
+            return [];
         }
 
-        return $builder->groupBy('m_unitkerja.id_unitkerja, m_unitkerja.unitkerja_ind, m_unitkerja.unitkerja_en')
-                       ->orderBy('total_tabel', 'DESC')
-                       ->orderBy('m_unitkerja.unitkerja_ind', 'ASC')
-                       ->get()
-                       ->getResult();
+        $tableUnits = [];
+        $tableIds = [];
+        foreach ($publishedRows as $r) {
+            $tid = (int)($r->id ?? 0);
+            if ($tid <= 0) {
+                continue;
+            }
+            $tableIds[] = $tid;
+            if (!empty($r->id_unitkerja)) {
+                $tableUnits[$tid][$r->id_unitkerja] = true;
+            }
+        }
+
+        if (!empty($tableIds) && $this->db->tableExists('t_tabel_kontributor')) {
+            $contribRows = $this->db->table('t_tabel_kontributor')
+                ->select('id_tabel, id_unitkerja')
+                ->whereIn('id_tabel', $tableIds)
+                ->get()
+                ->getResult();
+            foreach ($contribRows as $c) {
+                $tid = (int)($c->id_tabel ?? 0);
+                if ($tid > 0 && !empty($c->id_unitkerja)) {
+                    $tableUnits[$tid][$c->id_unitkerja] = true;
+                }
+            }
+        }
+
+        $unitCounts = [];
+        foreach ($tableUnits as $units) {
+            foreach (array_keys($units) as $uk) {
+                $unitCounts[$uk] = ($unitCounts[$uk] ?? 0) + 1;
+            }
+        }
+
+        if (empty($unitCounts)) {
+            return [];
+        }
+
+        $unitBuilder = $this->db->table('m_unitkerja')
+            ->select('id_unitkerja as id, id_unitkerja, unitkerja_ind, unitkerja_en')
+            ->whereIn('id_unitkerja', array_keys($unitCounts))
+            ->where('id_unitkerja IS NOT NULL');
+
+        if (!empty($q)) {
+            $unitBuilder->like('unitkerja_ind', trim($q));
+        }
+
+        $units = $unitBuilder->get()->getResult();
+        foreach ($units as $u) {
+            $u->total_tabel = (int)($unitCounts[$u->id_unitkerja] ?? 0);
+        }
+
+        usort($units, static function ($a, $b) {
+            if ($b->total_tabel !== $a->total_tabel) {
+                return $b->total_tabel <=> $a->total_tabel;
+            }
+            return strcmp((string)($a->unitkerja_ind ?? ''), (string)($b->unitkerja_ind ?? ''));
+        });
+
+        return $units;
     }
 
     private function buildMetadataRow($table_id)

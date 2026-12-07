@@ -410,9 +410,9 @@
                                         <button id="btnStopBatch" onclick="stopBatchValidation()" class="btn btn-sm btn-outline-danger fw-bold px-3 py-1 rounded-pill d-none" style="font-size:0.75rem;">
                                             <i class="bi bi-stop-circle me-1"></i> Hentikan
                                         </button>
-                                        <div class="input-group input-group-sm" style="max-width: 190px;">
-                                            <span class="input-group-text bg-white py-0 px-2 border-end-0"><i class="bi bi-search text-muted" style="font-size:0.75rem;"></i></span>
-                                            <input type="text" id="searchMatchedInput" class="form-control form-control-sm py-1 px-2 border-start-0" placeholder="Cari tabel..." style="font-size: 0.75rem;" onkeyup="applyMatchedFilters()">
+                                        <div class="input-group input-group-sm flex-nowrap" style="max-width: 190px; height: 32px;">
+                                            <span class="input-group-text bg-light border-0 text-muted px-2" style="border-radius: 8px 0 0 8px; font-size: 0.75rem;"><i class="bi bi-search"></i></span>
+                                            <input type="text" id="searchMatchedInput" class="form-control bg-light border-0 ps-0 pe-2" placeholder="Cari tabel..." style="border-radius: 0 8px 8px 0; font-size: 0.75rem; height: 32px;" onkeyup="applyMatchedFilters()">
                                         </div>
                                     </div>
                                 </div>
@@ -459,9 +459,9 @@
                         <div class="accordion-body p-0">
                             <div class="p-2 px-3 bg-light border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
                                 <span class="text-muted small"><i class="bi bi-info-circle me-1"></i>Klik <strong>Konfigurasi Tabel Dinamis</strong> untuk mulai menyusun struktur tabel dari daftar ini.</span>
-                                <div class="input-group input-group-sm" style="max-width: 220px;">
-                                    <span class="input-group-text bg-white py-0 px-2"><i class="bi bi-search text-muted" style="font-size:0.75rem;"></i></span>
-                                    <input type="text" id="searchUnregInput" class="form-control form-control-sm py-1 px-2" placeholder="Cari tabel belum dikonfigurasi..." style="font-size: 0.75rem;" onkeyup="filterUnregList()">
+                                <div class="input-group input-group-sm flex-nowrap" style="max-width: 220px; height: 32px;">
+                                    <span class="input-group-text bg-light border-0 text-muted px-2" style="border-radius: 8px 0 0 8px; font-size: 0.75rem;"><i class="bi bi-search"></i></span>
+                                    <input type="text" id="searchUnregInput" class="form-control bg-light border-0 ps-0 pe-2" placeholder="Cari tabel belum dikonfigurasi..." style="border-radius: 0 8px 8px 0; font-size: 0.75rem; height: 32px;" onkeyup="filterUnregList()">
                                 </div>
                             </div>
                             <ul class="list-group list-group-flush" id="listUnreg"></ul>
@@ -2227,9 +2227,9 @@ ${getPdfSplitPaneHtml(pagesLabel)}
                                                 ${Array.from(sectionSet).map(s => `<option value="${s}">${s}</option>`).join('')}
                                             </select>
                                         ` : ''}
-                                        <div class="input-group input-group-sm flex-fill" style="min-width: 140px;">
-                                            <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
-                                            <input type="text" id="diffSearchInput" class="form-control" placeholder="Cari nama Kab/Kota..." onkeyup="applyDiffFilters()">
+                                        <div class="input-group input-group-sm flex-fill flex-nowrap" style="min-width: 140px; height: 34px;">
+                                            <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px; font-size: 0.8rem;"><i class="bi bi-search"></i></span>
+                                            <input type="text" id="diffSearchInput" class="form-control bg-light border-0 ps-0 pe-2" placeholder="Cari nama Kab/Kota..." style="border-radius: 0 8px 8px 0; font-size: 0.8rem; height: 34px;" onkeyup="applyDiffFilters()">
                                         </div>
                                     </div>
                                 </div>

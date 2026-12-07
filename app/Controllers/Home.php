@@ -516,11 +516,25 @@ class Home extends BaseController
                 $bId = (int)$nr->id_baris_item;
                 $kId = (int)$nr->id_karakteristik_item;
                 $pId = (int)($nr->id_periode_item ?? 0);
-                $nilaiMap[$th][$bId][$kId][$pId] = [
-                    'nilai'          => $nr->nilai !== null ? (float)$nr->nilai : null,
-                    'simbol'         => $nr->simbol ?: null,
-                    'jumlah_desimal' => $nr->jumlah_desimal !== null ? (int)$nr->jumlah_desimal : null,
-                ];
+                if (!isset($nilaiMap[$th][$bId][$kId][$pId])) {
+                    $nilaiMap[$th][$bId][$kId][$pId] = [
+                        'nilai'          => $nr->nilai !== null ? (float)$nr->nilai : null,
+                        'simbol'         => $nr->simbol ?: null,
+                        'jumlah_desimal' => $nr->jumlah_desimal !== null ? (int)$nr->jumlah_desimal : null,
+                    ];
+                } else {
+                    $existingCell = &$nilaiMap[$th][$bId][$kId][$pId];
+                    if ($nr->nilai !== null) {
+                        $existingCell['nilai'] = ($existingCell['nilai'] !== null ? (float)$existingCell['nilai'] : 0.0) + (float)$nr->nilai;
+                        $existingCell['simbol'] = null;
+                    } elseif ($existingCell['nilai'] === null && !empty($nr->simbol) && empty($existingCell['simbol'])) {
+                        $existingCell['simbol'] = $nr->simbol;
+                    }
+                    if ($nr->jumlah_desimal !== null && ($existingCell['jumlah_desimal'] === null || (int)$nr->jumlah_desimal > (int)$existingCell['jumlah_desimal'])) {
+                        $existingCell['jumlah_desimal'] = (int)$nr->jumlah_desimal;
+                    }
+                    unset($existingCell);
+                }
             }
         } else {
             $available_years = [$ta];
@@ -587,5 +601,13 @@ class Home extends BaseController
         ];
 
         return view('frontend/layout', $data);
+    }
+
+    public function kebijakan_privasi()
+    {
+        return view('frontend/layout', [
+            'title' => 'Kebijakan Privasi — AKSARA',
+            'page'  => 'frontend/kebijakan_privasi',
+        ]);
     }
 }

@@ -110,58 +110,303 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
 
     .divide-y > * + * { border-top-width: 1px; }
     .divide-gray-100 > * + * { border-color: #f1f1f1; }
+
+    /* Tombol Usulkan Tabel Baru */
+    .btn-usulan-baru {
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        background-color: #154679;
+        border: 1px solid #154679;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+        white-space: nowrap;
+    }
+    .btn-usulan-baru:hover,
+    .btn-usulan-baru:focus-visible {
+        background-color: #0f355c;
+        border-color: #0f355c;
+        color: #fff;
+        box-shadow: 0 3px 10px rgba(21, 70, 121, 0.22);
+    }
+    .btn-usulan-baru:active {
+        transform: translateY(1px);
+    }
+
+    /* Native Modal Dialog: Usulan Tabel Baru */
+    dialog.usulan-dialog {
+        margin: auto;
+        padding: 0;
+        width: min(560px, calc(100vw - 2rem));
+        max-height: calc(100vh - 2rem);
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        background: #ffffff;
+        color: #0f172a;
+        box-shadow: 0 22px 48px -12px rgba(15, 23, 42, 0.22);
+        overflow: hidden;
+    }
+    dialog.usulan-dialog[open] {
+        display: flex;
+        flex-direction: column;
+    }
+    dialog.usulan-dialog:modal {
+        overscroll-behavior: contain;
+    }
+    dialog.usulan-dialog::backdrop {
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(2px);
+        overflow: hidden;
+        overscroll-behavior: contain;
+    }
+    dialog.usulan-dialog > form {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+    }
+    .usulan-dialog-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 18px 22px;
+        border-bottom: 1px solid #f1f5f9;
+        background: #ffffff;
+        flex-shrink: 0;
+    }
+    .usulan-dialog-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: rgba(21, 70, 121, 0.08);
+        color: #154679;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+    .usulan-dialog-title {
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+        line-height: 1.3;
+    }
+    .usulan-dialog-subtitle {
+        font-size: 0.78rem;
+        color: #64748b;
+        margin: 2px 0 0;
+    }
+    .usulan-dialog-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 0;
+        background: transparent;
+        color: #64748b;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .usulan-dialog-close:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+    .usulan-dialog-body {
+        padding: 20px 22px;
+        overflow-y: auto;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+    .usulan-dialog-label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #475569;
+        margin-bottom: 6px;
+    }
+    .usulan-dialog-input {
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 0.875rem;
+        color: #0f172a;
+        background: #ffffff;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .usulan-dialog-input:focus {
+        outline: none;
+        border-color: #154679;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.12);
+    }
+    .usulan-file-drop {
+        position: relative;
+        border: 1.5px dashed #cbd5e1;
+        border-radius: 12px;
+        background: #f8fafc;
+        padding: 16px;
+        text-align: center;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+        cursor: pointer;
+    }
+    .usulan-file-drop:hover,
+    .usulan-file-drop.is-dragover {
+        border-color: #154679;
+        background: rgba(21, 70, 121, 0.03);
+    }
+    .usulan-file-drop.has-file {
+        border-style: solid;
+        border-color: #93c5fd;
+        background: #f0f7ff;
+    }
+    .usulan-file-input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+    .usulan-dialog-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 14px 22px;
+        background: #f8fafc;
+        border-top: 1px solid #f1f5f9;
+        flex-shrink: 0;
+    }
+    .usulan-btn-cancel {
+        height: 36px;
+        padding: 0 16px;
+        border-radius: 9px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-size: 0.83rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+    .usulan-btn-cancel:hover {
+        background: #f1f5f9;
+    }
+    .usulan-btn-submit {
+        height: 36px;
+        padding: 0 18px;
+        border-radius: 9px;
+        border: 1px solid #154679;
+        background: #154679;
+        color: #ffffff;
+        font-size: 0.83rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+    .usulan-btn-submit:hover {
+        background: #0f355c;
+        border-color: #0f355c;
+    }
+    .usulan-btn-submit:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+    dialog.usulan-dialog.usulan-dialog-lg {
+        width: min(740px, calc(100vw - 2rem));
+    }
+    .usulan-info-banner {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: rgba(21, 70, 121, 0.06);
+        border: 1px solid rgba(21, 70, 121, 0.14);
+        color: #154679;
+        font-size: 0.82rem;
+    }
+    .usulan-info-banner.is-success {
+        background: rgba(25, 135, 84, 0.08);
+        border-color: rgba(25, 135, 84, 0.22);
+        color: #146c43;
+    }
+    .conflict-card-option {
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        background: #ffffff;
+        padding: 14px;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .conflict-card-option:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+    }
+    .conflict-card-option.active {
+        border-color: #154679;
+        background: rgba(21, 70, 121, 0.04);
+        box-shadow: 0 3px 10px rgba(21, 70, 121, 0.1);
+    }
+    .conflict-card-option .form-check-input:checked {
+        background-color: #154679;
+        border-color: #154679;
+    }
 </style>
 
 <div class="card border-0 shadow-sm border-radius-2xl mb-0" id="mainMasterTabelOpdCard" style="height: auto; max-height: calc(100vh - 82px); min-height: 0; display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;">
-    <div class="card-header pb-3 pt-3 px-4 bg-white border-0 flex-shrink-0">
-        <div class="row align-items-center g-3">
-            <div class="col-lg-7">
-                <div class="d-flex align-items-center gap-3">
-                    <?php if ($is_bps): ?>
-                    <a href="<?php echo base_url(); ?>index.php/admin/master_tabel/" class="btn btn-sm btn-outline-secondary border-radius-lg px-3 mb-0 shadow-none d-flex align-items-center">
-                        <i class="bi bi-arrow-left me-1"></i> Kembali
-                    </a>
-                    <h5 class="fw-bold mb-0 text-dark">
-                        <i class="bi bi-patch-question me-2 text-primary"></i>Review Tabel Usulan
-                    </h5>
-                    <?php else: ?>
-                    <a href="<?php echo base_url(); ?>index.php/admin/master_tabel_opd/add" class="btn btn-primary btn-sm px-3 border-radius-lg mb-0 shadow-sm fw-bold d-inline-flex align-items-center gap-2" style="background: linear-gradient(45deg, #154679, #1e5c9e); border: none;">
-                        <i class="bi bi-plus-circle fs-6"></i>
-                        <span>Usulkan Tabel Baru</span>
-                    </a>
-                    <h5 class="fw-bold mb-0 text-dark">
-                        <i class="bi bi-file-earmark-plus me-2 text-primary"></i>Daftar Usulan Tabel
-                    </h5>
-                    <?php endif; ?>
-                </div>
+    <div class="card-header pb-2 pt-3 px-4 bg-white border-0 flex-shrink-0">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center">
+                <?php if ($is_bps): ?>
+                <a href="<?php echo base_url(); ?>index.php/admin/master_tabel/" class="btn btn-sm btn-light border-0 me-3 shadow-none bg-light-subtle d-inline-flex align-items-center justify-content-center" style="border-radius: 8px; width: 34px; height: 34px;" title="Kembali">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: 1.05rem;">Review Tabel Usulan</h5>
+                <?php else: ?>
+                <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: 1.05rem;">Daftar Usulan Tabel</h5>
+                <?php endif; ?>
             </div>
-            <!-- Input Pencarian Cepat Usulan (Real-time Filter) -->
-            <div class="col-lg-5">
-                <form method="post" action="<?php echo base_URL(); ?>index.php/admin/master_tabel_opd/cari" onsubmit="return false;">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <!-- Input Pencarian Cepat Usulan (Real-time Filter) -->
+                <form method="post" action="<?php echo base_URL(); ?>index.php/admin/master_tabel_opd/cari" onsubmit="return false;" class="mb-0">
                     <?= csrf_field() ?>
-                    <div class="input-group input-group-sm input-group-alternative border-radius-lg border shadow-none px-2 py-1" style="background: #f8f9fa;">
-                        <span class="input-group-text bg-transparent border-0"><i class="bi bi-search text-muted"></i></span>
-                        <input type="text" id="inputSearchUsulan" class="form-control bg-transparent border-0 ps-0 text-sm" name="q" placeholder="Ketik untuk mencari usulan..." style="box-shadow: none;" autocomplete="off">
+                    <div class="input-group input-group-sm flex-nowrap" style="width: 240px; height: 36px;">
+                        <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 10px 0 0 10px; font-size: 0.8rem;"><i class="bi bi-search"></i></span>
+                        <input type="text" id="inputSearchUsulan" class="form-control bg-light border-0 ps-0 pe-2" name="q" placeholder="Cari usulan..." autocomplete="off" style="border-radius: 0 10px 10px 0; font-size: 0.8rem; height: 36px;">
                     </div>
                 </form>
+                <?php if (!$is_bps): ?>
+                <button type="button" id="btnOpenUsulanModal" command="show-modal" commandfor="modalUsulanTabel" class="btn-usulan-baru">
+                    <i class="bi bi-plus-lg"></i>
+                    <span>Usulkan Tabel Baru</span>
+                </button>
+                <?php endif; ?>
             </div>
         </div>
     </div>
     
-    <div class="card-body px-4 pt-0 pb-3 flex-grow-1 d-flex flex-column" style="min-height: 0; overflow: hidden;">
-        <!-- Informasi Petunjuk -->
-        <div class="alert bg-gray-100 border-0 text-sm mb-3 px-3 py-2 border-radius-lg flex-shrink-0">
-            <i class="bi bi-info-circle text-primary me-2"></i>
-            <?php if ($is_bps): ?>
-                Halaman ini menampilkan tabel baru yang diusulkan oleh OPD. Klik <strong>ACC</strong> untuk mendaftarkan ke Master Tabel.
-            <?php else: ?>
-                Halaman ini menampilkan riwayat usulan tabel baru dari instansi Anda. Klik tombol <strong>Usulkan Tabel Baru</strong> untuk mengajukan draf tabel tambahan ke BPS.
-            <?php endif; ?>
-        </div>
-
-        <div class="table-responsive table-scroll-container flex-grow-1 rounded-3 border border-light" style="height: auto; min-height: 0; overflow-y: auto; overflow-x: auto;">
-            <table class="table table-hover align-items-center mb-0 table-sticky-header">
-                <thead class="bg-gray-100 text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">
+    <div class="card-body p-0 flex-grow-1 d-flex flex-column" style="min-height: 0; overflow: hidden;">
+        <div class="table-responsive table-scroll-container flex-grow-1" style="height: auto; min-height: 0; overflow-y: auto; overflow-x: auto;">
+            <table class="table table-hover align-middle mb-0 table-sticky-header">
+                <thead class="table-light">
                     <tr>
                         <th width="45" class="text-center py-3">No</th>
                         <th class="py-3">Judul Indonesia (Draft)</th>
@@ -194,7 +439,7 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
                             <h6 class="mb-0 text-sm font-weight-bold text-dark text-wrap" style="max-width:320px; line-height: 1.5;"><?php echo (!empty($b->no_tabel) ? $b->no_tabel . ' ' : '') . format_judul_tabel($b->judul_ind, $b->periode_id ?? $b->periode ?? ''); ?></h6>
                         </td>
                         <td>
-                            <p class="text-xxs text-secondary mb-0 font-italic text-wrap" style="max-width:320px;"><?php echo (!empty($b->no_tabel) ? $b->no_tabel . ' ' : '') . format_judul_tabel($b->judul_en, $b->periode_en ?? $b->periode_id ?? $b->periode ?? ''); ?></p>
+                            <p class="text-xxs text-secondary mb-0 fst-italic opacity-75 text-wrap" style="max-width:320px;"><?php echo (!empty($b->no_tabel) ? $b->no_tabel . ' ' : '') . format_judul_tabel($b->judul_en, $b->periode_en ?? $b->periode_id ?? $b->periode ?? ''); ?></p>
                         </td>
                         <td class="text-center">
                             <a href="<?php echo base_URL()?>upload/tabel_usulan/<?php echo $b->file_tabel; ?>" target='_blank' class="badge bg-primary-soft text-primary border-primary-soft align-self-start py-2 px-3 fw-bold border-radius-lg shadow-none text-decoration-none d-inline-block">
@@ -210,9 +455,9 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
                         </td>
                         <td class="text-center">
                             <div class="d-flex gap-1 justify-content-center align-items-center">
-                                <a href="<?php echo base_URL()?>index.php/admin/master_tabel_opd/edt/<?php echo $b->id; ?>" class="btn btn-icon-only <?php echo ($b->is_setujui == '1') ? 'btn-outline-success' : 'btn-success'; ?> btn-sm border-radius-lg shadow-none" title="<?php echo ($b->is_setujui == '1') ? 'Perbarui / Daftarkan Ulang' : 'Terima Usulan (ACC)'; ?>">
+                                <button type="button" class="btn-review-usulan btn btn-icon-only <?php echo ($b->is_setujui == '1') ? 'btn-outline-success' : 'btn-success'; ?> btn-sm border-radius-lg shadow-none" data-id="<?php echo $b->id; ?>" title="<?php echo ($b->is_setujui == '1') ? 'Perbarui / Daftarkan Ulang' : 'Terima Usulan (ACC)'; ?>">
                                     <i class="bi bi-check-lg"></i>
-                                </a>
+                                </button>
                                 <a href="#" class="open_modal btn btn-icon-only btn-outline-danger btn-sm border-radius-lg shadow-none" id="<?php echo $b->id; ?>" title="Tolak / Hapus">
                                     <i class="bi bi-trash"></i>
                                 </a>
@@ -264,6 +509,255 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
 
 <!-- Modal Delete (BS5) -->
 <div id="ModalDelete" class="modal fade" tabindex="-1" aria-hidden="true"></div>
+
+<?php if ($is_bps): ?>
+<!-- Modal Konfirmasi & ACC Usulan Tabel Baru (Admin BPS) -->
+<dialog id="modalReviewUsulan" class="usulan-dialog usulan-dialog-lg" aria-labelledby="modalReviewTitle">
+    <div class="usulan-dialog-header">
+        <div class="d-flex align-items-center gap-3">
+            <span class="usulan-dialog-icon" aria-hidden="true">
+                <i class="bi bi-patch-check"></i>
+            </span>
+            <div>
+                <h1 id="modalReviewTitle" class="usulan-dialog-title">Konfirmasi Usulan Tabel Baru</h1>
+                <p class="usulan-dialog-subtitle" id="modalReviewSubtitle">Periksa dan lengkapi rincian sebelum menyetujui usulan masuk ke Master Tabel DDA.</p>
+            </div>
+        </div>
+        <button type="button" class="usulan-dialog-close" data-close-review command="close" commandfor="modalReviewUsulan" aria-label="Tutup modal">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <form id="formReviewUsulan" action="<?php echo base_url('index.php/admin/master_tabel_opd/act_edt'); ?>" method="post" enctype="multipart/form-data">
+        <?= csrf_field() ?>
+        <input type="hidden" name="idp" id="review_idp" value="">
+        <input type="hidden" name="conflict_resolution" id="review_conflict_resolution" value="">
+        <input type="hidden" name="ta_target" id="review_ta_target" value="">
+        <input type="hidden" name="exclude_id" id="review_exclude_id" value="">
+        <input type="hidden" name="exclude_id_tabel" id="review_exclude_id_tabel" value="">
+
+        <div class="usulan-dialog-body">
+            <div id="reviewLinkedBanner" class="usulan-info-banner is-success mb-3 d-none">
+                <i class="bi bi-check-circle-fill fs-5 flex-shrink-0"></i>
+                <div>
+                    <div class="fw-bold" id="reviewLinkedTitle">Tabel Telah Terdaftar di DDA</div>
+                    <div class="small text-secondary">Usulan ini sudah memiliki entri di master tabel. Anda dapat memperbarui data tanpa bentrok nomor dengan dirinya sendiri.</div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="review_judul_ind" class="usulan-dialog-label">Judul Bahasa Indonesia <span class="text-danger">*</span></label>
+                <textarea id="review_judul_ind" name="judul_ind" rows="2" required autofocus class="usulan-dialog-input"></textarea>
+                <div class="text-muted mt-1" style="font-size: 0.74rem;">Periode akan otomatis digabungkan di akhir judul.</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="review_judul_en" class="usulan-dialog-label">Judul Bahasa Inggris</label>
+                <textarea id="review_judul_en" name="judul_en" rows="2" class="usulan-dialog-input"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="review_id_unitkerja" class="usulan-dialog-label">Instansi Pengusul / Penanggung Jawab</label>
+                <select id="review_id_unitkerja" name="id_unitkerja" class="form-select usulan-dialog-input"></select>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label for="review_no_tabel" class="usulan-dialog-label">Nomor Tabel (Opsional)</label>
+                    <input type="text" id="review_no_tabel" name="no_tabel" class="usulan-dialog-input" placeholder="Misal: 1.1.4">
+                    <div id="review_no_tabel_suggestion" style="display: none;"></div>
+                    <div class="text-muted mt-1" style="font-size: 0.72rem;">Bisa dikosongkan untuk diratakan nanti.</div>
+                </div>
+                <div class="col-md-3">
+                    <label for="review_periode_id" class="usulan-dialog-label">Periode (ID)</label>
+                    <input type="text" id="review_periode_id" name="periode_id" class="usulan-dialog-input">
+                </div>
+                <div class="col-md-3">
+                    <label for="review_periode_en" class="usulan-dialog-label">Period (EN)</label>
+                    <input type="text" id="review_periode_en" name="periode_en" class="usulan-dialog-input">
+                </div>
+                <div class="col-md-2">
+                    <label for="review_ta_display" class="usulan-dialog-label">Tahun DDA</label>
+                    <input type="text" id="review_ta_display" class="usulan-dialog-input bg-light fw-bold text-primary text-center px-2" readonly>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label for="review_link_tabel" class="usulan-dialog-label">Link Tabel Portal (Opsional)</label>
+                    <input type="text" id="review_link_tabel" name="link_tabel" class="usulan-dialog-input" placeholder="https://...">
+                </div>
+                <div class="col-md-6">
+                    <label for="review_link_sebelumnya" class="usulan-dialog-label">Link Tabel Sebelumnya (Opsional)</label>
+                    <input type="text" id="review_link_sebelumnya" name="link_sebelumnya" class="usulan-dialog-input" placeholder="https://...">
+                </div>
+            </div>
+
+            <div>
+                <label for="review_file_tabel" class="usulan-dialog-label">File Tabel Pendukung</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light border" style="border-color: #cbd5e1 !important; border-radius: 10px 0 0 10px;"><i class="bi bi-file-earmark-arrow-up"></i></span>
+                    <input type="file" id="review_file_tabel" name="file_tabel" class="form-control border" accept=".xls,.xlsx,.doc,.docx" style="border-color: #cbd5e1 !important; border-radius: 0 10px 10px 0;">
+                </div>
+                <div id="reviewExistingFileWrap" class="mt-2 d-none">
+                    <span class="text-muted me-2" style="font-size: 0.76rem;">File Usulan OPD:</span>
+                    <a id="reviewExistingFileLink" href="#" target="_blank" class="badge bg-primary-soft text-primary border-primary-soft text-decoration-none px-2 py-1 fw-semibold">
+                        <i class="bi bi-file-earmark-text me-1"></i> <span id="reviewExistingFileName"></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="usulan-dialog-footer">
+            <button type="button" class="usulan-btn-cancel" data-close-review command="close" commandfor="modalReviewUsulan">Batal</button>
+            <button type="submit" id="btnSubmitReviewUsulan" class="usulan-btn-submit">
+                <i class="bi bi-check-lg"></i>
+                <span>Setujui & Daftarkan ke Master Tabel</span>
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Modal Resolusi Konflik Nomor Tabel (Native Top-Layer Dialog) -->
+<dialog id="modalConflictResolution" class="usulan-dialog" aria-labelledby="modalConflictTitle">
+    <div class="usulan-dialog-header">
+        <div class="d-flex align-items-center gap-3">
+            <span class="usulan-dialog-icon" style="background: rgba(245, 158, 11, 0.14); color: #b45309;" aria-hidden="true">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </span>
+            <div>
+                <h1 id="modalConflictTitle" class="usulan-dialog-title">Nomor Tabel Sudah Digunakan</h1>
+                <p class="usulan-dialog-subtitle">Pilih solusi penanganan bentrok nomor tabel untuk DDA tahun target ini.</p>
+            </div>
+        </div>
+        <button type="button" class="usulan-dialog-close" data-close-conflict command="close" commandfor="modalConflictResolution" aria-label="Tutup modal">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <div class="usulan-dialog-body">
+        <div class="p-3 mb-3 rounded-3 border" style="background-color: #fffaf5; border-color: rgba(245, 158, 11, 0.3) !important;">
+            <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+                <span class="badge px-2 py-1 fw-bold" style="background: rgba(245, 158, 11, 0.15); color: #b45309; font-size: 0.78rem; border-radius: 6px;">
+                    <i class="bi bi-hash me-1"></i>No. Tabel: <span id="conflict_modal_no"></span>
+                </span>
+                <span class="badge bg-light text-secondary border px-2 py-1" style="font-size: 0.74rem;">
+                    <i class="bi bi-calendar3 me-1"></i>Tahun <span id="conflict_modal_ta"></span>
+                </span>
+            </div>
+            <div class="fw-bold text-dark mb-1" id="conflict_modal_existing_judul" style="font-size: 0.88rem; line-height: 1.4;">-</div>
+            <div class="text-secondary" style="font-size: 0.78rem;">
+                <i class="bi bi-building text-primary me-1"></i>Instansi Pemilik: <span id="conflict_modal_existing_opd" class="fw-semibold text-dark">-</span>
+            </div>
+        </div>
+
+        <div class="usulan-dialog-label mb-2">Pilih Solusi Nomor Tabel</div>
+        <div class="d-flex flex-column gap-2">
+            <div class="conflict-card-option active" id="card_opt_shift">
+                <div class="d-flex align-items-start gap-3">
+                    <input class="form-check-input mt-1" type="radio" name="conflict_choice" id="radio_opt_shift" value="shift" checked>
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <label for="radio_opt_shift" class="fw-bold text-dark mb-0" style="cursor: pointer; font-size: 0.88rem;">Geser Tabel ke Bawah (Shift Otomatis)</label>
+                            <span class="badge bg-primary-soft text-primary fw-semibold" style="font-size: 0.72rem;">Sisipkan</span>
+                        </div>
+                        <p class="text-secondary mb-0" style="font-size: 0.78rem; line-height: 1.45;">
+                            Tabel baru memakai nomor <strong class="conflict-no-target text-primary"></strong>; tabel eksisting dan setelahnya pada bab ini digeser otomatis.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="conflict-card-option" id="card_opt_collab">
+                <div class="d-flex align-items-start gap-3">
+                    <input class="form-check-input mt-1" type="radio" name="conflict_choice" id="radio_opt_collab" value="collab">
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <label for="radio_opt_collab" class="fw-bold text-dark mb-0" style="cursor: pointer; font-size: 0.88rem;">Gunakan Nomor Kembar (Kolaborasi OPD)</label>
+                            <span class="badge bg-primary-soft text-primary fw-semibold" style="font-size: 0.72rem;">Kolaborasi</span>
+                        </div>
+                        <p class="text-secondary mb-0" style="font-size: 0.78rem; line-height: 1.45;">
+                            Simpan dengan nomor <strong class="conflict-no-target text-primary"></strong> yang sama tanpa menggeser tabel lain.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="usulan-dialog-footer">
+        <button type="button" class="usulan-btn-cancel" data-close-conflict command="close" commandfor="modalConflictResolution">Batal</button>
+        <button type="button" id="btn_confirm_conflict" class="usulan-btn-submit">
+            <i class="bi bi-check2-circle"></i>
+            <span>Terapkan & Simpan</span>
+        </button>
+    </div>
+</dialog>
+<?php endif; ?>
+
+<?php if (!$is_bps): ?>
+<!-- Modal Usulan Tabel Baru (Native Top-Layer Dialog) -->
+<dialog id="modalUsulanTabel" class="usulan-dialog" aria-labelledby="modalUsulanTitle">
+    <div class="usulan-dialog-header">
+        <div class="d-flex align-items-center gap-3">
+            <span class="usulan-dialog-icon" aria-hidden="true">
+                <i class="bi bi-file-earmark-plus"></i>
+            </span>
+            <div>
+                <h1 id="modalUsulanTitle" class="usulan-dialog-title">Usulkan Tabel Baru</h1>
+                <p class="usulan-dialog-subtitle">Ajukan draf tabel baru untuk ditelaah oleh Tim BPS.</p>
+            </div>
+        </div>
+        <button type="button" class="usulan-dialog-close" data-close-usulan command="close" commandfor="modalUsulanTabel" aria-label="Tutup modal">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <form id="formUsulanTabel" action="<?php echo base_url('index.php/admin/master_tabel_opd/act_add'); ?>" method="post" enctype="multipart/form-data">
+        <?= csrf_field() ?>
+        <div class="usulan-dialog-body">
+            <div class="mb-3">
+                <label for="usulanJudulInd" class="usulan-dialog-label">
+                    Judul Bahasa Indonesia <span class="text-danger">*</span>
+                </label>
+                <textarea id="usulanJudulInd" name="judul_ind" rows="2" required autofocus class="usulan-dialog-input" placeholder="Contoh: Jumlah Penduduk Menurut Kabupaten/Kota di Provinsi Jawa Tengah"></textarea>
+                <div class="text-muted mt-1" style="font-size: 0.74rem;">Periode data akan ditambahkan otomatis saat tabel disetujui.</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="usulanJudulEn" class="usulan-dialog-label">Judul Bahasa Inggris</label>
+                <textarea id="usulanJudulEn" name="judul_en" rows="2" class="usulan-dialog-input" placeholder="Contoh: Population by Regency/Municipality in Jawa Tengah Province"></textarea>
+            </div>
+
+            <div>
+                <label for="usulanFileTabel" class="usulan-dialog-label">
+                    Berkas Draf Tabel <span class="text-danger">*</span>
+                </label>
+                <div id="usulanFileDrop" class="usulan-file-drop">
+                    <input type="file" id="usulanFileTabel" name="file_tabel" class="usulan-file-input" accept=".xls,.xlsx,.doc,.docx" required>
+                    <div id="usulanFileIdle">
+                        <i class="bi bi-cloud-arrow-up fs-4 d-block mb-1" style="color: #154679;"></i>
+                        <div class="fw-semibold text-dark" style="font-size: 0.83rem;">Pilih atau seret berkas ke sini</div>
+                        <div class="text-muted mt-1" style="font-size: 0.74rem;">Format: .xls, .xlsx, .doc, .docx (Maks. 10 MB)</div>
+                    </div>
+                    <div id="usulanFileSelected" class="d-none">
+                        <i class="bi bi-file-earmark-check fs-4 d-block mb-1 text-primary"></i>
+                        <div id="usulanFileName" class="fw-semibold text-dark text-truncate px-2" style="font-size: 0.83rem;"></div>
+                        <div id="usulanFileMeta" class="text-muted mt-1" style="font-size: 0.74rem;">Klik untuk mengganti berkas</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="usulan-dialog-footer">
+            <button type="button" class="usulan-btn-cancel" data-close-usulan command="close" commandfor="modalUsulanTabel">Batal</button>
+            <button type="submit" id="btnSubmitUsulan" class="usulan-btn-submit">
+                <i class="bi bi-send"></i>
+                <span>Kirim Usulan</span>
+            </button>
+        </div>
+    </form>
+</dialog>
+<?php endif; ?>
 
 <script type="text/javascript">
 $(document).ready(function () {
@@ -339,5 +833,315 @@ $(document).ready(function () {
         $('.modal-backdrop').remove();
         $('body').removeClass('modal-open').css({ overflow: '', paddingRight: '' });
     });
+
+    // =========================================================================
+    // MODAL DIALOG USULAN TABEL BARU (Native <dialog> + Progressive Fallback)
+    // =========================================================================
+    var usulanDialog = document.getElementById('modalUsulanTabel');
+    if (usulanDialog) {
+        if (!('commandForElement' in HTMLButtonElement.prototype)) {
+            var btnOpenUsulan = document.getElementById('btnOpenUsulanModal');
+            if (btnOpenUsulan) {
+                btnOpenUsulan.addEventListener('click', function () {
+                    usulanDialog.showModal();
+                });
+            }
+            usulanDialog.querySelectorAll('[data-close-usulan]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    usulanDialog.close();
+                });
+            });
+        }
+
+        var usulanForm = document.getElementById('formUsulanTabel');
+        var fileInput = document.getElementById('usulanFileTabel');
+        var fileDrop = document.getElementById('usulanFileDrop');
+        var fileIdle = document.getElementById('usulanFileIdle');
+        var fileSelected = document.getElementById('usulanFileSelected');
+        var fileNameEl = document.getElementById('usulanFileName');
+        var fileMetaEl = document.getElementById('usulanFileMeta');
+        var btnSubmit = document.getElementById('btnSubmitUsulan');
+
+        function updateFilePreview(file) {
+            if (file) {
+                var sizeKB = file.size / 1024;
+                var sizeText = sizeKB >= 1024
+                    ? (sizeKB / 1024).toFixed(2) + ' MB'
+                    : Math.max(1, Math.round(sizeKB)) + ' KB';
+                fileNameEl.textContent = file.name;
+                fileMetaEl.textContent = sizeText + ' · Klik untuk mengganti berkas';
+                fileIdle.classList.add('d-none');
+                fileSelected.classList.remove('d-none');
+                fileDrop.classList.add('has-file');
+            } else {
+                fileIdle.classList.remove('d-none');
+                fileSelected.classList.add('d-none');
+                fileDrop.classList.remove('has-file');
+            }
+        }
+
+        if (fileInput && fileDrop) {
+            fileInput.addEventListener('change', function () {
+                updateFilePreview(this.files && this.files[0] ? this.files[0] : null);
+            });
+            ['dragenter', 'dragover'].forEach(function (evt) {
+                fileDrop.addEventListener(evt, function () { fileDrop.classList.add('is-dragover'); });
+            });
+            ['dragleave', 'drop'].forEach(function (evt) {
+                fileDrop.addEventListener(evt, function () { fileDrop.classList.remove('is-dragover'); });
+            });
+        }
+
+        if (usulanForm && btnSubmit) {
+            usulanForm.addEventListener('submit', function () {
+                btnSubmit.disabled = true;
+                btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span>Mengirim...</span>';
+            });
+        }
+
+        usulanDialog.addEventListener('close', function () {
+            usulanDialog.returnValue = '';
+            if (usulanForm) usulanForm.reset();
+            updateFilePreview(null);
+            if (btnSubmit) {
+                btnSubmit.disabled = false;
+                btnSubmit.innerHTML = '<i class="bi bi-send"></i><span>Kirim Usulan</span>';
+            }
+        });
+    }
+
+    // =========================================================================
+    // MODAL KONFIRMASI & ACC USULAN TABEL (ADMIN BPS - Native <dialog>)
+    // =========================================================================
+    var reviewDialog = document.getElementById('modalReviewUsulan');
+    var conflictDialog = document.getElementById('modalConflictResolution');
+    if (reviewDialog) {
+        if (!('commandForElement' in HTMLButtonElement.prototype)) {
+            reviewDialog.querySelectorAll('[data-close-review]').forEach(function (btn) {
+                btn.addEventListener('click', function () { reviewDialog.close(); });
+            });
+            if (conflictDialog) {
+                conflictDialog.querySelectorAll('[data-close-conflict]').forEach(function (btn) {
+                    btn.addEventListener('click', function () { conflictDialog.close(); });
+                });
+            }
+        }
+
+        var reviewForm = document.getElementById('formReviewUsulan');
+        var noTabelInput = document.getElementById('review_no_tabel');
+        var noTabelSuggestion = document.getElementById('review_no_tabel_suggestion');
+        var noTabelTimer = null;
+
+        function fetchReviewNoTabelSuggestion() {
+            var val = (noTabelInput.value || '').trim();
+            var taVal = document.getElementById('review_ta_target').value || '<?= date('Y') ?>';
+            if (!val || val.length < 2 || !/^\d+(\.\d*)?/.test(val)) {
+                noTabelSuggestion.style.display = 'none';
+                noTabelSuggestion.innerHTML = '';
+                return;
+            }
+            clearTimeout(noTabelTimer);
+            noTabelTimer = setTimeout(function () {
+                var url = "<?= base_url('index.php/admin/ajax_get_last_table_number') ?>?prefix=" + encodeURIComponent(val) + "&tahun=" + encodeURIComponent(taVal);
+                fetch(url)
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (res && res.status) {
+                            var isAlreadyNext = (val === res.next_no);
+                            var html = '<div class="d-flex align-items-center justify-content-between p-1 ps-2 pe-1 rounded-pill bg-light border mt-2" style="font-size: 11px;">';
+                            if (res.has_tables) {
+                                html += '<span class="text-secondary"><i class="bi bi-info-circle text-primary me-1"></i>Terakhir <strong class="text-dark">' + res.last_no + '</strong></span>';
+                                html += isAlreadyNext
+                                    ? '<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1" style="font-size: 10px;">Siap</span>'
+                                    : '<button type="button" class="btn btn-xs rounded-pill mb-0 py-1 px-2 btn-apply-no-tabel-opd text-white fw-bold shadow-none" data-next="' + res.next_no + '" style="font-size: 10px; background: #154679; border: none;">Gunakan ' + res.next_no + '</button>';
+                            } else {
+                                html += '<span class="text-muted"><i class="bi bi-plus-circle text-success me-1"></i>Sub-bab baru</span>';
+                                html += '<button type="button" class="btn btn-xs rounded-pill mb-0 py-1 px-2 btn-apply-no-tabel-opd text-white fw-bold shadow-none" data-next="' + res.next_no + '" style="font-size: 10px; background: #198754; border: none;">Gunakan ' + res.next_no + '</button>';
+                            }
+                            html += '</div>';
+                            noTabelSuggestion.innerHTML = html;
+                            noTabelSuggestion.style.display = 'block';
+                        } else {
+                            noTabelSuggestion.style.display = 'none';
+                            noTabelSuggestion.innerHTML = '';
+                        }
+                    })
+                    .catch(function () {
+                        noTabelSuggestion.style.display = 'none';
+                        noTabelSuggestion.innerHTML = '';
+                    });
+            }, 220);
+        }
+
+        noTabelInput.addEventListener('input', fetchReviewNoTabelSuggestion);
+        noTabelInput.addEventListener('keyup', fetchReviewNoTabelSuggestion);
+        noTabelSuggestion.addEventListener('click', function (e) {
+            var btn = e.target.closest('.btn-apply-no-tabel-opd');
+            if (btn) {
+                e.preventDefault();
+                noTabelInput.value = btn.getAttribute('data-next') || '';
+                fetchReviewNoTabelSuggestion();
+            }
+        });
+
+        $(document).on('click', '.btn-review-usulan', function () {
+            var id = $(this).data('id');
+            var $btn = $(this);
+            var origHtml = $btn.html();
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>');
+
+            fetch("<?= base_url('index.php/admin/master_tabel_opd/edt') ?>/" + encodeURIComponent(id) + "?format=json", {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+                $btn.prop('disabled', false).html(origHtml);
+                if (!res || !res.status || !res.datpil) {
+                    alert((res && res.message) || 'Gagal memuat detail usulan.');
+                    return;
+                }
+                var d = res.datpil;
+                var linkedM = res.linked_m || null;
+                var linkedT = res.linked_t || null;
+                var ta = res.ta || '<?= date('Y') ?>';
+                var defPer = res.default_periode || ta;
+
+                document.getElementById('review_idp').value = d.id || '';
+                document.getElementById('review_conflict_resolution').value = '';
+                document.getElementById('review_ta_target').value = ta;
+                document.getElementById('review_ta_display').value = 'Tahun ' + ta;
+                document.getElementById('modalReviewSubtitle').textContent = 'Periksa dan lengkapi rincian sebelum menyetujui usulan masuk ke Master Tabel DDA Tahun ' + ta + '.';
+
+                document.getElementById('review_exclude_id').value = (linkedM && linkedM.id) ? linkedM.id : '';
+                document.getElementById('review_exclude_id_tabel').value = (linkedM && linkedM.id) ? linkedM.id : '';
+                document.getElementById('review_judul_ind').value = d.judul_ind || '';
+                document.getElementById('review_judul_en').value = d.judul_en || '';
+                document.getElementById('review_no_tabel').value = (linkedM && linkedM.no_tabel) ? linkedM.no_tabel : '';
+                document.getElementById('review_periode_id').value = defPer;
+                document.getElementById('review_periode_en').value = defPer;
+                document.getElementById('review_link_tabel').value = '';
+                document.getElementById('review_link_sebelumnya').value = '';
+                document.getElementById('review_file_tabel').value = '';
+
+                var selOpd = document.getElementById('review_id_unitkerja');
+                selOpd.innerHTML = '';
+                var targetUnit = (d.id_unitkerja || '').trim().toLowerCase();
+                (res.list_opd || []).forEach(function (opd) {
+                    var opt = document.createElement('option');
+                    opt.value = opd.id_unitkerja;
+                    opt.textContent = opd.unitkerja_ind + ' (' + opd.id_unitkerja + ')';
+                    if ((opd.id_unitkerja || '').trim().toLowerCase() === targetUnit) {
+                        opt.selected = true;
+                    }
+                    selOpd.appendChild(opt);
+                });
+
+                var banner = document.getElementById('reviewLinkedBanner');
+                if (linkedT) {
+                    document.getElementById('reviewLinkedTitle').textContent = 'Tabel Telah Terdaftar di DDA Tahun ' + ta + ' (Nomor: ' + ((linkedM && linkedM.no_tabel) || '-') + ')';
+                    banner.classList.remove('d-none');
+                } else {
+                    banner.classList.add('d-none');
+                }
+
+                var fileWrap = document.getElementById('reviewExistingFileWrap');
+                if (d.file_tabel) {
+                    document.getElementById('reviewExistingFileLink').href = "<?= base_url('upload/tabel_usulan') ?>/" + encodeURIComponent(d.file_tabel);
+                    document.getElementById('reviewExistingFileName').textContent = d.file_tabel;
+                    fileWrap.classList.remove('d-none');
+                } else {
+                    fileWrap.classList.add('d-none');
+                }
+
+                fetchReviewNoTabelSuggestion();
+                reviewDialog.showModal();
+            })
+            .catch(function () {
+                $btn.prop('disabled', false).html(origHtml);
+                alert('Terjadi kesalahan saat memuat data usulan.');
+            });
+        });
+
+        reviewForm.addEventListener('submit', function (e) {
+            var conflictRes = document.getElementById('review_conflict_resolution');
+            if (conflictRes.value !== '') {
+                return true;
+            }
+            var noTabel = (noTabelInput.value || '').trim();
+            if (!noTabel) {
+                conflictRes.value = 'none';
+                return true;
+            }
+
+            e.preventDefault();
+            var fd = new FormData();
+            fd.append('judul_ind', (document.getElementById('review_judul_ind').value || '').trim());
+            fd.append('no_tabel', noTabel);
+            fd.append('tahun', document.getElementById('review_ta_target').value || '<?= date('Y') ?>');
+            var exId = document.getElementById('review_exclude_id').value;
+            var exIdTab = document.getElementById('review_exclude_id_tabel').value;
+            if (exId) fd.append('exclude_id', exId);
+            if (exIdTab) fd.append('exclude_id_tabel', exIdTab);
+
+            fetch("<?= base_url('index.php/admin/check_new_table_conflict') ?>", {
+                method: 'POST',
+                body: fd
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data && data.conflict && conflictDialog) {
+                    var resolvedNo = data.no_tabel || noTabel;
+                    document.getElementById('conflict_modal_no').textContent = resolvedNo;
+                    document.getElementById('conflict_modal_ta').textContent = document.getElementById('review_ta_target').value || '';
+                    conflictDialog.querySelectorAll('.conflict-no-target').forEach(function (el) { el.textContent = resolvedNo; });
+                    document.getElementById('conflict_modal_existing_judul').textContent = data.existing_judul || '-';
+                    document.getElementById('conflict_modal_existing_opd').textContent = data.existing_opd || '-';
+                    document.getElementById('radio_opt_shift').checked = true;
+                    document.getElementById('card_opt_shift').classList.add('active');
+                    document.getElementById('card_opt_collab').classList.remove('active');
+                    conflictDialog.showModal();
+                } else {
+                    conflictRes.value = 'none';
+                    reviewForm.submit();
+                }
+            })
+            .catch(function () {
+                conflictRes.value = 'none';
+                reviewForm.submit();
+            });
+        });
+
+        if (conflictDialog) {
+            var cardShift = document.getElementById('card_opt_shift');
+            var cardCollab = document.getElementById('card_opt_collab');
+            var radioShift = document.getElementById('radio_opt_shift');
+            var radioCollab = document.getElementById('radio_opt_collab');
+            cardShift.addEventListener('click', function () {
+                radioShift.checked = true;
+                cardShift.classList.add('active');
+                cardCollab.classList.remove('active');
+            });
+            cardCollab.addEventListener('click', function () {
+                radioCollab.checked = true;
+                cardCollab.classList.add('active');
+                cardShift.classList.remove('active');
+            });
+            document.getElementById('btn_confirm_conflict').addEventListener('click', function () {
+                var selected = conflictDialog.querySelector('input[name="conflict_choice"]:checked');
+                document.getElementById('review_conflict_resolution').value = selected ? selected.value : 'shift';
+                conflictDialog.close();
+                reviewForm.submit();
+            });
+            conflictDialog.addEventListener('close', function () {
+                conflictDialog.returnValue = '';
+            });
+        }
+
+        reviewDialog.addEventListener('close', function () {
+            reviewDialog.returnValue = '';
+            noTabelSuggestion.style.display = 'none';
+            noTabelSuggestion.innerHTML = '';
+        });
+    }
 });
 </script>

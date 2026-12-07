@@ -165,6 +165,203 @@ class M_kelolakegiatan extends Model{
         return $row ? $row->id : null;
 	}
 
+    /**
+     * Ambil statistik global, per OPD, dan per Tim untuk Dashboard & Laporan Rekap dalam 1 query ringan
+     * dari m_list_tabel + m_unitkerja + agregasi t_status_tahunan per id_tabel (tanpa scan t_nilai_dinamis).
+     */
+    public function get_dashboard_bundle($th, $filter_unitkerja = null, $filter_teams = null, bool $includeTeams = true): array
+    {
+        $thDda = (int)$th;
+
+        $whereUnit  = '';
+        $unitParams = [];
+        if (!empty($filter_unitkerja)) {
+            if (is_array($filter_unitkerja)) {
+                $cleanUnits = array_values(array_filter($filter_unitkerja));
+                if (!empty($cleanUnits)) {
+                    $placeholders = implode(',', array_fill(0, count($cleanUnits), '?'));
+                    $whereUnit    = " AND mt.id_unitkerja IN ($placeholders) ";
+                    $unitParams   = $cleanUnits;
+                } else {
+                    $whereUnit = ' AND 1=0 ';
+                }
+            } else {
+                $whereUnit  = ' AND mt.id_unitkerja = ? ';
+                $unitParams = [$filter_unitkerja];
+            }
+        }
+
+        $sql = "
+            SELECT
+                mt.id_unitkerja AS nama_opd,
+                m.id_unitkerja AS matched_opd,
+                m.unitkerja_ind AS unitkerja_ind,
+                m.user_wali AS nama_tim,
+                COUNT(mt.id) AS total_tabel,
+                SUM(CASE WHEN tt.is_confirm = 1 THEN 1 ELSE 0 END) AS total_acc,
+                SUM(CASE WHEN COALESCE(tt.is_confirm, 0) != 1 AND COALESCE(tt.is_periksa, 0) = 1 THEN 1 ELSE 0 END) AS total_menunggu,
+                SUM(CASE WHEN COALESCE(tt.is_confirm, 0) = 1 OR COALESCE(tt.is_periksa, 0) = 1 THEN 0 ELSE 1 END) AS total_belum,
+                SUM(CASE WHEN COALESCE(tt.is_confirm, 0) = 1 OR COALESCE(tt.is_periksa, 0) = 1 THEN 1 ELSE 0 END) AS total_diisi,
+                SUM(CASE WHEN COALESCE(tt.is_confirm, 0) != 1 THEN 1 ELSE 0 END) AS total_belum_acc
+            FROM m_list_tabel mt
+            LEFT JOIN (
+                SELECT
+                    id_tabel,
+                    MAX(CASE WHEN is_confirm = '1' THEN 1 ELSE 0 END) AS is_confirm,
+                    MAX(CASE WHEN is_periksa = 1 THEN 1 ELSE 0 END) AS is_periksa
+                FROM t_status_tahunan
+                WHERE tahun = ?
+                GROUP BY id_tabel
+            ) tt ON tt.id_tabel = mt.id
+            LEFT JOIN m_unitkerja m ON mt.id_unitkerja = m.id_unitkerja
+            WHERE mt.is_active = 1
+            {$whereUnit}
+            GROUP BY mt.id_unitkerja, m.id_unitkerja, m.unitkerja_ind, m.user_wali
+            ORDER BY mt.id_unitkerja ASC
+        ";
+
+        $params = array_merge([$thDda], $unitParams);
+        $rows   = $this->db->query($sql, $params)->getResult();
+
+        $stats = (object)[
+            'total_tabel'   => 0,
+            'sudah_acc'     => 0,
+            'diisi'         => 0,
+            'diisi_waiting' => 0,
+            'belum_diisi'   => 0,
+            'belum_acc'     => 0,
+        ];
+
+        $perOpd       = [];
+        $timMap       = [];
+        $allowedTeams = null;
+        if (is_array($filter_teams)) {
+            $allowedTeams = array_values(array_filter($filter_teams));
+        } elseif (!empty($filter_teams)) {
+            $allowedTeams = [(string)$filter_teams];
+        }
+
+        foreach ($rows as $r) {
+            $tTotal    = (int)$r->total_tabel;
+            $tAcc      = (int)$r->total_acc;
+            $tMenunggu = (int)$r->total_menunggu;
+            $tBelum    = (int)$r->total_belum;
+            $tDiisi    = (int)$r->total_diisi;
+            $tBelumAcc = (int)$r->total_belum_acc;
+
+            $stats->total_tabel   += $tTotal;
+            $stats->sudah_acc     += $tAcc;
+            $stats->diisi         += $tDiisi;
+            $stats->diisi_waiting += $tMenunggu;
+            $stats->belum_diisi   += $tBelum;
+            $stats->belum_acc     += $tBelumAcc;
+
+            if ($r->matched_opd !== null) {
+                $perOpd[] = (object)[
+                    'nama_opd'          => $r->nama_opd,
+                    'unitkerja_ind'     => $r->unitkerja_ind ?: $r->nama_opd,
+                    'jumlah_tabel'      => $tTotal,
+                    'total_tabel'       => $tTotal,
+                    'total_acc'         => $tAcc,
+                    'sudah_validasi'    => $tAcc,
+                    'total_menunggu'    => $tMenunggu,
+                    'menunggu_validasi' => $tMenunggu,
+                    'total_belum'       => $tBelum,
+                    'belum_isi'         => $tBelum,
+                ];
+
+                $timCode = trim((string)($r->nama_tim ?? ''));
+                if ($includeTeams && $timCode !== '' && $timCode !== '-') {
+                    if ($allowedTeams === null || in_array($timCode, $allowedTeams, true)) {
+                        if (!isset($timMap[$timCode])) {
+                            $timMap[$timCode] = (object)[
+                                'nama_tim'          => $timCode,
+                                'user_wali'         => $timCode,
+                                'jumlah_tabel'      => 0,
+                                'total_tabel'       => 0,
+                                'total_acc'         => 0,
+                                'sudah_validasi'    => 0,
+                                'total_menunggu'    => 0,
+                                'menunggu_validasi' => 0,
+                                'total_belum'       => 0,
+                                'belum_isi'         => 0,
+                            ];
+                        }
+                        $timMap[$timCode]->jumlah_tabel      += $tTotal;
+                        $timMap[$timCode]->total_tabel       += $tTotal;
+                        $timMap[$timCode]->total_acc         += $tAcc;
+                        $timMap[$timCode]->sudah_validasi    += $tAcc;
+                        $timMap[$timCode]->total_menunggu    += $tMenunggu;
+                        $timMap[$timCode]->menunggu_validasi += $tMenunggu;
+                        $timMap[$timCode]->total_belum       += $tBelum;
+                        $timMap[$timCode]->belum_isi         += $tBelum;
+                    }
+                }
+            }
+        }
+
+        if ($includeTeams && !empty($filter_unitkerja) && $filter_teams === null) {
+            $allBundle = $this->get_dashboard_bundle($th, null, null, true);
+            $perTim    = $allBundle['per_tim'];
+        } elseif ($includeTeams) {
+            ksort($timMap, SORT_STRING);
+            $perTim = array_values($timMap);
+        } else {
+            $perTim = [];
+        }
+
+        return [
+            'stats'   => $stats,
+            'per_opd' => $perOpd,
+            'per_tim' => $perTim,
+        ];
+    }
+
+    /**
+     * Sinkronisasi ulang t_status_tahunan.is_periksa untuk 1 tahun DDA
+     * berdasarkan keberadaan data aktual di t_nilai_dinamis & m_konfigurasi_api.tahun_tersedia.
+     */
+    public function sync_status_tahunan_for_year(int $ta): int
+    {
+        $thData    = $ta - 1;
+        $thDataStr = (string)$thData;
+        $likeYear  = '%' . $thDataStr . '%';
+
+        $this->db->query("
+            INSERT INTO t_status_tahunan (id_tabel, tahun, id_unitkerja, is_periksa, is_confirm, catatan)
+            SELECT
+                mt.id,
+                ?,
+                '',
+                CASE
+                    WHEN (mt.jenis_sumber = 'dinamis' OR mi.id IS NOT NULL) THEN
+                        CASE WHEN EXISTS (
+                            SELECT 1 FROM t_nilai_dinamis nd
+                            WHERE nd.id_indikator = mi.id
+                              AND nd.tahun_data = ?
+                              AND (nd.nilai IS NOT NULL OR (nd.simbol IS NOT NULL AND nd.simbol != ''))
+                        ) THEN 1 ELSE 0 END
+                    WHEN mt.jenis_sumber = 'api_kominfo' AND (ka.link_api LIKE '%view_portal_tabel%' OR (ka.id_api IS NOT NULL AND ka.id_api != '')) THEN
+                        CASE WHEN ka.tahun_tersedia IS NOT NULL AND ka.tahun_tersedia != '' AND (FIND_IN_SET(?, ka.tahun_tersedia) > 0 OR ka.tahun_tersedia LIKE ?) THEN 1 ELSE 0 END
+                    ELSE 0
+                END AS computed_periksa,
+                '0',
+                '-'
+            FROM m_list_tabel mt
+            LEFT JOIN m_indikator_tabel mi ON mi.id_tabel = mt.id
+            LEFT JOIN m_konfigurasi_api ka ON ka.id_tabel = mt.id
+            WHERE mt.is_active = 1
+              AND (
+                  (mt.jenis_sumber = 'dinamis' OR mi.id IS NOT NULL)
+                  OR (mt.jenis_sumber = 'api_kominfo' AND (ka.link_api LIKE '%view_portal_tabel%' OR (ka.id_api IS NOT NULL AND ka.id_api != '')))
+              )
+            ON DUPLICATE KEY UPDATE
+                is_periksa = VALUES(is_periksa)
+        ", [$ta, $thData, $thDataStr, $likeYear]);
+
+        return (int)$this->db->affectedRows();
+    }
+
     public function get_statistik_dashboard($th, $filter_unitkerja = null)
     {
         $thDda = (string)$th;

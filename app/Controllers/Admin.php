@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
+use App\Libraries\ActivityLogService;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LoggerInterface;
@@ -135,7 +136,15 @@ class Admin extends BaseController
 		}
 
 		$this->load->model('m_kelolakegiatan');
-		$stats = $this->m_kelolakegiatan->get_statistik_dashboard($ta, $filter_unitkerja);
+		$bundle = $this->m_kelolakegiatan->get_dashboard_bundle(
+			$ta,
+			$filter_unitkerja,
+			$filter_teams,
+			$user_role_scope !== 'walidata'
+		);
+		$stats    = $bundle['stats'];
+		$data_opd = $bundle['per_opd'];
+		$data_tim = $bundle['per_tim'];
 
 		$a['stat_diisi']         = (int) ($stats->diisi ?? 0);
 		$a['stat_belum_diisi']   = (int) ($stats->belum_diisi ?? 0);
@@ -143,8 +152,6 @@ class Admin extends BaseController
 		$a['stat_belum_acc']     = (int) ($stats->belum_acc ?? 0);
 		$a['stat_diisi_waiting'] = (int) ($stats->diisi_waiting ?? 0);
 		$a['stat_total']         = (int) ($stats->total_tabel ?? 0);
-
-		$data_opd = $this->m_kelolakegiatan->get_statistik_per_opd($ta, $filter_unitkerja);
 
 		$nama_opd = array();
 		$opd_acc = array();
@@ -164,8 +171,6 @@ class Admin extends BaseController
 		$a['grafik_opd_acc']      = json_encode($opd_acc);
 		$a['grafik_opd_menunggu'] = json_encode($opd_menunggu);
 		$a['grafik_opd_belum']    = json_encode($opd_belum);
-
-		$data_tim = ($user_role_scope === 'walidata') ? [] : $this->m_kelolakegiatan->get_statistik_per_tim($ta, $filter_teams);
 
 		$nama_tim = array();
 		$tim_acc = array();
@@ -222,7 +227,7 @@ class Admin extends BaseController
 
 		//ambil variabel Postingan
 		$idp					= $this->input->post('idp');
-		$nama					= $this->input->post('nama');
+		$nama					= trim((string) ($this->input->post('nama') ?? ''));
 		$alamat					= $this->input->post('alamat');
 		$kepsek					= $this->input->post('kepsek');
 		$nip_kepsek				= $this->input->post('nip_kepsek');
@@ -285,11 +290,12 @@ class Admin extends BaseController
 		$rawPass				= (string) ($this->input->post('password') ?? '');
 		$rawPass2				= (string) ($this->input->post('password2') ?? '');
 		$password				= md5($rawPass);
-		$nama					= $this->input->post('nama');
+		$nama					= trim((string) ($this->input->post('nama') ?? ''));
 		$nip					= $this->input->post('nip');
 		$level					= $this->input->post('level');
 		$unitkerja				= $this->input->post('unitkerja');
-		$email					= $this->input->post('email');
+		$email					= strtolower(trim((string) ($this->input->post('email') ?? '')));
+		$foto					= \App\Libraries\BpsSsoService::sanitizePhotoUrl((string) ($this->input->post('foto') ?? ''));
 		$cari					= $this->input->post('q');
 		$currentAdminId			= (int) $this->session->get('admin_id');
 
@@ -301,7 +307,7 @@ class Admin extends BaseController
 			}
 
 			$targetId = (int) ($this->request->getPost('id') ?: $idu);
-			$target = $this->db->query("SELECT id, level FROM t_admin WHERE id = ? LIMIT 1", [$targetId])->getRow();
+			$target = $this->db->query("SELECT id, username, nama, level, email FROM t_admin WHERE id = ? LIMIT 1", [$targetId])->getRow();
 			if (!$target) {
 				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Akun admin tidak ditemukan.</div>");
 				return redirect()->to('admin/manage_admin');
@@ -316,39 +322,81 @@ class Admin extends BaseController
 			}
 
 			$this->db->query("DELETE FROM t_admin WHERE id = ?", [$targetId]);
+			ActivityLogService::record('user', 'Hapus User', 'Menghapus akun user ' . ($target->nama ?: $target->username) . ' (@' . $target->username . ')', [
+				'status'      => 'warning',
+				'target_type' => 'user',
+				'target_id'   => (string)$targetId,
+				'metadata'    => [
+					'Username' => (string)$target->username,
+					'Nama'     => (string)$target->nama,
+					'Role'     => (string)$target->level,
+					'Email'    => (string)($target->email ?? ''),
+				],
+			]);
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been deleted </div>");
 			return redirect()->to('admin/manage_admin');
 		} else if ($mau_ke == "cari") {
 			$a['data']		= $this->db->query("SELECT * FROM t_admin WHERE nama LIKE ? ORDER BY id DESC", ['%' . $cari . '%'])->getResult();
 			$a['page']		= "l_manage_admin";
-		} else if ($mau_ke == "add") {
-			$a['page']		= "f_manage_admin";
-		} else if ($mau_ke == "edt") {
-			$datpil = $this->db->query("SELECT * FROM t_admin WHERE id = ?", [$idu])->getRow();
-			if (!$datpil) {
-				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Akun admin tidak ditemukan.</div>");
-				return redirect()->to('admin/manage_admin');
-			}
-			if ($this->isSuperAdminLevel($datpil->level) && (int) $datpil->id !== $currentAdminId) {
-				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Anda tidak memiliki izin mengubah akun Super Admin lain.</div>");
-				return redirect()->to('admin/manage_admin');
-			}
-			$a['datpil']	= $datpil;
-			$a['page']		= "f_manage_admin";
+		} else if ($mau_ke == "add" || $mau_ke == "edt") {
+			return redirect()->to('admin/manage_admin');
 		} else if ($mau_ke == "act_add") {
+			$accountType = ($this->input->post('account_type') === 'sso') ? 'sso' : 'local';
 			$cek_user_exist = $this->db->query("SELECT username FROM t_admin WHERE username = ?", [$username])->getNumRows();
 
-			if (strlen($username) < 4) {
-				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Username minimal 4 huruf</div>");
+			if (strlen($username) < 4 || strlen($username) > 100 || !preg_match('/^[a-zA-Z0-9._@-]+$/', $username)) {
+				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Username minimal 4 karakter dan hanya boleh huruf, angka, titik, garis bawah, @, atau strip.</div>");
 				return redirect()->to('admin/manage_admin');
-			} else if ($rawPass === '' || $rawPass !== $rawPass2) {
-				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Password wajib diisi dan harus cocok dengan konfirmasi password.</div>");
+			} else if ($accountType === 'local' && ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL))) {
+				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Email Google yang valid wajib diisi.</div>");
+				return redirect()->to('admin/manage_admin');
+			} else if ($accountType === 'local' && str_ends_with($email, '@bps.go.id')) {
+				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Email @bps.go.id harus didaftarkan melalui tab SSO BPS.</div>");
+				return redirect()->to('admin/manage_admin');
+			} else if ($accountType === 'local' && $rawPass !== '' && $rawPass !== $rawPass2) {
+				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Konfirmasi password tidak cocok.</div>");
 				return redirect()->to('admin/manage_admin');
 			} else if ($cek_user_exist > 0) {
 				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Username telah dipakai. Ganti yang lain..!</div>");
 				return redirect()->to('admin/manage_admin');
 			} else {
-				$this->db->query("INSERT INTO t_admin (username, password, nama, nip, level, id_unitkerja, email) VALUES (?, ?, ?, ?, ?, ?, ?)", [$username, $password, $nama, $nip, $level, $unitkerja, $email]);
+				if ($accountType === 'sso') {
+					// Akun SSO tidak memakai password lokal MD5 (panjang > 32 char agar tidak bisa login lokal)
+					$password = '!SSO!' . bin2hex(random_bytes(24));
+					$unitkerja = 'bps';
+				} else {
+					if ($nama === '') {
+						$nama = $username;
+					}
+					if (empty($level)) {
+						$level = 'walidata';
+					}
+					if (!str_ends_with($email, '@bps.go.id')) {
+						$dupEmail = $this->db->query("SELECT id FROM t_admin WHERE LOWER(TRIM(email)) = ? LIMIT 1", [$email])->getNumRows();
+						if ($dupEmail > 0) {
+							$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Email Google tersebut sudah terdaftar pada akun lain.</div>");
+							return redirect()->to('admin/manage_admin');
+						}
+					}
+					if ($rawPass === '') {
+						// Akun Google tanpa password lokal MD5
+						$password = '!GOOGLE!' . bin2hex(random_bytes(24));
+					}
+				}
+				$this->db->query("INSERT INTO t_admin (username, password, nama, nip, level, id_unitkerja, email, foto) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [$username, $password, $nama, $nip, $level, $unitkerja, $email, $foto !== '' ? $foto : null]);
+				$newUserId = (int)$this->db->insertID();
+				$jenisAkun = $accountType === 'sso' ? 'SSO BPS' : ($rawPass === '' ? 'Google' : 'Lokal');
+				ActivityLogService::record('user', 'Tambah User', "Menambahkan user baru {$nama} (@{$username}) dengan role {$level}", [
+					'target_type' => 'user',
+					'target_id'   => (string)$newUserId,
+					'metadata'    => [
+						'Jenis Akun' => $jenisAkun,
+						'Username'   => $username,
+						'Role'       => $level,
+						'Instansi'   => (string)$unitkerja,
+						'Email'      => $email,
+					],
+				]);
 				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been added</div>");
 			}
 
@@ -369,27 +417,906 @@ class Admin extends BaseController
 
 			if (strlen($username) < 4) {
 				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Username minimal 4 huruf</div>");
-				return redirect()->to('admin/manage_admin/edt/' . (int) $idp);
+				return redirect()->to('admin/manage_admin');
 			}
 
-			if ($rawPass === '-') {
-				$this->db->query("UPDATE t_admin SET username = ?, nama = ?, nip = ?, level = ?, email=?, id_unitkerja=? WHERE id = ?", [$username, $nama, $nip, $level, $email, $unitkerja, $idp]);
-			} else {
-				if ($rawPass === '' || $rawPass !== $rawPass2) {
-					$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Konfirmasi password baru tidak cocok.</div>");
-					return redirect()->to('admin/manage_admin/edt/' . (int) $idp);
+			$fotoToSave = ($foto !== '') ? $foto : ($target->foto ?? null);
+			$oldEmail = strtolower(trim((string) ($target->email ?? '')));
+			$emailChanged = ($email !== $oldEmail);
+
+			if ($email !== '' && $emailChanged && !str_ends_with($email, '@bps.go.id')) {
+				$dupEmail = $this->db->query("SELECT id FROM t_admin WHERE LOWER(TRIM(email)) = ? AND id != ? LIMIT 1", [$email, (int) $idp])->getNumRows();
+				if ($dupEmail > 0) {
+					$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Email Google tersebut sudah dipakai oleh akun lain.</div>");
+					return redirect()->to('admin/manage_admin');
 				}
-				$this->db->query("UPDATE t_admin SET username = ?, password = ?, nama = ?, nip = ?, level = ?, email=?, id_unitkerja=? WHERE id = ?", [$username, $password, $nama, $nip, $level, $email, $unitkerja, $idp]);
 			}
+
+			// Reset google_id saat email diganti agar PIC pengganti dapat menautkan akun Google barunya
+			$googleIdToSave = $emailChanged ? null : ($target->google_id ?? null);
+
+			if ($rawPass === '-' || $rawPass === '') {
+				$this->db->query("UPDATE t_admin SET username = ?, nama = ?, nip = ?, level = ?, email = ?, google_id = ?, id_unitkerja = ?, foto = ? WHERE id = ?", [$username, $nama, $nip, $level, $email, $googleIdToSave, $unitkerja, $fotoToSave, $idp]);
+			} else {
+				if ($rawPass !== $rawPass2) {
+					$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Konfirmasi password baru tidak cocok.</div>");
+					return redirect()->to('admin/manage_admin');
+				}
+				$this->db->query("UPDATE t_admin SET username = ?, password = ?, nama = ?, nip = ?, level = ?, email = ?, google_id = ?, id_unitkerja = ?, foto = ? WHERE id = ?", [$username, $password, $nama, $nip, $level, $email, $googleIdToSave, $unitkerja, $fotoToSave, $idp]);
+			}
+
+			$roleChanged = strtolower((string)$target->level) !== strtolower((string)$level);
+			$aksiUser    = $roleChanged ? 'Ubah Role' : 'Edit User';
+			$descUser    = $roleChanged
+				? "Mengubah level akses user {$nama} (@{$username}) dari {$target->level} menjadi {$level}"
+				: "Memperbarui data akun user {$nama} (@{$username})";
+			ActivityLogService::record('user', $aksiUser, $descUser, [
+				'target_type' => 'user',
+				'target_id'   => (string)$idp,
+				'metadata'    => [
+					'Target User'  => "{$nama} (@{$username})",
+					'Role Sebelum' => (string)$target->level,
+					'Role Sesudah' => (string)$level,
+					'Email Diubah' => $emailChanged ? 'Ya' : 'Tidak',
+				],
+			]);
 
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been updated </div>");
 			return redirect()->to('admin/manage_admin');
 		} else {
-			$a['data']		= $this->db->query("SELECT * FROM t_admin ORDER BY id ASC")->getResult();
-			$a['page']		= "l_manage_admin";
+			$sso = new \App\Libraries\BpsSsoService();
+			$googleAuth = new \App\Libraries\GoogleAuthService();
+			$a['data']                      = $this->db->query("SELECT * FROM t_admin ORDER BY id ASC")->getResult();
+			$a['page']                      = "l_manage_admin";
+			$a['login_methods']             = $sso->getLoginMethods($this->db);
+			$a['sso_oidc_configured']       = $sso->isOidcConfigured();
+			$a['sso_apiconnect_configured'] = $sso->isApiConnectConfigured();
+			$a['google_oauth_configured']   = $googleAuth->isConfigured();
+			$a['is_superadmin']             = $this->isSuperAdminLevel($this->session->get('admin_level'));
 		}
 
 		return view('admin/index', $a);
+	}
+
+	/**
+	 * Simpan pengaturan sakelar metode login SSO (khusus Super Admin).
+	 */
+	public function save_login_methods()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			if ($this->request->isAJAX()) {
+				return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Sesi login berakhir.']);
+			}
+			return redirect()->to("admin/login");
+		}
+
+		if (!$this->isSuperAdminLevel($this->session->get('admin_level'))) {
+			if ($this->request->isAJAX()) {
+				return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Akses ditolak: Hanya Super Admin yang dapat mengubah metode login.']);
+			}
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert"><i class="bi bi-shield-x me-2"></i>Akses ditolak: Hanya Super Admin yang dapat mengubah metode login.</div>');
+			return redirect()->to('admin');
+		}
+
+		$sso = new \App\Libraries\BpsSsoService();
+		$currentMethods = $sso->getLoginMethods($this->db);
+
+		$ssoMode = $this->input->post('sso_mode');
+		if ($ssoMode === 'sso_lama') {
+			$ssoBaru = false;
+			$ssoLama = true;
+			$googleLogin = !empty($currentMethods['google']);
+			$localLogin = !empty($currentMethods['local']);
+		} elseif ($ssoMode === 'sso_baru') {
+			$ssoBaru = true;
+			$ssoLama = false;
+			$googleLogin = !empty($currentMethods['google']);
+			$localLogin = !empty($currentMethods['local']);
+		} else {
+			$ssoBaru = !empty($this->input->post('sso_baru'));
+			$ssoLama = !empty($this->input->post('sso_lama'));
+			$googleLogin = !empty($this->input->post('google_login'));
+			$localLogin = !empty($this->input->post('local_login'));
+		}
+
+		if (!$ssoBaru && !$ssoLama && !$googleLogin && !$localLogin) {
+			if ($this->request->isAJAX()) {
+				return $this->response->setStatusCode(422)->setJSON([
+					'status'     => 'error',
+					'csrf_token' => csrf_token(),
+					'csrf_hash'  => csrf_hash(),
+					'message'    => 'Minimal satu metode login harus tetap aktif.',
+				]);
+			}
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Minimal satu metode login harus tetap aktif.</div>');
+			return redirect()->to('admin/manage_admin');
+		}
+
+		$sso->setLoginMethods($this->db, $ssoBaru, $ssoLama, $googleLogin, $localLogin);
+
+		ActivityLogService::record('auth', 'Ubah Metode Login', 'Memperbarui pengaturan metode login halaman admin', [
+			'status'   => 'warning',
+			'metadata' => [
+				'SSO Baru'    => $ssoBaru ? 'Aktif' : 'Nonaktif',
+				'SSO Jateng'  => $ssoLama ? 'Aktif' : 'Nonaktif',
+				'Login Google' => $googleLogin ? 'Aktif' : 'Nonaktif',
+				'Login Lokal' => $localLogin ? 'Aktif' : 'Nonaktif',
+			],
+		]);
+
+		if ($this->request->isAJAX()) {
+			return $this->response->setJSON([
+				'status'       => 'ok',
+				'sso_baru'     => $ssoBaru,
+				'sso_lama'     => $ssoLama,
+				'google_login' => $googleLogin,
+				'local_login'  => $localLogin,
+				'csrf_token'   => csrf_token(),
+				'csrf_hash'    => csrf_hash(),
+				'message'      => 'Pengaturan metode login diperbarui.',
+			]);
+		}
+
+		$this->session->setFlashdata('k', '<div class="alert alert-success" id="alert"><i class="bi bi-check-circle me-2"></i>Pengaturan metode login berhasil diperbarui.</div>');
+		return redirect()->to('admin/manage_admin');
+	}
+
+	/**
+	 * AJAX: Cari data pegawai BPS dari REST API Data Pegawai SSO (khusus Super Admin).
+	 */
+	public function ajax_cari_pegawai_sso()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Unauthorized']);
+		}
+
+		if (!$this->isSuperAdminLevel($this->session->get('admin_level'))) {
+			return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Forbidden']);
+		}
+
+		$q = trim((string) ($this->request->getGet('q') ?? ''));
+		$by = strtolower(trim((string) ($this->request->getGet('by') ?? 'auto')));
+		if (!in_array($by, ['auto', 'username', 'nip', 'email'], true)) {
+			$by = 'auto';
+		}
+		if ($q === '' || strlen($q) > 100 || !preg_match('/^[a-zA-Z0-9._@-]+$/', $q)) {
+			return $this->response->setStatusCode(400)->setJSON([
+				'status'  => 'error',
+				'message' => 'Masukkan username, email, atau NIP yang valid.'
+			]);
+		}
+
+		$sso = new \App\Libraries\BpsSsoService();
+		return $this->response->setJSON($sso->searchPegawai($q, $this->session, $by));
+	}
+
+	/**
+	 * Unduh template Excel (.xlsx) untuk fitur Bulk Tambah User SSO berdasarkan NIP.
+	 */
+	public function template_bulk_user()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return redirect()->to("admin/login");
+		}
+		if (!$this->isSuperAdminLevel($this->session->get('admin_level'))) {
+			return redirect()->to('admin');
+		}
+
+		$spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+		$sheet = $spreadsheet->getActiveSheet();
+		$sheet->setTitle('Template Bulk User');
+		$sheet->setCellValue('A1', 'NIP');
+		$sheet->getStyle('A1')->applyFromArray([
+			'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+			'fill' => ['fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 'startColor' => ['rgb' => '154679']],
+		]);
+		$sheet->getStyle('A2:A100')->getNumberFormat()->setFormatCode(\PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_TEXT);
+		$sheet->getColumnDimension('A')->setWidth(26);
+
+		$writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+		ob_start();
+		$writer->save('php://output');
+		$binary = ob_get_clean();
+
+		return $this->response
+			->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+			->setHeader('Content-Disposition', 'attachment; filename="template_bulk_user_sso.xlsx"')
+			->setHeader('Cache-Control', 'max-age=0')
+			->setBody($binary);
+	}
+
+	/**
+	 * AJAX: Parse Excel NIP, tarik data pegawai SSO BPS, dan deteksi status user eksisting.
+	 */
+	public function ajax_bulk_preview_sso()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Sesi login berakhir.']);
+		}
+		if (!$this->isSuperAdminLevel($this->session->get('admin_level'))) {
+			return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Akses ditolak.']);
+		}
+
+		$file = $this->request->getFile('file_excel');
+		if (!$file || !$file->isValid()) {
+			return $this->response->setStatusCode(400)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Berkas Excel belum dipilih atau tidak valid.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		$uploadErr = $this->validateUploadedAsset(
+			$file,
+			['xlsx'],
+			['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip', 'application/octet-stream'],
+			2 * 1024 * 1024,
+			'PK'
+		);
+		if ($uploadErr !== null) {
+			return $this->response->setStatusCode(400)->setJSON([
+				'status'     => 'error',
+				'message'    => $uploadErr,
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		try {
+			$spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($file->getTempName());
+			$sheetRows = $spreadsheet->getActiveSheet()->toArray(null, false, false, false);
+		} catch (\Throwable $e) {
+			return $this->response->setStatusCode(400)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Gagal membaca file Excel. Pastikan format .xlsx valid.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		$nips = [];
+		$seen = [];
+		foreach ($sheetRows as $idx => $cols) {
+			$rawVal = $cols[0] ?? '';
+			$raw = trim((string) $rawVal);
+			if ($raw === '' || ($idx === 0 && strtolower($raw) === 'nip')) {
+				continue;
+			}
+			if (is_float($rawVal) || stripos($raw, 'e+') !== false) {
+				$cleanNip = $raw;
+			} else {
+				$cleanNip = preg_replace('/\D+/', '', $raw);
+			}
+			if ($cleanNip === '') {
+				continue;
+			}
+			if (!isset($seen[$cleanNip])) {
+				$seen[$cleanNip] = true;
+				$nips[] = $cleanNip;
+			}
+		}
+
+		if (empty($nips)) {
+			return $this->response->setStatusCode(422)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Tidak ada NIP valid yang ditemukan pada kolom A.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		if (count($nips) > 50) {
+			return $this->response->setStatusCode(422)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Maksimal 50 NIP per proses upload (ditemukan ' . count($nips) . ' NIP).',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		$existingRows = $this->db->query("SELECT id, username, nip, email, level FROM t_admin")->getResult();
+		$byUser = [];
+		$byNip = [];
+		$byEmail = [];
+		foreach ($existingRows as $er) {
+			$uKey = strtolower(trim((string) $er->username));
+			$nKey = preg_replace('/\D+/', '', (string) $er->nip);
+			$eKey = strtolower(trim((string) $er->email));
+			if ($uKey !== '') $byUser[$uKey] = $er;
+			if ($nKey !== '') $byNip[$nKey] = $er;
+			if ($eKey !== '') $byEmail[$eKey] = $er;
+		}
+
+		$currentAdminId = (int) $this->session->get('admin_id');
+		$sso = new \App\Libraries\BpsSsoService();
+		$previewRows = [];
+
+		foreach ($nips as $nipInput) {
+			if (stripos($nipInput, 'e+') !== false || strpos($nipInput, '.') !== false || strpos($nipInput, ',') !== false) {
+				$previewRows[] = [
+					'input_nip'      => $nipInput,
+					'row_status'     => 'error',
+					'message'        => 'NIP terubah ke format ilmiah Excel (E+17). Paste sebagai Text atau awali tanda petik (\').',
+					'username'       => '',
+					'nama'           => '',
+					'nip'            => $nipInput,
+					'email'          => '',
+					'jabatan'        => '',
+					'foto'           => '',
+					'existing_level' => '',
+				];
+				continue;
+			}
+			if (!preg_match('/^(\d{9}|\d{18})$/', $nipInput)) {
+				$previewRows[] = [
+					'input_nip'      => $nipInput,
+					'row_status'     => 'error',
+					'message'        => 'Format NIP harus 9 atau 18 digit.',
+					'username'       => '',
+					'nama'           => '',
+					'nip'            => $nipInput,
+					'email'          => '',
+					'jabatan'        => '',
+					'foto'           => '',
+					'existing_level' => '',
+				];
+				continue;
+			}
+
+			$res = $sso->searchPegawai($nipInput, $this->session, 'nip');
+			if (($res['status'] ?? '') !== 'ok' || empty($res['data'])) {
+				$previewRows[] = [
+					'input_nip'      => $nipInput,
+					'row_status'     => 'error',
+					'message'        => $res['message'] ?? 'Pegawai tidak ditemukan.',
+					'username'       => '',
+					'nama'           => '',
+					'nip'            => $nipInput,
+					'email'          => '',
+					'jabatan'        => '',
+					'foto'           => '',
+					'existing_level' => '',
+				];
+				continue;
+			}
+
+			$d = $res['data'];
+			$uKey = strtolower(trim((string) ($d['username'] ?? '')));
+			$nKey = preg_replace('/\D+/', '', (string) ($d['nip'] ?? ''));
+			$eKey = strtolower(trim((string) ($d['email'] ?? '')));
+			$existing = $byUser[$uKey] ?? ($byNip[$nKey] ?? ($byEmail[$eKey] ?? null));
+
+			$rowStatus = 'new';
+			$existingLevel = '';
+			$msg = 'User baru';
+			if ($existing) {
+				$existingLevel = (string) $existing->level;
+				$isSelf = ((int) $existing->id === $currentAdminId);
+				$isSuper = $this->isSuperAdminLevel($existingLevel);
+				if ($isSelf || $isSuper) {
+					$rowStatus = 'protected';
+					$msg = $isSelf ? 'Akun sendiri dilindungi' : 'Sesama Super Admin dilindungi';
+				} else {
+					$rowStatus = 'existing';
+					$msg = 'Sudah terdaftar (' . strtoupper($existingLevel) . ')';
+				}
+			}
+
+			$previewRows[] = [
+				'input_nip'      => $nipInput,
+				'row_status'     => $rowStatus,
+				'message'        => $msg,
+				'username'       => (string) ($d['username'] ?? ''),
+				'nama'           => (string) ($d['nama'] ?? ''),
+				'nip'            => (string) ($d['nip'] ?? $nipInput),
+				'email'          => (string) ($d['email'] ?? ''),
+				'jabatan'        => (string) ($d['jabatan'] ?? ''),
+				'foto'           => (string) ($d['foto'] ?? ''),
+				'existing_level' => $existingLevel,
+			];
+		}
+
+		return $this->response->setJSON([
+			'status'     => 'ok',
+			'rows'       => $previewRows,
+			'csrf_token' => csrf_token(),
+			'csrf_hash'  => csrf_hash(),
+		]);
+	}
+
+	/**
+	 * AJAX: Simpan hasil Bulk Tambah/Update User SSO dari modal preview.
+	 */
+	public function ajax_bulk_save_sso()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Sesi login berakhir.']);
+		}
+		if (!$this->isSuperAdminLevel($this->session->get('admin_level'))) {
+			return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Akses ditolak.']);
+		}
+
+		$json = $this->request->getJSON(true);
+		$rows = is_array($json['rows'] ?? null) ? $json['rows'] : [];
+		if (empty($rows) || count($rows) > 50) {
+			return $this->response->setStatusCode(422)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Daftar user yang dipilih tidak valid atau melebihi 50 baris.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		$allowedLevels = ['Super Admin', 'Admin', 'lo', 'walidata'];
+		$currentAdminId = (int) $this->session->get('admin_id');
+		$inserted = 0;
+		$updated = 0;
+		$skipped = 0;
+
+		$this->db->transStart();
+		foreach ($rows as $row) {
+			$username = trim((string) ($row['username'] ?? ''));
+			$nama = trim((string) ($row['nama'] ?? ''));
+			$nip = trim((string) ($row['nip'] ?? ''));
+			$email = trim((string) ($row['email'] ?? ''));
+			$level = trim((string) ($row['level'] ?? ''));
+			$foto = \App\Libraries\BpsSsoService::sanitizePhotoUrl((string) ($row['foto'] ?? ''));
+
+			if (
+				$username === ''
+				|| strlen($username) < 4
+				|| strlen($username) > 100
+				|| !preg_match('/^[a-zA-Z0-9._@-]+$/', $username)
+				|| $nama === ''
+				|| !in_array($level, $allowedLevels, true)
+			) {
+				$skipped++;
+				continue;
+			}
+
+			$existing = $this->db->query(
+				"SELECT id, level, foto FROM t_admin WHERE LOWER(username) = ? OR nip = ? OR LOWER(email) = ? LIMIT 1",
+				[strtolower($username), $nip, strtolower($email)]
+			)->getRow();
+
+			if ($existing) {
+				if ((int) $existing->id === $currentAdminId || $this->isSuperAdminLevel($existing->level)) {
+					$skipped++;
+					continue;
+				}
+				$fotoToSave = ($foto !== '') ? $foto : ($existing->foto ?? null);
+				$this->db->query(
+					"UPDATE t_admin SET nama = ?, nip = ?, level = ?, email = ?, id_unitkerja = 'bps', foto = ? WHERE id = ?",
+					[$nama, $nip, $level, $email, $fotoToSave, (int) $existing->id]
+				);
+				$updated++;
+			} else {
+				$password = '!SSO!' . bin2hex(random_bytes(24));
+				$this->db->query(
+					"INSERT INTO t_admin (username, password, nama, nip, level, id_unitkerja, email, foto) VALUES (?, ?, ?, ?, ?, 'bps', ?, ?)",
+					[$username, $password, $nama, $nip, $level, $email, $foto !== '' ? $foto : null]
+				);
+				$inserted++;
+			}
+		}
+		$this->db->transComplete();
+
+		if ($this->db->transStatus() === false) {
+			return $this->response->setStatusCode(500)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Gagal menyimpan data ke database.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		ActivityLogService::record('user', 'Bulk Import SSO', "Bulk import user SSO BPS: {$inserted} baru, {$updated} diperbarui, {$skipped} dilewati", [
+			'metadata' => [
+				'Metode'     => 'Bulk SSO BPS',
+				'Ditambahkan' => $inserted,
+				'Diperbarui' => $updated,
+				'Dilewati'   => $skipped,
+			],
+		]);
+
+		$this->session->setFlashdata(
+			'k',
+			'<div class="alert alert-success" id="alert"><i class="bi bi-check-circle me-2"></i>Bulk user selesai: ' . $inserted . ' ditambahkan, ' . $updated . ' diperbarui' . ($skipped > 0 ? ', ' . $skipped . ' dilewati' : '') . '.</div>'
+		);
+
+		return $this->response->setJSON([
+			'status'     => 'ok',
+			'inserted'   => $inserted,
+			'updated'    => $updated,
+			'skipped'    => $skipped,
+			'csrf_token' => csrf_token(),
+			'csrf_hash'  => csrf_hash(),
+		]);
+	}
+
+	/**
+	 * Unduh template Excel Bulk User Google (kolom Email & Asal Instansi + sheet referensi instansi).
+	 */
+	public function template_bulk_user_google()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return redirect()->to("admin/login");
+		}
+		if (!$this->isSuperAdminLevel($this->session->get('admin_level'))) {
+			return redirect()->to('admin');
+		}
+
+		$spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+		$sheet = $spreadsheet->getActiveSheet();
+		$sheet->setTitle('Template');
+		$sheet->setCellValue('A1', 'email');
+		$sheet->setCellValue('B1', 'asal_instansi');
+		$sheet->getStyle('A1:B1')->applyFromArray([
+			'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+			'fill' => ['fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 'startColor' => ['rgb' => '154679']],
+		]);
+		$sheet->getColumnDimension('A')->setWidth(36);
+		$sheet->getColumnDimension('B')->setWidth(42);
+
+		$refSheet = $spreadsheet->createSheet();
+		$refSheet->setTitle('Referensi Instansi');
+		$refSheet->setCellValue('A1', 'id_unitkerja');
+		$refSheet->setCellValue('B1', 'nama_instansi');
+		$refSheet->getStyle('A1:B1')->applyFromArray([
+			'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+			'fill' => ['fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 'startColor' => ['rgb' => '154679']],
+		]);
+		$refSheet->getColumnDimension('A')->setWidth(24);
+		$refSheet->getColumnDimension('B')->setWidth(56);
+
+		$units = $this->db->query("SELECT id_unitkerja, unitkerja_ind FROM m_unitkerja ORDER BY unitkerja_ind ASC")->getResult();
+		$rIdx = 2;
+		foreach ($units as $u) {
+			$refSheet->setCellValue('A' . $rIdx, (string) $u->id_unitkerja);
+			$refSheet->setCellValue('B' . $rIdx, (string) $u->unitkerja_ind);
+			$rIdx++;
+		}
+
+		$spreadsheet->setActiveSheetIndex(0);
+
+		$writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+		ob_start();
+		$writer->save('php://output');
+		$binary = ob_get_clean();
+
+		return $this->response
+			->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+			->setHeader('Content-Disposition', 'attachment; filename="template_bulk_user_google.xlsx"')
+			->setHeader('Cache-Control', 'max-age=0')
+			->setBody($binary);
+	}
+
+	/**
+	 * AJAX: Parse Excel Email & Asal Instansi untuk preview Bulk User Google.
+	 */
+	public function ajax_bulk_preview_google()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Sesi login berakhir.']);
+		}
+		if (!$this->isSuperAdminLevel($this->session->get('admin_level'))) {
+			return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Akses ditolak.']);
+		}
+
+		$file = $this->request->getFile('file_excel');
+		if (!$file || !$file->isValid()) {
+			return $this->response->setStatusCode(400)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Berkas Excel belum dipilih atau tidak valid.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		$uploadErr = $this->validateUploadedAsset(
+			$file,
+			['xlsx'],
+			['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip', 'application/octet-stream'],
+			2 * 1024 * 1024,
+			'PK'
+		);
+		if ($uploadErr !== null) {
+			return $this->response->setStatusCode(400)->setJSON([
+				'status'     => 'error',
+				'message'    => $uploadErr,
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		try {
+			$spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($file->getTempName());
+			$sheetRows = $spreadsheet->getActiveSheet()->toArray(null, false, false, false);
+		} catch (\Throwable $e) {
+			return $this->response->setStatusCode(400)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Gagal membaca file Excel. Pastikan format .xlsx valid.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		$unitRows = $this->db->query("SELECT id_unitkerja, unitkerja_ind FROM m_unitkerja")->getResult();
+		$unitById = [];
+		$unitByName = [];
+		foreach ($unitRows as $ur) {
+			$idKey = strtolower(trim((string) $ur->id_unitkerja));
+			$nameKey = strtolower(preg_replace('/\s+/', ' ', trim((string) $ur->unitkerja_ind)));
+			if ($idKey !== '') $unitById[$idKey] = (string) $ur->id_unitkerja;
+			if ($nameKey !== '') $unitByName[$nameKey] = (string) $ur->id_unitkerja;
+		}
+
+		$parsedInputs = [];
+		foreach ($sheetRows as $idx => $r) {
+			$rawEmail = strtolower(trim((string) ($r[0] ?? '')));
+			$rawUnit  = trim((string) ($r[1] ?? ''));
+			if ($rawEmail === '' && $rawUnit === '') {
+				continue;
+			}
+			if ($idx === 0 && str_contains($rawEmail, 'email') && !filter_var($rawEmail, FILTER_VALIDATE_EMAIL)) {
+				continue;
+			}
+			$parsedInputs[] = ['email' => $rawEmail, 'instansi' => $rawUnit];
+			if (count($parsedInputs) >= 50) {
+				break;
+			}
+		}
+
+		if (empty($parsedInputs)) {
+			return $this->response->setStatusCode(422)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Tidak ada data email yang ditemukan di kolom A.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		$currentAdminId = (int) $this->session->get('admin_id');
+		$seenEmails = [];
+		$rows = [];
+
+		foreach ($parsedInputs as $item) {
+			$email = $item['email'];
+			$rawInstansi = $item['instansi'];
+
+			if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 120) {
+				$rows[] = [
+					'email'          => $email,
+					'username'       => '',
+					'nama'           => $email ?: '-',
+					'id_unitkerja'   => '',
+					'row_status'     => 'error',
+					'error_message'  => 'Format email tidak valid.',
+					'existing_level' => '',
+					'selected_level' => '',
+					'checked'        => false,
+				];
+				continue;
+			}
+
+			if (str_ends_with($email, '@bps.go.id')) {
+				$rows[] = [
+					'email'          => $email,
+					'username'       => '',
+					'nama'           => $email,
+					'id_unitkerja'   => '',
+					'row_status'     => 'error',
+					'error_message'  => 'Email @bps.go.id wajib lewat tab SSO BPS.',
+					'existing_level' => '',
+					'selected_level' => '',
+					'checked'        => false,
+				];
+				continue;
+			}
+
+			if (isset($seenEmails[$email])) {
+				$rows[] = [
+					'email'          => $email,
+					'username'       => '',
+					'nama'           => $email,
+					'id_unitkerja'   => '',
+					'row_status'     => 'error',
+					'error_message'  => 'Email duplikat di dalam file Excel.',
+					'existing_level' => '',
+					'selected_level' => '',
+					'checked'        => false,
+				];
+				continue;
+			}
+			$seenEmails[$email] = true;
+
+			// Cocokkan instansi berdasarkan kode atau nama
+			$matchedUnitId = '';
+			if ($rawInstansi !== '') {
+				$normCode = strtolower($rawInstansi);
+				$normName = strtolower(preg_replace('/\s+/', ' ', $rawInstansi));
+				if (isset($unitById[$normCode])) {
+					$matchedUnitId = $unitById[$normCode];
+				} elseif (isset($unitByName[$normName])) {
+					$matchedUnitId = $unitByName[$normName];
+				}
+			}
+
+			$baseUsername = preg_replace('/[^a-zA-Z0-9._-]/', '', explode('@', $email)[0] ?? '');
+			if (strlen($baseUsername) < 4) {
+				$baseUsername = str_pad($baseUsername, 4, '0');
+			}
+			$baseUsername = substr($baseUsername, 0, 20);
+
+			$existing = $this->db->query(
+				"SELECT id, username, nama, level, id_unitkerja FROM t_admin WHERE LOWER(TRIM(email)) = ? LIMIT 1",
+				[$email]
+			)->getRow();
+
+			if ($existing) {
+				$isProtected = ((int) $existing->id === $currentAdminId) || $this->isSuperAdminLevel($existing->level);
+				$rows[] = [
+					'email'          => $email,
+					'username'       => (string) $existing->username,
+					'nama'           => (string) $existing->nama,
+					'id_unitkerja'   => $matchedUnitId !== '' ? $matchedUnitId : (string) ($existing->id_unitkerja ?? ''),
+					'row_status'     => $isProtected ? 'protected' : 'existing',
+					'error_message'  => $isProtected ? 'Akun Super Admin / diri sendiri tidak dapat diubah massal.' : '',
+					'existing_level' => (string) $existing->level,
+					'selected_level' => (string) $existing->level,
+					'checked'        => false,
+				];
+			} else {
+				// Pastikan username unik jika sudah dipakai user lain
+				$uCandidate = $baseUsername;
+				$suffix = 1;
+				while ($this->db->query("SELECT id FROM t_admin WHERE LOWER(username) = ? LIMIT 1", [strtolower($uCandidate)])->getNumRows() > 0) {
+					$uCandidate = substr($baseUsername, 0, 17) . $suffix;
+					$suffix++;
+				}
+
+				$rows[] = [
+					'email'          => $email,
+					'username'       => $uCandidate,
+					'nama'           => $uCandidate,
+					'id_unitkerja'   => $matchedUnitId,
+					'row_status'     => 'new',
+					'error_message'  => '',
+					'existing_level' => '',
+					'selected_level' => 'walidata',
+					'checked'        => ($matchedUnitId !== ''),
+				];
+			}
+		}
+
+		return $this->response->setJSON([
+			'status'     => 'ok',
+			'rows'       => $rows,
+			'csrf_token' => csrf_token(),
+			'csrf_hash'  => csrf_hash(),
+		]);
+	}
+
+	/**
+	 * AJAX: Simpan hasil preview Bulk User Google ke t_admin.
+	 */
+	public function ajax_bulk_save_google()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Sesi login berakhir.']);
+		}
+		if (!$this->isSuperAdminLevel($this->session->get('admin_level'))) {
+			return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Akses ditolak.']);
+		}
+
+		$json = $this->request->getJSON(true);
+		$rows = is_array($json['rows'] ?? null) ? $json['rows'] : [];
+		if (empty($rows) || count($rows) > 50) {
+			return $this->response->setStatusCode(422)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Daftar user yang dipilih tidak valid atau melebihi 50 baris.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		$allowedLevels = ['Super Admin', 'Admin', 'lo', 'walidata'];
+		$validUnits = [];
+		foreach ($this->db->query("SELECT id_unitkerja FROM m_unitkerja")->getResult() as $ur) {
+			$validUnits[(string) $ur->id_unitkerja] = true;
+		}
+
+		$currentAdminId = (int) $this->session->get('admin_id');
+		$inserted = 0;
+		$updated = 0;
+		$skipped = 0;
+
+		$this->db->transStart();
+		foreach ($rows as $row) {
+			$email = strtolower(trim((string) ($row['email'] ?? '')));
+			$username = trim((string) ($row['username'] ?? ''));
+			$unitkerja = trim((string) ($row['id_unitkerja'] ?? ''));
+			$level = trim((string) ($row['level'] ?? ''));
+
+			if (
+				$email === ''
+				|| !filter_var($email, FILTER_VALIDATE_EMAIL)
+				|| str_ends_with($email, '@bps.go.id')
+				|| $username === ''
+				|| strlen($username) < 4
+				|| strlen($username) > 20
+				|| !preg_match('/^[a-zA-Z0-9._-]+$/', $username)
+				|| !isset($validUnits[$unitkerja])
+				|| !in_array($level, $allowedLevels, true)
+			) {
+				$skipped++;
+				continue;
+			}
+
+			$existing = $this->db->query(
+				"SELECT id, level FROM t_admin WHERE LOWER(TRIM(email)) = ? LIMIT 1",
+				[$email]
+			)->getRow();
+
+			if ($existing) {
+				if ((int) $existing->id === $currentAdminId || $this->isSuperAdminLevel($existing->level)) {
+					$skipped++;
+					continue;
+				}
+				$this->db->query(
+					"UPDATE t_admin SET level = ?, id_unitkerja = ? WHERE id = ?",
+					[$level, $unitkerja, (int) $existing->id]
+				);
+				$updated++;
+			} else {
+				$uCandidate = $username;
+				$suffix = 1;
+				while ($this->db->query("SELECT id FROM t_admin WHERE LOWER(username) = ? LIMIT 1", [strtolower($uCandidate)])->getNumRows() > 0) {
+					$uCandidate = substr($username, 0, 17) . $suffix;
+					$suffix++;
+				}
+				$password = '!GOOGLE!' . bin2hex(random_bytes(24));
+				$this->db->query(
+					"INSERT INTO t_admin (username, password, nama, nip, level, id_unitkerja, email, foto) VALUES (?, ?, ?, '-', ?, ?, ?, NULL)",
+					[$uCandidate, $password, $uCandidate, $level, $unitkerja, $email]
+				);
+				$inserted++;
+			}
+		}
+		$this->db->transComplete();
+
+		if ($this->db->transStatus() === false) {
+			return $this->response->setStatusCode(500)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Gagal menyimpan data ke database.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
+
+		ActivityLogService::record('user', 'Bulk Import Google', "Bulk import akun Google: {$inserted} baru, {$updated} diperbarui, {$skipped} dilewati", [
+			'metadata' => [
+				'Metode'     => 'Bulk Google',
+				'Ditambahkan' => $inserted,
+				'Diperbarui' => $updated,
+				'Dilewati'   => $skipped,
+			],
+		]);
+
+		$this->session->setFlashdata(
+			'k',
+			'<div class="alert alert-success" id="alert"><i class="bi bi-check-circle me-2"></i>Bulk user Google selesai: ' . $inserted . ' ditambahkan, ' . $updated . ' diperbarui' . ($skipped > 0 ? ', ' . $skipped . ' dilewati' : '') . '.</div>'
+		);
+
+		return $this->response->setJSON([
+			'status'     => 'ok',
+			'inserted'   => $inserted,
+			'updated'    => $updated,
+			'skipped'    => $skipped,
+			'csrf_token' => csrf_token(),
+			'csrf_hash'  => csrf_hash(),
+		]);
 	}
 
 
@@ -425,10 +1352,23 @@ class Admin extends BaseController
 			$this->session->set('admin_nama', $nama);
 			$this->session->set('admin_user', $username);
 
+			ActivityLogService::record('user', 'Update Profil', "Memperbarui profil akun sendiri (@{$username})", [
+				'target_type' => 'user',
+				'target_id'   => (string)$idu,
+				'metadata'    => [
+					'Nama'     => $nama,
+					'Username' => $username,
+					'Email'    => $email,
+				],
+			]);
+
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Profil berhasil diperbarui</div>");
 			return redirect()->to('admin/profil');
 		} else {
-			$a['datpil']	= $this->db->query("SELECT * FROM t_admin WHERE id = ?", [$idu])->getRow();
+			$a['datpil']	= $this->db->query(
+				"SELECT a.*, u.unitkerja_ind AS nama_instansi FROM t_admin a LEFT JOIN m_unitkerja u ON u.id_unitkerja = a.id_unitkerja WHERE a.id = ?",
+				[$idu]
+			)->getRow();
 			$a['page']		= "f_profil";
 		}
 
@@ -457,30 +1397,150 @@ class Admin extends BaseController
 
 		if ($ke == "simpan") {
 			$cek_password_lama	= $this->db->query("SELECT password FROM t_admin WHERE id = ?", [$id_user])->getRow();
-			//echo 
+
+			$pwdMarker = (string)($cek_password_lama->password ?? '');
+			if (!$cek_password_lama || str_starts_with($pwdMarker, '!SSO!') || str_starts_with($pwdMarker, '!GOOGLE!')) {
+				$this->session->setFlashdata('k', '<div id="alert" class="alert alert-danger">Akun SSO / Google tidak menggunakan password lokal.</div>');
+				return redirect()->to('admin/profil');
+			}
 
 			if ($cek_password_lama->password != $p1) {
-				$this->session->setFlashdata('k_passwod', '<div id="alert" class="alert alert-error">Password Lama tidak sama</div>');
-				return redirect()->to('admin/password');
+				$this->session->setFlashdata('k_passwod', '<div class="alert alert-danger py-2 text-xs mb-3">Password saat ini tidak sesuai.</div>');
+				return redirect()->to('admin/profil');
 			} else if ($p2 != $p3) {
-				$this->session->setFlashdata('k_passwod', '<div id="alert" class="alert alert-error">Password Baru 1 dan 2 tidak cocok</div>');
-				return redirect()->to('admin/password');
+				$this->session->setFlashdata('k_passwod', '<div class="alert alert-danger py-2 text-xs mb-3">Konfirmasi password baru tidak cocok.</div>');
+				return redirect()->to('admin/profil');
 			} else {
 				$this->db->query("UPDATE t_admin SET password = ? WHERE id = ?", [$p3, $id_user]);
-				$this->session->setFlashdata('k_passwod', '<div id="alert" class="alert alert-success">Password berhasil diperbaharui</div>');
-				return redirect()->to('admin/password');
+				ActivityLogService::record('auth', 'Ganti Password', 'Mengubah password lokal akun sendiri', [
+					'status'      => 'warning',
+					'target_type' => 'user',
+					'target_id'   => (string)$id_user,
+				]);
+				$this->session->setFlashdata('k', '<div id="alert" class="alert alert-success">Password berhasil diperbarui.</div>');
+				return redirect()->to('admin/profil');
 			}
-		} else {
-			$a['page']	= "f_passwod";
 		}
 
-		return view('admin/index', $a);
+		return redirect()->to('admin/profil');
+	}
+
+	/**
+	 * Render halaman login beserta status sakelar SSO dan pesan error allowlist.
+	 */
+	private function renderLoginView(int $statusCode = 200, ?string $ssoErrorCode = null, ?string $googleErrorCode = null)
+	{
+		$sso = new \App\Libraries\BpsSsoService();
+		$googleAuth = new \App\Libraries\GoogleAuthService();
+		$ssoConfig = $sso->getConfig();
+		$methods = $sso->getLoginMethods($this->db);
+
+		$errMessage = \App\Libraries\BpsSsoService::getErrorMessage($ssoErrorCode);
+		if ($errMessage === '' && $googleErrorCode !== null) {
+			$errMessage = \App\Libraries\GoogleAuthService::getErrorMessage($googleErrorCode);
+		}
+
+		$this->response->setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+		$body = view('admin/login', [
+			'ssoBaruEnabled'    => !empty($methods['sso_baru']) && $sso->isOidcConfigured(),
+			'ssoLamaEnabled'    => !empty($methods['sso_lama']),
+			'googleEnabled'     => !empty($methods['google']) && $googleAuth->isConfigured(),
+			'localLoginEnabled' => !empty($methods['local']) && !empty($ssoConfig['allow_local_login']),
+			'ssoErrorMessage'   => $errMessage,
+		]);
+
+		return ($statusCode === 200)
+			? $body
+			: $this->response->setStatusCode($statusCode)->setBody($body);
+	}
+
+	/**
+	 * Tetapkan session admin terautentikasi dan resolve role RBAC.
+	 */
+	private function establishAdminSession(object $user, string $ta, string $provider = 'local', ?string $idToken = null): void
+	{
+		$this->session->regenerate(true);
+		$data = [
+			'admin_id'        => $user->id,
+			'admin_user'      => $user->username,
+			'admin_nama'      => $user->nama,
+			'admin_ta'        => $ta,
+			'admin_level'     => $user->level,
+			'admin_nip'       => $user->nip,
+			'admin_unitkerja' => $user->id_unitkerja,
+			'admin_eselon'    => $user->id_eselon,
+			'admin_email'     => $user->email,
+			'admin_foto'      => $user->foto ?? '',
+			'admin_valid'     => true,
+			'auth_provider'   => $provider,
+		];
+		if ($idToken !== null && $idToken !== '') {
+			$data['sso_id_token'] = $idToken;
+		}
+		$this->session->set($data);
+		\App\Libraries\RbacService::resolveRole($this->session);
+
+		$providerNames = [
+			'local'      => 'Login Lokal',
+			'keycloak'   => 'SSO BPS (accounts.bps.go.id)',
+			'apiconnect' => 'SSO Jateng (apiconnect)',
+			'google'     => 'Google OAuth',
+		];
+		$provLabel = $providerNames[$provider] ?? $provider;
+		ActivityLogService::record('auth', 'Login', "Berhasil masuk ke sistem melalui {$provLabel}", [
+			'metadata' => [
+				'Provider'    => $provLabel,
+				'Tahun Aktif' => $ta,
+			],
+		]);
+	}
+
+	/**
+	 * Cari akun terdaftar di `t_admin` berdasarkan klaim SSO (username, email, atau NIP).
+	 */
+	private function findAdminBySsoClaims(string $username, string $email, array $nips = []): ?object
+	{
+		$builder = $this->db->table('t_admin');
+		$builder->groupStart();
+		$hasCond = false;
+
+		if ($username !== '') {
+			$builder->where('LOWER(username)', strtolower($username));
+			$hasCond = true;
+		}
+		if ($email !== '') {
+			$hasCond ? $builder->orWhere('LOWER(email)', strtolower($email)) : $builder->where('LOWER(email)', strtolower($email));
+			$hasCond = true;
+		}
+		$cleanNips = array_values(array_unique(array_filter(array_map('trim', $nips), static fn($n) => $n !== '')));
+		if (!empty($cleanNips)) {
+			$hasCond ? $builder->orWhereIn('nip', $cleanNips) : $builder->whereIn('nip', $cleanNips);
+			$hasCond = true;
+		}
+
+		if (!$hasCond) {
+			return null;
+		}
+
+		$builder->groupEnd();
+		$row = $builder->limit(1)->get()->getRow();
+		return $row ?: null;
 	}
 
 	//login
 	public function login()
 	{
-		return view('admin/login');
+		if ($this->session->get('admin_valid') == TRUE && $this->session->get('admin_id') != '') {
+			return redirect()->to('admin');
+		}
+
+		$ssoError = $this->request->getGet('sso_error');
+		$googleError = $this->request->getGet('google_error');
+		return $this->renderLoginView(
+			200,
+			is_string($ssoError) ? $ssoError : null,
+			is_string($googleError) ? $googleError : null
+		);
 	}
 
 	public function do_login()
@@ -491,7 +1551,7 @@ class Admin extends BaseController
 
 		if ($u === '' || strlen($u) > 100 || !preg_match('/^[a-zA-Z0-9._@-]+$/', $u)) {
 			$this->session->setFlashdata("k", "<div id=\"alert\" class=\"alert alert-danger\">Format username tidak valid.</div>");
-			return $this->response->setStatusCode(400)->setBody(view('admin/login'));
+			return $this->renderLoginView(400);
 		}
 
 		$throttler = \Config\Services::throttler();
@@ -501,41 +1561,378 @@ class Admin extends BaseController
 			return redirect()->to('admin/login');
 		}
 
-		$p 		= md5((string) ($this->input->post('p') ?? ''));
-
-		$q_cek	= $this->db->query("SELECT * FROM t_admin WHERE username = ? AND password = ?", [$u, $p]);
-		$j_cek	= $q_cek->getNumRows();
-		$d_cek	= $q_cek->getRow();
-
-		//echo $this->db->getLastQuery();
-
-		if ($j_cek == 1) {
-			$this->session->regenerate(true);
-			$data = array(
-				'admin_id' => $d_cek->id,
-				'admin_user' => $d_cek->username,
-				'admin_nama' => $d_cek->nama,
-				'admin_ta' => $ta,
-				'admin_level' => $d_cek->level,
-				'admin_nip' => $d_cek->nip,
-				'admin_unitkerja' => $d_cek->id_unitkerja,
-				'admin_eselon' => $d_cek->id_eselon,
-				'admin_email' => $d_cek->email,
-				'admin_valid' => true
-			);
-			$this->session->set($data);
-			// Segera resolve dan cache role RBAC
-			\App\Libraries\RbacService::resolveRole($this->session);
-			return redirect()->to('index.php/admin');
-		} else {
-			$this->session->setFlashdata("k", "<div id=\"alert\" class=\"alert alert-error\">username or password is not valid</div>");
+		$rawPassword = (string) ($this->input->post('p') ?? '');
+		if ($rawPassword === '' || strlen($rawPassword) > 100) {
+			$this->session->setFlashdata("k", "<div id=\"alert\" class=\"alert alert-danger\">Username atau password tidak valid.</div>");
 			return redirect()->to('admin/login');
 		}
+
+		$sso = new \App\Libraries\BpsSsoService();
+		$ssoConfig = $sso->getConfig();
+		$methods = $sso->getLoginMethods($this->db);
+
+		// 1. Autentikasi via SSO Lama (BPS Jateng API Connect) jika sakelar aktif
+		$apiconnectCode = null;
+		if (!empty($methods['sso_lama']) && $sso->isApiConnectConfigured()) {
+			$apiRes = $sso->apiConnectLogin($u, $rawPassword);
+			if (!empty($apiRes['ok'])) {
+				$claims = is_array($apiRes['user']) ? \App\Libraries\BpsSsoService::flattenClaims($apiRes['user']) : [];
+				$apiUsername = \App\Libraries\BpsSsoService::pickClaim($claims, ['username', 'preferred_username']) ?: $u;
+				$apiEmail = \App\Libraries\BpsSsoService::pickClaim($claims, ['email']);
+				$apiNipLama = \App\Libraries\BpsSsoService::pickClaim($claims, ['nip', 'employeeID']);
+				$apiNipBaru = \App\Libraries\BpsSsoService::pickClaim($claims, ['nipp', 'employeeNumber', 'nip_baru']);
+
+				$matched = $this->findAdminBySsoClaims($apiUsername, $apiEmail, [$apiNipLama, $apiNipBaru]);
+				if (!$matched) {
+					$matched = $this->findAdminBySsoClaims($u, '', []);
+				}
+
+				if (!$matched) {
+					$this->session->setFlashdata("k", "<div id=\"alert\" class=\"alert alert-danger\">Akun SSO BPS Anda belum terdaftar di DDA Online. Hubungi Superadmin.</div>");
+					return redirect()->to('admin/login');
+				}
+
+				$this->establishAdminSession($matched, $ta, 'apiconnect');
+				return redirect()->to('admin');
+			}
+			$apiconnectCode = $apiRes['code'] ?? 'service_unavailable';
+		}
+
+		// 2. Fallback login lokal `t_admin` jika sakelar Login Lokal aktif
+		if (!empty($methods['local']) && !empty($ssoConfig['allow_local_login'])) {
+			$p = md5($rawPassword);
+			$q_cek = $this->db->query("SELECT * FROM t_admin WHERE username = ? AND password = ?", [$u, $p]);
+			if ($q_cek->getNumRows() == 1) {
+				$localUser = $q_cek->getRow();
+				if (isset($localUser->is_active) && (int) $localUser->is_active !== 1) {
+					$this->session->setFlashdata("k", "<div id=\"alert\" class=\"alert alert-danger\">Akun Anda sedang dinonaktifkan. Hubungi Admin BPS Provinsi Jawa Tengah.</div>");
+					return redirect()->to('admin/login');
+				}
+				$this->establishAdminSession($localUser, $ta, 'local');
+				return redirect()->to('admin');
+			}
+		} elseif (empty($methods['sso_lama'])) {
+			$this->session->setFlashdata("k", "<div id=\"alert\" class=\"alert alert-warning\">Login dengan password sedang dinonaktifkan. Gunakan SSO BPS atau Login Google.</div>");
+			return redirect()->to('admin/login');
+		}
+
+		if ($apiconnectCode === 'domain_mismatch') {
+			$this->session->setFlashdata("k", "<div id=\"alert\" class=\"alert alert-danger\">Domain Origin tidak cocok dengan API Key API Connect. Periksa SSO_APICONNECT_ORIGIN.</div>");
+			return redirect()->to('admin/login');
+		}
+
+		if ($apiconnectCode === 'service_unavailable') {
+			$this->session->setFlashdata("k", "<div id=\"alert\" class=\"alert alert-warning\">Server SSO Jateng (apiconnect) tidak dapat dihubungi (butuh jaringan kantor/VPN) dan kredensial lokal tidak cocok.</div>");
+			return redirect()->to('admin/login');
+		}
+
+		ActivityLogService::record('auth', 'Login Gagal', "Percobaan login gagal untuk username '{$u}'", [
+			'status'   => 'failed',
+			'user_id'  => null,
+			'username' => $u,
+			'nama'     => $u,
+			'role'     => 'GUEST',
+			'metadata' => [
+				'Alasan' => 'Username atau password tidak valid',
+			],
+		]);
+
+		$this->session->setFlashdata("k", "<div id=\"alert\" class=\"alert alert-danger\">Username atau password tidak valid.</div>");
+		return redirect()->to('admin/login');
+	}
+
+	/**
+	 * Mulai login SSO BPS Baru (accounts.bps.go.id) dengan state + PKCE S256.
+	 */
+	public function sso_login()
+	{
+		$sso = new \App\Libraries\BpsSsoService();
+		$methods = $sso->getLoginMethods($this->db);
+		if (empty($methods['sso_baru'])) {
+			return redirect()->to('admin/login?sso_error=sso_disabled');
+		}
+		if (!$sso->isOidcConfigured()) {
+			return redirect()->to('admin/login?sso_error=not_configured');
+		}
+
+		return redirect()->to($sso->createAuthRequest($this->session));
+	}
+
+	/**
+	 * Callback OIDC dari accounts.bps.go.id (diakses via /admin/sso/callback atau /callback).
+	 */
+	public function sso_callback()
+	{
+		$sso = new \App\Libraries\BpsSsoService();
+		$methods = $sso->getLoginMethods($this->db);
+		if (empty($methods['sso_baru'])) {
+			return redirect()->to('admin/login?sso_error=sso_disabled');
+		}
+		if (!$sso->isOidcConfigured()) {
+			return redirect()->to('admin/login?sso_error=not_configured');
+		}
+
+		if (!empty($this->request->getGet('error'))) {
+			return redirect()->to('admin/login?sso_error=cancelled');
+		}
+
+		$code = trim((string) ($this->request->getGet('code') ?? ''));
+		$state = trim((string) ($this->request->getGet('state') ?? ''));
+
+		$expectedState = (string) ($this->session->get('sso_state') ?? '');
+		$codeVerifier = (string) ($this->session->get('sso_code_verifier') ?? '');
+		$createdAt = (int) ($this->session->get('sso_created_at') ?? 0);
+
+		$this->session->remove(['sso_state', 'sso_code_verifier', 'sso_created_at']);
+
+		if (
+			$code === ''
+			|| $state === ''
+			|| $expectedState === ''
+			|| $codeVerifier === ''
+			|| !hash_equals($expectedState, $state)
+			|| (time() - $createdAt) > 600
+		) {
+			return redirect()->to('admin/login?sso_error=invalid_state');
+		}
+
+		$tokenRes = $sso->exchangeCode($code, $codeVerifier, $this->session);
+		if (empty($tokenRes['ok'])) {
+			return redirect()->to('admin/login?sso_error=token_failed');
+		}
+
+		$userRes = $sso->fetchUserInfo((string) $tokenRes['access_token'], $this->session);
+		if (empty($userRes['ok']) || !is_array($userRes['user'])) {
+			return redirect()->to('admin/login?sso_error=userinfo_failed');
+		}
+
+		$claims = \App\Libraries\BpsSsoService::flattenClaims($userRes['user']);
+		$username = \App\Libraries\BpsSsoService::pickClaim($claims, ['preferred_username', 'username']);
+		$email = \App\Libraries\BpsSsoService::pickClaim($claims, ['email']);
+		$nipLama = \App\Libraries\BpsSsoService::pickClaim($claims, ['employeeID', 'nip']);
+		$nipBaru = \App\Libraries\BpsSsoService::pickClaim($claims, ['employeeNumber', 'nipp', 'nip_baru']);
+
+		$matched = $this->findAdminBySsoClaims($username, $email, [$nipLama, $nipBaru]);
+		if (!$matched) {
+			ActivityLogService::record('auth', 'Login SSO Ditolak', "Percobaan login SSO BPS ditolak (belum terdaftar): " . ($username ?: $email), [
+				'status'   => 'failed',
+				'user_id'  => null,
+				'username' => (string)($username ?: $email),
+				'nama'     => (string)($username ?: 'Pengguna SSO'),
+				'role'     => 'GUEST',
+				'metadata' => [
+					'Provider' => 'SSO BPS',
+					'Email'    => (string)$email,
+					'Alasan'   => 'Belum terdaftar di t_admin',
+				],
+			]);
+			return redirect()->to('admin/login?sso_error=not_registered');
+		}
+
+		$photo = \App\Libraries\BpsSsoService::sanitizePhotoUrl(\App\Libraries\BpsSsoService::pickClaim($claims, ['photo', 'picture']));
+		if ($photo !== '' && $photo !== (string) ($matched->foto ?? '')) {
+			$this->db->query("UPDATE t_admin SET foto = ? WHERE id = ?", [$photo, $matched->id]);
+			$matched->foto = $photo;
+		}
+
+		$this->establishAdminSession($matched, date('Y'), 'keycloak', $tokenRes['id_token'] ?? null);
+		return redirect()->to('admin');
+	}
+
+	/**
+	 * Mulai login Google OAuth 2.0 untuk akun Walidata yang terdaftar di t_admin.
+	 */
+	public function google_login()
+	{
+		$sso = new \App\Libraries\BpsSsoService();
+		$googleAuth = new \App\Libraries\GoogleAuthService();
+		$methods = $sso->getLoginMethods($this->db);
+
+		if (empty($methods['google'])) {
+			return redirect()->to('admin/login?google_error=google_disabled');
+		}
+		if (!$googleAuth->isConfigured()) {
+			return redirect()->to('admin/login?google_error=not_configured');
+		}
+
+		$taRaw = trim((string) ($this->request->getGet('ta') ?? ''));
+		$ta = preg_match('/^\d{4}$/', $taRaw) ? $taRaw : date('Y');
+
+		return redirect()->to($googleAuth->createAuthRequest($this->session, $ta));
+	}
+
+	/**
+	 * Callback Google OAuth 2.0 dengan whitelist strict di t_admin (khusus Walidata) & binding google_id.
+	 */
+	public function google_callback()
+	{
+		$sso = new \App\Libraries\BpsSsoService();
+		$googleAuth = new \App\Libraries\GoogleAuthService();
+		$methods = $sso->getLoginMethods($this->db);
+
+		if (empty($methods['google'])) {
+			return redirect()->to('admin/login?google_error=google_disabled');
+		}
+		if (!$googleAuth->isConfigured()) {
+			return redirect()->to('admin/login?google_error=not_configured');
+		}
+
+		if (!empty($this->request->getGet('error'))) {
+			return redirect()->to('admin/login?google_error=cancelled');
+		}
+
+		$code = trim((string) ($this->request->getGet('code') ?? ''));
+		$state = trim((string) ($this->request->getGet('state') ?? ''));
+
+		$expectedState = (string) ($this->session->get('google_oauth_state') ?? '');
+		$createdAt = (int) ($this->session->get('google_oauth_created_at') ?? 0);
+		$ta = (string) ($this->session->get('google_oauth_ta') ?? date('Y'));
+		if (!preg_match('/^\d{4}$/', $ta)) {
+			$ta = date('Y');
+		}
+
+		$this->session->remove(['google_oauth_state', 'google_oauth_created_at', 'google_oauth_ta']);
+
+		if (
+			$code === ''
+			|| $state === ''
+			|| $expectedState === ''
+			|| !hash_equals($expectedState, $state)
+			|| (time() - $createdAt) > 600
+		) {
+			return redirect()->to('admin/login?google_error=invalid_state');
+		}
+
+		$tokenRes = $googleAuth->exchangeCode($code);
+		if (empty($tokenRes['ok'])) {
+			return redirect()->to('admin/login?google_error=token_failed');
+		}
+
+		$userRes = $googleAuth->fetchUserInfo((string) $tokenRes['access_token']);
+		if (empty($userRes['ok']) || !is_array($userRes['user'])) {
+			return redirect()->to('admin/login?google_error=userinfo_failed');
+		}
+
+		$gUser = $userRes['user'];
+		$email = strtolower(trim((string) ($gUser['email'] ?? '')));
+		$googleId = trim((string) ($gUser['sub'] ?? ''));
+		$emailVerified = filter_var($gUser['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+		if (!$emailVerified || $email === '' || $googleId === '') {
+			return redirect()->to('admin/login?google_error=unverified_email');
+		}
+
+		// Blokir domain @bps.go.id pada jalur Google: pegawai BPS wajib masuk melalui SSO BPS
+		if (str_ends_with($email, '@bps.go.id')) {
+			return redirect()->to('admin/login?google_error=bps_account_blocked');
+		}
+
+		// Whitelist check: cocokkan email pada seluruh akun terdaftar di t_admin (mengikuti role di Manajemen User)
+		$matches = $this->db->query(
+			"SELECT * FROM t_admin WHERE LOWER(TRIM(email)) = ?",
+			[$email]
+		)->getResult();
+
+		if (count($matches) > 1) {
+			return redirect()->to('admin/login?google_error=duplicate_email');
+		}
+
+		if (count($matches) === 0) {
+			$gGuestName = trim((string) ($gUser['name'] ?? ''));
+			ActivityLogService::record('auth', 'Login Google Ditolak', "Percobaan login Google belum terdaftar di sistem: {$email}", [
+				'status'   => 'failed',
+				'user_id'  => null,
+				'username' => $email,
+				'nama'     => $gGuestName !== '' ? $gGuestName : 'Tamu Google',
+				'role'     => 'GUEST',
+				'metadata' => [
+					'Provider' => 'Google OAuth',
+					'Email'    => $email,
+					'Alasan'   => 'Email belum terdaftar di t_admin (diarahkan ke halaman tamu)',
+				],
+			]);
+			$this->session->set('google_guest_info', [
+				'name'    => $gGuestName,
+				'email'   => $email,
+				'picture' => \App\Libraries\BpsSsoService::sanitizePhotoUrl((string) ($gUser['picture'] ?? '')),
+			]);
+			return redirect()->to('admin/google_guest');
+		}
+
+		$matched = $matches[0];
+		if (isset($matched->is_active) && (int) $matched->is_active !== 1) {
+			return redirect()->to('admin/login?google_error=account_inactive');
+		}
+
+		// Account binding google_id pada login pertama & auto-sync nama/foto jika nama belum diisi
+		$existingGoogleId = trim((string) ($matched->google_id ?? ''));
+		$gName = trim((string) ($gUser['name'] ?? ''));
+		if ($existingGoogleId === '') {
+			if ($gName !== '' && ($matched->nama === '' || $matched->nama === $matched->username)) {
+				$this->db->query("UPDATE t_admin SET google_id = ?, nama = ? WHERE id = ?", [$googleId, $gName, $matched->id]);
+				$matched->nama = $gName;
+			} else {
+				$this->db->query("UPDATE t_admin SET google_id = ? WHERE id = ?", [$googleId, $matched->id]);
+			}
+			$matched->google_id = $googleId;
+		} elseif (!hash_equals($existingGoogleId, $googleId)) {
+			return redirect()->to('admin/login?google_error=google_mismatch');
+		}
+
+		$picture = \App\Libraries\BpsSsoService::sanitizePhotoUrl((string) ($gUser['picture'] ?? ''));
+		if ($picture !== '' && $picture !== (string) ($matched->foto ?? '')) {
+			$this->db->query("UPDATE t_admin SET foto = ? WHERE id = ?", [$picture, $matched->id]);
+			$matched->foto = $picture;
+		}
+
+		$this->establishAdminSession($matched, $ta, 'google');
+		return redirect()->to('admin');
+	}
+
+	/**
+	 * Halaman guest informatif untuk akun Google yang berhasil login namun belum terdaftar di t_admin.
+	 */
+	public function google_guest()
+	{
+		if ($this->session->get('admin_valid') == TRUE && $this->session->get('admin_id') != '') {
+			return redirect()->to('admin');
+		}
+
+		$guest = $this->session->get('google_guest_info');
+		if (!is_array($guest) || empty($guest['email'])) {
+			return redirect()->to('admin/login');
+		}
+
+		if ($this->request->getGet('clear') === '1') {
+			$this->session->remove('google_guest_info');
+			return redirect()->to('admin/login');
+		}
+
+		$this->response->setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+		return view('admin/google_guest', [
+			'guest' => $guest,
+		]);
 	}
 
 	public function logout()
 	{
+		$provider = (string) ($this->session->get('auth_provider') ?? 'local');
+		$idToken = $this->session->get('sso_id_token');
+		if ($this->session->get('admin_id')) {
+			ActivityLogService::record('auth', 'Logout', 'Keluar dari sistem AKSARA', [
+				'metadata' => ['Provider' => $provider],
+			]);
+		}
 		session()->destroy();
+
+		if ($provider === 'keycloak') {
+			$sso = new \App\Libraries\BpsSsoService();
+			$logoutUrl = $sso->buildLogoutUrl(is_string($idToken) ? $idToken : null);
+			if ($logoutUrl !== null) {
+				return redirect()->to($logoutUrl);
+			}
+		}
+
 		return redirect()->to('admin/login');
 	}
 
@@ -646,6 +2043,7 @@ class Admin extends BaseController
 			return redirect()->back()->with('k', '<div class="alert alert-success" id="alert">Data has been updated</div>');
 		} else if ($mau_ke == "periksa") {
 			$id_konfirmasi = (int)$this->input->get('konfirmasi_id');
+			$target_uk = trim((string)($this->request->getGet('unitkerja') ?: ''));
 			$datpil = $this->db->query("
 				SELECT m_t.id, m_t.id as id_tabel, ? as tahun, m_t.no_tabel,
 					   COALESCE(ka.link_api, '') as link_tabel,
@@ -655,13 +2053,20 @@ class Admin extends BaseController
 					   COALESCE(t.catatan, '-') as catatan,
 					   m_t.judul_ind, m_t.judul_en, m_t.id_unitkerja, m.unitkerja_ind, m_t.kondef, m_t.sumber_data
 				FROM m_list_tabel m_t
-				LEFT JOIN t_status_tahunan t ON t.id_tabel = m_t.id AND t.tahun = ?
+				LEFT JOIN t_status_tahunan t ON t.id_tabel = m_t.id AND t.tahun = ? AND t.id_unitkerja = ''
 				LEFT JOIN m_konfigurasi_api ka ON ka.id_tabel = m_t.id
 				LEFT JOIN m_unitkerja m ON m_t.id_unitkerja = m.id_unitkerja
 				WHERE m_t.id = ?
 			", [(int)$ta, (int)$ta, $id_konfirmasi])->getRow();
 			if (!$datpil || !$this->canManageTable($datpil)) {
 				return $this->response->setStatusCode(403)->setBody('<div class="alert alert-danger m-3">Akses ditolak: Anda tidak memiliki izin untuk memeriksa tabel ini.</div>');
+			}
+			$datpil->target_unitkerja = $target_uk;
+			if ($target_uk !== '') {
+				$ukRow = $this->db->table('m_unitkerja')->where('id_unitkerja', $target_uk)->get()->getRow();
+				if ($ukRow) {
+					$datpil->unitkerja_ind = $ukRow->unitkerja_ind . ' (' . $target_uk . ')';
+				}
 			}
 			$a['datpil'] = $datpil;
 			return view('admin/f_periksa', $a);
@@ -670,15 +2075,29 @@ class Admin extends BaseController
 				return redirect()->back()->with('k', '<div class="alert alert-danger" id="alert"><i class="bi bi-shield-x me-2"></i>Akses ditolak: Anda tidak memiliki izin untuk memverifikasi/meng-ACC data.</div>');
 			}
 			$id_data = (int)($this->request->getPost('id') ?: $this->input->post('id'));
-			$tabelRow = $this->db->table('m_list_tabel')->select('id, id_unitkerja')->where('id', $id_data)->get()->getRow();
+			$tabelRow = $this->db->table('m_list_tabel')->select('id, id_unitkerja, no_tabel, judul_ind')->where('id', $id_data)->get()->getRow();
 			if (!$tabelRow || !$this->canManageTable($tabelRow)) {
 				return redirect()->back()->with('k', '<div class="alert alert-danger" id="alert">Akses ditolak: Tabel ini berada di luar cakupan tim/unit kerja Anda.</div>');
 			}
 			$catatan_verif = trim((string)($this->request->getPost('catatan') ?: ($this->request->getPost('catatan_periksa') ?: ($this->input->post('catatan') ?: $this->input->post('catatan_periksa')))));
+			$target_uk = trim((string)($this->request->getPost('unitkerja') ?: ''));
 			$mTabelDinamis = new \App\Models\M_tabeldinamis();
+			$kontributors = $mTabelDinamis->getKontributorTabel($id_data);
+			$statusUk = (count($kontributors) > 1 && $target_uk !== '' && in_array($target_uk, $kontributors, true)) ? $target_uk : '';
 			$mTabelDinamis->upsertStatusTahunan($id_data, (int)$ta, [
 				'is_confirm' => '1',
 				'catatan'    => $catatan_verif,
+			], $statusUk);
+			$tblLabel = !empty($tabelRow->no_tabel) ? ('Tabel ' . $tabelRow->no_tabel . ' ' . $tabelRow->judul_ind) : (string)($tabelRow->judul_ind ?? ('ID ' . $id_data));
+			ActivityLogService::record('dda', 'Verifikasi ACC', 'Memverifikasi (ACC) ' . mb_strimwidth($tblLabel, 0, 220, '...') . " (Tahun {$ta})", [
+				'target_type' => 'tabel',
+				'target_id'   => (string)$id_data,
+				'metadata'    => [
+					'ID Tabel'   => $id_data,
+					'Tahun DDA'  => (int)$ta,
+					'Kontributor' => $statusUk !== '' ? $statusUk : (string)$tabelRow->id_unitkerja,
+					'Catatan'    => $catatan_verif !== '' ? $catatan_verif : '-',
+				],
 			]);
 			return redirect()->back()->with('k', '<div class="alert alert-success" id="alert">Data berhasil diverifikasi</div>');
 		} else if ($mau_ke == "kondef") {
@@ -700,12 +2119,16 @@ class Admin extends BaseController
 			}
 			$kondef = $this->input->post('kondef');
 			$this->db->query("UPDATE m_list_tabel SET kondef = ? WHERE id = ?", [$kondef, $idp]);
+			ActivityLogService::record('dda', 'Edit Kondef', "Memperbarui Konsep & Definisi tabel ID {$idp}", [
+				'target_type' => 'tabel',
+				'target_id'   => (string)$idp,
+			]);
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Konsep & Definisi berhasil diperbarui.</div>");
-			return redirect()->to('admin/dda/');
+			return redirect()->back();
 		} else if ($mau_ke == "view_tabel") {
-			$id_unitkerja = $this->input->get('id');
+			$id_unitkerja = trim((string)$this->input->get('id'));
 			$unit_row = $this->db->table('m_unitkerja')->where('id_unitkerja', $id_unitkerja)->get()->getRow();
-			$a['nama_unitkerja']   = $unit_row->unitkerja_ind ?? strtoupper((string)$id_unitkerja);
+			$a['nama_unitkerja']   = $unit_row->unitkerja_ind ?? strtoupper($id_unitkerja);
 			$a['target_unitkerja'] = $id_unitkerja;
 			$a['is_bps']           = ($this->session->get('admin_unitkerja') == 'bps');
 			$a['ta']               = $ta;
@@ -718,10 +2141,16 @@ class Admin extends BaseController
 					m.id as id_tahun_tabel,
 					COALESCE(t.tahun, ?) as tahun,
 					COALESCE(t.is_confirm, '0') as is_confirm,
-					COALESCE(t.is_publish, 0) as is_publish,
+					COALESCE(tp.is_publish, 0) as is_publish,
 					CASE 
 						WHEN (m.jenis_sumber = 'dinamis' OR mi.id IS NOT NULL) THEN 
-							CASE WHEN nd.id_indikator IS NOT NULL THEN 1 ELSE 0 END
+							CASE WHEN EXISTS (
+								SELECT 1 FROM t_nilai_dinamis nd
+								WHERE nd.id_indikator = mi.id
+								  AND nd.tahun_data = ?
+								  AND nd.id_unitkerja = (CASE WHEN tk.id_unitkerja IS NOT NULL THEN ? ELSE '' END)
+								  AND (nd.nilai IS NOT NULL OR (nd.simbol IS NOT NULL AND nd.simbol != ''))
+							) THEN 1 ELSE 0 END
 						WHEN m.jenis_sumber = 'api_kominfo' AND (ka.link_api LIKE '%view_portal_tabel%' OR (ka.id_api IS NOT NULL AND ka.id_api != '')) THEN
 							CASE WHEN ka.tahun_tersedia IS NOT NULL AND ka.tahun_tersedia != '' AND (FIND_IN_SET(?, ka.tahun_tersedia) > 0 OR ka.tahun_tersedia LIKE ?) THEN 1 ELSE 0 END
 						WHEN t.is_periksa = 1 THEN 1
@@ -736,22 +2165,23 @@ class Admin extends BaseController
 						ELSE 0 
 					END as is_dynamic,
 					ka.id_api,
-					ka.tahun_tersedia
+					ka.tahun_tersedia,
+					(CASE WHEN tk.id_unitkerja IS NOT NULL THEN 1 ELSE 0 END) as is_multi_kontributor
 				FROM m_list_tabel m
-				LEFT JOIN t_status_tahunan t ON m.id = t.id_tabel AND t.tahun = ?
+				LEFT JOIN t_tabel_kontributor tk ON tk.id_tabel = m.id AND tk.id_unitkerja = ?
+				LEFT JOIN t_status_tahunan tp ON m.id = tp.id_tabel AND tp.tahun = ? AND tp.id_unitkerja = ''
+				LEFT JOIN t_status_tahunan t ON m.id = t.id_tabel AND t.tahun = ? AND t.id_unitkerja = (CASE WHEN tk.id_unitkerja IS NOT NULL THEN ? ELSE '' END)
 				LEFT JOIN m_indikator_tabel mi ON mi.id_tabel = m.id
-				LEFT JOIN (
-					SELECT DISTINCT id_indikator FROM t_nilai_dinamis WHERE tahun_data = ? AND (nilai IS NOT NULL OR (simbol IS NOT NULL AND simbol != ''))
-				) nd ON nd.id_indikator = mi.id
 				LEFT JOIN m_konfigurasi_api ka ON ka.id_tabel = m.id
-				WHERE m.id_unitkerja = ? AND m.is_active = 1
+				WHERE (m.id_unitkerja = ? OR tk.id_unitkerja = ?) AND m.is_active = 1
 				ORDER BY m.no_tabel ASC, m.id ASC
-			", [$thDda, $thDataStr, "%$thDataStr%", $thDda, $thData, $id_unitkerja])->getResult();
+			", [$thDda, $thData, $id_unitkerja, $thDataStr, "%$thDataStr%", $id_unitkerja, $thDda, $thDda, $id_unitkerja, $id_unitkerja, $id_unitkerja])->getResult();
+			$this->sortPeriksaRowsByNoTabel($a['data']);
 			$a['page'] = "l_dda_periksa";
 		} else if ($mau_ke == "periksa_tabel") {
-			$id_unitkerja = $this->input->get('id');
+			$id_unitkerja = trim((string)$this->input->get('id'));
 			$unit_row = $this->db->table('m_unitkerja')->where('id_unitkerja', $id_unitkerja)->get()->getRow();
-			$a['nama_unitkerja']   = $unit_row->unitkerja_ind ?? strtoupper((string)$id_unitkerja);
+			$a['nama_unitkerja']   = $unit_row->unitkerja_ind ?? strtoupper($id_unitkerja);
 			$a['target_unitkerja'] = $id_unitkerja;
 			$a['is_bps']           = ($this->session->get('admin_unitkerja') == 'bps');
 			$a['ta']               = $ta;
@@ -764,10 +2194,16 @@ class Admin extends BaseController
 					m.id as id_tahun_tabel,
 					COALESCE(t.tahun, ?) as tahun,
 					COALESCE(t.is_confirm, '0') as is_confirm,
-					COALESCE(t.is_publish, 0) as is_publish,
+					COALESCE(tp.is_publish, 0) as is_publish,
 					CASE 
 						WHEN (m.jenis_sumber = 'dinamis' OR mi.id IS NOT NULL) THEN 
-							CASE WHEN nd.id_indikator IS NOT NULL THEN 1 ELSE 0 END
+							CASE WHEN EXISTS (
+								SELECT 1 FROM t_nilai_dinamis nd
+								WHERE nd.id_indikator = mi.id
+								  AND nd.tahun_data = ?
+								  AND nd.id_unitkerja = (CASE WHEN tk.id_unitkerja IS NOT NULL THEN ? ELSE '' END)
+								  AND (nd.nilai IS NOT NULL OR (nd.simbol IS NOT NULL AND nd.simbol != ''))
+							) THEN 1 ELSE 0 END
 						WHEN m.jenis_sumber = 'api_kominfo' AND (ka.link_api LIKE '%view_portal_tabel%' OR (ka.id_api IS NOT NULL AND ka.id_api != '')) THEN
 							CASE WHEN ka.tahun_tersedia IS NOT NULL AND ka.tahun_tersedia != '' AND (FIND_IN_SET(?, ka.tahun_tersedia) > 0 OR ka.tahun_tersedia LIKE ?) THEN 1 ELSE 0 END
 						WHEN t.is_periksa = 1 THEN 1
@@ -782,18 +2218,19 @@ class Admin extends BaseController
 						ELSE 0 
 					END as is_dynamic,
 					ka.id_api,
-					ka.tahun_tersedia
+					ka.tahun_tersedia,
+					(CASE WHEN tk.id_unitkerja IS NOT NULL THEN 1 ELSE 0 END) as is_multi_kontributor
 				FROM m_list_tabel m
-				LEFT JOIN t_status_tahunan t ON m.id = t.id_tabel AND t.tahun = ?
+				LEFT JOIN t_tabel_kontributor tk ON tk.id_tabel = m.id AND tk.id_unitkerja = ?
+				LEFT JOIN t_status_tahunan tp ON m.id = tp.id_tabel AND tp.tahun = ? AND tp.id_unitkerja = ''
+				LEFT JOIN t_status_tahunan t ON m.id = t.id_tabel AND t.tahun = ? AND t.id_unitkerja = (CASE WHEN tk.id_unitkerja IS NOT NULL THEN ? ELSE '' END)
 				LEFT JOIN m_indikator_tabel mi ON mi.id_tabel = m.id
-				LEFT JOIN (
-					SELECT DISTINCT id_indikator FROM t_nilai_dinamis WHERE tahun_data = ? AND (nilai IS NOT NULL OR (simbol IS NOT NULL AND simbol != ''))
-				) nd ON nd.id_indikator = mi.id
 				LEFT JOIN m_konfigurasi_api ka ON ka.id_tabel = m.id
-				WHERE m.id_unitkerja = ? AND m.is_active = 1
+				WHERE (m.id_unitkerja = ? OR tk.id_unitkerja = ?) AND m.is_active = 1
 				ORDER BY m.no_tabel ASC, m.id ASC
 				LIMIT ?, ?
-			", [$thDda, $thDataStr, "%$thDataStr%", $thDda, $thData, $id_unitkerja, (int)$awal, (int)$akhir])->getResult();
+			", [$thDda, $thData, $id_unitkerja, $thDataStr, "%$thDataStr%", $id_unitkerja, $thDda, $thDda, $id_unitkerja, $id_unitkerja, $id_unitkerja, (int)$awal, (int)$akhir])->getResult();
+			$this->sortPeriksaRowsByNoTabel($a['data']);
 			$a['page'] = "l_dda_periksa";
 		} else {
 			$unitkerjalogin = $this->session->get('admin_unitkerja');
@@ -878,10 +2315,16 @@ class Admin extends BaseController
 						m.id as id_tahun_tabel,
 						COALESCE(t.tahun, ?) as tahun,
 						COALESCE(t.is_confirm, '0') as is_confirm,
-						COALESCE(t.is_publish, 0) as is_publish,
+						COALESCE(tp.is_publish, 0) as is_publish,
 						CASE 
 							WHEN (m.jenis_sumber = 'dinamis' OR mi.id IS NOT NULL) THEN 
-								CASE WHEN nd.id_indikator IS NOT NULL THEN 1 ELSE 0 END
+								CASE WHEN EXISTS (
+									SELECT 1 FROM t_nilai_dinamis nd
+									WHERE nd.id_indikator = mi.id
+									  AND nd.tahun_data = ?
+									  AND nd.id_unitkerja = (CASE WHEN tk.id_unitkerja IS NOT NULL THEN ? ELSE '' END)
+									  AND (nd.nilai IS NOT NULL OR (nd.simbol IS NOT NULL AND nd.simbol != ''))
+								) THEN 1 ELSE 0 END
 							WHEN m.jenis_sumber = 'api_kominfo' AND (ka.link_api LIKE '%view_portal_tabel%' OR (ka.id_api IS NOT NULL AND ka.id_api != '')) THEN
 								CASE WHEN ka.tahun_tersedia IS NOT NULL AND ka.tahun_tersedia != '' AND (FIND_IN_SET(?, ka.tahun_tersedia) > 0 OR ka.tahun_tersedia LIKE ?) THEN 1 ELSE 0 END
 							WHEN t.is_periksa = 1 THEN 1
@@ -896,22 +2339,46 @@ class Admin extends BaseController
 						ELSE 0 
 					END as is_dynamic,
 						ka.id_api,
-						ka.tahun_tersedia
+						ka.tahun_tersedia,
+						(CASE WHEN tk.id_unitkerja IS NOT NULL THEN 1 ELSE 0 END) as is_multi_kontributor
 					FROM m_list_tabel m
-					LEFT JOIN t_status_tahunan t ON m.id = t.id_tabel AND t.tahun = ?
+					LEFT JOIN t_tabel_kontributor tk ON tk.id_tabel = m.id AND tk.id_unitkerja = ?
+					LEFT JOIN t_status_tahunan tp ON m.id = tp.id_tabel AND tp.tahun = ? AND tp.id_unitkerja = ''
+					LEFT JOIN t_status_tahunan t ON m.id = t.id_tabel AND t.tahun = ? AND t.id_unitkerja = (CASE WHEN tk.id_unitkerja IS NOT NULL THEN ? ELSE '' END)
 					LEFT JOIN m_indikator_tabel mi ON mi.id_tabel = m.id
-					LEFT JOIN (
-						SELECT DISTINCT id_indikator FROM t_nilai_dinamis WHERE tahun_data = ? AND (nilai IS NOT NULL OR (simbol IS NOT NULL AND simbol != ''))
-					) nd ON nd.id_indikator = mi.id
 					LEFT JOIN m_konfigurasi_api ka ON ka.id_tabel = m.id
-					WHERE m.id_unitkerja = ? AND m.is_active = 1
+					WHERE (m.id_unitkerja = ? OR tk.id_unitkerja = ?) AND m.is_active = 1
 					ORDER BY m.no_tabel ASC, m.id ASC
-				", [$thDda, $thDataStr, "%$thDataStr%", $thDda, $thData, $unitkerjalogin])->getResult();
+				", [$thDda, $thData, $unitkerjalogin, $thDataStr, "%$thDataStr%", $unitkerjalogin, $thDda, $thDda, $unitkerjalogin, $unitkerjalogin, $unitkerjalogin])->getResult();
+				$this->sortPeriksaRowsByNoTabel($a['data']);
 				$a['page'] = "l_dda_periksa";
 			}
 		}
 
 		return view('admin/index', $a);
+	}
+
+	/**
+	 * Urutkan daftar tabel berdasarkan no_tabel secara natural (mis. 2.3.2 sebelum 2.3.10);
+	 * baris tanpa no_tabel ditempatkan di bagian akhir.
+	 */
+	private function sortPeriksaRowsByNoTabel(array &$rows): void
+	{
+		usort($rows, static function ($x, $y) {
+			$nx = trim((string) ($x->no_tabel ?? ''));
+			$ny = trim((string) ($y->no_tabel ?? ''));
+			if ($nx === '' && $ny === '') {
+				return ((int) $x->id) <=> ((int) $y->id);
+			}
+			if ($nx === '') {
+				return 1;
+			}
+			if ($ny === '') {
+				return -1;
+			}
+			$cmp = strnatcasecmp($nx, $ny);
+			return ($cmp !== 0) ? $cmp : (((int) $x->id) <=> ((int) $y->id));
+		});
 	}
 
 
@@ -948,7 +2415,7 @@ class Admin extends BaseController
 				$a['page']		= "l_forum_topik";
 			}
 		} else if ($mau_ke == 'add_topik') {
-			$a['page']		= "f_tambah_topik";
+			return redirect()->to('admin/forum_diskusi');
 		} else if ($mau_ke == 'act_add_topik') {
 			$hariini      = date('Y-m-d');
 			$nama_topik   = trim((string)$this->input->post('nama_topik'));
@@ -972,6 +2439,7 @@ class Admin extends BaseController
 				try {
 					$mail = new \PHPMailer();
 					$mail->IsSMTP();
+					$mail->Timeout    = 5;
 					$mail->SMTPAuth   = true;
 					$mail->SMTPSecure = "ssl";
 					$mail->Host       = env('SMTP_HOST', 'ssl://smtp.bps.go.id');
@@ -1028,6 +2496,7 @@ class Admin extends BaseController
 				try {
 					$mail = new \PHPMailer();
 					$mail->IsSMTP();
+					$mail->Timeout    = 5;
 					$mail->SMTPAuth   = true;
 					$mail->SMTPSecure = "ssl";
 					$mail->Host       = env('SMTP_HOST', 'ssl://smtp.bps.go.id');
@@ -1047,6 +2516,29 @@ class Admin extends BaseController
 				}
 			}
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Komentar Telah Ditambahkan</div>");
+			return redirect()->to('admin/forum_diskusi/view_comment?id_unitkerja=' . urlencode((string)$id_unitkerja) . '&id_topik=' . $id_topik);
+		} else if ($mau_ke == 'del_comment') {
+			$id_comment   = (int)$this->input->post('id_comment');
+			$id_topik     = (int)$this->input->post('id_topik');
+			$id_unitkerja = ($unitkerjalogin == 'bps' || $this->session->get('admin_level') == 'kominfo')
+				? $this->input->post('id_unitkerja')
+				: $unitkerjalogin;
+			$currentUser  = trim((string)($this->session->get('admin_user') ?? ''));
+
+			$commentRow = $id_comment > 0
+				? $this->db->query("SELECT id, id_topik, user_id FROM forumcomment WHERE id = ? LIMIT 1", [$id_comment])->getRow()
+				: null;
+
+			if (!$commentRow) {
+				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Komentar tidak ditemukan.</div>");
+			} elseif ($currentUser === '' || strcasecmp(trim((string)$commentRow->user_id), $currentUser) !== 0) {
+				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Akses ditolak: Anda hanya dapat menghapus komentar milik sendiri.</div>");
+			} else {
+				$this->db->query("DELETE FROM forumcomment WHERE id = ? AND user_id = ?", [$id_comment, $commentRow->user_id]);
+				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Komentar berhasil dihapus.</div>");
+				$id_topik = (int)$commentRow->id_topik;
+			}
+
 			return redirect()->to('admin/forum_diskusi/view_comment?id_unitkerja=' . urlencode((string)$id_unitkerja) . '&id_topik=' . $id_topik);
 		} else {
 			if ($unitkerjalogin == 'bps') {
@@ -1356,6 +2848,116 @@ class Admin extends BaseController
 
 
 
+	/**
+	 * Endpoint JSON detail Master Tabel untuk modal Edit di l_master_tabel.php
+	 */
+	public function ajax_detail_master_tabel($id = null)
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Sesi login telah berakhir.']);
+		}
+		if (!can('master_tabel')) {
+			return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Akses ditolak.']);
+		}
+
+		$idParam = (int)$id;
+		$ta = (int)($this->session->get('admin_ta') ?: date('Y'));
+		$mTabelDinamis = new \App\Models\M_tabeldinamis();
+		$ctx = $mTabelDinamis->resolveTableContext($idParam, $ta, true);
+		if (!$ctx['tabel']) {
+			return $this->response->setStatusCode(404)->setJSON(['status' => 'error', 'message' => 'Data tabel tidak ditemukan.']);
+		}
+
+		$idMaster = (int)$ctx['id_tabel'];
+		$tRow = $ctx['tabel'];
+		$indRow = $ctx['indikator'];
+		$apiRow = $this->db->table('m_konfigurasi_api')->where('id_tabel', $idMaster)->get()->getRow();
+
+		$kontributors = $mTabelDinamis->getKontributorTabel($idMaster);
+		$unitkerjaList = !empty($kontributors)
+			? $kontributors
+			: (!empty($tRow->id_unitkerja) ? [trim((string)$tRow->id_unitkerja)] : []);
+
+		$namaKarakteristik = '';
+		$namaBaris = '';
+		$namaPeriode = '';
+		if ($indRow) {
+			if (!empty($indRow->id_karakteristik_kelompok)) {
+				$kk = $this->db->table('m_karakteristik_kelompok')->select('nama_kelompok_ind')->where('id', $indRow->id_karakteristik_kelompok)->get()->getRow();
+				$namaKarakteristik = $kk->nama_kelompok_ind ?? '';
+			}
+			if (!empty($indRow->id_baris_kelompok)) {
+				$bk = $this->db->table('m_baris_kelompok')->select('nama_kelompok_ind')->where('id', $indRow->id_baris_kelompok)->get()->getRow();
+				$namaBaris = $bk->nama_kelompok_ind ?? '';
+			}
+			if (!empty($indRow->id_periode_kelompok)) {
+				$pk = $this->db->table('m_periode_kelompok')->select('nama_kelompok_ind')->where('id', $indRow->id_periode_kelompok)->get()->getRow();
+				$namaPeriode = $pk->nama_kelompok_ind ?? '';
+			} elseif (!empty($indRow->tipe_periode)) {
+				$namaPeriode = ucfirst(str_replace('_', ' ', $indRow->tipe_periode));
+			}
+		}
+
+		return $this->response->setJSON([
+			'status' => 'ok',
+			'data'   => [
+				'id'                     => $idMaster,
+				'no_tabel'               => $tRow->no_tabel ?? '',
+				'judul_ind'              => $tRow->judul_ind ?? '',
+				'judul_en'               => $tRow->judul_en ?? '',
+				'unitkerja_list'         => $unitkerjaList,
+				'jenis_sumber'           => $tRow->jenis_sumber ?? 'api_kominfo',
+				'link_api'               => $apiRow->link_api ?? ($apiRow->id_api ?? ''),
+				'id_api'                 => $apiRow->id_api ?? '',
+				'id_indikator'           => (int)($indRow->id ?? 0),
+				'nama_karakteristik_ind' => $namaKarakteristik,
+				'nama_baris_ind'         => $namaBaris,
+				'nama_periode_ind'       => $namaPeriode,
+				'generator_url'          => base_url('admin/generator_tabel/' . $idMaster),
+			],
+		]);
+	}
+
+	/**
+	 * Lampirkan daftar nama instansi kontributor pada setiap baris Master Tabel (tanpa N+1 query).
+	 */
+	private function attachKontributorToMasterRows(array $rows, \App\Models\M_tabeldinamis $mTabelDinamis): void
+	{
+		if (empty($rows)) {
+			return;
+		}
+		$ids = array_map(static fn($r) => (int)($r->id ?? 0), $rows);
+		$kMap = $mTabelDinamis->getKontributorMap($ids);
+		if (empty($kMap)) {
+			return;
+		}
+		$allCodes = [];
+		foreach ($kMap as $codes) {
+			foreach ($codes as $c) {
+				$allCodes[$c] = true;
+			}
+		}
+		$ukRows = $this->db->table('m_unitkerja')
+			->select('id_unitkerja, unitkerja_ind')
+			->whereIn('id_unitkerja', array_keys($allCodes))
+			->get()
+			->getResult();
+		$nameByCode = [];
+		foreach ($ukRows as $ur) {
+			$nameByCode[trim((string)$ur->id_unitkerja)] = trim((string)$ur->unitkerja_ind);
+		}
+		foreach ($rows as $r) {
+			$tid = (int)($r->id ?? 0);
+			if (!empty($kMap[$tid]) && count($kMap[$tid]) > 1) {
+				$names = [];
+				foreach ($kMap[$tid] as $code) {
+					$names[] = $nameByCode[$code] ?? $code;
+				}
+				$r->kontributor_names = $names;
+			}
+		}
+	}
+
 	public function master_tabel()
 	{
 		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
@@ -1421,6 +3023,23 @@ class Admin extends BaseController
 				if ($r->jenis_instansi !== null) {
 					$jenisKey = strtolower(trim((string)$r->jenis_instansi));
 					$jenisMap[$jenisKey] = ($jenisMap[$jenisKey] ?? 0) + $cnt;
+				}
+			}
+
+			// Tambahkan hitungan dari t_tabel_kontributor untuk instansi ke-2 dst. (tanpa menduplikasi instansi utama)
+			if ($this->db->tableExists('t_tabel_kontributor')) {
+				$extraOpdCounts = $this->db->query("
+					SELECT tk.id_unitkerja, COUNT(DISTINCT tk.id_tabel) as cnt
+					FROM t_tabel_kontributor tk
+					INNER JOIN m_list_tabel ml ON ml.id = tk.id_tabel
+					WHERE ml.is_active = 1 AND tk.id_unitkerja != COALESCE(ml.id_unitkerja, '')
+					GROUP BY tk.id_unitkerja
+				")->getResult();
+				foreach ($extraOpdCounts as $er) {
+					$opdKey = trim((string)$er->id_unitkerja);
+					if ($opdKey !== '') {
+						$opdMap[$opdKey] = ($opdMap[$opdKey] ?? 0) + (int)$er->cnt;
+					}
 				}
 			}
 
@@ -1517,6 +3136,18 @@ class Admin extends BaseController
 				if ($this->db->transStatus() === false) {
 					$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Gagal menghapus data tabel. Transaksi dibatalkan.</div>");
 				} else {
+					$tblDelLabel = trim((string)($ctx['tabel']->no_tabel ?? '')) !== ''
+						? ('Tabel ' . $ctx['tabel']->no_tabel . ' ' . ($ctx['tabel']->judul_ind ?? ''))
+						: (string)($ctx['tabel']->judul_ind ?? ("Tabel ID {$id_master}"));
+					ActivityLogService::record('master', 'Hapus Master Tabel', 'Menghapus ' . mb_strimwidth($tblDelLabel, 0, 220, '...') . ($scope === 'all' ? ' (Global)' : " (Tahun {$ta})"), [
+						'status'      => 'warning',
+						'target_type' => 'tabel',
+						'target_id'   => (string)$id_master,
+						'metadata'    => [
+							'ID Tabel' => (int)$id_master,
+							'Cakupan'  => $scope === 'all' ? 'Semua Tahun (Global)' : "Tahun {$ta}",
+						],
+					]);
 					$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">" . $msg . "</div>");
 				}
 			} else {
@@ -1577,6 +3208,7 @@ class Admin extends BaseController
 				         CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(CONCAT(COALESCE(ml.no_tabel, '999'),'.0.0'), '.', 3), '.', -1) AS UNSIGNED) ASC, 
 				         ml.judul_ind ASC
 			", $params)->getResult();
+			$this->attachKontributorToMasterRows($a['data'], $mTabelDinamis);
 
 			if ($this->request->isAJAX()) {
 				return view('admin/l_master_tabel_partial', $a);
@@ -1592,67 +3224,16 @@ class Admin extends BaseController
 
 			$a['pagi'] = "";
 			$a['page'] = "l_master_tabel";
-		} else if ($mau_ke == "add") {
-			$a['page'] = "f_master_tabel";
-		} else if ($mau_ke == "edt") {
-			$ctx = $mTabelDinamis->resolveTableContext($idu, $ta, true);
-			if (!$ctx['tabel']) {
-				$this->session->setFlashdata("k", "<div class=\"alert alert-warning\" id=\"alert\">Data tabel tidak ditemukan.</div>");
-				return redirect()->to('admin/master_tabel');
-			}
-			$id_master = $ctx['id_tabel'];
-			$tRow = $ctx['tabel'];
-			$indRow = $ctx['indikator'];
-			$ttRow = $ctx['tahun_tabel'];
-
-			$apiRow = $this->db->table('m_konfigurasi_api')->where('id_tabel', $id_master)->get()->getRow();
-
-			$nama_karakteristik = '';
-			$nama_baris = '';
-			$nama_periode = '';
-			if ($indRow) {
-				if (!empty($indRow->id_karakteristik_kelompok)) {
-					$kk = $this->db->table('m_karakteristik_kelompok')->where('id', $indRow->id_karakteristik_kelompok)->get()->getRow();
-					$nama_karakteristik = $kk->nama_kelompok_ind ?? '';
-				}
-				if (!empty($indRow->id_baris_kelompok)) {
-					$bk = $this->db->table('m_baris_kelompok')->where('id', $indRow->id_baris_kelompok)->get()->getRow();
-					$nama_baris = $bk->nama_kelompok_ind ?? '';
-				}
-				if (!empty($indRow->id_periode_kelompok)) {
-					$pk = $this->db->table('m_periode_kelompok')->where('id', $indRow->id_periode_kelompok)->get()->getRow();
-					$nama_periode = $pk->nama_kelompok_ind ?? '';
-				} else if (!empty($indRow->tipe_periode)) {
-					$nama_periode = ucfirst(str_replace('_', ' ', $indRow->tipe_periode));
-				}
-			}
-
-			$a['datpil'] = (object)[
-				'id'                     => $id_master,
-				'id_master'              => $id_master,
-				'id_tahun_tabel'         => $id_master,
-				'judul_ind'              => $tRow->judul_ind,
-				'judul_en'               => $tRow->judul_en,
-				'no_tabel'               => $tRow->no_tabel ?? '',
-				'id_unitkerja'           => $tRow->id_unitkerja,
-				'jenis_sumber'           => $tRow->jenis_sumber ?? 'api_kominfo',
-				'is_dynamic'             => ($tRow->jenis_sumber === 'dinamis' ? 1 : 0),
-				'link_tabel'             => $apiRow->link_api ?? ($apiRow->id_api ?? ''),
-				'link_api'               => $apiRow->link_api ?? ($apiRow->id_api ?? ''),
-				'id_api'                 => $apiRow->id_api ?? '',
-				'link_sebelumnya'        => '',
-				'id_indikator'           => $indRow->id ?? 0,
-				'nama_karakteristik_ind' => $nama_karakteristik,
-				'nama_baris_ind'         => $nama_baris,
-				'nama_periode_ind'       => $nama_periode,
-			];
-			$a['page'] = "f_master_tabel";
+		} else if ($mau_ke == "add" || $mau_ke == "edt") {
+			return redirect()->to('admin/master_tabel');
 		} else if ($mau_ke == "act_add") {
 			$hariini             = date('Y-m-d');
 			$no_tabel            = trim(preg_replace('/\s+/', '', (string)$this->input->post("no_tabel"))) ?: null;
 			$judul_ind_raw       = trim($this->input->post('judul_ind') ?? '');
 			$judul_en_raw        = trim($this->input->post('judul_en') ?? '');
-			$id_unitkerja        = $this->input->post('id_unitkerja');
+			$parsedUk            = $this->parseUnitkerjaSelection($this->input->post('id_unitkerja'));
+			$id_unitkerja        = $parsedUk['primary'];
+			$all_unitkerja       = $parsedUk['all'];
 			$master_id           = $this->input->post("master_id");
 			$conflict_resolution = $this->input->post("conflict_resolution");
 
@@ -1794,10 +3375,23 @@ class Admin extends BaseController
 				$this->shift_table_numbers($no_tabel, $ta);
 			}
 
+			$mTabelDinamis->syncKontributorTabel((int)$m_id, $all_unitkerja);
+
 			// Inisialisasi t_status_tahunan untuk $ta
 			$mTabelDinamis->upsertStatusTahunan((int)$m_id, (int)$ta, [
 				'is_periksa' => ($jenis_sumber !== 'dinamis' && !empty($link_input) && $link_input !== '-') ? 1 : 0,
 				'catatan'    => '-',
+			]);
+
+			ActivityLogService::record('master', 'Tambah Master Tabel', 'Menambahkan Master Tabel ' . ($no_tabel ? "No. {$no_tabel} " : '') . mb_strimwidth((string)($clean_judul_ind ?? ''), 0, 200, '...'), [
+				'target_type' => 'tabel',
+				'target_id'   => (string)$m_id,
+				'metadata'    => [
+					'ID Tabel'     => (int)$m_id,
+					'No Tabel'     => $no_tabel ?: '-',
+					'Jenis Sumber' => (string)$jenis_sumber,
+					'Instansi'     => (string)$id_unitkerja,
+				],
 			]);
 
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Master Tabel berhasil ditambahkan (ID #{$m_id})</div>");
@@ -1819,7 +3413,9 @@ class Admin extends BaseController
 			$no_tabel      = trim(preg_replace('/\s+/', '', (string)$this->input->post('no_tabel'))) ?: null;
 			$judul_ind_raw = trim($this->input->post('judul_ind') ?? '');
 			$judul_en_raw  = trim($this->input->post('judul_en') ?? '');
-			$id_unitkerja  = $this->input->post('id_unitkerja');
+			$parsedUk      = $this->parseUnitkerjaSelection($this->input->post('id_unitkerja'));
+			$id_unitkerja  = $parsedUk['primary'];
+			$all_unitkerja = $parsedUk['all'];
 
 			$clean_judul_ind = trim(preg_replace('/,?\s*(Tahun\s+|Year\s+)?(19|20)\d{2}(\s*[-–\/]\s*(19|20)\d{2})?\s*$/i', '', $judul_ind_raw));
 			$clean_judul_en  = trim(preg_replace('/,?\s*(Tahun\s+|Year\s+)?(19|20)\d{2}(\s*[-–\/]\s*(19|20)\d{2})?\s*$/i', '', $judul_en_raw));
@@ -1851,6 +3447,7 @@ class Admin extends BaseController
 				'id_unitkerja' => $id_unitkerja,
 				'jenis_sumber' => $jenis_sumber,
 			]);
+			$mTabelDinamis->syncKontributorTabel((int)$m_id, $all_unitkerja);
 
 			// Sinkronisasi m_konfigurasi_api jika api_kominfo
 			if ($jenis_sumber === 'api_kominfo') {
@@ -1927,6 +3524,17 @@ class Admin extends BaseController
 			// Inisialisasi/update t_status_tahunan untuk $ta
 			$mTabelDinamis->upsertStatusTahunan((int)$m_id, (int)$ta, []);
 
+			ActivityLogService::record('master', 'Edit Master Tabel', 'Memperbarui Master Tabel ' . ($no_tabel ? "No. {$no_tabel} " : '') . mb_strimwidth((string)($clean_judul_ind ?? ''), 0, 200, '...'), [
+				'target_type' => 'tabel',
+				'target_id'   => (string)$m_id,
+				'metadata'    => [
+					'ID Tabel'     => (int)$m_id,
+					'No Tabel'     => $no_tabel ?: '-',
+					'Jenis Sumber' => (string)$jenis_sumber,
+					'Instansi'     => (string)$id_unitkerja,
+				],
+			]);
+
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Master Tabel berhasil diperbarui</div>");
 
 			if ($this->input->post('simpan_lanjut_generator') == '1' || ($jenis_sumber === 'dinamis' && $this->input->post('buka_generator') == '1')) {
@@ -1987,7 +3595,9 @@ class Admin extends BaseController
 				? array_values(array_filter(array_map('trim', $filter_opd), fn($v) => !empty($v) && $v !== 'all')) 
 				: (($filter_opd !== 'all' && !empty($filter_opd)) ? [trim((string)$filter_opd)] : []);
 			if (!empty($cleanOpd)) {
-				$sql_where .= " AND ml.id_unitkerja IN (" . implode(',', array_fill(0, count($cleanOpd), '?')) . ")";
+				$opdPlaceholders = implode(',', array_fill(0, count($cleanOpd), '?'));
+				$sql_where .= " AND (ml.id_unitkerja IN ({$opdPlaceholders}) OR EXISTS (SELECT 1 FROM t_tabel_kontributor tk WHERE tk.id_tabel = ml.id AND tk.id_unitkerja IN ({$opdPlaceholders})))";
+				foreach ($cleanOpd as $co) $params_count[] = (string)$co;
 				foreach ($cleanOpd as $co) $params_count[] = (string)$co;
 			}
 
@@ -1997,8 +3607,24 @@ class Admin extends BaseController
 				foreach ($cleanBidang as $cb) $params_count[] = $cb;
 			}
 
-			/* pagination dinonaktifkan: seluruh tabel ditampilkan sekaligus dan di-scroll di dalam kontainer */
+			$perPage    = 50;
+			$curPage    = max(1, (int)($this->request->getGet('page') ?? 1));
+			$totalRow   = $this->db->query("SELECT COUNT(*) AS cnt {$sql_base} {$sql_where}", $params_count)->getRow();
+			$totalRows  = (int)($totalRow->cnt ?? 0);
+			$totalPages = max(1, (int)ceil($totalRows / $perPage));
+			if ($curPage > $totalPages) {
+				$curPage = $totalPages;
+			}
+			$offset       = ($curPage - 1) * $perPage;
+			$params_list  = array_merge($params_count, [$perPage, $offset]);
+
 			$a['pagi'] = '';
+			$a['pagination'] = [
+				'page'        => $curPage,
+				'per_page'    => $perPage,
+				'total'       => $totalRows,
+				'total_pages' => $totalPages,
+			];
 
 			$a['data'] = $this->db->query("
 				SELECT ml.id, ml.id as id_master, ml.no_tabel, ml.judul_ind, ml.judul_en, ml.id_unitkerja, ml.jenis_sumber,
@@ -2013,10 +3639,12 @@ class Admin extends BaseController
 				         CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(CONCAT(COALESCE(ml.no_tabel, '999'),'.0'), '.', 2), '.', -1) AS UNSIGNED) ASC, 
 				         CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(CONCAT(COALESCE(ml.no_tabel, '999'),'.0.0'), '.', 3), '.', -1) AS UNSIGNED) ASC, 
 				         ml.judul_ind ASC
-			", $params_count)->getResult();
+				LIMIT ? OFFSET ?
+			", $params_list)->getResult();
+			$this->attachKontributorToMasterRows($a['data'], $mTabelDinamis);
 
 			$loadFilterMetadata();
-			$a['awal'] = 0;
+			$a['awal'] = $offset;
 			$a['cari'] = '';
 			$a['page'] = "l_master_tabel";
 		}
@@ -2036,12 +3664,52 @@ class Admin extends BaseController
 			return redirect()->to('admin');
 		}
 
+		$ta = (int)($this->session->get('admin_ta') ?: date('Y'));
+		$jenis_rekap = $this->request->getPost('jenis_rekap') ?? $this->request->getGet('jenis_rekap') ?? '0';
 
-		$jenis_rekap = $this->request->getPost('jenis_rekap') ?? '0';
+		$a['rekap_instansi'] = [];
+		$a['rekap_tim']      = [];
+		if ($jenis_rekap == '0' || $jenis_rekap == '1') {
+			$this->load->model('m_kelolakegiatan');
+			$bundle = $this->m_kelolakegiatan->get_dashboard_bundle($ta, null, null, true);
+			$rekapInstansi = $bundle['per_opd'];
+			usort($rekapInstansi, static fn($x, $y) => strcasecmp((string)$x->unitkerja_ind, (string)$y->unitkerja_ind));
+			$a['rekap_instansi'] = $rekapInstansi;
+			$a['rekap_tim']      = $bundle['per_tim'];
+		}
 
-		$a['jenis_rekap'] = $jenis_rekap;
-		$a['page']	= "report";
+		$a['is_superadmin'] = (\App\Libraries\RbacService::resolveRole($this->session) === 'superadmin');
+		$a['jenis_rekap']   = $jenis_rekap;
+		$a['page']          = "report";
 		return view('admin/index', $a);
+	}
+
+	/**
+	 * Sinkronisasi ulang t_status_tahunan.is_periksa untuk tahun aktif (Khusus Super Admin).
+	 */
+	public function sync_status_tahunan()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return redirect()->to('admin/login');
+		}
+		if (\App\Libraries\RbacService::resolveRole($this->session) !== 'superadmin') {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Akses ditolak: Hanya Super Admin yang dapat menyinkronkan status tahunan.</div>');
+			return redirect()->to('admin/report');
+		}
+
+		$ta = (int)($this->session->get('admin_ta') ?: date('Y'));
+		$this->load->model('m_kelolakegiatan');
+		$affected = $this->m_kelolakegiatan->sync_status_tahunan_for_year($ta);
+
+		ActivityLogService::record('dda', 'Sinkronkan Status', "Menyinkronkan status pengisian (is_periksa) DDA Tahun {$ta}", [
+			'metadata' => [
+				'Tahun DDA'     => $ta,
+				'Baris Diproses' => $affected,
+			],
+		]);
+
+		$this->session->setFlashdata('k', '<div class="alert alert-success" id="alert"><i class="bi bi-check-circle me-2"></i>Status pengisian DDA Tahun ' . $ta . ' berhasil disinkronkan dengan data aktual.</div>');
+		return redirect()->to('admin/report');
 	}
 
 
@@ -2103,6 +3771,11 @@ class Admin extends BaseController
 			$rowDel = $this->db->query("select * from m_master_tabel_usulan where id=?", [$id])->getRow();
 			if ($rowDel && ($this->isAdminBps() || $rowDel->id_unitkerja === $unitkerja)) {
 				$this->db->query("DELETE FROM m_master_tabel_usulan WHERE id = ?", [$id]);
+				ActivityLogService::record('master', 'Hapus Usulan Tabel', 'Menghapus usulan tabel: ' . mb_strimwidth((string)($rowDel->judul_ind ?? ''), 0, 220, '...'), [
+					'status'      => 'warning',
+					'target_type' => 'usulan_tabel',
+					'target_id'   => (string)$id,
+				]);
 				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been deleted </div>");
 			}
 			return redirect()->to('admin/master_tabel_opd/');
@@ -2130,19 +3803,34 @@ class Admin extends BaseController
 
 			$datpil = $this->db->query("SELECT * from m_master_tabel_usulan WHERE id = ?", [$idu])->getRow();
 			$a['datpil']   = $datpil;
-			$a['list_opd'] = $this->db->query("SELECT * FROM m_unitkerja ORDER BY unitkerja_ind ASC")->getResult();
+			$a['list_opd'] = $this->db->query("SELECT id_unitkerja, unitkerja_ind FROM m_unitkerja ORDER BY unitkerja_ind ASC")->getResult();
 			$a['ta']       = $ta;
 
 			$linked_m = null;
 			$linked_t = null;
 			if ($datpil) {
-				$linked_m = $this->db->query("SELECT id FROM m_list_tabel WHERE id_unitkerja = ? AND LOWER(TRIM(judul_ind)) = LOWER(TRIM(?)) LIMIT 1", [$datpil->id_unitkerja, $datpil->judul_ind])->getRow();
+				$linked_m = $this->db->query("SELECT id, no_tabel FROM m_list_tabel WHERE id_unitkerja = ? AND LOWER(TRIM(judul_ind)) = LOWER(TRIM(?)) LIMIT 1", [$datpil->id_unitkerja, $datpil->judul_ind])->getRow();
 				if ($linked_m) {
 					$linked_t = $this->db->query("SELECT * FROM t_status_tahunan WHERE id_tabel = ? AND tahun = ? LIMIT 1", [$linked_m->id, (int)$ta])->getRow();
 				}
 			}
 			$a['linked_m'] = $linked_m;
 			$a['linked_t'] = $linked_t;
+
+			if ($this->request->isAJAX() || $this->input->get('format') === 'json') {
+				if (!$datpil) {
+					return $this->response->setJSON(['status' => false, 'message' => 'Data usulan tidak ditemukan.']);
+				}
+				return $this->response->setJSON([
+					'status'          => true,
+					'datpil'          => $datpil,
+					'list_opd'        => $a['list_opd'],
+					'ta'              => $ta,
+					'default_periode' => is_numeric($ta) ? ((int)$ta - 1) : $ta,
+					'linked_m'        => $linked_m,
+					'linked_t'        => $linked_t,
+				]);
+			}
 
 			$a['page']     = "f_add_opd";
 		} else if ($mau_ke == "act_add") {
@@ -2152,6 +3840,15 @@ class Admin extends BaseController
 			if ($this->upload->do_upload('file_tabel')) {
 				$up_data = $this->upload->data();
 				$this->db->query("INSERT INTO m_master_tabel_usulan VALUES (NULL, ?, ?, ?, ?, ?, ?)", [$judul_ind, $judul_en, $up_data['file_name'], $is_setujui, $unitkerja, $addby]);
+				$newUsulanId = (int)$this->db->insertID();
+				ActivityLogService::record('master', 'Ajukan Usulan Tabel', 'Mengajukan usulan tabel baru: ' . mb_strimwidth((string)$judul_ind, 0, 220, '...'), [
+					'target_type' => 'usulan_tabel',
+					'target_id'   => (string)$newUsulanId,
+					'metadata'    => [
+						'Instansi' => (string)$unitkerja,
+						'Lampiran' => (string)($up_data['file_name'] ?? '-'),
+					],
+				]);
 				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Tabel usulan berhasil dikirim ke BPS untuk ditelaah.</div>");
 			} else {
 				$errMsg = $this->upload->display_errors() ?: 'Gagal mengunggah berkas tabel pendukung.';
@@ -2231,6 +3928,17 @@ class Admin extends BaseController
 			// Langkah 4: Tandai tabel usulan sebagai telah disetujui (is_setujui = '1')
 			$this->db->query("UPDATE m_master_tabel_usulan SET is_setujui = '1', judul_ind = ?, judul_en = ?, id_unitkerja = ? WHERE id = ?", [$judul_ind, $judul_en, $id_unitkerja, $idp]);
 
+			ActivityLogService::record('master', 'Setujui Usulan Tabel', 'Menyetujui usulan tabel OPD dan menautkan ke Master Tabel #' . $m_id . ': ' . mb_strimwidth((string)$judul_ind, 0, 180, '...'), [
+				'target_type' => 'usulan_tabel',
+				'target_id'   => (string)$idp,
+				'metadata'    => [
+					'ID Usulan'       => (int)$idp,
+					'ID Master Tabel' => (int)$m_id,
+					'Instansi'        => (string)$id_unitkerja,
+					'Tahun DDA'       => (int)$ta,
+				],
+			]);
+
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Tabel usulan berhasil disetujui (ACC) dan ditautkan ke Master Tabel #{$m_id} untuk DDA Tahun {$ta}</div>");
 			return redirect()->to('admin/master_tabel_opd/');
 		} else {
@@ -2281,7 +3989,13 @@ class Admin extends BaseController
 
 
 		if ($mau_ke == "del") {
+			$ukDel = $this->db->query("SELECT id_unitkerja, unitkerja_ind FROM m_unitkerja WHERE id_unitkerja = ? LIMIT 1", [$idu])->getRow();
 			$this->db->query("DELETE FROM m_unitkerja WHERE id_unitkerja = ?", [$idu]);
+			ActivityLogService::record('master', 'Hapus Instansi', 'Menghapus Master Instansi: ' . ($ukDel->unitkerja_ind ?? $idu), [
+				'status'      => 'warning',
+				'target_type' => 'instansi',
+				'target_id'   => (string)$idu,
+			]);
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been deleted </div>");
 			return redirect()->to('admin/master_opd');
 		} else if ($mau_ke == "cari") {
@@ -2292,11 +4006,8 @@ class Admin extends BaseController
 			}
 
 			$a['page']		= "l_unitkerja";
-		} else if ($mau_ke == "add") {
-			$a['page']		= "f_unitkerja";
-		} else if ($mau_ke == "edt") {
-			$a['datpil']	= $this->db->query("SELECT * FROM m_unitkerja WHERE id_unitkerja = ?", [$idu])->getRow();
-			$a['page']		= "f_unitkerja";
+		} else if ($mau_ke == "add" || $mau_ke == "edt") {
+			return redirect()->to('admin/master_opd');
 		} else if ($mau_ke == "act_add") {
 			$cek_user_exist = $this->db->query("SELECT id_unitkerja FROM m_unitkerja WHERE id_unitkerja = ?", [$id_unitkerja])->getNumRows();
 
@@ -2308,11 +4019,27 @@ class Admin extends BaseController
 				return redirect()->to('admin/master_opd');
 			} else {
 				$this->db->query("INSERT INTO m_unitkerja (id_unitkerja, unitkerja_ind, unitkerja_en, jenis_instansi, user_wali, user_spv) VALUES (?, ?, ?, ?, ?, ?)", [$id_unitkerja, $unitkerja_ind, $unitkerja_en, $jenis_instansi, $user_wali, $user_spv]);
+				ActivityLogService::record('master', 'Tambah Instansi', "Menambahkan Master Instansi {$unitkerja_ind} ({$id_unitkerja})", [
+					'target_type' => 'instansi',
+					'target_id'   => (string)$id_unitkerja,
+					'metadata'    => [
+						'Kode Instansi' => (string)$id_unitkerja,
+						'Jenis'         => (string)$jenis_instansi,
+					],
+				]);
 				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been added</div>");
 				return redirect()->to('admin/master_opd');
 			}
 		} else if ($mau_ke == "act_edt") {
 			$this->db->query("UPDATE m_unitkerja SET id_unitkerja = ?, unitkerja_ind = ?, unitkerja_en = ?, jenis_instansi = ?, user_wali = ?, user_spv = ? WHERE id_unitkerja = ?", [$id_unitkerja, $unitkerja_ind, $unitkerja_en, $jenis_instansi, $user_wali, $user_spv, $idp]);
+			ActivityLogService::record('master', 'Edit Instansi', "Memperbarui Master Instansi {$unitkerja_ind} ({$id_unitkerja})", [
+				'target_type' => 'instansi',
+				'target_id'   => (string)$id_unitkerja,
+				'metadata'    => [
+					'Kode Instansi' => (string)$id_unitkerja,
+					'Jenis'         => (string)$jenis_instansi,
+				],
+			]);
 
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been updated </div>");
 			return redirect()->to('admin/master_opd');
@@ -2372,8 +4099,24 @@ class Admin extends BaseController
 		return ($unitkerja === 'bps' || in_array($level, ['admin', 'super admin', 'superadmin'], true));
 	}
 
+	private function parseUnitkerjaSelection($raw): array
+	{
+		$list = is_array($raw) ? $raw : [$raw];
+		$clean = [];
+		foreach ($list as $item) {
+			$code = trim((string)$item);
+			if ($code !== '' && !in_array($code, $clean, true)) {
+				$clean[] = $code;
+			}
+		}
+		return [
+			'primary' => $clean[0] ?? '',
+			'all'     => $clean,
+		];
+	}
+
 	/**
-	 * Cek apakah user berwenang mengelola tabel tertentu (Admin BPS atau pemilik unit kerja tabel)
+	 * Cek apakah user berwenang mengelola tabel tertentu (Admin BPS, pemilik utama, atau kontributor multi-instansi)
 	 */
 	private function canManageTable($tabel): bool
 	{
@@ -2383,9 +4126,22 @@ class Admin extends BaseController
 		if ($this->isAdminBps()) {
 			return true;
 		}
-		$unitkerja = (string)$this->session->get('admin_unitkerja');
-		$tableUnitkerja = is_object($tabel) ? ($tabel->id_unitkerja ?? '') : ($tabel['id_unitkerja'] ?? '');
-		return (!empty($unitkerja) && !empty($tableUnitkerja) && (string)$tableUnitkerja === $unitkerja);
+		$unitkerja = trim((string)$this->session->get('admin_unitkerja'));
+		if ($unitkerja === '') {
+			return false;
+		}
+		$tableUnitkerja = trim((string)(is_object($tabel) ? ($tabel->id_unitkerja ?? '') : ($tabel['id_unitkerja'] ?? '')));
+		if ($tableUnitkerja !== '' && $tableUnitkerja === $unitkerja) {
+			return true;
+		}
+		$tableId = (int)(is_object($tabel) ? ($tabel->id_tabel ?? ($tabel->id ?? 0)) : ($tabel['id_tabel'] ?? ($tabel['id'] ?? 0)));
+		if ($tableId > 0 && $this->db->tableExists('t_tabel_kontributor')) {
+			return $this->db->table('t_tabel_kontributor')
+				->where('id_tabel', $tableId)
+				->where('id_unitkerja', $unitkerja)
+				->countAllResults() > 0;
+		}
+		return false;
 	}
 
 	public function act_update_isi()
@@ -2466,15 +4222,41 @@ class Admin extends BaseController
 
 		$id_tabel = (int)$id;
 		$ta       = (int)($this->session->get('admin_ta') ?: date('Y'));
+		$target_uk = trim((string)($this->request->getGet('unitkerja') ?: ''));
 		$mTabelDinamis = new \App\Models\M_tabeldinamis();
 		$ctx = $mTabelDinamis->resolveTableContext($id_tabel, $ta);
 		$id_master = $ctx['id_tabel'] ?: $id_tabel;
+
+		$kontributors = $mTabelDinamis->getKontributorTabel($id_master);
+		$statusUk = (count($kontributors) > 1 && $target_uk !== '' && in_array($target_uk, $kontributors, true)) ? $target_uk : '';
 
 		$mTabelDinamis->upsertStatusTahunan($id_master, $ta, [
 			'is_confirm'   => '0',
 			'catatan'      => '-',
 			'is_publish'   => 0,
 			'published_at' => null
+		], $statusUk);
+
+		if ($statusUk !== '') {
+			$mTabelDinamis->upsertStatusTahunan($id_master, $ta, [
+				'is_publish'   => 0,
+				'published_at' => null
+			], '');
+		}
+
+		$tblInfo  = $ctx['tabel'] ?? null;
+		$tblNo    = trim((string)($tblInfo->no_tabel ?? ''));
+		$tblJudul = trim((string)($tblInfo->judul_ind ?? ''));
+		$tblLabel = $tblNo !== '' ? trim('Tabel ' . $tblNo . ' ' . $tblJudul) : ($tblJudul !== '' ? $tblJudul : ("Tabel ID {$id_master}"));
+		ActivityLogService::record('dda', 'Batal Verifikasi', 'Membatalkan verifikasi ' . mb_strimwidth($tblLabel, 0, 220, '...') . " (Tahun {$ta})", [
+			'status'      => 'warning',
+			'target_type' => 'tabel',
+			'target_id'   => (string)$id_master,
+			'metadata'    => [
+				'ID Tabel'    => $id_master,
+				'Tahun DDA'   => $ta,
+				'Kontributor' => $statusUk !== '' ? $statusUk : 'Semua',
+			],
 		]);
 
 		$this->session->setFlashdata('k', '<div class="alert alert-warning border-0 shadow-sm rounded-3 d-flex align-items-center mb-3" id="alert" style="background-color: #fff3cd; color: #664d03;"><i class="bi bi-exclamation-triangle-fill fs-5 me-2 flex-shrink-0 text-warning"></i><div><strong>Status Diperbarui:</strong> Verifikasi data berhasil dibatalkan. Tabel otomatis dikembalikan ke status <b>Draft</b>.</div></div>');
@@ -2578,7 +4360,18 @@ class Admin extends BaseController
 			}
 
 			// 3. Syarat Verifikasi: Harus sudah diverifikasi oleh BPS (is_confirm == 1)
-			if ($statusTahunan->is_confirm != '1') {
+			$kontributors = $mTabelDinamis->getKontributorTabel($id_master);
+			$isVerifiedAll = ($statusTahunan->is_confirm == '1');
+			if (!$isVerifiedAll && count($kontributors) > 1) {
+				$verifCount = $this->db->table('t_status_tahunan')
+					->where('id_tabel', $id_master)
+					->where('tahun', $ta)
+					->whereIn('id_unitkerja', $kontributors)
+					->where('is_confirm', '1')
+					->countAllResults();
+				$isVerifiedAll = ($verifCount >= count($kontributors));
+			}
+			if (!$isVerifiedAll) {
 				return $this->response->setJSON([
 					'status' => 'error',
 					'message' => 'Tabel belum dapat dipublish karena belum diverifikasi oleh BPS (status masih Menunggu Cek).'
@@ -2591,12 +4384,28 @@ class Admin extends BaseController
 			'is_publish'   => $is_publish,
 			'published_at' => ($is_publish === 1) ? $now : null
 		];
-		if ($is_publish === 1 && !empty($is_filled)) {
-			$updatePayload['is_periksa'] = 1;
+		if ($is_publish === 1) {
+			if (!empty($is_filled)) {
+				$updatePayload['is_periksa'] = 1;
+			}
+			if (!empty($isVerifiedAll)) {
+				$updatePayload['is_confirm'] = '1';
+			}
 		}
 		$mTabelDinamis->upsertStatusTahunan($id_master, $ta, $updatePayload);
 
 		$judul_singkat = !empty($tabel->no_tabel) ? 'Tabel ' . trim($tabel->no_tabel) : mb_strimwidth($tabel->judul_ind, 0, 30, '...');
+
+		ActivityLogService::record('dda', $is_publish === 1 ? 'Publish Tabel' : 'Tarik Publikasi', ($is_publish === 1 ? 'Mempublikasikan ' : 'Menarik publikasi ') . "{$judul_singkat} (Tahun {$ta})", [
+			'status'      => $is_publish === 1 ? 'success' : 'warning',
+			'target_type' => 'tabel',
+			'target_id'   => (string)$id_master,
+			'metadata'    => [
+				'ID Tabel'  => $id_master,
+				'Tahun DDA' => $ta,
+				'Status'    => $is_publish === 1 ? 'Published' : 'Draft',
+			],
+		]);
 
 		return $this->response->setJSON([
 			'status' => 'success',
@@ -2789,6 +4598,145 @@ class Admin extends BaseController
 		}
 		echo "</table>";
 	}
+
+	public function export_excel_portal()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return redirect()->to("admin/login");
+		}
+
+		if (!can('report')) {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert"><i class="bi bi-shield-x me-2"></i>Akses ditolak: Anda tidak memiliki izin untuk mengunduh Laporan Rekap.</div>');
+			return redirect()->to('admin');
+		}
+
+		error_reporting(0);
+		ini_set('display_errors', 0);
+
+		$ta = $this->session->get('admin_ta');
+		if (empty($ta)) $ta = date('Y');
+		$thData = ((int)$ta) - 1;
+		$thDataStr = (string)$thData;
+
+		$filterOpd = trim((string)($this->request->getGet('opd') ?? ''));
+		$filterStatus = trim((string)($this->request->getGet('status') ?? ''));
+
+		header("Content-type: application/vnd-ms-excel");
+		header("Content-Disposition: attachment; filename=Laporan_Progress_Portal_{$ta}.xls");
+
+		$hasTahunTabel = $this->db->tableExists('t_tahun_tabel');
+		$selectTt = $hasTahunTabel ? ", tt.config_tabel as tt_config" : ", NULL as tt_config";
+		$joinTt   = $hasTahunTabel ? "LEFT JOIN t_tahun_tabel tt ON tt.id_tabel = mt.id AND tt.tahun = " . $this->db->escape((string)$ta) : "";
+
+		$whereOpd = '';
+		$params = [];
+		if ($filterOpd !== '') {
+			$whereOpd = " AND mt.id_unitkerja = ? ";
+			$params[] = $filterOpd;
+		}
+
+		$data = $this->db->query("
+			SELECT 
+				mt.id,
+				mt.id_unitkerja,
+				COALESCE(u.unitkerja_ind, mt.id_unitkerja) as satker, 
+				mt.no_tabel,
+				mt.judul_ind as judul_dda, 
+				COALESCE(NULLIF(TRIM(ka.id_api), ''), mt.judul_ind) as judul_portal, 
+				ka.tahun_tersedia,
+				ka.config_tabel as ka_config
+				{$selectTt}
+			FROM m_list_tabel mt
+			JOIN m_konfigurasi_api ka ON mt.id = ka.id_tabel
+			LEFT JOIN m_unitkerja u ON mt.id_unitkerja = u.id_unitkerja
+			{$joinTt}
+			WHERE mt.is_active = 1 {$whereOpd}
+				AND mt.no_tabel IS NOT NULL
+				AND TRIM(mt.no_tabel) != ''
+				AND TRIM(mt.no_tabel) != '-'
+			ORDER BY satker ASC, mt.no_tabel ASC
+		", $params)->getResult();
+
+		echo "<table border='1'>";
+		echo "<tr>
+			<th>No</th>
+			<th>Satker</th>
+			<th>No. Tabel</th>
+			<th>Judul DDA</th>
+			<th>Judul Portal</th>
+			<th>Data Tahun {$thDataStr}</th>
+			<th>Status (DDA {$ta})</th>
+		</tr>";
+
+		$isPortalTableConfigured = static function ($rawCfg): bool {
+			$raw = trim((string)$rawCfg);
+			if ($raw === '' || $raw === '{}' || $raw === '[]' || strtolower($raw) === 'null') {
+				return false;
+			}
+			$cfg = json_decode($raw, true);
+			if (is_string($cfg)) {
+				$cfg = json_decode($cfg, true);
+			}
+			if (!is_array($cfg) || empty($cfg)) {
+				return false;
+			}
+			if (!empty($cfg['pivot']['enabled']) || !empty($cfg['pivot']['row']) || !empty($cfg['pivot']['col']) || !empty($cfg['pivot']['val'])) {
+				return true;
+			}
+			foreach (($cfg['columns'] ?? []) as $c) {
+				if (!is_array($c)) continue;
+				$k = (string)($c['key'] ?? '');
+				$lid = (string)($c['label_id'] ?? '');
+				$len = trim((string)($c['label_en'] ?? ''));
+				if (($lid !== '' && $lid !== $k) || $len !== '' || (isset($c['visible']) && $c['visible'] === false) || (isset($c['format']) && $c['format'] !== 'number')) {
+					return true;
+				}
+			}
+			foreach (($cfg['pivot']['mappings'] ?? []) as $mk => $mv) {
+				if (!is_array($mv)) continue;
+				$lid = (string)($mv['label_id'] ?? '');
+				$len = trim((string)($mv['label_en'] ?? ''));
+				if (($lid !== '' && $lid !== (string)$mk) || $len !== '') {
+					return true;
+				}
+			}
+			return false;
+		};
+
+		$no = 1;
+		foreach ($data as $b) {
+			$yearsArr = array_filter(array_map('trim', explode(',', (string)($b->tahun_tersedia ?? ''))));
+			$hasDataYear = in_array($thDataStr, $yearsArr, true);
+
+			$hasConfig = $isPortalTableConfigured($b->tt_config ?? '') || $isPortalTableConfigured($b->ka_config ?? '');
+
+			if ($hasDataYear && $hasConfig) {
+				$statusKey = 'terkonfigurasi';
+				$statusLabel = 'Terkonfigurasi';
+			} elseif ($hasDataYear) {
+				$statusKey = 'ada_data';
+				$statusLabel = 'Ada Data';
+			} else {
+				$statusKey = 'belum_ada';
+				$statusLabel = 'Tidak Ada Data';
+			}
+
+			if ($filterStatus !== '' && $statusKey !== $filterStatus) {
+				continue;
+			}
+
+			echo "<tr>";
+			echo "<td>" . $no++ . "</td>";
+			echo "<td>" . esc($b->satker) . "</td>";
+			echo "<td>" . esc($b->no_tabel) . "</td>";
+			echo "<td>" . esc($b->judul_dda) . "</td>";
+			echo "<td>" . esc($b->judul_portal) . "</td>";
+			echo "<td>" . ($hasDataYear ? esc($thDataStr) : '-') . "</td>";
+			echo "<td>" . esc($statusLabel) . "</td>";
+			echo "</tr>";
+		}
+		echo "</table>";
+	}
 	// --- FITUR MASTER TIM (PENGELOLAAN TIM & ANGGOTA + OPD BINAAN) ---
 	public function master_tim()
 	{
@@ -2824,31 +4772,35 @@ class Admin extends BaseController
 				return redirect()->to('admin/master_tim');
 			}
 
-			// Cek apakah username / kode tim sudah ada
-			$cek = $this->db->query("SELECT id FROM t_admin WHERE username = ?", [$kode_tim])->getNumRows();
-			if ($cek > 0) {
-				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Kode Tim '<strong>{$kode_tim}</strong>' sudah digunakan! Gunakan kode lain.</div>");
+			if (!preg_match('/^[a-z0-9._-]{2,50}$/', $kode_tim)) {
+				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Kode Tim hanya boleh huruf kecil, angka, titik, strip, atau underscore (2-50 karakter).</div>");
 				return redirect()->to('admin/master_tim');
 			}
 
-			$this->db->query("INSERT INTO t_admin (username, password, nama, nip, level, id_unitkerja, email) VALUES (?, ?, ?, ?, ?, ?, ?)", [
+			// Cek apakah kode tim sudah ada di m_tim
+			$cek = $this->db->query("SELECT id FROM m_tim WHERE kode_tim = ?", [$kode_tim])->getNumRows();
+			if ($cek > 0) {
+				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Kode Tim '<strong>" . esc($kode_tim) . "</strong>' sudah digunakan! Gunakan kode lain.</div>");
+				return redirect()->to('admin/master_tim');
+			}
+
+			$this->db->query("INSERT INTO m_tim (kode_tim, nama_tim) VALUES (?, ?)", [
 				$kode_tim,
-				md5('123456'),
-				$nama_tim,
-				'-',
-				'lo',
-				'bps',
-				'-'
+				$nama_tim
+			]);
+			ActivityLogService::record('master', 'Tambah Tim', "Menambahkan Master Tim {$nama_tim} ({$kode_tim})", [
+				'target_type' => 'tim',
+				'target_id'   => $kode_tim,
 			]);
 
-			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Tim baru <strong>{$nama_tim}</strong> ({$kode_tim}) berhasil ditambahkan.</div>");
+			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Tim baru <strong>" . esc($nama_tim) . "</strong> (" . esc($kode_tim) . ") berhasil ditambahkan.</div>");
 			return redirect()->to('admin/master_tim');
 		}
 
 		// AKSI 2: HAPUS TIM
 		else if ($mau_ke == "act_del_tim") {
 			$id_tim = (int)$idu;
-			$tim_row = $this->db->query("SELECT id, username, nama FROM t_admin WHERE id = ?", [$id_tim])->getRow();
+			$tim_row = $this->db->query("SELECT id, kode_tim, nama_tim FROM m_tim WHERE id = ?", [$id_tim])->getRow();
 
 			if (!$tim_row) {
 				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Data Tim tidak ditemukan!</div>");
@@ -2856,18 +4808,23 @@ class Admin extends BaseController
 			}
 
 			// Validasi Keamanan: Cek apakah tim masih membina OPD di m_unitkerja
-			$count_opd = (int)($this->db->query("SELECT COUNT(*) as c FROM m_unitkerja WHERE user_wali = ?", [$tim_row->username])->getRow()->c ?? 0);
+			$count_opd = (int)($this->db->query("SELECT COUNT(*) as c FROM m_unitkerja WHERE user_wali = ?", [$tim_row->kode_tim])->getRow()->c ?? 0);
 			if ($count_opd > 0) {
-				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Gagal menghapus! Tim <strong>{$tim_row->nama}</strong> masih memiliki <strong>{$count_opd} OPD Binaan</strong>. Pindahkan penugasan OPD terlebih dahulu sebelum menghapus tim.</div>");
+				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Gagal menghapus! Tim <strong>" . esc($tim_row->nama_tim) . "</strong> masih memiliki <strong>{$count_opd} OPD Binaan</strong>. Pindahkan penugasan OPD terlebih dahulu sebelum menghapus tim.</div>");
 				return redirect()->to('admin/master_tim');
 			}
 
 			// Hapus keanggotaan di t_tim_anggota
-			$this->db->query("DELETE FROM t_tim_anggota WHERE kode_tim = ?", [$tim_row->username]);
-			// Hapus entitas tim di t_admin
-			$this->db->query("DELETE FROM t_admin WHERE id = ?", [$id_tim]);
+			$this->db->query("DELETE FROM t_tim_anggota WHERE kode_tim = ?", [$tim_row->kode_tim]);
+			// Hapus entitas tim di m_tim (akun lama di t_admin tetap dipertahankan)
+			$this->db->query("DELETE FROM m_tim WHERE id = ?", [$id_tim]);
+			ActivityLogService::record('master', 'Hapus Tim', "Menghapus Master Tim {$tim_row->nama_tim} ({$tim_row->kode_tim})", [
+				'status'      => 'warning',
+				'target_type' => 'tim',
+				'target_id'   => (string)$tim_row->kode_tim,
+			]);
 
-			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Tim <strong>{$tim_row->nama}</strong> berhasil dihapus.</div>");
+			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Tim <strong>" . esc($tim_row->nama_tim) . "</strong> berhasil dihapus.</div>");
 			return redirect()->to('admin/master_tim');
 		}
 
@@ -2889,26 +4846,31 @@ class Admin extends BaseController
 			}
 
 			// Validasi Opsi B (Strict): 1 Personil LO hanya boleh bertugas di 1 tim
-			$cek_existing = $this->db->query("SELECT ta.kode_tim, u.nama, t.nama as nama_tim 
+			$cek_existing = $this->db->query("SELECT ta.kode_tim, u.nama, t.nama_tim as nama_tim 
 				FROM t_tim_anggota ta 
 				JOIN t_admin u ON ta.id_admin = u.id 
-				LEFT JOIN t_admin t ON ta.kode_tim = t.username 
+				LEFT JOIN m_tim t ON ta.kode_tim = t.kode_tim 
 				WHERE ta.id_admin = ?", [$id_admin])->getRow();
 
 			if ($cek_existing) {
 				$nama_tim_asal = !empty($cek_existing->nama_tim) ? $cek_existing->nama_tim : strtoupper($cek_existing->kode_tim);
 				if ($cek_existing->kode_tim == $kode_tim) {
-					$this->session->setFlashdata("k", "<div class=\"alert alert-warning\" id=\"alert\"><strong>{$cek_existing->nama}</strong> sudah menjadi anggota tim ini!</div>");
+					$this->session->setFlashdata("k", "<div class=\"alert alert-warning\" id=\"alert\"><strong>" . esc($cek_existing->nama) . "</strong> sudah menjadi anggota tim ini!</div>");
 				} else {
-					$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Gagal! <strong>{$cek_existing->nama}</strong> sudah terdaftar di <strong>{$nama_tim_asal}</strong>. Sesuai aturan, 1 LO hanya dapat bertugas di 1 tim. Silakan keluarkan dari tim sebelumnya terlebih dahulu jika ingin memindahkannya.</div>");
+					$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Gagal! <strong>" . esc($cek_existing->nama) . "</strong> sudah terdaftar di <strong>" . esc($nama_tim_asal) . "</strong>. Sesuai aturan, 1 LO hanya dapat bertugas di 1 tim. Silakan keluarkan dari tim sebelumnya terlebih dahulu jika ingin memindahkannya.</div>");
 				}
 				return redirect()->to('admin/master_tim');
 			}
 
 			$this->db->query("INSERT INTO t_tim_anggota (kode_tim, id_admin) VALUES (?, ?)", [$kode_tim, $id_admin]);
 			$pegawai_nama = $this->db->query("SELECT nama FROM t_admin WHERE id = ?", [$id_admin])->getRow()->nama ?? 'Pegawai';
+			ActivityLogService::record('master', 'Tambah Anggota Tim', "Menambahkan {$pegawai_nama} ke tim {$kode_tim}", [
+				'target_type' => 'tim',
+				'target_id'   => $kode_tim,
+				'metadata'    => ['Pegawai' => (string)$pegawai_nama, 'Kode Tim' => $kode_tim],
+			]);
 
-			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\"><strong>{$pegawai_nama}</strong> berhasil ditambahkan ke tim <strong>{$kode_tim}</strong>.</div>");
+			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\"><strong>" . esc($pegawai_nama) . "</strong> berhasil ditambahkan ke tim <strong>" . esc($kode_tim) . "</strong>.</div>");
 			return redirect()->to('admin/master_tim');
 		}
 
@@ -2919,7 +4881,12 @@ class Admin extends BaseController
 
 			if ($rel_row) {
 				$this->db->query("DELETE FROM t_tim_anggota WHERE id = ?", [$rel_id]);
-				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\"><strong>{$rel_row->nama}</strong> berhasil dikeluarkan dari {$rel_row->kode_tim}. Akun pegawai tetap aman.</div>");
+				ActivityLogService::record('master', 'Hapus Anggota Tim', "Mengeluarkan {$rel_row->nama} dari tim {$rel_row->kode_tim}", [
+					'status'      => 'warning',
+					'target_type' => 'tim',
+					'target_id'   => (string)$rel_row->kode_tim,
+				]);
+				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\"><strong>" . esc($rel_row->nama) . "</strong> berhasil dikeluarkan dari " . esc($rel_row->kode_tim) . ". Akun pegawai tetap aman.</div>");
 			} else {
 				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Data anggota tidak ditemukan!</div>");
 			}
@@ -2928,8 +4895,8 @@ class Admin extends BaseController
 
 		// TAMPILAN UTAMA: MASTER TIM (OPSI B: TAB ANGGOTA & OPD BINAAN)
 		else {
-			// 1. Ambil seluruh Tim terdaftar di t_admin
-			$teams_raw = $this->db->query("SELECT * FROM t_admin WHERE (username LIKE 'tim%' OR nama LIKE 'Tim %' OR username IN (SELECT DISTINCT user_wali FROM m_unitkerja)) AND id_unitkerja = 'bps' ORDER BY id ASC")->getResult();
+			// 1. Ambil seluruh Tim terdaftar di tabel khusus m_tim
+			$teams_raw = $this->db->query("SELECT id, kode_tim, nama_tim FROM m_tim ORDER BY id ASC")->getResult();
 
 			$teams_data = [];
 			$total_anggota_count = 0;
@@ -2937,7 +4904,7 @@ class Admin extends BaseController
 
 			$membersByTim = [];
 			$opdsByTim    = [];
-			$kodeTimList  = array_values(array_filter(array_map(fn($r) => $r->username, $teams_raw)));
+			$kodeTimList  = array_values(array_filter(array_map(fn($r) => $r->kode_tim, $teams_raw)));
 
 			if (!empty($kodeTimList)) {
 				$placeholders = implode(',', array_fill(0, count($kodeTimList), '?'));
@@ -2961,8 +4928,8 @@ class Admin extends BaseController
 			}
 
 			foreach ($teams_raw as $t) {
-				$members = $membersByTim[$t->username] ?? [];
-				$opds    = $opdsByTim[$t->username] ?? [];
+				$members = $membersByTim[$t->kode_tim] ?? [];
+				$opds    = $opdsByTim[$t->kode_tim] ?? [];
 
 				$total_anggota_count += count($members);
 				$total_opd_count += count($opds);
@@ -2973,21 +4940,22 @@ class Admin extends BaseController
 
 				$teams_data[] = (object)[
 					'id'        => $t->id,
-					'kode_tim'  => $t->username,
-					'nama'      => $t->nama,
+					'kode_tim'  => $t->kode_tim,
+					'nama'      => $t->nama_tim,
 					'members'   => $members,
 					'opds'      => $opds,
 					'spv'       => $spv_text,
 				];
 			}
 
-			// 2. Ambil staf BPS yang berstatus LO saja, serta status penugasan timnya (untuk Opsi B: 1 personil 1 tim)
-			$staff_bps = $this->db->query("SELECT u.id, u.nama, u.nip, u.username, u.level, ta.kode_tim as assigned_tim, t.nama as assigned_tim_nama 
+			// 2. Ambil staf BPS yang berstatus LO saja, serta status penugasan timnya
+			$staff_bps = $this->db->query("SELECT u.id, u.nama, u.nip, u.username, u.level, ta.kode_tim as assigned_tim, t.nama_tim as assigned_tim_nama 
 				FROM t_admin u 
 				LEFT JOIN t_tim_anggota ta ON u.id = ta.id_admin 
-				LEFT JOIN t_admin t ON ta.kode_tim = t.username 
+				LEFT JOIN m_tim t ON ta.kode_tim = t.kode_tim 
 				WHERE u.id_unitkerja = 'bps' 
 				  AND LOWER(u.level) = 'lo' 
+				  AND u.username NOT IN (SELECT kode_tim FROM m_tim)
 				  AND NOT (u.username LIKE 'tim%' OR u.nama LIKE 'Tim %') 
 				ORDER BY (ta.kode_tim IS NOT NULL) ASC, u.nama ASC")->getResult();
 
@@ -3013,8 +4981,8 @@ class Admin extends BaseController
 		$ch = curl_init($url);
 		curl_setopt_array($ch, [
 			CURLOPT_RETURNTRANSFER => true,
-			CURLOPT_TIMEOUT => 60,
-			CURLOPT_CONNECTTIMEOUT => 40,
+			CURLOPT_TIMEOUT => 18,
+			CURLOPT_CONNECTTIMEOUT => 6,
 			CURLOPT_SSL_VERIFYPEER => false, // Bypass SSL for local/gov compatibility
 			CURLOPT_SSL_VERIFYHOST => 0,     // Bypass Hostname mismatch (penting jika domain backup pakai sertifikat domain utama)
 			CURLOPT_FOLLOWLOCATION => true,
@@ -3129,9 +5097,12 @@ class Admin extends BaseController
 			return redirect()->to($redir);
 		}
 
-		// Sekarang $ids sudah berisi id_api_new, langsung proses
-		$all_results = [];
+		// Sekarang $ids sudah berisi id_api_new, langsung proses (1x request/ID + cache 10 menit)
+		$all_results    = [];
 		$api_error_msgs = [];
+		$forceRefresh   = ($this->request->getGet('refresh') === '1');
+		$cache          = \Config\Services::cache();
+		$cacheTtl       = 600;
 
 		foreach ($ids as $id_p) {
 			$id_p = trim($id_p);
@@ -3149,62 +5120,37 @@ class Admin extends BaseController
 				continue;
 			}
 
-			$page = 1;
-			$all_rows = [];
-			$meta_info = null;
-			$first_row_ids = [];
+			$all_rows   = [];
+			$meta_info  = null;
+			$fromCache  = false;
+			$cacheKey   = 'portal_api_' . md5($id_p);
 
-			do {
-				$offset = ($page - 1) * 100;
+			$res = !$forceRefresh ? $cache->get($cacheKey) : null;
+			if (is_array($res) && !isset($res['error'])) {
+				$fromCache = true;
+			} else {
 				$url = "https://satudata.jatengprov.go.id/api/v1/data/" . rawurlencode($id_p) . "?peruntukan=DDA";
 				$res = $this->callApi2($url);
+			}
 
-				if ($res && !isset($res['error'])) {
-					$rows = [];
-					if (isset($res['data'])) {
-						$rows = $res['data'];
-					} else if (is_array($res) && isset($res[0])) {
-						$rows = $res;
-					}
-
-					if (empty($rows)) {
-						break;
-					}
-
-					$row_fingerprint = md5(json_encode($rows[0]));
-					if (in_array($row_fingerprint, $first_row_ids)) {
-						break;
-					}
-					$first_row_ids[] = $row_fingerprint;
-
-					$all_rows = array_merge($all_rows, $rows);
-
-					if ($page === 1) {
-						$meta_info = $res;
-					}
-
-					$total_pages = $res['pagination']['total_pages']
-						?? $res['_meta']['pageCount']
-						?? $res['total_pages']
-						?? $res['pages']
-						?? $res['total_page']
-						?? null;
-
-					if ($total_pages !== null && $page >= $total_pages) {
-						break;
-					}
-
-					if (count($rows) < 100) {
-						break;
-					}
-					$page++;
-				} else {
-					if (isset($res['error'])) {
-						$api_error_msgs[] = "ID [{$id_p}]: " . $res['error'];
-					}
-					break;
+			if ($res && !isset($res['error'])) {
+				$rows = [];
+				if (isset($res['data']) && is_array($res['data'])) {
+					$rows = $res['data'];
+				} elseif (is_array($res) && isset($res[0])) {
+					$rows = $res;
 				}
-			} while ($page <= 200);
+
+				if (!empty($rows)) {
+					$all_rows  = $rows;
+					$meta_info = $res;
+					if (!$fromCache) {
+						$cache->save($cacheKey, $res, $cacheTtl);
+					}
+				}
+			} elseif (isset($res['error'])) {
+				$api_error_msgs[] = "ID [{$id_p}]: " . $res['error'];
+			}
 
 			if (!empty($all_rows)) {
 				// Auto-sync available years to m_konfigurasi_api if changed or empty
@@ -3223,6 +5169,22 @@ class Admin extends BaseController
 						SET tahun_tersedia = ?, last_sync_at = NOW() 
 						WHERE (link_api REGEXP ? OR id_api = ?) AND (tahun_tersedia IS NULL OR tahun_tersedia != ?)
 					", [$tahun_str, 'id=' . $id_p . '([^0-9]|$)', $id_p, $tahun_str]);
+
+					// Sinkronkan is_periksa pada t_status_tahunan untuk tahun aktif bila data tahun target tersedia
+					if (isset($extracted_years[$thTargetData])) {
+						$linkedTables = $this->db->query(
+							"SELECT id_tabel FROM m_konfigurasi_api WHERE link_api REGEXP ? OR id_api = ?",
+							['id=' . $id_p . '([^0-9]|$)', $id_p]
+						)->getResult();
+						if (!empty($linkedTables)) {
+							$mTdSync = new \App\Models\M_tabeldinamis();
+							foreach ($linkedTables as $lt) {
+								if (!empty($lt->id_tabel)) {
+									$mTdSync->upsertStatusTahunan((int)$lt->id_tabel, $thDda, ['is_periksa' => 1]);
+								}
+							}
+						}
+					}
 				}
 
 				$dda_info = null;
@@ -3341,22 +5303,37 @@ class Admin extends BaseController
 
 	/**
 	 * Preview Bulk Portal Update dari File CSV (Separator Titik Koma atau Koma)
+	/**
+	 * Redirect akses langsung preview_bulk_portal ke Master Tabel (kini ditangani via modal).
 	 */
 	public function preview_bulk_portal()
 	{
+		return redirect()->to('admin/master_tabel');
+	}
+
+	/**
+	 * AJAX: Parse CSV mapping Portal Data & kembalikan daftar preview untuk modal Bulk Portal.
+	 */
+	public function ajax_preview_bulk_portal()
+	{
 		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
-			return redirect()->to("admin/login");
+			return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Sesi login berakhir.']);
 		}
 		if (!can('master_tabel')) {
-			return redirect()->to('admin')->with('k', '<div class="alert alert-danger">Akses ditolak!</div>');
+			return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Akses ditolak.']);
 		}
 
-		$ta_input = trim((string)($this->request->getPost('tahun') ?? ''));
+		$ta_input = trim((string) ($this->request->getPost('tahun') ?? ''));
 		$ta       = !empty($ta_input) ? $ta_input : ($this->session->get('admin_ta') ?: date('Y'));
 
 		$file = $this->request->getFile('file_mapping');
 		if (!$file || !$file->isValid()) {
-			return redirect()->back()->with('k', '<div class="alert alert-danger">File tidak valid atau tidak terbaca!</div>');
+			return $this->response->setStatusCode(400)->setJSON([
+				'status'     => 'error',
+				'message'    => 'File tidak valid atau belum dipilih.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
 		}
 
 		$uploadErr = $this->validateUploadedAsset(
@@ -3366,63 +5343,91 @@ class Admin extends BaseController
 			5 * 1024 * 1024
 		);
 		if ($uploadErr !== null) {
-			return redirect()->back()->with('k', '<div class="alert alert-danger">' . esc($uploadErr) . '</div>');
+			return $this->response->setStatusCode(400)->setJSON([
+				'status'     => 'error',
+				'message'    => $uploadErr,
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
 		}
 
 		$handle = fopen($file->getTempName(), "r");
+		if (!$handle) {
+			return $this->response->setStatusCode(400)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Gagal membuka file CSV.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
 
-		// Deteksi delimiter otomatis (; atau ,)
 		$first_line = fgets($handle);
-		$delimiter  = (substr_count((string)$first_line, ';') >= substr_count((string)$first_line, ',')) ? ';' : ',';
+		$delimiter  = (substr_count((string) $first_line, ';') >= substr_count((string) $first_line, ',')) ? ';' : ',';
 		rewind($handle);
-
-		// Skip header
 		fgetcsv($handle, 2000, $delimiter);
 
 		$list_data = [];
+		$hasMissing = false;
 		while (($row = fgetcsv($handle, 2000, $delimiter)) !== FALSE) {
-			$input_key = trim($row[0] ?? '');
-			$ids       = trim($row[1] ?? '');
+			$input_key = trim((string) ($row[0] ?? ''));
+			$ids       = trim((string) ($row[1] ?? ''));
+			if ($input_key === '') {
+				continue;
+			}
 
-			if (empty($input_key)) continue;
-
-			// Cek apakah input adalah ID, Nomor Tabel, atau Judul
 			$check = $this->db->query("
-				SELECT m.id, m.judul_ind, m.no_tabel, COALESCE(ka.tahun_tersedia, '') as periode_id, ? as tahun 
-				FROM m_list_tabel m 
-				LEFT JOIN m_konfigurasi_api ka ON ka.id_tabel = m.id
+				SELECT m.id, m.judul_ind, m.no_tabel
+				FROM m_list_tabel m
 				WHERE m.is_active = 1 AND (m.id = ? OR TRIM(m.no_tabel) = TRIM(?) OR LOWER(TRIM(m.judul_ind)) = LOWER(TRIM(?)))
 				ORDER BY (m.id = ?) DESC, (TRIM(m.no_tabel) = TRIM(?)) DESC, m.id ASC
 				LIMIT 1
-			", [$ta, $input_key, $input_key, $input_key, $input_key, $input_key])->getRow();
+			", [$input_key, $input_key, $input_key, $input_key, $input_key])->getRow();
+
+			if (!$check) {
+				$hasMissing = true;
+			}
 
 			$list_data[] = [
 				'input_key' => $input_key,
-				'judul'     => $check ? $check->judul_ind : $input_key,
-				'no_tabel'  => $check ? $check->no_tabel : '',
-				'id_tabel'  => $check ? $check->id : null,
+				'judul'     => $check ? (string) $check->judul_ind : $input_key,
+				'no_tabel'  => $check ? (string) ($check->no_tabel ?? '') : '',
+				'id_tabel'  => $check ? (int) $check->id : null,
 				'ids'       => $ids,
-				'exists'    => ($check ? true : false)
+				'exists'    => (bool) $check,
 			];
 		}
 		fclose($handle);
 
-		// Ambil list semua tabel pada tahun aktif untuk fallback dropdown di VIEW
-		$a['all_tables'] = $this->db->query("
-			SELECT m.id, m.no_tabel, COALESCE(ka.tahun_tersedia, '') as periode_id, m.judul_ind, ? as tahun 
-			FROM m_list_tabel m 
-			LEFT JOIN m_konfigurasi_api ka ON ka.id_tabel = m.id
-			WHERE m.is_active = 1 
-			ORDER BY CAST(SUBSTRING_INDEX(m.no_tabel, '.', 1) AS UNSIGNED) ASC, 
-			         CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(CONCAT(m.no_tabel,'.0'), '.', 2), '.', -1) AS UNSIGNED) ASC, 
-			         CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(CONCAT(m.no_tabel,'.0.0'), '.', 3), '.', -1) AS UNSIGNED) ASC, 
-			         m.judul_ind ASC
-		", [$ta])->getResult();
-		$a['ta']           = $ta;
-		$a['data_preview'] = $list_data;
-		$a['page']         = "v_preview_bulk";
+		if (empty($list_data)) {
+			return $this->response->setStatusCode(422)->setJSON([
+				'status'     => 'error',
+				'message'    => 'Tidak ada baris data yang ditemukan di file CSV.',
+				'csrf_token' => csrf_token(),
+				'csrf_hash'  => csrf_hash(),
+			]);
+		}
 
-		return view('admin/index', $a);
+		$all_tables = [];
+		if ($hasMissing) {
+			$all_tables = $this->db->query("
+				SELECT m.id, m.no_tabel, m.judul_ind
+				FROM m_list_tabel m
+				WHERE m.is_active = 1
+				ORDER BY CAST(SUBSTRING_INDEX(m.no_tabel, '.', 1) AS UNSIGNED) ASC,
+				         CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(CONCAT(m.no_tabel,'.0'), '.', 2), '.', -1) AS UNSIGNED) ASC,
+				         CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(CONCAT(m.no_tabel,'.0.0'), '.', 3), '.', -1) AS UNSIGNED) ASC,
+				         m.judul_ind ASC
+			")->getResultArray();
+		}
+
+		return $this->response->setJSON([
+			'status'     => 'ok',
+			'ta'         => $ta,
+			'rows'       => $list_data,
+			'all_tables' => $all_tables,
+			'csrf_token' => csrf_token(),
+			'csrf_hash'  => csrf_hash(),
+		]);
 	}
 
 	/**
@@ -4771,6 +6776,19 @@ class Admin extends BaseController
 		$result['pdf_mtime'] = @filemtime($pdfPath) ?: time();
 		$result['upload_time'] = date('d M Y H:i');
 		$result['file_size_mb'] = round(filesize($pdfPath) / (1024 * 1024), 1);
+
+		$matchedCount   = is_array($result['matched_in_pdf'] ?? null) ? count($result['matched_in_pdf']) : 0;
+		$unmatchedCount = is_array($result['unmatched_in_pdf'] ?? null) ? count($result['unmatched_in_pdf']) : 0;
+		ActivityLogService::record('matching', 'Proses Matching PDF', "Menjalankan Matching PDF DDA Tahun {$ta} ({$matchedCount} cocok, {$unmatchedCount} belum cocok)", [
+			'target_type' => 'matching_pdf',
+			'target_id'   => (string)$ta,
+			'metadata'    => [
+				'Tahun DDA'     => (string)$ta,
+				'Cocok'         => $matchedCount,
+				'Belum Cocok'   => $unmatchedCount,
+				'Ukuran PDF MB' => $result['file_size_mb'],
+			],
+		]);
 
 		return $this->response->setJSON($result);
 	}
@@ -7241,6 +9259,11 @@ class Admin extends BaseController
 				$mTabelDinamis->syncKarakteristikItems($idKelompok, $items);
 			}
 
+			ActivityLogService::record('master', 'Tambah Dimensi', "Menambahkan Kelompok Karakteristik Kolom: {$nama_ind}", [
+				'target_type' => 'dimensi_karakteristik',
+				'target_id'   => (string)$idKelompok,
+			]);
+
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Karakteristik Kolom '<strong>" . esc($nama_ind) . "</strong>' berhasil ditambahkan!</div>");
 			return redirect()->to('admin/master_dimensi?tab=karakteristik');
 		}
@@ -7267,6 +9290,11 @@ class Admin extends BaseController
 				'nama_kelompok_en'  => !empty($nama_en) ? $nama_en : null,
 			], $id);
 
+			ActivityLogService::record('master', 'Edit Dimensi', "Memperbarui Kelompok Karakteristik Kolom: {$nama_ind}", [
+				'target_type' => 'dimensi_karakteristik',
+				'target_id'   => (string)$id,
+			]);
+
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Karakteristik berhasil diperbarui!</div>");
 			return redirect()->to('admin/master_dimensi?tab=karakteristik');
 		}
@@ -7285,6 +9313,11 @@ class Admin extends BaseController
 				}
 
 				$mTabelDinamis->deleteKarakteristikKelompok($id);
+				ActivityLogService::record('master', 'Hapus Dimensi', "Menghapus Kelompok Karakteristik Kolom ID {$id}", [
+					'status'      => 'warning',
+					'target_type' => 'dimensi_karakteristik',
+					'target_id'   => (string)$id,
+				]);
 				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Karakteristik berhasil dihapus!</div>");
 			}
 			return redirect()->to('admin/master_dimensi?tab=karakteristik');
@@ -7406,6 +9439,11 @@ class Admin extends BaseController
 				$mTabelDinamis->parseBarisFromText($idKelompok, $items_ind, $items_en);
 			}
 
+			ActivityLogService::record('master', 'Tambah Dimensi', "Menambahkan Kelompok Baris: {$nama_ind}", [
+				'target_type' => 'dimensi_baris',
+				'target_id'   => (string)$idKelompok,
+			]);
+
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Baris '<strong>" . esc($nama_ind) . "</strong>' berhasil ditambahkan!</div>");
 			return redirect()->to('admin/master_dimensi?tab=baris');
 		}
@@ -7448,6 +9486,11 @@ class Admin extends BaseController
 				'judul_sub_baris_en'  => !empty($judul_sub_en) ? $judul_sub_en : null,
 			], $id);
 
+			ActivityLogService::record('master', 'Edit Dimensi', "Memperbarui Kelompok Baris: {$nama_ind}", [
+				'target_type' => 'dimensi_baris',
+				'target_id'   => (string)$id,
+			]);
+
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Baris berhasil diperbarui!</div>");
 			return redirect()->to('admin/master_dimensi?tab=baris');
 		}
@@ -7466,6 +9509,11 @@ class Admin extends BaseController
 				}
 
 				$mTabelDinamis->deleteBarisKelompok($id);
+				ActivityLogService::record('master', 'Hapus Dimensi', "Menghapus Kelompok Baris ID {$id}", [
+					'status'      => 'warning',
+					'target_type' => 'dimensi_baris',
+					'target_id'   => (string)$id,
+				]);
 				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Baris berhasil dihapus!</div>");
 			}
 			return redirect()->to('admin/master_dimensi?tab=baris');
@@ -7559,6 +9607,11 @@ class Admin extends BaseController
 				$mTabelDinamis->generatePeriodeYearRange($idKelompok, $year_start, $year_end, $year_order);
 			}
 
+			ActivityLogService::record('master', 'Tambah Dimensi', "Menambahkan Kelompok Periode: {$nama_ind}", [
+				'target_type' => 'dimensi_periode',
+				'target_id'   => (string)$idKelompok,
+			]);
+
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Periode '<strong>" . esc($nama_ind) . "</strong>' berhasil ditambahkan!</div>");
 			return redirect()->to('admin/master_dimensi?tab=periode');
 		}
@@ -7596,6 +9649,11 @@ class Admin extends BaseController
 				'judul_periode_en'  => $judul_en,
 			], $id);
 
+			ActivityLogService::record('master', 'Edit Dimensi', "Memperbarui Kelompok Periode: {$nama_ind}", [
+				'target_type' => 'dimensi_periode',
+				'target_id'   => (string)$id,
+			]);
+
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Periode berhasil diperbarui!</div>");
 			return redirect()->to('admin/master_dimensi?tab=periode');
 		}
@@ -7619,6 +9677,11 @@ class Admin extends BaseController
 				}
 
 				$mTabelDinamis->deletePeriodeKelompok($id);
+				ActivityLogService::record('master', 'Hapus Dimensi', "Menghapus Kelompok Periode ID {$id}", [
+					'status'      => 'warning',
+					'target_type' => 'dimensi_periode',
+					'target_id'   => (string)$id,
+				]);
 				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Kelompok Periode berhasil dihapus!</div>");
 			}
 			return redirect()->to('admin/master_dimensi?tab=periode');
@@ -7685,37 +9748,49 @@ class Admin extends BaseController
 		}
 
 		// ---------------------------------------------------------------------
-		// DEFAULT VIEW: LIST MASTER DIMENSI (3 TAB)
+		// DEFAULT VIEW: LIST MASTER DIMENSI (MUAT TAB AKTIF SAJA)
 		// ---------------------------------------------------------------------
 		$tab = $this->request->getGet('tab') ?? 'karakteristik';
 		$a['active_tab'] = in_array($tab, ['karakteristik', 'baris', 'periode'], true) ? $tab : 'karakteristik';
 
-		// Data Karakteristik, Baris, dan Periode (sudah menyertakan total_items via LEFT JOIN COUNT)
-		$a['list_karakteristik'] = $mTabelDinamis->getKarakteristikKelompokAll();
-		$kCounts = $mTabelDinamis->getKarakteristikCounts();
-		foreach ($a['list_karakteristik'] as $k) {
-			$k->total_items = $kCounts[(int)$k->id] ?? 0;
-		}
+		$a['list_karakteristik']    = [];
+		$a['list_baris']            = [];
+		$a['list_periode']          = [];
+		$a['total_baris_with_pipe'] = 0;
 
-		// Data Baris (Optimasi Single Aggregation Query)
-		$a['list_baris'] = $mTabelDinamis->getBarisKelompokAll();
-		$bCounts = $mTabelDinamis->getBarisCounts();
-		$bPipeCounts = $mTabelDinamis->getBarisPipeCounts();
-		$totalGroupsWithPipe = 0;
-		foreach ($a['list_baris'] as $b) {
-			$b->total_items = $bCounts[(int)$b->id] ?? 0;
-			$b->total_pipe  = $bPipeCounts[(int)$b->id] ?? 0;
-			if ($b->total_pipe > 0) {
-				$totalGroupsWithPipe++;
+		// Hitung jumlah kelompok untuk 3 kartu statistik secara ringan tanpa memuat seluruh item tab non-aktif
+		$dimensiCounts = $this->db->query("
+			SELECT
+				(SELECT COUNT(*) FROM m_karakteristik_kelompok) AS total_karakteristik,
+				(SELECT COUNT(*) FROM m_baris_kelompok) AS total_baris,
+				(SELECT COUNT(*) FROM m_periode_kelompok WHERE kategori_periode IN ('standar', 'kustom')) AS total_periode
+		")->getRow();
+
+		$a['count_karakteristik'] = (int)($dimensiCounts->total_karakteristik ?? 0);
+		$a['count_baris']         = (int)($dimensiCounts->total_baris ?? 0);
+		$a['count_periode']       = (int)($dimensiCounts->total_periode ?? 0);
+
+		if ($a['active_tab'] === 'karakteristik') {
+			// Sudah menyertakan total_items via LEFT JOIN COUNT
+			$a['list_karakteristik']  = $mTabelDinamis->getKarakteristikKelompokAll();
+			$a['count_karakteristik'] = count($a['list_karakteristik']);
+		} elseif ($a['active_tab'] === 'baris') {
+			// Sudah menyertakan total_items via LEFT JOIN COUNT
+			$a['list_baris'] = $mTabelDinamis->getBarisKelompokAll();
+			$bPipeCounts     = $mTabelDinamis->getBarisPipeCounts();
+			$totalGroupsWithPipe = 0;
+			foreach ($a['list_baris'] as $b) {
+				$b->total_pipe = $bPipeCounts[(int)$b->id] ?? 0;
+				if ($b->total_pipe > 0) {
+					$totalGroupsWithPipe++;
+				}
 			}
-		}
-		$a['total_baris_with_pipe'] = $totalGroupsWithPipe;
-
-		// Data Periode (Optimasi Single Aggregation Query)
-		$a['list_periode'] = $mTabelDinamis->getPeriodeKelompokAll();
-		$pCounts = $mTabelDinamis->getPeriodeCounts();
-		foreach ($a['list_periode'] as $p) {
-			$p->total_items = $pCounts[(int)$p->id] ?? 0;
+			$a['total_baris_with_pipe'] = $totalGroupsWithPipe;
+			$a['count_baris']           = count($a['list_baris']);
+		} else {
+			// Sudah menyertakan total_items via LEFT JOIN COUNT
+			$a['list_periode']  = $mTabelDinamis->getPeriodeKelompokAll();
+			$a['count_periode'] = count($a['list_periode']);
 		}
 
 		$a['page'] = 'l_master_dimensi';
@@ -8050,6 +10125,16 @@ class Admin extends BaseController
 			return $this->response->setJSON(['status' => 'error', 'message' => 'Gagal mereset data nilai. Transaksi dibatalkan (rollback).']);
 		}
 
+		ActivityLogService::record('dda', 'Reset Nilai Tabel', "Mereset seluruh nilai ({$countDeleted} sel) pada indikator ID {$indikator->id}", [
+			'status'      => 'warning',
+			'target_type' => 'tabel',
+			'target_id'   => (string)($indikator->id_tabel ?? $indikator->id),
+			'metadata'    => [
+				'ID Indikator' => (int)$indikator->id,
+				'Sel Dihapus'  => $countDeleted,
+			],
+		]);
+
 		return $this->response->setJSON([
 			'status'       => 'success',
 			'message'      => 'Berhasil menghapus ' . number_format($countDeleted, 0, ',', '.') . ' data nilai sel dari seluruh tahun. Kunci dimensi telah dibuka.',
@@ -8105,6 +10190,17 @@ class Admin extends BaseController
 		if ($this->db->transStatus() === false) {
 			return $this->response->setJSON(['status' => 'error', 'message' => 'Gagal menghapus data nilai tahun ' . $tahun_data]);
 		}
+
+		ActivityLogService::record('dda', 'Hapus Nilai Tahun', "Menghapus {$countDeleted} sel nilai tahun {$tahun_data} pada indikator ID {$id_indikator}", [
+			'status'      => 'warning',
+			'target_type' => 'tabel',
+			'target_id'   => (string)($ind->id_tabel ?? $id_indikator),
+			'metadata'    => [
+				'ID Indikator' => $id_indikator,
+				'Tahun Data'   => $tahun_data,
+				'Sel Dihapus'  => $countDeleted,
+			],
+		]);
 
 		return $this->response->setJSON([
 			'status'       => 'success',
@@ -8253,6 +10349,18 @@ class Admin extends BaseController
 			$mTabelDinamis->insert($payload);
 		}
 
+		$genTblNo = trim((string)($ctx['tabel']->no_tabel ?? ''));
+		$genTblJd = trim((string)($ctx['tabel']->judul_ind ?? ''));
+		$genLabel = $genTblNo !== '' ? trim("Tabel {$genTblNo} {$genTblJd}") : ($genTblJd !== '' ? $genTblJd : "Tabel ID {$id_master}");
+		ActivityLogService::record('master', 'Simpan Generator Tabel', 'Menyimpan konfigurasi dimensi ' . mb_strimwidth($genLabel, 0, 200, '...'), [
+			'target_type' => 'tabel',
+			'target_id'   => (string)$id_master,
+			'metadata'    => [
+				'ID Tabel'     => (int)$id_master,
+				'Tipe Periode' => (string)$tipe_periode,
+			],
+		]);
+
 		// Set m_list_tabel.jenis_sumber = 'dinamis'
 		$this->db->table('m_list_tabel')->where('id', $id_master)->update(['jenis_sumber' => 'dinamis']);
 
@@ -8353,8 +10461,18 @@ class Admin extends BaseController
 		}
 
 		try {
+			$kontributors = $mTabelDinamis->getKontributorTabel((int)$tabel->id);
+			$templateUk = '';
+			if (count($kontributors) > 1) {
+				if (!$this->isAdminBps()) {
+					$templateUk = trim((string)$this->session->get('admin_unitkerja'));
+				} else {
+					$reqSumber = trim((string)($this->request->getGet('sumber') ?: 'SUM'));
+					$templateUk = ($reqSumber !== 'SUM' && in_array($reqSumber, $kontributors, true)) ? $reqSumber : 'SUM';
+				}
+			}
 			$generator = new \App\Libraries\ExcelTemplateGenerator();
-			$generator->download($id_param, $tahunInput);
+			$generator->download($id_param, $tahunInput, $templateUk);
 			exit;
 		} catch (\Throwable $e) {
 			$this->session->setFlashdata('k', '<div class="alert alert-danger d-flex align-items-center gap-2" id="alert"><i class="bi bi-exclamation-triangle-fill fs-5"></i><div>Gagal mengunduh template Excel: ' . htmlspecialchars($e->getMessage()) . '</div></div>');
@@ -8515,8 +10633,22 @@ class Admin extends BaseController
 				$itemsPeriode    = $mTabelDinamis->getPeriodeItems((int)$indikator->id_periode_kelompok);
 			}
 
+			// Resolusi mode multi-instansi (kontributor)
+			$kontributors = $mTabelDinamis->getKontributorTabel((int)$tabel->id);
+			$isMultiKontributor = count($kontributors) > 1;
+			$sumberAktif = '';
+			if ($isMultiKontributor) {
+				if (!$this->isAdminBps()) {
+					$sumberAktif = trim((string)$this->session->get('admin_unitkerja'));
+				} else {
+					$reqSumber = trim((string)($this->request->getGet('sumber') ?: 'SUM'));
+					$sumberAktif = ($reqSumber !== 'SUM' && in_array($reqSumber, $kontributors, true)) ? $reqSumber : 'SUM';
+				}
+			}
+
 			// Daftar tahun yang ada datanya di t_nilai_dinamis
-			$available_years = $mTabelDinamis->getAvailableYears((int)$indikator->id);
+			$yearFilterUk = ($isMultiKontributor && $sumberAktif !== 'SUM' && $sumberAktif !== '') ? $sumberAktif : null;
+			$available_years = $mTabelDinamis->getAvailableYears((int)$indikator->id, $yearFilterUk);
 
 			// Pastikan tahun aktif data ($thDataDefault = $ta - 1) selalu masuk daftar pilihan tahun di dropdown
 			$thDataDefault = $ta - 1;
@@ -8551,27 +10683,47 @@ class Admin extends BaseController
 			$cleanYears = array_values(array_filter(array_map('intval', $selected_years)));
 			$nilaiBuilder = $this->db->table('t_nilai_dinamis')
 				->where('id_indikator', (int)$indikator->id);
+			if ($isMultiKontributor && $sumberAktif !== 'SUM' && $sumberAktif !== '') {
+				$nilaiBuilder->where('id_unitkerja', $sumberAktif);
+			}
 			if (!empty($cleanYears)) {
 				$nilaiBuilder->whereIn('tahun_data', $cleanYears);
 			}
 			$nilaiRows = $nilaiBuilder->get()->getResult();
 
-			// 4D Map: [$tahun_data][$id_baris_item][$id_karakteristik_item][$id_periode_item]
+			// 4D Map: [$tahun_data][$id_baris_item][$id_karakteristik_item][$id_periode_item] (mendukung penjumlahan multi-instansi)
 			foreach ($nilaiRows as $nr) {
 				$th = (int)$nr->tahun_data;
 				$bId = (int)$nr->id_baris_item;
 				$kId = (int)$nr->id_karakteristik_item;
 				$pId = (int)($nr->id_periode_item ?? 0);
 
-				$nilaiMap[$th][$bId][$kId][$pId] = [
-					'nilai'          => $nr->nilai !== null ? (float)$nr->nilai : null,
-					'simbol'         => $nr->simbol ?: null,
-					'jumlah_desimal' => $nr->jumlah_desimal !== null ? (int)$nr->jumlah_desimal : null,
-				];
+				if (!isset($nilaiMap[$th][$bId][$kId][$pId])) {
+					$nilaiMap[$th][$bId][$kId][$pId] = [
+						'nilai'          => $nr->nilai !== null ? (float)$nr->nilai : null,
+						'simbol'         => $nr->simbol ?: null,
+						'jumlah_desimal' => $nr->jumlah_desimal !== null ? (int)$nr->jumlah_desimal : null,
+					];
+				} else {
+					$existingCell = &$nilaiMap[$th][$bId][$kId][$pId];
+					if ($nr->nilai !== null) {
+						$existingCell['nilai'] = ($existingCell['nilai'] !== null ? (float)$existingCell['nilai'] : 0.0) + (float)$nr->nilai;
+						$existingCell['simbol'] = null;
+					} elseif ($existingCell['nilai'] === null && !empty($nr->simbol) && empty($existingCell['simbol'])) {
+						$existingCell['simbol'] = $nr->simbol;
+					}
+					if ($nr->jumlah_desimal !== null && ($existingCell['jumlah_desimal'] === null || (int)$nr->jumlah_desimal > (int)$existingCell['jumlah_desimal'])) {
+						$existingCell['jumlah_desimal'] = (int)$nr->jumlah_desimal;
+					}
+					unset($existingCell);
+				}
 			}
 		} else {
 			$allSelectableYears = [$ta];
 			$selected_years = [$ta];
+			$kontributors = $mTabelDinamis->getKontributorTabel((int)$tabel->id);
+			$isMultiKontributor = count($kontributors) > 1;
+			$sumberAktif = $isMultiKontributor ? (!$this->isAdminBps() ? trim((string)$this->session->get('admin_unitkerja')) : 'SUM') : '';
 		}
 
 		// Judul Tabel Dinamis Berdasarkan Tahun yang Dipilih
@@ -8609,6 +10761,10 @@ class Admin extends BaseController
 		$a['display_title_en']     = $display_title_en;
 		$a['fallback_notice']      = $fallbackNotice;
 		$a['ta']                   = $ta;
+		$a['kontributors']         = $kontributors ?? [];
+		$a['is_multi_kontributor'] = $isMultiKontributor ?? false;
+		$a['sumber_aktif']         = $sumberAktif ?? '';
+		$a['is_bps_admin']         = $this->isAdminBps();
 		$a['is_admin_bps']         = ($this->session->get('admin_unitkerja') == 'bps' || in_array(strtolower((string)$this->session->get('admin_level')), ['admin', 'super admin', 'superadmin']));
 		$a['back_url']             = $back_url;
 
@@ -8953,8 +11109,20 @@ class Admin extends BaseController
 			$mTabelDinamis   = new \App\Models\M_tabeldinamis();
 			$tahunDataTarget = (int)$stagedData['tahun_data'];
 			$cellsData       = $stagedData['cells_data'] ?? [];
+			$reqUk           = trim((string)($this->request->getPost('target_unitkerja') ?: ($stagedData['target_unitkerja'] ?? '')));
+			$kontributors    = $mTabelDinamis->getKontributorTabel((int)$tabel->id);
+			$uploadUk        = '';
+			if (count($kontributors) > 1) {
+				if (!$this->isAdminBps()) {
+					$uploadUk = trim((string)$this->session->get('admin_unitkerja'));
+				} elseif ($reqUk !== '' && in_array($reqUk, $kontributors, true)) {
+					$uploadUk = $reqUk;
+				} else {
+					throw new \Exception("Pilih kode instansi pada dropdown terlebih dahulu sebelum mengunggah data untuk tabel multi-instansi.");
+				}
+			}
 
-			$affected = $mTabelDinamis->saveNilaiBatch((int)$stagedData['id_indikator'], $cellsData, $tahunDataTarget);
+			$affected = $mTabelDinamis->saveNilaiBatch((int)$stagedData['id_indikator'], $cellsData, $tahunDataTarget, $uploadUk);
 
 			// Update status pengisian di t_status_tahunan
 			$ta           = (int)($this->session->get('admin_ta') ?: ($this->session->get('tahun') ?: date('Y')));
@@ -8966,7 +11134,7 @@ class Admin extends BaseController
 				'is_periksa'      => 1,
 				'is_confirm'      => '2',
 				'catatan_periksa' => $catatan
-			]);
+			], $uploadUk);
 
 			$this->db->transComplete();
 
@@ -9003,6 +11171,20 @@ class Admin extends BaseController
 			} catch (\Throwable $eSnap) {
 				log_message('error', 'Gagal update snapshot JSON: ' . $eSnap->getMessage());
 			}
+
+			$tblNo    = trim((string)($tabel->no_tabel ?? ''));
+			$tblJudul = trim((string)($tabel->judul_ind ?? ''));
+			$tblLabel = $tblNo !== '' ? trim('Tabel ' . $tblNo . ' ' . $tblJudul) : ($tblJudul !== '' ? $tblJudul : ('Tabel ID ' . (int)($tabel->id ?? 0)));
+			ActivityLogService::record('dda', 'Upload Excel', 'Mengunggah Excel ' . mb_strimwidth($tblLabel, 0, 220, '...') . " ({$filledCount} sel terisi, Tahun {$ta})", [
+				'target_type' => 'tabel',
+				'target_id'   => (string)($tabel->id ?? ''),
+				'metadata'    => [
+					'ID Tabel'    => (int)($tabel->id ?? 0),
+					'Tahun DDA'   => (int)$ta,
+					'Sel Terisi'  => (int)$filledCount,
+					'Kontributor' => $uploadUk !== '' ? $uploadUk : (string)($tabel->id_unitkerja ?? ''),
+				],
+			]);
 
 			return $this->response->setJSON([
 				'status'       => 'success',
@@ -9130,7 +11312,20 @@ class Admin extends BaseController
 
 			$mTabelDinamis = new \App\Models\M_tabeldinamis();
 			$tahunDataTarget = (int)($parseResult['tahun_data'] ?? $defaultTahunData);
-			$affected = $mTabelDinamis->saveNilaiBatch((int)$parseResult['id_indikator'], $parseResult['cells_data'], $tahunDataTarget);
+			$reqUk           = trim((string)($this->request->getPost('target_unitkerja') ?: ''));
+			$kontributors    = $mTabelDinamis->getKontributorTabel((int)$tabel->id);
+			$uploadUk        = '';
+			if (count($kontributors) > 1) {
+				if (!$this->isAdminBps()) {
+					$uploadUk = trim((string)$this->session->get('admin_unitkerja'));
+				} elseif ($reqUk !== '' && in_array($reqUk, $kontributors, true)) {
+					$uploadUk = $reqUk;
+				} else {
+					throw new \Exception("Pilih kode instansi pada dropdown terlebih dahulu sebelum mengunggah data untuk tabel multi-instansi.");
+				}
+			}
+
+			$affected = $mTabelDinamis->saveNilaiBatch((int)$parseResult['id_indikator'], $parseResult['cells_data'], $tahunDataTarget, $uploadUk);
 
 			// Update status pengisian di t_status_tahunan
 			$uploaderName = $this->session->get('admin_nama') ?: ($this->session->get('admin_user') ?: 'Walidata');
@@ -9141,7 +11336,7 @@ class Admin extends BaseController
 				'is_periksa'      => 1,
 				'is_confirm'      => '2',
 				'catatan_periksa' => $catatan
-			]);
+			], $uploadUk);
 
 			$this->db->transComplete();
 
@@ -9185,6 +11380,17 @@ class Admin extends BaseController
 			} catch (\Throwable $eSync) {
 				log_message('error', 'Gagal sinkronisasi cache dda_db setelah upload excel: ' . $eSync->getMessage());
 			}
+
+			ActivityLogService::record('dda', 'Upload Excel', "Mengunggah Excel tabel dinamis ID {$id_tabel} ({$parseResult['filled_cells']} sel terisi)", [
+				'target_type' => 'tabel',
+				'target_id'   => (string)$id_tabel,
+				'metadata'    => [
+					'ID Tabel'     => $id_tabel,
+					'Tahun DDA'    => $tahunTabel ?? '',
+					'Sel Terisi'   => (int)$parseResult['filled_cells'],
+					'Total Sel'    => (int)$parseResult['total_cells'],
+				],
+			]);
 
 			$successMsg = "Data tabel dinamis berhasil diimpor! Total <b>{$parseResult['filled_cells']}</b> sel data berhasil disimpan.";
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success d-flex align-items-center gap-2\" id=\"alert\"><i class=\"bi bi-check-circle-fill fs-5\"></i><div>{$successMsg}</div></div>");
@@ -9252,8 +11458,21 @@ class Admin extends BaseController
 			]);
 		}
 
+		$target_uk = trim((string)$this->request->getPost('unitkerja'));
 		$mTabelDinamis = new \App\Models\M_tabeldinamis();
-		$mTabelDinamis->upsertStatusTahunan((int)$id, $ta, ['catatan' => $catatan]);
+		$kontributors = $mTabelDinamis->getKontributorTabel((int)$id);
+		$statusUk = (count($kontributors) > 1 && $target_uk !== '' && in_array($target_uk, $kontributors, true)) ? $target_uk : '';
+		$mTabelDinamis->upsertStatusTahunan((int)$id, $ta, ['catatan' => $catatan], $statusUk);
+
+		ActivityLogService::record('dda', 'Simpan Catatan', "Menyimpan catatan pemeriksaan untuk tabel ID {$id} (Tahun {$ta})", [
+			'target_type' => 'tabel',
+			'target_id'   => (string)$id,
+			'metadata'    => [
+				'ID Tabel'  => (int)$id,
+				'Tahun DDA' => $ta,
+				'Catatan'   => $catatan !== '' ? mb_strimwidth($catatan, 0, 200, '...') : '-',
+			],
+		]);
 
 		return $this->response->setJSON([
 			'status'  => 'success',
@@ -9597,6 +11816,253 @@ class Admin extends BaseController
 			'status' => 'success',
 			'html'   => $html,
 		]);
+	}
+
+	/**
+	 * Helper: parse & sanitize query filters for Log Aktivitas.
+	 */
+	private function parseActivityLogFilters(): array
+	{
+		$q        = trim((string)($this->request->getGet('q') ?? ''));
+		$modul    = strtolower(trim((string)($this->request->getGet('modul') ?? 'all')));
+		$status   = strtolower(trim((string)($this->request->getGet('status') ?? 'all')));
+		$dateFrom = trim((string)($this->request->getGet('date_from') ?? ''));
+		$dateTo   = trim((string)($this->request->getGet('date_to') ?? ''));
+
+		if ($modul !== 'all' && !array_key_exists($modul, ActivityLogService::MODUL_LABELS)) {
+			$modul = 'all';
+		}
+		if ($status !== 'all' && !in_array($status, ActivityLogService::STATUS_ALLOWED, true)) {
+			$status = 'all';
+		}
+		if ($dateFrom !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateFrom)) {
+			$dateFrom = '';
+		}
+		if ($dateTo !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateTo)) {
+			$dateTo = '';
+		}
+
+		return [
+			'q'         => $q,
+			'modul'     => $modul,
+			'status'    => $status,
+			'date_from' => $dateFrom,
+			'date_to'   => $dateTo,
+		];
+	}
+
+	/**
+	 * Helper: build parameterized WHERE clause for t_activity_log.
+	 */
+	private function buildActivityLogWhere(array $filters): array
+	{
+		$where  = [];
+		$params = [];
+
+		if ($filters['modul'] !== 'all') {
+			$where[]  = 'l.modul = ?';
+			$params[] = $filters['modul'];
+		}
+		if ($filters['status'] !== 'all') {
+			$where[]  = 'l.status = ?';
+			$params[] = $filters['status'];
+		}
+		if ($filters['date_from'] !== '') {
+			$where[]  = 'l.created_at >= ?';
+			$params[] = $filters['date_from'] . ' 00:00:00';
+		}
+		if ($filters['date_to'] !== '') {
+			$where[]  = 'l.created_at <= ?';
+			$params[] = $filters['date_to'] . ' 23:59:59';
+		}
+		if ($filters['q'] !== '') {
+			$like     = '%' . $filters['q'] . '%';
+			$where[]  = '(l.nama LIKE ? OR l.username LIKE ? OR l.deskripsi LIKE ? OR l.aksi LIKE ? OR l.ip_address LIKE ?)';
+			$params[] = $like;
+			$params[] = $like;
+			$params[] = $like;
+			$params[] = $like;
+			$params[] = $like;
+		}
+
+		$whereSql = !empty($where) ? ('WHERE ' . implode(' AND ', $where)) : '';
+		return [$whereSql, $params];
+	}
+
+	/**
+	 * Halaman Log Aktivitas (Super Admin & Admin).
+	 */
+	public function log_aktivitas()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return redirect()->to('admin/login');
+		}
+		if (!\App\Libraries\RbacService::can('activity_log', $this->session)) {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Akses ditolak.</div>');
+			return redirect()->to('admin');
+		}
+
+		$filters = $this->parseActivityLogFilters();
+		$perPage = 25;
+		$curPage = max(1, (int)($this->request->getGet('page') ?? 1));
+
+		[$whereSql, $params] = $this->buildActivityLogWhere($filters);
+
+		$totalRow   = $this->db->query("SELECT COUNT(*) AS cnt FROM t_activity_log l {$whereSql}", $params)->getRow();
+		$totalRows  = (int)($totalRow->cnt ?? 0);
+		$totalPages = max(1, (int)ceil($totalRows / $perPage));
+		if ($curPage > $totalPages) {
+			$curPage = $totalPages;
+		}
+		$offset = ($curPage - 1) * $perPage;
+
+		$listParams   = array_merge($params, [$perPage, $offset]);
+		$logs = $this->db->query(
+			"SELECT l.*, u.unitkerja_ind AS nama_instansi
+			 FROM t_activity_log l
+			 LEFT JOIN m_unitkerja u ON u.id_unitkerja = l.id_unitkerja
+			 {$whereSql}
+			 ORDER BY l.id DESC
+			 LIMIT ? OFFSET ?",
+			$listParams
+		)->getResult();
+
+		$todayStart = date('Y-m-d 00:00:00');
+		$kpiRow = $this->db->query(
+			"SELECT
+				COUNT(*) AS total_today,
+				SUM(CASE WHEN modul = 'auth' THEN 1 ELSE 0 END) AS auth_today,
+				SUM(CASE WHEN modul = 'dda' THEN 1 ELSE 0 END) AS dda_today,
+				SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) AS failed_today
+			 FROM t_activity_log
+			 WHERE created_at >= ?",
+			[$todayStart]
+		)->getRow();
+
+		$a['logs']          = $logs;
+		$a['filters']       = $filters;
+		$a['kpi']           = [
+			'today'  => (int)($kpiRow->total_today ?? 0),
+			'auth'   => (int)($kpiRow->auth_today ?? 0),
+			'dda'    => (int)($kpiRow->dda_today ?? 0),
+			'failed' => (int)($kpiRow->failed_today ?? 0),
+		];
+		$a['pagination']    = [
+			'page'        => $curPage,
+			'per_page'    => $perPage,
+			'total'       => $totalRows,
+			'total_pages' => $totalPages,
+		];
+		$a['is_superadmin'] = (\App\Libraries\RbacService::resolveRole($this->session) === 'superadmin');
+		$a['page']          = 'l_log_aktivitas';
+
+		return view('admin/index', $a);
+	}
+
+	/**
+	 * Export CSV Log Aktivitas sesuai filter aktif (maks 10.000 baris).
+	 */
+	public function export_log_aktivitas()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return redirect()->to('admin/login');
+		}
+		if (!\App\Libraries\RbacService::can('activity_log', $this->session)) {
+			return redirect()->to('admin');
+		}
+
+		$filters = $this->parseActivityLogFilters();
+		[$whereSql, $params] = $this->buildActivityLogWhere($filters);
+
+		$rows = $this->db->query(
+			"SELECT l.created_at, l.nama, l.username, l.role, COALESCE(u.unitkerja_ind, l.id_unitkerja, '-') AS instansi,
+			        l.modul, l.aksi, l.status, l.deskripsi, l.ip_address
+			 FROM t_activity_log l
+			 LEFT JOIN m_unitkerja u ON u.id_unitkerja = l.id_unitkerja
+			 {$whereSql}
+			 ORDER BY l.id DESC
+			 LIMIT 10000",
+			$params
+		)->getResultArray();
+
+		ActivityLogService::record('user', 'Export Log', 'Mengekspor ' . count($rows) . ' baris log aktivitas ke CSV', [
+			'metadata' => [
+				'Jumlah Baris' => count($rows),
+				'Filter Modul' => $filters['modul'],
+				'Filter Status' => $filters['status'],
+			],
+		]);
+
+		$safeCsvCell = static function ($val): string {
+			$str = (string)($val ?? '');
+			if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+				return "'" . $str;
+			}
+			return $str;
+		};
+
+		$fh = fopen('php://temp', 'r+');
+		fwrite($fh, "\xEF\xBB\xBF");
+		fputcsv($fh, ['Waktu', 'Nama', 'Username', 'Role', 'Instansi', 'Modul', 'Aksi', 'Status', 'Deskripsi', 'IP Address']);
+		foreach ($rows as $r) {
+			fputcsv($fh, [
+				$safeCsvCell($r['created_at']),
+				$safeCsvCell($r['nama']),
+				$safeCsvCell($r['username']),
+				$safeCsvCell($r['role']),
+				$safeCsvCell($r['instansi']),
+				$safeCsvCell(ActivityLogService::getModulLabel((string)$r['modul'])),
+				$safeCsvCell($r['aksi']),
+				$safeCsvCell($r['status']),
+				$safeCsvCell($r['deskripsi']),
+				$safeCsvCell($r['ip_address']),
+			]);
+		}
+		rewind($fh);
+		$csv = stream_get_contents($fh);
+		fclose($fh);
+
+		$filename = 'log_aktivitas_aksara_' . date('Ymd_His') . '.csv';
+		return $this->response
+			->setHeader('Content-Type', 'text/csv; charset=UTF-8')
+			->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
+			->setBody($csv);
+	}
+
+	/**
+	 * Bersihkan log aktivitas yang lebih lama dari N hari (Khusus Super Admin).
+	 */
+	public function cleanup_log_aktivitas()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return redirect()->to('admin/login');
+		}
+		if (\App\Libraries\RbacService::resolveRole($this->session) !== 'superadmin') {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Akses ditolak: Hanya Super Admin yang dapat membersihkan log lama.</div>');
+			return redirect()->to('admin/log_aktivitas');
+		}
+
+		$days = (int)($this->request->getPost('retention_days') ?? 0);
+		if (!in_array($days, [30, 90, 180, 365], true)) {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Rentang retensi tidak valid.</div>');
+			return redirect()->to('admin/log_aktivitas');
+		}
+
+		$cutoff = date('Y-m-d H:i:s', strtotime('-' . $days . ' days'));
+		$this->db->query("DELETE FROM t_activity_log WHERE created_at < ?", [$cutoff]);
+		$deleted = (int)$this->db->affectedRows();
+
+		ActivityLogService::record('user', 'Bersihkan Log Lama', "Membersihkan {$deleted} log aktivitas yang lebih lama dari {$days} hari", [
+			'status'   => 'warning',
+			'metadata' => [
+				'Retensi'       => $days . ' hari',
+				'Batas Tanggal' => $cutoff,
+				'Baris Dihapus' => $deleted,
+			],
+		]);
+
+		$this->session->setFlashdata('k', '<div class="alert alert-success" id="alert">Berhasil membersihkan ' . number_format($deleted) . ' log aktivitas yang lebih lama dari ' . $days . ' hari.</div>');
+		return redirect()->to('admin/log_aktivitas');
 	}
 
 }

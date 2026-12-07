@@ -599,6 +599,45 @@ $isConfigured  = ($indikator && $dimCount >= 2);
                 </div>
             <?php endif; ?>
 
+            <!-- Dropdown Sumber Data Multi-Instansi (Admin, LO, Super Admin) -->
+            <?php if (!empty($is_multi_kontributor) && !empty($is_bps_admin)): ?>
+                <?php $curSumber = $sumber_aktif ?? 'SUM'; ?>
+                <div class="dropdown sumber-dropdown-aksara" title="Pilih sumber data instansi atau Total Gabungan">
+                    <button class="btn-rounded-modern btn-back-modern shadow-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi <?= ($curSumber === 'SUM') ? 'bi-layers-fill' : 'bi-building'; ?> me-1" style="color: #154679;"></i>
+                        <span><?= ($curSumber === 'SUM') ? 'Total Gabungan' : esc($curSumber); ?></span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end p-2 border shadow-lg" style="border-radius: 0.9rem; border-color: #e2e8f0 !important; min-width: 215px;">
+                        <li>
+                            <h6 class="dropdown-header px-2 py-1 mb-1 fw-bold text-uppercase" style="font-size: 10.5px; letter-spacing: 0.6px; color: #64748b;">Sumber Data</h6>
+                        </li>
+                        <li>
+                            <?php $isSumAct = ($curSumber === 'SUM'); ?>
+                            <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2" style="font-size: 0.8rem; <?= $isSumAct ? 'background-color: #eef4fb; color: #154679; font-weight: 700;' : 'color: #334155; font-weight: 600;'; ?>" onclick="changeSumberKontributor('SUM')">
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <i class="bi bi-calculator" style="color: <?= $isSumAct ? '#154679' : '#64748b'; ?>;"></i>
+                                    <span>Total Gabungan</span>
+                                </span>
+                                <?php if ($isSumAct): ?><i class="bi bi-check-lg" style="color: #154679;"></i><?php endif; ?>
+                            </button>
+                        </li>
+                        <li><hr class="dropdown-divider my-1" style="border-color: #e2e8f0;"></li>
+                        <?php foreach (($kontributors ?? []) as $kodeUk): ?>
+                            <?php $isActUk = ($curSumber === $kodeUk); ?>
+                            <li>
+                                <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2" style="font-size: 0.8rem; <?= $isActUk ? 'background-color: #eef4fb; color: #154679; font-weight: 700;' : 'color: #334155; font-weight: 600;'; ?>" onclick="changeSumberKontributor('<?= esc($kodeUk, 'js'); ?>')">
+                                    <span class="d-inline-flex align-items-center gap-2">
+                                        <i class="bi bi-building" style="color: <?= $isActUk ? '#154679' : '#64748b'; ?>;"></i>
+                                        <span><?= esc($kodeUk); ?></span>
+                                    </span>
+                                    <?php if ($isActUk): ?><i class="bi bi-check-lg" style="color: #154679;"></i><?php endif; ?>
+                                </button>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endif; ?>
+
             <!-- Tombol Konfigurasi Tabel (Khusus Admin BPS) -->
             <?php if (!empty($is_admin_bps)): ?>
                 <button type="button" class="btn-rounded-modern btn-back-modern shadow-sm" data-bs-toggle="modal" data-bs-target="#configModalDinamis">
@@ -608,12 +647,16 @@ $isConfigured  = ($indikator && $dimCount >= 2);
 
             <!-- Tombol Upload Excel & Unduh Template (Super Admin, Admin, & Walidata Vertikal; tidak untuk LO & Walidata OPD) -->
             <?php if (can('input_dda_input')): ?>
-                <button type="button" class="btn-rounded-modern upload-btn-modern shadow-success" data-bs-toggle="modal" data-bs-target="#ModalUploadExcelDinamis">
+                <?php $isSumReadOnly = (!empty($is_multi_kontributor) && !empty($is_bps_admin) && (($sumber_aktif ?? 'SUM') === 'SUM')); ?>
+                <button type="button" class="btn-rounded-modern upload-btn-modern shadow-success" <?= $isSumReadOnly ? 'disabled title="Pilih kode instansi pada dropdown terlebih dahulu untuk mengunggah data" style="opacity:0.55;cursor:not-allowed;"' : 'data-bs-toggle="modal" data-bs-target="#ModalUploadExcelDinamis"'; ?>>
                     <i class="bi bi-cloud-arrow-up-fill"></i> <span class="d-none d-sm-inline">UPLOAD EXCEL</span><span class="d-inline d-sm-none">UPLOAD</span>
                 </button>
-                <?php $thDataOtomatis = (int)$ta - 1; ?>
+                <?php
+                $thDataOtomatis = (int)$ta - 1;
+                $tplSumberQuery = (!empty($is_multi_kontributor) && !empty($sumber_aktif)) ? ('?sumber=' . urlencode($sumber_aktif)) : '';
+                ?>
                 <!-- Tombol Unduh Template Excel Otomatis Sesuai Tahun Publikasi ($ta - 1) -->
-                <a href="<?= base_url('admin/download_template_tabel/' . $tabel->id . '/' . $thDataOtomatis); ?>" class="btn-rounded-modern export-btn-modern shadow-primary" title="Unduh Template Excel Resmi Data Tahun <?= $thDataOtomatis; ?>">
+                <a href="<?= base_url('admin/download_template_tabel/' . $tabel->id . '/' . $thDataOtomatis) . $tplSumberQuery; ?>" class="btn-rounded-modern export-btn-modern shadow-primary" title="Unduh Template Excel Resmi Data Tahun <?= $thDataOtomatis; ?>">
                     <i class="bi bi-file-earmark-excel"></i> <span class="d-none d-sm-inline">UNDUH TEMPLATE</span><span class="d-inline d-sm-none">UNDUH</span>
                 </a>
             <?php else: ?>
@@ -753,138 +796,124 @@ $isConfigured  = ($indikator && $dimCount >= 2);
 <?php if (can('input_dda_input')): ?>
 <!-- MODAL UPLOAD EXCEL WALIDATA (TABEL DINAMIS) -->
 <div id="ModalUploadExcelDinamis" class="modal fade" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-    <div class="modal-dialog modal-dialog-centered modal-lg" id="modalDialogUploadDinamis">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" id="modalDialogUploadDinamis">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
-            <div class="modal-header border-bottom px-4 py-3 bg-white">
+            <div class="modal-header border-bottom px-4 py-3 bg-white flex-shrink-0" style="border-color: #e2e8f0 !important;">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 bg-success-subtle text-success d-flex align-items-center justify-content-center shadow-xs" style="width: 40px; height: 40px;">
-                        <i class="bi bi-file-earmark-arrow-up-fill fs-5 text-success"></i>
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background: #eef4fb; color: #154679; border: 1px solid #c9dcf0;">
+                        <i class="bi bi-file-earmark-spreadsheet fs-5"></i>
                     </div>
                     <div>
-                        <h5 class="modal-title fw-bold text-dark mb-0" id="modalUploadTitle" style="font-size: 1.05rem;">Upload Berkas Excel Tabel Dinamis</h5>
-                        <small class="text-muted" id="modalUploadSubtitle" style="font-size: 0.8rem;">Impor data pengisian tabel dinamis secara otomatis</small>
+                        <h5 class="modal-title fw-bold text-dark mb-0" id="modalUploadTitle" style="font-size: 1rem;">Upload Berkas Excel</h5>
+                        <small class="text-secondary d-none" id="modalUploadSubtitle" style="font-size: 0.78rem;"></small>
                     </div>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             
-            <div id="uploadStep1Container">
-                <form id="formUploadExcelDinamis" enctype="multipart/form-data">
+            <div id="uploadStep1Container" class="d-flex flex-column flex-grow-1" style="min-height: 0; overflow: hidden;">
+                <form id="formUploadExcelDinamis" enctype="multipart/form-data" class="d-flex flex-column flex-grow-1" style="min-height: 0; overflow: hidden;">
                     <?= csrf_field(); ?>
                     <input type="hidden" name="id_tabel" value="<?= esc($tabel->id); ?>">
                     <input type="hidden" name="id_tahun_tabel" value="<?= esc($tabel->id); ?>">
                     <input type="hidden" name="tahun_data" value="<?= $thDataOtomatis; ?>">
+                    <input type="hidden" name="target_unitkerja" id="uploadTargetUnitkerja" value="<?= esc($sumber_aktif ?? '', 'attr'); ?>">
                 
-                <div class="modal-body p-4">
-                    <div class="mb-3 p-2.5 bg-light rounded-3 border d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="bi bi-cloud-arrow-up-fill text-success fs-5"></i>
-                            <span class="small fw-bold text-dark">Upload Tabel Tahun <?= esc($thDataOtomatis); ?></span>
+                <div class="modal-body p-4" style="overflow-y: auto; flex: 1 1 auto; min-height: 0;">
+                    <!-- Ringkasan Tabel & Unduh Template (1 baris ringkas) -->
+                    <div class="p-3 rounded-3 mb-3 border d-flex flex-wrap align-items-center justify-content-between gap-2" style="background: #f8fafc; border-color: #e2e8f0 !important;">
+                        <div class="min-w-0">
+                            <div class="fw-bold text-dark" style="font-size: 0.9rem; line-height: 1.35;"><?= esc($tabel->judul_ind); ?></div>
+                            <div class="text-secondary mt-1" style="font-size: 0.76rem;">
+                                Data Tahun <strong class="text-dark"><?= esc($thDataOtomatis); ?></strong>
+                                <span class="mx-1">&middot;</span>
+                                Publikasi DDA <strong class="text-dark"><?= esc($ta); ?></strong>
+                            </div>
                         </div>
-                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 fw-bold" style="font-size: 0.85rem;">
-                            Tahun <?= esc($ta); ?>
-                        </span>
-                    </div>
-                    <!-- Info Alert: Judul Tabel & Link Template -->
-                    <div class="p-3 rounded-3 mb-3 border bg-light d-flex align-items-center justify-content-between gap-3" style="border-color: #e2e8f0 !important;">
-                        <div class="d-flex align-items-start gap-2">
-                            <i class="bi bi-table text-primary fs-5 mt-0.5"></i>
-                            <div class="fw-semibold text-dark" style="font-size: 0.95rem; line-height: 1.4;"><?= esc($tabel->judul_ind); ?></div>
-                        </div>
-                        <a href="<?= base_url('admin/download_template_tabel/' . $tabel->id . '/' . $thDataOtomatis); ?>" class="btn btn-sm btn-outline-success text-nowrap d-inline-flex align-items-center gap-1 shadow-xs fw-semibold flex-shrink-0" style="font-size: 0.75rem; border-radius: 6px;">
-                            <i class="bi bi-download"></i> Unduh Template (<?= $thDataOtomatis; ?>)
+                        <a href="<?= base_url('admin/download_template_tabel/' . $tabel->id . '/' . $thDataOtomatis) . ($tplSumberQuery ?? ''); ?>" class="btn btn-sm text-nowrap d-inline-flex align-items-center gap-1 fw-semibold flex-shrink-0 shadow-none" style="font-size: 0.76rem; border-radius: 8px; background: #eef4fb; color: #154679; border: 1px solid #c9dcf0;">
+                            <i class="bi bi-download"></i> Unduh Template (<?= esc($thDataOtomatis); ?>)
                         </a>
                     </div>
 
                     <!-- Hidden File Input -->
                     <input type="file" id="file_excel_input" name="file_excel" accept=".xlsx" style="display: none;">
 
-                    <!-- Drag & Drop Zone Modern -->
-                    <div id="dropZoneExcel" class="upload-dropzone p-4 text-center rounded-3 mb-3" style="border: 2px dashed #94a3b8; background: #f8fafc; cursor: pointer; transition: all 0.25s ease;">
-                        <div id="dropZonePrompt" class="py-2" style="cursor: pointer;">
-                            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 shadow-xs" style="width: 58px; height: 58px; background: #ecfdf5; color: #059669;">
-                                <i class="bi bi-file-earmark-excel" style="font-size: 1.85rem;"></i>
+                    <!-- Drag & Drop Zone -->
+                    <div id="dropZoneExcel" class="upload-dropzone p-4 text-center rounded-3 mb-3" style="border: 1.5px dashed #94a3b8; background: #f8fafc; cursor: pointer; transition: all 0.2s ease;">
+                        <div id="dropZonePrompt" class="py-1" style="cursor: pointer;">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-3 mb-2" style="width: 48px; height: 48px; background: #eef4fb; color: #154679; border: 1px solid #c9dcf0;">
+                                <i class="bi bi-file-earmark-excel fs-4"></i>
                             </div>
-                            <div class="fw-bold text-dark mb-1" style="font-size: 1rem;">
+                            <div class="fw-bold text-dark mb-1" style="font-size: 0.92rem;">
                                 Pilih berkas Excel atau seret ke sini
                             </div>
-                            <div class="text-secondary small mb-3">
-                                Format template resmi DDA (Data Tahun <strong><?= esc($thDataOtomatis); ?></strong>) berekstensi <strong>.xlsx</strong><br>
-                                <span class="text-muted text-xxs"><i class="bi bi-info-circle me-1"></i>Berkas dari tahun data lain akan ditolak otomatis oleh sistem.</span>
+                            <div class="text-secondary mb-3" style="font-size: 0.78rem;">
+                                Berkas template resmi <strong>.xlsx</strong> (Data Tahun <strong><?= esc($thDataOtomatis); ?></strong>)
                             </div>
-                            <div>
-                                <button type="button" id="btnBrowseFile" class="btn btn-sm btn-success px-3 py-1.5 fw-semibold shadow-xs" style="background: #059669 !important; border: none; font-size: 0.8rem; border-radius: 6px; cursor: pointer;">
-                                    <i class="bi bi-folder2-open me-1"></i> Telusuri Berkas
-                                </button>
-                            </div>
+                            <button type="button" id="btnBrowseFile" class="btn btn-sm text-white px-3 py-2 fw-semibold shadow-none" style="background: #154679; border-radius: 8px; font-size: 0.78rem; cursor: pointer;">
+                                <i class="bi bi-folder2-open me-1"></i> Telusuri Berkas
+                            </button>
                         </div>
 
-                        <div id="dropZoneFileInfo" style="display: none;" class="py-2">
-                            <div class="p-3 bg-white rounded-3 border d-flex align-items-center justify-content-between gap-3 shadow-xs text-start" style="border-color: #e2e8f0 !important;">
-                                <div class="d-flex align-items-center gap-3">
-                                    <div class="rounded-2 bg-success-subtle text-success p-2 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
-                                        <i class="bi bi-file-earmark-spreadsheet-fill fs-4 text-success"></i>
+                        <div id="dropZoneFileInfo" style="display: none;" class="py-1">
+                            <div class="p-3 bg-white rounded-3 border d-flex align-items-center justify-content-between gap-3 text-start" style="border-color: #e2e8f0 !important;">
+                                <div class="d-flex align-items-center gap-3 min-w-0">
+                                    <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
+                                        <i class="bi bi-file-earmark-spreadsheet-fill fs-5"></i>
                                     </div>
-                                    <div>
-                                        <div class="fw-bold text-dark text-truncate" id="selectedFileName" style="max-width: 380px;">file.xlsx</div>
-                                        <div class="text-muted small" id="selectedFileSize">0 KB &bull; <span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Siap diimpor</span></div>
+                                    <div class="min-w-0">
+                                        <div class="fw-bold text-dark text-truncate" id="selectedFileName" style="max-width: 380px; font-size: 0.86rem;">file.xlsx</div>
+                                        <div class="text-secondary" id="selectedFileSize" style="font-size: 0.75rem;">0 KB</div>
                                     </div>
                                 </div>
-                                <button type="button" class="btn btn-sm btn-outline-danger rounded-circle d-flex align-items-center justify-content-center" id="btnRemoveFile" style="width: 32px; height: 32px; padding: 0;" title="Hapus berkas terpilih">
+                                <button type="button" class="btn btn-sm btn-outline-danger rounded-2 d-flex align-items-center justify-content-center flex-shrink-0" id="btnRemoveFile" style="width: 30px; height: 30px; padding: 0;" title="Hapus berkas terpilih">
                                     <i class="bi bi-x-lg"></i>
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Instruksi Ringkas -->
-                    <div class="p-3 rounded-3 mb-3 border bg-light" style="font-size: 0.8rem; line-height: 1.5; border-color: #e2e8f0 !important;">
-                        <div class="fw-bold text-secondary mb-1 d-flex align-items-center gap-1">
-                            <i class="bi bi-lightbulb-fill text-warning"></i> <span>Panduan Pengisian:</span>
-                        </div>
-                        <ul class="mb-0 ps-3 text-muted">
-                            <li>Isi data hanya pada area sel putih di lembar kerja <b>"Data"</b>.</li>
-                            <li>Gunakan koma (<code>,</code>) untuk desimal atau format angka standar Excel.</li>
-                            <li>Simbol resmi BPS: <code>-</code> (kosong), <code>NA</code> (belum tersedia), <code>e</code> (estimasi).</li>
-                            <li>Jangan mengubah susunan kolom, baris, maupun struktur berkas template.</li>
-                        </ul>
+                    <!-- Catatan Pengisian Ringkas -->
+                    <div class="text-secondary px-1" style="font-size: 0.75rem; line-height: 1.5;">
+                        <i class="bi bi-info-circle me-1" style="color: #154679;"></i>
+                        Isi hanya pada sel putih di sheet <strong>Data</strong> &middot; Desimal gunakan koma (<code>,</code>) &middot; Simbol BPS: <code>-</code> (kosong), <code>NA</code> (belum tersedia), <code>e</code> (estimasi) &middot; Jangan ubah struktur template.
                     </div>
 
                     <!-- Progress Bar / Processing State -->
                     <div id="uploadProgressContainer" class="mt-3" style="display: none;">
                         <div class="d-flex align-items-center justify-content-between mb-1">
-                            <span class="fw-bold text-success small" id="uploadStatusText"><i class="spinner-border spinner-border-sm me-1"></i> Membaca & memverifikasi metadata berkas...</span>
-                            <span class="badge bg-success-subtle text-success" id="uploadPercentText">Proses</span>
+                            <span class="fw-semibold small" id="uploadStatusText" style="color: #154679;"><i class="spinner-border spinner-border-sm me-1"></i> Memeriksa struktur berkas...</span>
+                            <span class="badge" id="uploadPercentText" style="background: #eef4fb; color: #154679;">Proses</span>
                         </div>
-                        <div class="progress" style="height: 8px;">
-                            <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 100%"></div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 100%; background: #154679;"></div>
                         </div>
                     </div>
 
                     <!-- Error Alert Inside Modal -->
                     <div id="uploadErrorAlert" class="alert alert-danger d-flex align-items-center gap-2 mt-3 mb-0" style="display: none !important;">
                         <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0"></i>
-                        <div id="uploadErrorMessage" style="font-size: 0.85rem;"></div>
+                        <div id="uploadErrorMessage" style="font-size: 0.82rem;"></div>
                     </div>
 
                     <!-- Success Alert Inside Modal -->
                     <div id="uploadSuccessAlert" class="alert alert-success d-flex align-items-center gap-2 mt-3 mb-0" style="display: none !important;">
                         <i class="bi bi-check-circle-fill fs-5 flex-shrink-0"></i>
-                        <div id="uploadSuccessMessage" style="font-size: 0.85rem;"></div>
+                        <div id="uploadSuccessMessage" style="font-size: 0.82rem;"></div>
                     </div>
                 </div>
 
-                    <div class="modal-footer px-4 py-3 bg-light border-top">
-                        <button type="button" class="btn btn-light border rounded-pill px-4 py-2 text-xs fw-semibold text-secondary shadow-xs" data-bs-dismiss="modal" id="btnCancelUpload">Batal</button>
-                        <button type="submit" class="btn btn-success rounded-pill px-4 py-2 text-xs fw-semibold shadow-xs d-inline-flex align-items-center gap-2" id="btnSubmitUpload" disabled style="background: #059669 !important; border-color: #059669 !important;">
-                            <i class="bi bi-eye-fill"></i> Lanjut ke Pratinjau
+                    <div class="modal-footer px-4 py-3 bg-white border-top justify-content-between flex-shrink-0" style="border-color: #e2e8f0 !important;">
+                        <button type="button" class="btn btn-light btn-sm border px-3 py-2 fw-semibold text-secondary shadow-none" style="border-radius: 8px;" data-bs-dismiss="modal" id="btnCancelUpload">Batal</button>
+                        <button type="submit" class="btn btn-sm text-white px-4 py-2 fw-semibold shadow-none d-inline-flex align-items-center gap-2" id="btnSubmitUpload" disabled style="background: #154679; border-radius: 8px;">
+                            <i class="bi bi-eye"></i> Lanjut ke Pratinjau
                         </button>
                     </div>
                 </form>
             </div>
 
             <!-- STEP 2: PRATINJAU MATRIKS TABEL DINAMIS (AJAX INJECTED) -->
-            <div id="uploadStep2Container" class="p-4" style="display: none;"></div>
+            <div id="uploadStep2Container" class="flex-column flex-grow-1" style="display: none; min-height: 0; overflow: hidden;"></div>
         </div>
     </div>
 </div>
@@ -1006,12 +1035,12 @@ $(document).ready(function() {
             $('#uploadProgressContainer').hide();
             $('#uploadErrorAlert').hide().removeClass('d-flex');
             $('#uploadSuccessAlert').hide().removeClass('d-flex');
-            $('#uploadStep2Container').hide().empty();
-            $('#uploadStep1Container').show();
+            $('#uploadStep2Container').hide().removeClass('d-flex').empty();
+            $('#uploadStep1Container').addClass('d-flex').show();
             $('#modalDialogUploadDinamis').removeClass('modal-xl').addClass('modal-lg');
-            $('#modalUploadTitle').text('Upload Berkas Excel Tabel Dinamis');
-            $('#modalUploadSubtitle').text('Impor data pengisian tabel dinamis secara otomatis');
-            $('#btnSubmitUpload').prop('disabled', true).html('<i class="bi bi-eye-fill"></i> Lanjut ke Pratinjau');
+            $('#modalUploadTitle').text('Upload Berkas Excel');
+            $('#modalUploadSubtitle').text('').addClass('d-none');
+            $('#btnSubmitUpload').prop('disabled', true).html('<i class="bi bi-eye"></i> Lanjut ke Pratinjau');
             $('#btnCancelUpload').prop('disabled', false);
         });
     }
@@ -1048,11 +1077,11 @@ $(document).ready(function() {
                 }
                 if (res.status === 'success') {
                     // Transisi ke Langkah 2: Tampilkan Pratinjau Matriks
-                    $('#uploadStep1Container').hide();
-                    $('#uploadStep2Container').html(res.html_preview).show();
+                    $('#uploadStep1Container').removeClass('d-flex').hide();
+                    $('#uploadStep2Container').html(res.html_preview).addClass('d-flex').show();
                     $('#modalDialogUploadDinamis').removeClass('modal-lg').addClass('modal-xl');
-                    $('#modalUploadTitle').text('Pratinjau Impor Data Tabel Dinamis');
-                    $('#modalUploadSubtitle').text('Periksa kesesuaian data sebelum dikomit ke database');
+                    $('#modalUploadTitle').text('Pratinjau Impor Data');
+                    $('#modalUploadSubtitle').text('Periksa data sebelum disimpan').removeClass('d-none');
                 } else {
                     $('#uploadErrorMessage').text(res.message || 'Terjadi kesalahan saat memproses berkas Excel.');
                     $('#uploadErrorAlert').show().addClass('d-flex');
@@ -1079,11 +1108,11 @@ $(document).ready(function() {
 
     // Step 2: Tombol Ganti Berkas pada Pratinjau
     $(document).on('click', '#btnPreviewBackToFile', function() {
-        $('#uploadStep2Container').hide().empty();
-        $('#uploadStep1Container').show();
+        $('#uploadStep2Container').removeClass('d-flex').hide().empty();
+        $('#uploadStep1Container').addClass('d-flex').show();
         $('#modalDialogUploadDinamis').removeClass('modal-xl').addClass('modal-lg');
-        $('#modalUploadTitle').text('Upload Berkas Excel Tabel Dinamis');
-        $('#modalUploadSubtitle').text('Impor data pengisian tabel dinamis secara otomatis');
+        $('#modalUploadTitle').text('Upload Berkas Excel');
+        $('#modalUploadSubtitle').text('').addClass('d-none');
         $('#btnSubmitUpload').prop('disabled', false);
         $('#btnCancelUpload').prop('disabled', false);
     });
@@ -1099,7 +1128,8 @@ $(document).ready(function() {
 
         var postData = {
             upload_token: token,
-            id_tahun_tabel: idTabel
+            id_tahun_tabel: idTabel,
+            target_unitkerja: $('#uploadTargetUnitkerja').val() || ''
         };
         if (currentCsrfToken && currentCsrfHash) {
             postData[currentCsrfToken] = currentCsrfHash;
@@ -1249,6 +1279,12 @@ $(document).ready(function() {
 ]); ?>
 
 <script>
+function changeSumberKontributor(val) {
+    var url = new URL(window.location.href);
+    url.searchParams.set('sumber', val);
+    window.location.href = url.toString();
+}
+
 function applyYearFilter() {
     var checked = Array.from(document.querySelectorAll('.year-filter-check:checked')).map(function(cb) { return cb.value; });
     if (!checked.length) {

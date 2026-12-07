@@ -70,20 +70,42 @@ $unitkerjalogin = session()->get('admin_unitkerja');
                 <i class="bi bi-building me-2"></i>Daftar Instansi
             </h5>
             <div class="d-flex align-items-center gap-2 flex-wrap flex-md-nowrap">
-                <div class="input-group input-group-sm" style="width: 220px;">
-                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                    <input type="text" class="form-control border-start-0 ps-0" id="searchOPD" placeholder="Cari organisasi..." autocomplete="off">
+                <div class="input-group input-group-sm flex-nowrap" style="width: 220px; height: 34px;">
+                    <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px; font-size: 0.8rem;"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control bg-light border-0 ps-0 pe-2" id="searchOPD" placeholder="Cari instansi..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: 0.8rem; height: 34px;">
                 </div>
-                <form method="GET" action="<?php echo base_url(); ?>index.php/admin/dda" class="d-flex align-items-center gap-2 flex-nowrap m-0">
+                <form id="formFilterJenisInstansi" method="GET" action="<?php echo base_url(); ?>index.php/admin/dda" class="d-flex align-items-center gap-2 flex-nowrap m-0">
                     <?php if (in_array(session()->get('admin_level'), ['Admin', 'Super Admin'])): ?>
-                    <select name="filter_jenis" id="filterJenisInstansi" class="form-select form-select-sm" onchange="this.form.submit()" style="width: auto; min-width: 175px;">
-                        <option value="all" <?php echo (isset($selected_jenis) && $selected_jenis == 'all') ? 'selected' : ''; ?>>-- Semua Organisasi --</option>
-                        <option value="opd" <?php echo (isset($selected_jenis) && $selected_jenis == 'opd') ? 'selected' : ''; ?>>Organisasi Perangkat Daerah</option>
-                        <option value="vertikal" <?php echo (isset($selected_jenis) && $selected_jenis == 'vertikal') ? 'selected' : ''; ?>>Organisasi Vertikal</option>
-                    </select>
+                    <?php
+                    $curJenis = $selected_jenis ?? 'all';
+                    $jenisLabels = [
+                        'all'      => 'Semua Instansi',
+                        'opd'      => 'OPD',
+                        'vertikal' => 'Vertikal',
+                    ];
+                    $curJenisLabel = $jenisLabels[$curJenis] ?? 'Semua Instansi';
+                    ?>
+                    <input type="hidden" name="filter_jenis" id="filterJenisInstansiInput" value="<?php echo esc($curJenis, 'attr'); ?>">
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-white border bg-white text-dark fw-semibold d-inline-flex align-items-center gap-2 mb-0 shadow-xs dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="height: 31px; border-radius: 8px; font-size: 0.8rem; border-color: #cbd5e1 !important; color: #154679 !important;">
+                            <i class="bi bi-funnel" style="color: #154679;"></i>
+                            <span><?php echo esc($curJenisLabel); ?></span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end p-2 border shadow-lg" style="border-radius: 0.85rem; border-color: #e2e8f0 !important; min-width: 175px;">
+                            <?php foreach ($jenisLabels as $jVal => $jText): ?>
+                                <?php $isActJ = ($curJenis === $jVal); ?>
+                                <li>
+                                    <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2" style="font-size: 0.8rem; <?php echo $isActJ ? 'background-color: #eef4fb; color: #154679; font-weight: 700;' : 'color: #334155; font-weight: 600;'; ?>" onclick="document.getElementById('filterJenisInstansiInput').value='<?php echo esc($jVal, 'js'); ?>'; document.getElementById('formFilterJenisInstansi').submit();">
+                                        <span><?php echo esc($jText); ?></span>
+                                        <?php if ($isActJ): ?><i class="bi bi-check-lg" style="color: #154679;"></i><?php endif; ?>
+                                    </button>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
                     <?php endif; ?>
                     <?php if(isset($selected_jenis) && $selected_jenis != 'all'): ?>
-                        <a href="<?php echo base_url(); ?>index.php/admin/dda?action=reset_dda" class="btn btn-sm btn-light border text-danger d-inline-flex align-items-center justify-content-center" title="Reset Filter" style="height: 31px; width: 31px;">
+                        <a href="<?php echo base_url(); ?>index.php/admin/dda?action=reset_dda" class="btn btn-sm btn-light border text-danger d-inline-flex align-items-center justify-content-center mb-0" title="Reset Filter" style="height: 31px; width: 31px; border-radius: 8px;">
                             <i class="bi bi-arrow-counterclockwise"></i>
                         </a>
                     <?php endif; ?>
