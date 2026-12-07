@@ -439,7 +439,7 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
                             <h6 class="mb-0 text-sm font-weight-bold text-dark text-wrap" style="max-width:320px; line-height: 1.5;"><?php echo (!empty($b->no_tabel) ? $b->no_tabel . ' ' : '') . format_judul_tabel($b->judul_ind, $b->periode_id ?? $b->periode ?? ''); ?></h6>
                         </td>
                         <td>
-                            <p class="text-xxs text-secondary mb-0 font-italic text-wrap" style="max-width:320px;"><?php echo (!empty($b->no_tabel) ? $b->no_tabel . ' ' : '') . format_judul_tabel($b->judul_en, $b->periode_en ?? $b->periode_id ?? $b->periode ?? ''); ?></p>
+                            <p class="text-xxs text-secondary mb-0 fst-italic opacity-75 text-wrap" style="max-width:320px;"><?php echo (!empty($b->no_tabel) ? $b->no_tabel . ' ' : '') . format_judul_tabel($b->judul_en, $b->periode_en ?? $b->periode_id ?? $b->periode ?? ''); ?></p>
                         </td>
                         <td class="text-center">
                             <a href="<?php echo base_URL()?>upload/tabel_usulan/<?php echo $b->file_tabel; ?>" target='_blank' class="badge bg-primary-soft text-primary border-primary-soft align-self-start py-2 px-3 fw-bold border-radius-lg shadow-none text-decoration-none d-inline-block">

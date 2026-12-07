@@ -88,20 +88,26 @@ $endRow     = min($totalRows, $curPage * $perPage);
         flex-shrink: 0;
     }
 
-    .log-badge-modul {
-        display: inline-block;
-        padding: 0.18rem 0.48rem;
-        border-radius: 0.38rem;
-        font-size: 0.68rem;
-        font-weight: 700;
-        border: 1px solid transparent;
-        line-height: 1.25;
+    .log-modul-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.71rem;
+        font-weight: 500;
+        color: #64748b;
+        margin-top: 0.12rem;
     }
-    .log-badge-auth     { background: #f0f9ff; color: #0369a1; border-color: #bae6fd; }
-    .log-badge-dda      { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
-    .log-badge-user     { background: #eef4fb; color: #154679; border-color: #c9dcf0; }
-    .log-badge-master   { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
-    .log-badge-matching { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .log-modul-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .log-badge-auth     .log-modul-dot { background: #0284c7; }
+    .log-badge-dda      .log-modul-dot { background: #059669; }
+    .log-badge-user     .log-modul-dot { background: #154679; }
+    .log-badge-master   .log-modul-dot { background: #475569; }
+    .log-badge-matching .log-modul-dot { background: #d97706; }
 
     .log-status-pill {
         display: inline-flex;
@@ -419,9 +425,9 @@ $endRow     = min($totalRows, $curPage * $perPage);
         <table class="table log-table table-sticky-header mb-0">
             <thead>
                 <tr>
-                    <th style="width: 155px;">Waktu</th>
+                    <th style="width: 125px;">Waktu</th>
                     <th style="width: 210px;">Pengguna</th>
-                    <th style="width: 155px;">Modul &amp; Aksi</th>
+                    <th style="width: 155px;">Aksi &amp; Modul</th>
                     <th>Deskripsi Aktivitas</th>
                     <th class="text-center" style="width: 112px;">Status</th>
                     <th class="text-center" style="width: 82px;">Detail</th>
@@ -450,6 +456,8 @@ $endRow     = min($totalRows, $curPage * $perPage);
                         $stClass = $stKey === 'failed' ? 'log-status-failed' : ($stKey === 'warning' ? 'log-status-warning' : 'log-status-success');
 
                         $ts            = strtotime((string)($row->created_at ?? ''));
+                        $datePart      = $ts ? date('d M Y', $ts) : (string)($row->created_at ?? '-');
+                        $timePart      = $ts ? date('H:i:s', $ts) : '';
                         $timeFormatted = $ts ? date('d M Y, H:i:s', $ts) : (string)($row->created_at ?? '-');
 
                         $instansiLabel = !empty($row->nama_instansi)
@@ -469,11 +477,14 @@ $endRow     = min($totalRows, $curPage * $perPage);
                         ];
                     ?>
                     <tr>
-                        <td class="text-secondary fw-medium text-nowrap" style="font-variant-numeric: tabular-nums;">
-                            <?php echo esc($timeFormatted); ?>
+                        <td class="text-nowrap" style="font-variant-numeric: tabular-nums;">
+                            <div class="text-dark fw-medium"><?php echo esc($datePart); ?></div>
+                            <?php if ($timePart !== ''): ?>
+                                <div class="text-secondary" style="font-size: 0.72rem;"><?php echo esc($timePart); ?></div>
+                            <?php endif; ?>
                         </td>
                         <td>
-                            <div class="fw-bold text-dark text-truncate" style="max-width: 195px;" title="<?php echo esc($displayNama, 'attr'); ?>">
+                            <div class="text-dark text-truncate" style="max-width: 195px;" title="<?php echo esc($displayNama, 'attr'); ?>">
                                 <?php echo esc($displayNama); ?>
                             </div>
                             <div class="text-secondary" style="font-size: 0.71rem;">
@@ -484,8 +495,11 @@ $endRow     = min($totalRows, $curPage * $perPage);
                             </div>
                         </td>
                         <td>
-                            <span class="log-badge-modul <?php echo esc($modClass, 'attr'); ?>"><?php echo esc($modLabel); ?></span>
-                            <div class="fw-semibold text-dark mt-1" style="font-size: 0.74rem;"><?php echo esc((string)($row->aksi ?? '-')); ?></div>
+                            <div class="text-dark fw-semibold"><?php echo esc((string)($row->aksi ?? '-')); ?></div>
+                            <div class="log-modul-meta <?php echo esc($modClass, 'attr'); ?>">
+                                <span class="log-modul-dot"></span>
+                                <span><?php echo esc($modLabel); ?></span>
+                            </div>
                         </td>
                         <td class="text-dark" style="line-height: 1.45;">
                             <?php echo esc((string)($row->deskripsi ?? '-')); ?>

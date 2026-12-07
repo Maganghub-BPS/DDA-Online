@@ -560,7 +560,7 @@ if ($isBidangAll || count($selBidangArr) === 0) {
                     if (empty($data)) {
                         echo "<tr><td colspan='5' class='text-center py-5 text-secondary font-weight-bold opacity-5'><i class='bi bi-inbox fs-2 d-block mb-2'></i>Data tidak ditemukan</td></tr>";
                     } else {
-                        $no = 1;
+                        $no = (int)($awal ?? 0) + 1;
                         foreach ($data as $b) {
                     ?>
                             <tr class="hover:bg-gray-50 transition-colors">
@@ -574,7 +574,7 @@ if ($isBidangAll || count($selBidangArr) === 0) {
                                     $rowJudulEn = trim(str_ireplace('[PERIODE]', '', $rowJudulEnRaw ?? ''));
                                     ?>
                                     <h6 class="mb-0 text-sm font-weight-bold text-dark text-wrap" style="max-width:380px; line-height: 1.5;"><?php echo (!empty($b->no_tabel) ? esc($b->no_tabel) . ' ' : '') . esc($rowJudulInd); ?></h6>
-                                    <p class="text-xxs text-secondary mb-0 font-italic text-wrap mt-1" style="max-width:380px; line-height: 1.2;"><?php echo (!empty($b->no_tabel) ? esc($b->no_tabel) . ' ' : '') . esc($rowJudulEn); ?></p>
+                                    <p class="text-xxs text-secondary mb-0 fst-italic opacity-75 text-wrap mt-1" style="max-width:380px; line-height: 1.2;"><?php echo (!empty($b->no_tabel) ? esc($b->no_tabel) . ' ' : '') . esc($rowJudulEn); ?></p>
                                 </td>
                                 <td>
                                     <div class="d-flex flex-column gap-1">
@@ -688,6 +688,47 @@ if ($isBidangAll || count($selBidangArr) === 0) {
                     ?>
                 </tbody>
             </table>
+        </div>
+
+        <?php
+        $pg         = $pagination ?? ['page' => 1, 'per_page' => 50, 'total' => count($data ?? []), 'total_pages' => 1];
+        $curPage    = (int)$pg['page'];
+        $perPage    = (int)$pg['per_page'];
+        $totalRows  = (int)$pg['total'];
+        $totalPages = max(1, (int)$pg['total_pages']);
+        $startRow   = $totalRows > 0 ? (($curPage - 1) * $perPage + 1) : 0;
+        $endRow     = min($totalRows, $curPage * $perPage);
+        $buildPageUrl = static function (int $p): string {
+            $q = $_GET ?? [];
+            $q['page'] = $p;
+            return base_url('index.php/admin/master_tabel') . '?' . http_build_query($q);
+        };
+        ?>
+        <div class="pagination-container d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 mt-1 border-top" style="border-color: #e2e8f0 !important; font-size: 0.74rem;">
+            <div class="text-secondary">
+                Menampilkan <strong><?php echo number_format($startRow); ?>–<?php echo number_format($endRow); ?></strong> dari <strong><?php echo number_format($totalRows); ?></strong> tabel
+            </div>
+            <?php if ($totalPages > 1): ?>
+                <nav aria-label="Pagination Master Tabel">
+                    <ul class="pagination pagination-sm mb-0 gap-1">
+                        <li class="page-item <?php echo ($curPage <= 1) ? 'disabled' : ''; ?>">
+                            <a class="page-link rounded-2 shadow-none py-1 px-2" style="font-size: 0.72rem;" href="<?php echo esc($buildPageUrl(max(1, $curPage - 1)), 'attr'); ?>">Sebelumnya</a>
+                        </li>
+                        <?php
+                        $pStart = max(1, $curPage - 2);
+                        $pEnd   = min($totalPages, $curPage + 2);
+                        for ($p = $pStart; $p <= $pEnd; $p++):
+                        ?>
+                            <li class="page-item <?php echo ($p === $curPage) ? 'active' : ''; ?>">
+                                <a class="page-link rounded-2 shadow-none py-1 px-2" style="font-size: 0.72rem; <?php echo ($p === $curPage) ? 'background: #154679; border-color: #154679; color: #fff;' : ''; ?>" href="<?php echo esc($buildPageUrl($p), 'attr'); ?>"><?php echo $p; ?></a>
+                            </li>
+                        <?php endfor; ?>
+                        <li class="page-item <?php echo ($curPage >= $totalPages) ? 'disabled' : ''; ?>">
+                            <a class="page-link rounded-2 shadow-none py-1 px-2" style="font-size: 0.72rem;" href="<?php echo esc($buildPageUrl(min($totalPages, $curPage + 1)), 'attr'); ?>">Berikutnya</a>
+                        </li>
+                    </ul>
+                </nav>
+            <?php endif; ?>
         </div>
     </div>
 </div>

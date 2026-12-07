@@ -16,7 +16,7 @@ if (empty($data)) {
                                     $rowJudulEn = trim(str_ireplace('[PERIODE]', '', $rowJudulEnRaw ?? ''));
                                     ?>
                                     <h6 class="mb-0 text-sm font-weight-bold text-dark text-wrap" style="max-width:380px; line-height: 1.5;"><?php echo (!empty($b->no_tabel) ? esc($b->no_tabel) . ' ' : '') . esc($rowJudulInd); ?></h6>
-                                    <p class="text-xxs text-secondary mb-0 font-italic text-wrap mt-1" style="max-width:380px; line-height: 1.2;"><?php echo (!empty($b->no_tabel) ? esc($b->no_tabel) . ' ' : '') . esc($rowJudulEn); ?></p>
+                                    <p class="text-xxs text-secondary mb-0 fst-italic opacity-75 text-wrap mt-1" style="max-width:380px; line-height: 1.2;"><?php echo (!empty($b->no_tabel) ? esc($b->no_tabel) . ' ' : '') . esc($rowJudulEn); ?></p>
                                 </td>
                                 <td>
                                     <div class="d-flex flex-column gap-1">

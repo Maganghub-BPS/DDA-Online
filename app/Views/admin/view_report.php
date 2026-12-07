@@ -195,62 +195,14 @@ $jenis_rekap = $jenis_rekap ?? service('request')->getPost('jenis_rekap') ?? '0'
 
 // REPORT BERDASARKAN INSTANSI
 if ($jenis_rekap == '0') {
-    $ta = session()->get('admin_ta');
-    if (empty($ta)) $ta = date('Y');
-    $thDda = (string)$ta;
-    $thData = ((int)$ta) - 1;
-    $thDataStr = (string)$thData;
-
-    // Ambil data progres pengisian tabel berdasarkan instansi (selaras 100% dengan Dashboard)
-    $data = \Config\Database::connect()->query("
-        SELECT 
-            m.unitkerja_ind,
-            COUNT(mt.id) as jumlah_tabel,
-            SUM(CASE 
-                WHEN (tt.is_confirm = '1') OR (
-                    CASE 
-                        WHEN (mt.jenis_sumber = 'dinamis' OR mi.id IS NOT NULL) THEN 
-                            CASE WHEN nd.id_indikator IS NOT NULL THEN 1 ELSE 0 END
-                        WHEN mt.jenis_sumber = 'api_kominfo' AND (ka.link_api LIKE '%view_portal_tabel%' OR (ka.id_api IS NOT NULL AND ka.id_api != '')) THEN
-                            CASE WHEN ka.tahun_tersedia IS NOT NULL AND ka.tahun_tersedia != '' AND (FIND_IN_SET(?, ka.tahun_tersedia) > 0 OR ka.tahun_tersedia LIKE ?) THEN 1 ELSE 0 END
-                        WHEN tt.is_periksa = 1 THEN 1
-                        ELSE 0
-                    END = 1
-                ) THEN 0 
-                ELSE 1 
-            END) as belum_isi,
-            SUM(CASE 
-                WHEN (tt.is_confirm IS NULL OR tt.is_confirm != '1') AND (
-                    CASE 
-                        WHEN (mt.jenis_sumber = 'dinamis' OR mi.id IS NOT NULL) THEN 
-                            CASE WHEN nd.id_indikator IS NOT NULL THEN 1 ELSE 0 END
-                        WHEN mt.jenis_sumber = 'api_kominfo' AND (ka.link_api LIKE '%view_portal_tabel%' OR (ka.id_api IS NOT NULL AND ka.id_api != '')) THEN
-                            CASE WHEN ka.tahun_tersedia IS NOT NULL AND ka.tahun_tersedia != '' AND (FIND_IN_SET(?, ka.tahun_tersedia) > 0 OR ka.tahun_tersedia LIKE ?) THEN 1 ELSE 0 END
-                        WHEN tt.is_periksa = 1 THEN 1
-                        ELSE 0
-                    END = 1
-                ) THEN 1 
-                ELSE 0 
-            END) as menunggu_validasi,
-            SUM(CASE 
-                WHEN tt.is_confirm = '1' THEN 1 
-                ELSE 0 
-            END) as sudah_validasi
-        FROM m_list_tabel mt
-        JOIN m_unitkerja m ON mt.id_unitkerja = m.id_unitkerja 
-        LEFT JOIN (
-            SELECT id_tabel, MAX(is_confirm) as is_confirm, MAX(is_periksa) as is_periksa 
-            FROM t_status_tahunan WHERE tahun = ? GROUP BY id_tabel
-        ) tt ON tt.id_tabel = mt.id
-        LEFT JOIN m_indikator_tabel mi ON mi.id_tabel = mt.id
-        LEFT JOIN (
-            SELECT DISTINCT id_indikator FROM t_nilai_dinamis WHERE tahun_data = ? AND (nilai IS NOT NULL OR (simbol IS NOT NULL AND simbol != ''))
-        ) nd ON nd.id_indikator = mi.id
-        LEFT JOIN m_konfigurasi_api ka ON ka.id_tabel = mt.id
-        WHERE mt.is_active = 1
-        GROUP BY m.id_unitkerja 
-        ORDER BY m.unitkerja_ind ASC
-    ", [$thDataStr, "%$thDataStr%", $thDataStr, "%$thDataStr%", $thDda, $thData])->getResult();
+    $ta = (int)(session()->get('admin_ta') ?: date('Y'));
+    if (isset($rekap_instansi) && is_array($rekap_instansi)) {
+        $data = $rekap_instansi;
+    } else {
+        $mKelola = new \App\Models\M_kelolakegiatan();
+        $data = $mKelola->get_dashboard_bundle($ta, null, null, false)['per_opd'];
+        usort($data, static fn($x, $y) => strcasecmp((string)$x->unitkerja_ind, (string)$y->unitkerja_ind));
+    }
 ?>
     <div class="row align-items-center mb-3 flex-shrink-0">
         <div class="col">
@@ -342,63 +294,13 @@ if ($jenis_rekap == '0') {
 
 // REPORT BERDASARKAN TIM 
 if ($jenis_rekap == '1') {
-    $ta = session()->get('admin_ta');
-    if (empty($ta)) $ta = date('Y');
-    $thDda = (string)$ta;
-    $thData = ((int)$ta) - 1;
-    $thDataStr = (string)$thData;
-
-    // Ambil data progres pengisian tabel berdasarkan tim (selaras 100% dengan Dashboard)
-    $data = \Config\Database::connect()->query("
-        SELECT 
-            u.user_wali,
-            COUNT(mt.id) as jumlah_tabel,
-            SUM(CASE 
-                WHEN (tt.is_confirm = '1') OR (
-                    CASE 
-                        WHEN (mt.jenis_sumber = 'dinamis' OR mi.id IS NOT NULL) THEN 
-                            CASE WHEN nd.id_indikator IS NOT NULL THEN 1 ELSE 0 END
-                        WHEN mt.jenis_sumber = 'api_kominfo' AND (ka.link_api LIKE '%view_portal_tabel%' OR (ka.id_api IS NOT NULL AND ka.id_api != '')) THEN
-                            CASE WHEN ka.tahun_tersedia IS NOT NULL AND ka.tahun_tersedia != '' AND (FIND_IN_SET(?, ka.tahun_tersedia) > 0 OR ka.tahun_tersedia LIKE ?) THEN 1 ELSE 0 END
-                        WHEN tt.is_periksa = 1 THEN 1
-                        ELSE 0
-                    END = 1
-                ) THEN 0 
-                ELSE 1 
-            END) as belum_isi,
-            SUM(CASE 
-                WHEN (tt.is_confirm IS NULL OR tt.is_confirm != '1') AND (
-                    CASE 
-                        WHEN (mt.jenis_sumber = 'dinamis' OR mi.id IS NOT NULL) THEN 
-                            CASE WHEN nd.id_indikator IS NOT NULL THEN 1 ELSE 0 END
-                        WHEN mt.jenis_sumber = 'api_kominfo' AND (ka.link_api LIKE '%view_portal_tabel%' OR (ka.id_api IS NOT NULL AND ka.id_api != '')) THEN
-                            CASE WHEN ka.tahun_tersedia IS NOT NULL AND ka.tahun_tersedia != '' AND (FIND_IN_SET(?, ka.tahun_tersedia) > 0 OR ka.tahun_tersedia LIKE ?) THEN 1 ELSE 0 END
-                        WHEN tt.is_periksa = 1 THEN 1
-                        ELSE 0
-                    END = 1
-                ) THEN 1 
-                ELSE 0 
-            END) as menunggu_validasi,
-            SUM(CASE 
-                WHEN tt.is_confirm = '1' THEN 1 
-                ELSE 0 
-            END) as sudah_validasi
-        FROM m_unitkerja u
-        JOIN m_list_tabel mt ON u.id_unitkerja = mt.id_unitkerja 
-        LEFT JOIN (
-            SELECT id_tabel, MAX(is_confirm) as is_confirm, MAX(is_periksa) as is_periksa 
-            FROM t_status_tahunan WHERE tahun = ? GROUP BY id_tabel
-        ) tt ON tt.id_tabel = mt.id
-        LEFT JOIN m_indikator_tabel mi ON mi.id_tabel = mt.id
-        LEFT JOIN (
-            SELECT DISTINCT id_indikator FROM t_nilai_dinamis WHERE tahun_data = ? AND (nilai IS NOT NULL OR (simbol IS NOT NULL AND simbol != ''))
-        ) nd ON nd.id_indikator = mi.id
-        LEFT JOIN m_konfigurasi_api ka ON ka.id_tabel = mt.id
-        WHERE mt.is_active = 1
-          AND u.user_wali IS NOT NULL AND u.user_wali != '' AND u.user_wali != '-'
-        GROUP BY u.user_wali 
-        ORDER BY u.user_wali ASC
-    ", [$thDataStr, "%$thDataStr%", $thDataStr, "%$thDataStr%", $thDda, $thData])->getResult();
+    $ta = (int)(session()->get('admin_ta') ?: date('Y'));
+    if (isset($rekap_tim) && is_array($rekap_tim)) {
+        $data = $rekap_tim;
+    } else {
+        $mKelola = new \App\Models\M_kelolakegiatan();
+        $data = $mKelola->get_dashboard_bundle($ta, null, null, true)['per_tim'];
+    }
 ?>
     <div class="row align-items-center mb-3 flex-shrink-0">
         <div class="col">

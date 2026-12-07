@@ -828,7 +828,16 @@ function get_dda_label_nested($col)
                 </div>
             <?php endif; ?>
 
-            <?php $curRolePortal = function_exists('current_user_role') ? current_user_role() : ''; ?>
+            <?php
+            $curRolePortal = function_exists('current_user_role') ? current_user_role() : '';
+            $refreshQuery  = $_GET ?? [];
+            $refreshQuery['refresh'] = '1';
+            $refreshPortalUrl = current_url() . '?' . http_build_query($refreshQuery);
+            ?>
+            <a href="<?= esc($refreshPortalUrl, 'attr'); ?>" class="btn-rounded-modern btn-back-modern shadow-sm text-decoration-none" title="Tarik ulang data terbaru langsung dari API SatuData">
+                <i class="bi bi-arrow-repeat text-primary"></i> <span class="d-none d-sm-inline">SEGARKAN DATA</span>
+            </a>
+
             <?php if (!in_array($curRolePortal, ['walidata_opd', 'walidata_vertikal'], true)): ?>
                 <button onclick="openConfigModal()" class="btn-rounded-modern btn-back-modern shadow-sm" title="Buka Pengaturan Konfigurasi Tabel">
                     <i class="bi bi-sliders text-primary"></i> KONFIGURASI

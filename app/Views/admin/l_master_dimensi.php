@@ -670,7 +670,7 @@
                             </div>
                         </div>
                         <div class="my-2">
-                            <span class="dimensi-card-num text-dark"><?= count($list_karakteristik); ?></span> 
+                            <span class="dimensi-card-num text-dark"><?= (int)($count_karakteristik ?? count($list_karakteristik ?? [])); ?></span> 
                             <span class="dimensi-card-unit">kelompok</span>
                         </div>
                     </div>
@@ -706,7 +706,7 @@
                             </div>
                         </div>
                         <div class="my-2">
-                            <span class="dimensi-card-num text-dark"><?= count($list_baris); ?></span> 
+                            <span class="dimensi-card-num text-dark"><?= (int)($count_baris ?? count($list_baris ?? [])); ?></span> 
                             <span class="dimensi-card-unit">kelompok</span>
                         </div>
                     </div>
@@ -742,7 +742,7 @@
                             </div>
                         </div>
                         <div class="my-2">
-                            <span class="dimensi-card-num text-dark"><?= count($list_periode) + 2; ?></span> 
+                            <span class="dimensi-card-num text-dark"><?= (int)($count_periode ?? count($list_periode ?? [])) + 2; ?></span> 
                             <span class="dimensi-card-unit">kelompok</span>
                         </div>
                     </div>

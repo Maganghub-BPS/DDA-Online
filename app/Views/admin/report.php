@@ -153,35 +153,45 @@ $jenis_rekap = $jenis_rekap ?? service('request')->getPost('jenis_rekap') ?? '0'
             </div>
 
             <div class="col-lg-7">
-                <form id="formRekap" method="post" action="<?php echo site_url('admin/report'); ?>">
-                    <?= csrf_field() ?>
-                    <div class="d-flex flex-wrap justify-content-lg-end align-items-center gap-3">
-                        <!-- Jenis Rekap Dropdown -->
-                        <?php
-                        $l_jenis_rekap = array('Berdasarkan Instansi', 'Berdasarkan Tim', 'Progress Portal');
-                        $curRekapIdx = isset($jenis_rekap) ? (int)$jenis_rekap : 0;
-                        $curRekapLabel = $l_jenis_rekap[$curRekapIdx] ?? $l_jenis_rekap[0];
-                        ?>
-                        <input type="hidden" name="jenis_rekap" id="jenisRekapInput" value="<?php echo $curRekapIdx; ?>">
-                        <div class="dropdown">
-                            <button class="btn btn-sm bg-white border text-dark fw-bold d-inline-flex align-items-center gap-2 mb-0 shadow-xs dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 10px; border-color: #cbd5e1 !important; color: #154679 !important; padding: 0.5rem 0.95rem; font-size: 0.85rem;">
-                                <i class="bi bi-filter text-primary-orange"></i>
-                                <span><?php echo esc($curRekapLabel); ?></span>
+                <div class="d-flex flex-wrap justify-content-lg-end align-items-center gap-2">
+                    <?php if (!empty($is_superadmin)): ?>
+                        <form method="post" action="<?php echo base_url('admin/sync_status_tahunan'); ?>" class="m-0">
+                            <?= csrf_field() ?>
+                            <button type="submit" class="btn btn-sm fw-semibold d-inline-flex align-items-center gap-1 mb-0 shadow-none" style="border-radius: 10px; background: #eef4fb; color: #154679; border: 1px solid #c9dcf0; padding: 0.5rem 0.85rem; font-size: 0.82rem;" title="Sinkronkan ulang status pengisian dari data aktual untuk tahun aktif">
+                                <i class="bi bi-arrow-repeat"></i> Sinkronkan Status
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end p-2 border shadow-lg" style="border-radius: 0.85rem; border-color: #e2e8f0 !important; min-width: 225px;">
-                                <?php foreach ($l_jenis_rekap as $i => $label): ?>
-                                    <?php $isActR = ($curRekapIdx === (int)$i); ?>
-                                    <li>
-                                        <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2" style="font-size: 0.82rem; <?php echo $isActR ? 'background-color: #eef4fb; color: #154679; font-weight: 700;' : 'color: #334155; font-weight: 600;'; ?>" onclick="document.getElementById('jenisRekapInput').value='<?php echo (int)$i; ?>'; document.getElementById('formRekap').submit();">
-                                            <span><?php echo esc($label); ?></span>
-                                            <?php if ($isActR): ?><i class="bi bi-check-lg" style="color: #154679;"></i><?php endif; ?>
-                                        </button>
-                                    </li>
-                                <?php endforeach; ?>
-                            </ul>
+                        </form>
+                    <?php endif; ?>
+                    <form id="formRekap" method="post" action="<?php echo site_url('admin/report'); ?>" class="m-0">
+                        <?= csrf_field() ?>
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <!-- Jenis Rekap Dropdown -->
+                            <?php
+                            $l_jenis_rekap = array('Berdasarkan Instansi', 'Berdasarkan Tim', 'Progress Portal');
+                            $curRekapIdx = isset($jenis_rekap) ? (int)$jenis_rekap : 0;
+                            $curRekapLabel = $l_jenis_rekap[$curRekapIdx] ?? $l_jenis_rekap[0];
+                            ?>
+                            <input type="hidden" name="jenis_rekap" id="jenisRekapInput" value="<?php echo $curRekapIdx; ?>">
+                            <div class="dropdown">
+                                <button class="btn btn-sm bg-white border text-dark fw-bold d-inline-flex align-items-center gap-2 mb-0 shadow-xs dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 10px; border-color: #cbd5e1 !important; color: #154679 !important; padding: 0.5rem 0.95rem; font-size: 0.85rem;">
+                                    <i class="bi bi-filter text-primary-orange"></i>
+                                    <span><?php echo esc($curRekapLabel); ?></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end p-2 border shadow-lg" style="border-radius: 0.85rem; border-color: #e2e8f0 !important; min-width: 225px;">
+                                    <?php foreach ($l_jenis_rekap as $i => $label): ?>
+                                        <?php $isActR = ($curRekapIdx === (int)$i); ?>
+                                        <li>
+                                            <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2" style="font-size: 0.82rem; <?php echo $isActR ? 'background-color: #eef4fb; color: #154679; font-weight: 700;' : 'color: #334155; font-weight: 600;'; ?>" onclick="document.getElementById('jenisRekapInput').value='<?php echo (int)$i; ?>'; document.getElementById('formRekap').submit();">
+                                                <span><?php echo esc($label); ?></span>
+                                                <?php if ($isActR): ?><i class="bi bi-check-lg" style="color: #154679;"></i><?php endif; ?>
+                                            </button>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
                         </div>
-                    </div>
-                </form>
+                    </form>
+                </div>
             </div>
         </div>
     </div>

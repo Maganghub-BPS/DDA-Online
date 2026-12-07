@@ -44,4 +44,5 @@ $routes->post('admin/ajax_preview_matrix_dinamis', 'Admin::ajax_preview_matrix_d
 $routes->get('admin/log_aktivitas', 'Admin::log_aktivitas', ['filter' => 'rbac:activity_log']);
 $routes->get('admin/log_aktivitas/export', 'Admin::export_log_aktivitas', ['filter' => 'rbac:activity_log']);
 $routes->post('admin/log_aktivitas/cleanup', 'Admin::cleanup_log_aktivitas', ['filter' => 'rbac:activity_log']);
+$routes->post('admin/sync_status_tahunan', 'Admin::sync_status_tahunan', ['filter' => 'rbac:report']);
 $routes->get('home/view_dinamis/(:num)', 'Home::view_dinamis/$1');

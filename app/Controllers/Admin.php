@@ -136,7 +136,15 @@ class Admin extends BaseController
 		}
 
 		$this->load->model('m_kelolakegiatan');
-		$stats = $this->m_kelolakegiatan->get_statistik_dashboard($ta, $filter_unitkerja);
+		$bundle = $this->m_kelolakegiatan->get_dashboard_bundle(
+			$ta,
+			$filter_unitkerja,
+			$filter_teams,
+			$user_role_scope !== 'walidata'
+		);
+		$stats    = $bundle['stats'];
+		$data_opd = $bundle['per_opd'];
+		$data_tim = $bundle['per_tim'];
 
 		$a['stat_diisi']         = (int) ($stats->diisi ?? 0);
 		$a['stat_belum_diisi']   = (int) ($stats->belum_diisi ?? 0);
@@ -144,8 +152,6 @@ class Admin extends BaseController
 		$a['stat_belum_acc']     = (int) ($stats->belum_acc ?? 0);
 		$a['stat_diisi_waiting'] = (int) ($stats->diisi_waiting ?? 0);
 		$a['stat_total']         = (int) ($stats->total_tabel ?? 0);
-
-		$data_opd = $this->m_kelolakegiatan->get_statistik_per_opd($ta, $filter_unitkerja);
 
 		$nama_opd = array();
 		$opd_acc = array();
@@ -165,8 +171,6 @@ class Admin extends BaseController
 		$a['grafik_opd_acc']      = json_encode($opd_acc);
 		$a['grafik_opd_menunggu'] = json_encode($opd_menunggu);
 		$a['grafik_opd_belum']    = json_encode($opd_belum);
-
-		$data_tim = ($user_role_scope === 'walidata') ? [] : $this->m_kelolakegiatan->get_statistik_per_tim($ta, $filter_teams);
 
 		$nama_tim = array();
 		$tim_acc = array();
@@ -2140,7 +2144,13 @@ class Admin extends BaseController
 					COALESCE(tp.is_publish, 0) as is_publish,
 					CASE 
 						WHEN (m.jenis_sumber = 'dinamis' OR mi.id IS NOT NULL) THEN 
-							CASE WHEN nd.id_indikator IS NOT NULL THEN 1 ELSE 0 END
+							CASE WHEN EXISTS (
+								SELECT 1 FROM t_nilai_dinamis nd
+								WHERE nd.id_indikator = mi.id
+								  AND nd.tahun_data = ?
+								  AND nd.id_unitkerja = (CASE WHEN tk.id_unitkerja IS NOT NULL THEN ? ELSE '' END)
+								  AND (nd.nilai IS NOT NULL OR (nd.simbol IS NOT NULL AND nd.simbol != ''))
+							) THEN 1 ELSE 0 END
 						WHEN m.jenis_sumber = 'api_kominfo' AND (ka.link_api LIKE '%view_portal_tabel%' OR (ka.id_api IS NOT NULL AND ka.id_api != '')) THEN
 							CASE WHEN ka.tahun_tersedia IS NOT NULL AND ka.tahun_tersedia != '' AND (FIND_IN_SET(?, ka.tahun_tersedia) > 0 OR ka.tahun_tersedia LIKE ?) THEN 1 ELSE 0 END
 						WHEN t.is_periksa = 1 THEN 1
@@ -2162,15 +2172,10 @@ class Admin extends BaseController
 				LEFT JOIN t_status_tahunan tp ON m.id = tp.id_tabel AND tp.tahun = ? AND tp.id_unitkerja = ''
 				LEFT JOIN t_status_tahunan t ON m.id = t.id_tabel AND t.tahun = ? AND t.id_unitkerja = (CASE WHEN tk.id_unitkerja IS NOT NULL THEN ? ELSE '' END)
 				LEFT JOIN m_indikator_tabel mi ON mi.id_tabel = m.id
-				LEFT JOIN (
-					SELECT id_indikator, id_unitkerja FROM t_nilai_dinamis
-					WHERE tahun_data = ? AND (nilai IS NOT NULL OR (simbol IS NOT NULL AND simbol != ''))
-					GROUP BY id_indikator, id_unitkerja
-				) nd ON nd.id_indikator = mi.id AND nd.id_unitkerja = (CASE WHEN tk.id_unitkerja IS NOT NULL THEN ? ELSE '' END)
 				LEFT JOIN m_konfigurasi_api ka ON ka.id_tabel = m.id
 				WHERE (m.id_unitkerja = ? OR tk.id_unitkerja = ?) AND m.is_active = 1
 				ORDER BY m.no_tabel ASC, m.id ASC
-			", [$thDda, $thDataStr, "%$thDataStr%", $id_unitkerja, $thDda, $thDda, $id_unitkerja, $thData, $id_unitkerja, $id_unitkerja, $id_unitkerja])->getResult();
+			", [$thDda, $thData, $id_unitkerja, $thDataStr, "%$thDataStr%", $id_unitkerja, $thDda, $thDda, $id_unitkerja, $id_unitkerja, $id_unitkerja])->getResult();
 			$this->sortPeriksaRowsByNoTabel($a['data']);
 			$a['page'] = "l_dda_periksa";
 		} else if ($mau_ke == "periksa_tabel") {
@@ -2192,7 +2197,13 @@ class Admin extends BaseController
 					COALESCE(tp.is_publish, 0) as is_publish,
 					CASE 
 						WHEN (m.jenis_sumber = 'dinamis' OR mi.id IS NOT NULL) THEN 
-							CASE WHEN nd.id_indikator IS NOT NULL THEN 1 ELSE 0 END
+							CASE WHEN EXISTS (
+								SELECT 1 FROM t_nilai_dinamis nd
+								WHERE nd.id_indikator = mi.id
+								  AND nd.tahun_data = ?
+								  AND nd.id_unitkerja = (CASE WHEN tk.id_unitkerja IS NOT NULL THEN ? ELSE '' END)
+								  AND (nd.nilai IS NOT NULL OR (nd.simbol IS NOT NULL AND nd.simbol != ''))
+							) THEN 1 ELSE 0 END
 						WHEN m.jenis_sumber = 'api_kominfo' AND (ka.link_api LIKE '%view_portal_tabel%' OR (ka.id_api IS NOT NULL AND ka.id_api != '')) THEN
 							CASE WHEN ka.tahun_tersedia IS NOT NULL AND ka.tahun_tersedia != '' AND (FIND_IN_SET(?, ka.tahun_tersedia) > 0 OR ka.tahun_tersedia LIKE ?) THEN 1 ELSE 0 END
 						WHEN t.is_periksa = 1 THEN 1
@@ -2214,16 +2225,11 @@ class Admin extends BaseController
 				LEFT JOIN t_status_tahunan tp ON m.id = tp.id_tabel AND tp.tahun = ? AND tp.id_unitkerja = ''
 				LEFT JOIN t_status_tahunan t ON m.id = t.id_tabel AND t.tahun = ? AND t.id_unitkerja = (CASE WHEN tk.id_unitkerja IS NOT NULL THEN ? ELSE '' END)
 				LEFT JOIN m_indikator_tabel mi ON mi.id_tabel = m.id
-				LEFT JOIN (
-					SELECT id_indikator, id_unitkerja FROM t_nilai_dinamis
-					WHERE tahun_data = ? AND (nilai IS NOT NULL OR (simbol IS NOT NULL AND simbol != ''))
-					GROUP BY id_indikator, id_unitkerja
-				) nd ON nd.id_indikator = mi.id AND nd.id_unitkerja = (CASE WHEN tk.id_unitkerja IS NOT NULL THEN ? ELSE '' END)
 				LEFT JOIN m_konfigurasi_api ka ON ka.id_tabel = m.id
 				WHERE (m.id_unitkerja = ? OR tk.id_unitkerja = ?) AND m.is_active = 1
 				ORDER BY m.no_tabel ASC, m.id ASC
 				LIMIT ?, ?
-			", [$thDda, $thDataStr, "%$thDataStr%", $id_unitkerja, $thDda, $thDda, $id_unitkerja, $thData, $id_unitkerja, $id_unitkerja, $id_unitkerja, (int)$awal, (int)$akhir])->getResult();
+			", [$thDda, $thData, $id_unitkerja, $thDataStr, "%$thDataStr%", $id_unitkerja, $thDda, $thDda, $id_unitkerja, $id_unitkerja, $id_unitkerja, (int)$awal, (int)$akhir])->getResult();
 			$this->sortPeriksaRowsByNoTabel($a['data']);
 			$a['page'] = "l_dda_periksa";
 		} else {
@@ -2312,7 +2318,13 @@ class Admin extends BaseController
 						COALESCE(tp.is_publish, 0) as is_publish,
 						CASE 
 							WHEN (m.jenis_sumber = 'dinamis' OR mi.id IS NOT NULL) THEN 
-								CASE WHEN nd.id_indikator IS NOT NULL THEN 1 ELSE 0 END
+								CASE WHEN EXISTS (
+									SELECT 1 FROM t_nilai_dinamis nd
+									WHERE nd.id_indikator = mi.id
+									  AND nd.tahun_data = ?
+									  AND nd.id_unitkerja = (CASE WHEN tk.id_unitkerja IS NOT NULL THEN ? ELSE '' END)
+									  AND (nd.nilai IS NOT NULL OR (nd.simbol IS NOT NULL AND nd.simbol != ''))
+								) THEN 1 ELSE 0 END
 							WHEN m.jenis_sumber = 'api_kominfo' AND (ka.link_api LIKE '%view_portal_tabel%' OR (ka.id_api IS NOT NULL AND ka.id_api != '')) THEN
 								CASE WHEN ka.tahun_tersedia IS NOT NULL AND ka.tahun_tersedia != '' AND (FIND_IN_SET(?, ka.tahun_tersedia) > 0 OR ka.tahun_tersedia LIKE ?) THEN 1 ELSE 0 END
 							WHEN t.is_periksa = 1 THEN 1
@@ -2334,15 +2346,10 @@ class Admin extends BaseController
 					LEFT JOIN t_status_tahunan tp ON m.id = tp.id_tabel AND tp.tahun = ? AND tp.id_unitkerja = ''
 					LEFT JOIN t_status_tahunan t ON m.id = t.id_tabel AND t.tahun = ? AND t.id_unitkerja = (CASE WHEN tk.id_unitkerja IS NOT NULL THEN ? ELSE '' END)
 					LEFT JOIN m_indikator_tabel mi ON mi.id_tabel = m.id
-					LEFT JOIN (
-						SELECT id_indikator, id_unitkerja FROM t_nilai_dinamis
-						WHERE tahun_data = ? AND (nilai IS NOT NULL OR (simbol IS NOT NULL AND simbol != ''))
-						GROUP BY id_indikator, id_unitkerja
-					) nd ON nd.id_indikator = mi.id AND nd.id_unitkerja = (CASE WHEN tk.id_unitkerja IS NOT NULL THEN ? ELSE '' END)
 					LEFT JOIN m_konfigurasi_api ka ON ka.id_tabel = m.id
 					WHERE (m.id_unitkerja = ? OR tk.id_unitkerja = ?) AND m.is_active = 1
 					ORDER BY m.no_tabel ASC, m.id ASC
-				", [$thDda, $thDataStr, "%$thDataStr%", $unitkerjalogin, $thDda, $thDda, $unitkerjalogin, $thData, $unitkerjalogin, $unitkerjalogin, $unitkerjalogin])->getResult();
+				", [$thDda, $thData, $unitkerjalogin, $thDataStr, "%$thDataStr%", $unitkerjalogin, $thDda, $thDda, $unitkerjalogin, $unitkerjalogin, $unitkerjalogin])->getResult();
 				$this->sortPeriksaRowsByNoTabel($a['data']);
 				$a['page'] = "l_dda_periksa";
 			}
@@ -2432,6 +2439,7 @@ class Admin extends BaseController
 				try {
 					$mail = new \PHPMailer();
 					$mail->IsSMTP();
+					$mail->Timeout    = 5;
 					$mail->SMTPAuth   = true;
 					$mail->SMTPSecure = "ssl";
 					$mail->Host       = env('SMTP_HOST', 'ssl://smtp.bps.go.id');
@@ -2488,6 +2496,7 @@ class Admin extends BaseController
 				try {
 					$mail = new \PHPMailer();
 					$mail->IsSMTP();
+					$mail->Timeout    = 5;
 					$mail->SMTPAuth   = true;
 					$mail->SMTPSecure = "ssl";
 					$mail->Host       = env('SMTP_HOST', 'ssl://smtp.bps.go.id');
@@ -3598,8 +3607,24 @@ class Admin extends BaseController
 				foreach ($cleanBidang as $cb) $params_count[] = $cb;
 			}
 
-			/* pagination dinonaktifkan: seluruh tabel ditampilkan sekaligus dan di-scroll di dalam kontainer */
+			$perPage    = 50;
+			$curPage    = max(1, (int)($this->request->getGet('page') ?? 1));
+			$totalRow   = $this->db->query("SELECT COUNT(*) AS cnt {$sql_base} {$sql_where}", $params_count)->getRow();
+			$totalRows  = (int)($totalRow->cnt ?? 0);
+			$totalPages = max(1, (int)ceil($totalRows / $perPage));
+			if ($curPage > $totalPages) {
+				$curPage = $totalPages;
+			}
+			$offset       = ($curPage - 1) * $perPage;
+			$params_list  = array_merge($params_count, [$perPage, $offset]);
+
 			$a['pagi'] = '';
+			$a['pagination'] = [
+				'page'        => $curPage,
+				'per_page'    => $perPage,
+				'total'       => $totalRows,
+				'total_pages' => $totalPages,
+			];
 
 			$a['data'] = $this->db->query("
 				SELECT ml.id, ml.id as id_master, ml.no_tabel, ml.judul_ind, ml.judul_en, ml.id_unitkerja, ml.jenis_sumber,
@@ -3614,11 +3639,12 @@ class Admin extends BaseController
 				         CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(CONCAT(COALESCE(ml.no_tabel, '999'),'.0'), '.', 2), '.', -1) AS UNSIGNED) ASC, 
 				         CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(CONCAT(COALESCE(ml.no_tabel, '999'),'.0.0'), '.', 3), '.', -1) AS UNSIGNED) ASC, 
 				         ml.judul_ind ASC
-			", $params_count)->getResult();
+				LIMIT ? OFFSET ?
+			", $params_list)->getResult();
 			$this->attachKontributorToMasterRows($a['data'], $mTabelDinamis);
 
 			$loadFilterMetadata();
-			$a['awal'] = 0;
+			$a['awal'] = $offset;
 			$a['cari'] = '';
 			$a['page'] = "l_master_tabel";
 		}
@@ -3638,12 +3664,52 @@ class Admin extends BaseController
 			return redirect()->to('admin');
 		}
 
+		$ta = (int)($this->session->get('admin_ta') ?: date('Y'));
+		$jenis_rekap = $this->request->getPost('jenis_rekap') ?? $this->request->getGet('jenis_rekap') ?? '0';
 
-		$jenis_rekap = $this->request->getPost('jenis_rekap') ?? '0';
+		$a['rekap_instansi'] = [];
+		$a['rekap_tim']      = [];
+		if ($jenis_rekap == '0' || $jenis_rekap == '1') {
+			$this->load->model('m_kelolakegiatan');
+			$bundle = $this->m_kelolakegiatan->get_dashboard_bundle($ta, null, null, true);
+			$rekapInstansi = $bundle['per_opd'];
+			usort($rekapInstansi, static fn($x, $y) => strcasecmp((string)$x->unitkerja_ind, (string)$y->unitkerja_ind));
+			$a['rekap_instansi'] = $rekapInstansi;
+			$a['rekap_tim']      = $bundle['per_tim'];
+		}
 
-		$a['jenis_rekap'] = $jenis_rekap;
-		$a['page']	= "report";
+		$a['is_superadmin'] = (\App\Libraries\RbacService::resolveRole($this->session) === 'superadmin');
+		$a['jenis_rekap']   = $jenis_rekap;
+		$a['page']          = "report";
 		return view('admin/index', $a);
+	}
+
+	/**
+	 * Sinkronisasi ulang t_status_tahunan.is_periksa untuk tahun aktif (Khusus Super Admin).
+	 */
+	public function sync_status_tahunan()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return redirect()->to('admin/login');
+		}
+		if (\App\Libraries\RbacService::resolveRole($this->session) !== 'superadmin') {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Akses ditolak: Hanya Super Admin yang dapat menyinkronkan status tahunan.</div>');
+			return redirect()->to('admin/report');
+		}
+
+		$ta = (int)($this->session->get('admin_ta') ?: date('Y'));
+		$this->load->model('m_kelolakegiatan');
+		$affected = $this->m_kelolakegiatan->sync_status_tahunan_for_year($ta);
+
+		ActivityLogService::record('dda', 'Sinkronkan Status', "Menyinkronkan status pengisian (is_periksa) DDA Tahun {$ta}", [
+			'metadata' => [
+				'Tahun DDA'     => $ta,
+				'Baris Diproses' => $affected,
+			],
+		]);
+
+		$this->session->setFlashdata('k', '<div class="alert alert-success" id="alert"><i class="bi bi-check-circle me-2"></i>Status pengisian DDA Tahun ' . $ta . ' berhasil disinkronkan dengan data aktual.</div>');
+		return redirect()->to('admin/report');
 	}
 
 
@@ -4915,8 +4981,8 @@ class Admin extends BaseController
 		$ch = curl_init($url);
 		curl_setopt_array($ch, [
 			CURLOPT_RETURNTRANSFER => true,
-			CURLOPT_TIMEOUT => 60,
-			CURLOPT_CONNECTTIMEOUT => 40,
+			CURLOPT_TIMEOUT => 18,
+			CURLOPT_CONNECTTIMEOUT => 6,
 			CURLOPT_SSL_VERIFYPEER => false, // Bypass SSL for local/gov compatibility
 			CURLOPT_SSL_VERIFYHOST => 0,     // Bypass Hostname mismatch (penting jika domain backup pakai sertifikat domain utama)
 			CURLOPT_FOLLOWLOCATION => true,
@@ -5031,9 +5097,12 @@ class Admin extends BaseController
 			return redirect()->to($redir);
 		}
 
-		// Sekarang $ids sudah berisi id_api_new, langsung proses
-		$all_results = [];
+		// Sekarang $ids sudah berisi id_api_new, langsung proses (1x request/ID + cache 10 menit)
+		$all_results    = [];
 		$api_error_msgs = [];
+		$forceRefresh   = ($this->request->getGet('refresh') === '1');
+		$cache          = \Config\Services::cache();
+		$cacheTtl       = 600;
 
 		foreach ($ids as $id_p) {
 			$id_p = trim($id_p);
@@ -5051,62 +5120,37 @@ class Admin extends BaseController
 				continue;
 			}
 
-			$page = 1;
-			$all_rows = [];
-			$meta_info = null;
-			$first_row_ids = [];
+			$all_rows   = [];
+			$meta_info  = null;
+			$fromCache  = false;
+			$cacheKey   = 'portal_api_' . md5($id_p);
 
-			do {
-				$offset = ($page - 1) * 100;
+			$res = !$forceRefresh ? $cache->get($cacheKey) : null;
+			if (is_array($res) && !isset($res['error'])) {
+				$fromCache = true;
+			} else {
 				$url = "https://satudata.jatengprov.go.id/api/v1/data/" . rawurlencode($id_p) . "?peruntukan=DDA";
 				$res = $this->callApi2($url);
+			}
 
-				if ($res && !isset($res['error'])) {
-					$rows = [];
-					if (isset($res['data'])) {
-						$rows = $res['data'];
-					} else if (is_array($res) && isset($res[0])) {
-						$rows = $res;
-					}
-
-					if (empty($rows)) {
-						break;
-					}
-
-					$row_fingerprint = md5(json_encode($rows[0]));
-					if (in_array($row_fingerprint, $first_row_ids)) {
-						break;
-					}
-					$first_row_ids[] = $row_fingerprint;
-
-					$all_rows = array_merge($all_rows, $rows);
-
-					if ($page === 1) {
-						$meta_info = $res;
-					}
-
-					$total_pages = $res['pagination']['total_pages']
-						?? $res['_meta']['pageCount']
-						?? $res['total_pages']
-						?? $res['pages']
-						?? $res['total_page']
-						?? null;
-
-					if ($total_pages !== null && $page >= $total_pages) {
-						break;
-					}
-
-					if (count($rows) < 100) {
-						break;
-					}
-					$page++;
-				} else {
-					if (isset($res['error'])) {
-						$api_error_msgs[] = "ID [{$id_p}]: " . $res['error'];
-					}
-					break;
+			if ($res && !isset($res['error'])) {
+				$rows = [];
+				if (isset($res['data']) && is_array($res['data'])) {
+					$rows = $res['data'];
+				} elseif (is_array($res) && isset($res[0])) {
+					$rows = $res;
 				}
-			} while ($page <= 200);
+
+				if (!empty($rows)) {
+					$all_rows  = $rows;
+					$meta_info = $res;
+					if (!$fromCache) {
+						$cache->save($cacheKey, $res, $cacheTtl);
+					}
+				}
+			} elseif (isset($res['error'])) {
+				$api_error_msgs[] = "ID [{$id_p}]: " . $res['error'];
+			}
 
 			if (!empty($all_rows)) {
 				// Auto-sync available years to m_konfigurasi_api if changed or empty
@@ -5125,6 +5169,22 @@ class Admin extends BaseController
 						SET tahun_tersedia = ?, last_sync_at = NOW() 
 						WHERE (link_api REGEXP ? OR id_api = ?) AND (tahun_tersedia IS NULL OR tahun_tersedia != ?)
 					", [$tahun_str, 'id=' . $id_p . '([^0-9]|$)', $id_p, $tahun_str]);
+
+					// Sinkronkan is_periksa pada t_status_tahunan untuk tahun aktif bila data tahun target tersedia
+					if (isset($extracted_years[$thTargetData])) {
+						$linkedTables = $this->db->query(
+							"SELECT id_tabel FROM m_konfigurasi_api WHERE link_api REGEXP ? OR id_api = ?",
+							['id=' . $id_p . '([^0-9]|$)', $id_p]
+						)->getResult();
+						if (!empty($linkedTables)) {
+							$mTdSync = new \App\Models\M_tabeldinamis();
+							foreach ($linkedTables as $lt) {
+								if (!empty($lt->id_tabel)) {
+									$mTdSync->upsertStatusTahunan((int)$lt->id_tabel, $thDda, ['is_periksa' => 1]);
+								}
+							}
+						}
+					}
 				}
 
 				$dda_info = null;
@@ -9688,37 +9748,49 @@ class Admin extends BaseController
 		}
 
 		// ---------------------------------------------------------------------
-		// DEFAULT VIEW: LIST MASTER DIMENSI (3 TAB)
+		// DEFAULT VIEW: LIST MASTER DIMENSI (MUAT TAB AKTIF SAJA)
 		// ---------------------------------------------------------------------
 		$tab = $this->request->getGet('tab') ?? 'karakteristik';
 		$a['active_tab'] = in_array($tab, ['karakteristik', 'baris', 'periode'], true) ? $tab : 'karakteristik';
 
-		// Data Karakteristik, Baris, dan Periode (sudah menyertakan total_items via LEFT JOIN COUNT)
-		$a['list_karakteristik'] = $mTabelDinamis->getKarakteristikKelompokAll();
-		$kCounts = $mTabelDinamis->getKarakteristikCounts();
-		foreach ($a['list_karakteristik'] as $k) {
-			$k->total_items = $kCounts[(int)$k->id] ?? 0;
-		}
+		$a['list_karakteristik']    = [];
+		$a['list_baris']            = [];
+		$a['list_periode']          = [];
+		$a['total_baris_with_pipe'] = 0;
 
-		// Data Baris (Optimasi Single Aggregation Query)
-		$a['list_baris'] = $mTabelDinamis->getBarisKelompokAll();
-		$bCounts = $mTabelDinamis->getBarisCounts();
-		$bPipeCounts = $mTabelDinamis->getBarisPipeCounts();
-		$totalGroupsWithPipe = 0;
-		foreach ($a['list_baris'] as $b) {
-			$b->total_items = $bCounts[(int)$b->id] ?? 0;
-			$b->total_pipe  = $bPipeCounts[(int)$b->id] ?? 0;
-			if ($b->total_pipe > 0) {
-				$totalGroupsWithPipe++;
+		// Hitung jumlah kelompok untuk 3 kartu statistik secara ringan tanpa memuat seluruh item tab non-aktif
+		$dimensiCounts = $this->db->query("
+			SELECT
+				(SELECT COUNT(*) FROM m_karakteristik_kelompok) AS total_karakteristik,
+				(SELECT COUNT(*) FROM m_baris_kelompok) AS total_baris,
+				(SELECT COUNT(*) FROM m_periode_kelompok WHERE kategori_periode IN ('standar', 'kustom')) AS total_periode
+		")->getRow();
+
+		$a['count_karakteristik'] = (int)($dimensiCounts->total_karakteristik ?? 0);
+		$a['count_baris']         = (int)($dimensiCounts->total_baris ?? 0);
+		$a['count_periode']       = (int)($dimensiCounts->total_periode ?? 0);
+
+		if ($a['active_tab'] === 'karakteristik') {
+			// Sudah menyertakan total_items via LEFT JOIN COUNT
+			$a['list_karakteristik']  = $mTabelDinamis->getKarakteristikKelompokAll();
+			$a['count_karakteristik'] = count($a['list_karakteristik']);
+		} elseif ($a['active_tab'] === 'baris') {
+			// Sudah menyertakan total_items via LEFT JOIN COUNT
+			$a['list_baris'] = $mTabelDinamis->getBarisKelompokAll();
+			$bPipeCounts     = $mTabelDinamis->getBarisPipeCounts();
+			$totalGroupsWithPipe = 0;
+			foreach ($a['list_baris'] as $b) {
+				$b->total_pipe = $bPipeCounts[(int)$b->id] ?? 0;
+				if ($b->total_pipe > 0) {
+					$totalGroupsWithPipe++;
+				}
 			}
-		}
-		$a['total_baris_with_pipe'] = $totalGroupsWithPipe;
-
-		// Data Periode (Optimasi Single Aggregation Query)
-		$a['list_periode'] = $mTabelDinamis->getPeriodeKelompokAll();
-		$pCounts = $mTabelDinamis->getPeriodeCounts();
-		foreach ($a['list_periode'] as $p) {
-			$p->total_items = $pCounts[(int)$p->id] ?? 0;
+			$a['total_baris_with_pipe'] = $totalGroupsWithPipe;
+			$a['count_baris']           = count($a['list_baris']);
+		} else {
+			// Sudah menyertakan total_items via LEFT JOIN COUNT
+			$a['list_periode']  = $mTabelDinamis->getPeriodeKelompokAll();
+			$a['count_periode'] = count($a['list_periode']);
 		}
 
 		$a['page'] = 'l_master_dimensi';
