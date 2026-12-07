@@ -484,7 +484,7 @@
             font-size: 0.8rem !important;
             font-weight: 600 !important;
             color: #334155 !important;
-            padding: 6px 10px !important;
+            padding: 5px 10px !important;
             display: flex !important;
             align-items: center;
             justify-content: space-between;
@@ -694,7 +694,7 @@
                         <i class="bi bi-chevron-down" style="font-size: 0.7rem;"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end tahun-pill-menu">
-                        <?php for ($i = (int)date('Y') + 1; $i >= 2016; $i--): $isCurY = ((int)$defaultYear === $i); ?>
+                        <?php for ($i = (int)date('Y') + 1; $i >= 2020; $i--): $isCurY = ((int)$defaultYear === $i); ?>
                             <li>
                                 <button type="button" class="dropdown-item tahun-pill-item <?php echo $isCurY ? 'active' : ''; ?>" data-year="<?php echo $i; ?>">
                                     <span><?php echo $i; ?></span>
