@@ -211,9 +211,14 @@
                     </div>
                 </div>
 
-                <button type="button" class="btn btn-outline-primary btn-sync-action mb-2" onclick="$('#formUploadContainer').slideToggle(200);">
-                    <i class="bi bi-arrow-repeat me-1"></i> Unggah Revisi PDF
-                </button>
+                <div class="d-grid gap-2 mb-2">
+                    <button type="button" id="btnReindexPdf" class="btn btn-outline-success btn-sync-action" onclick="reindexExistingPdf()" title="Pindai ulang file PDF yang sudah ada di server tanpa upload ulang">
+                        <i class="bi bi-arrow-clockwise me-1"></i> Re-index PDF (Tanpa Upload Ulang)
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sync-action" onclick="$('#formUploadContainer').slideToggle(200);">
+                        <i class="bi bi-arrow-repeat me-1"></i> Unggah Revisi PDF
+                    </button>
+                </div>
 
                 <div id="formUploadContainer" style="display: none;" class="mt-3 pt-3 border-top">
                     <form id="formUploadPDF" onsubmit="return startMatching(event)">
@@ -694,23 +699,37 @@
         initPdfDropZones();
     }
 
-    function startMatching(e) {
-        e.preventDefault();
-        
-        let fileInput = document.getElementById('pdf_file');
-        let chosenFile = (fileInput && fileInput.files && fileInput.files.length > 0)
-            ? fileInput.files[0]
-            : (window._droppedPdfFile || null);
-        if (!chosenFile) {
-            alert('Pilih atau tarik file PDF terlebih dahulu!');
+    function reindexExistingPdf() {
+        if (!confirm('Pindai ulang file PDF tahun ' + activeYear + ' yang sudah tersimpan di server (tanpa upload ulang)?')) {
             return false;
         }
+        return startMatching(null, true);
+    }
 
+    function startMatching(e, reuseExisting = false) {
+        if (e && typeof e.preventDefault === 'function') {
+            e.preventDefault();
+        }
+        
         let formData = new FormData();
-        formData.append('pdf_file', chosenFile);
+        if (reuseExisting) {
+            formData.append('reuse_existing_pdf', '1');
+            formData.append('ta', activeYear);
+        } else {
+            let fileInput = document.getElementById('pdf_file');
+            let chosenFile = (fileInput && fileInput.files && fileInput.files.length > 0)
+                ? fileInput.files[0]
+                : (window._droppedPdfFile || null);
+            if (!chosenFile) {
+                alert('Pilih atau tarik file PDF terlebih dahulu!');
+                return false;
+            }
+            formData.append('pdf_file', chosenFile);
+        }
 
         // UI Loading State
         $('#btnScan').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> MEMPROSES...');
+        $('#btnReindexPdf').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Memindai Ulang...');
         $('#badgeStatus').removeClass('bg-secondary bg-success bg-danger').addClass('bg-primary text-white').text('MEMINDAI...');
         
         $('#loaderArea').show();
@@ -729,6 +748,7 @@
             processData: false,
             success: function(res) {
                 $('#btnScan').prop('disabled', false).html('<i class="bi bi-cpu-fill me-2"></i> JALANKAN ANALISA AI');
+                $('#btnReindexPdf').prop('disabled', false).html('<i class="bi bi-arrow-clockwise me-1"></i> Re-index PDF (Tanpa Upload Ulang)');
                 $('#loadingState').addClass('d-none');
                 
                 if(res.status === 'error') {
@@ -804,6 +824,7 @@
             },
             error: function(xhr, status, error) {
                 $('#btnScan').prop('disabled', false).html('<i class="bi bi-cpu-fill me-2"></i> JALANKAN ANALISA AI');
+                $('#btnReindexPdf').prop('disabled', false).html('<i class="bi bi-arrow-clockwise me-1"></i> Re-index PDF (Tanpa Upload Ulang)');
                 $('#badgeStatus').removeClass('bg-primary').addClass('bg-danger text-white').text('GAGAL');
                 $('#loadingState').addClass('d-none');
                 let errText = 'Koneksi Terputus / Server Error';

@@ -2638,6 +2638,34 @@ class TestGenericRegressionAndSystemicFixes(unittest.TestCase):
         self.assertIsNotNone(valid_pat.match("4.5.24"))
         self.assertIsNotNone(valid_pat.match("14.11"))
 
+    def test_strip_superscript_footnote_digits_preserves_normal_numbers(self):
+        """Pastikan pangkat catatan kaki (mis. 707¹ -> 707 pada Tabel 8.1) terbuang otomatis,
+        sementara digit normal berukuran sama (7071) tetap utuh."""
+        import pdf_extractor
+
+        class _FakePage:
+            def __init__(self, chars):
+                self.chars = chars
+            def filter(self, fn):
+                return _FakePage([c for c in self.chars if fn(c)])
+
+        # 707¹ (9pt + trailing 8pt '1') dan 1263 (semua 9pt)
+        c_7 = {"object_type": "char", "text": "7", "size": 9.0, "top": 283.5, "x0": 272.3, "x1": 275.6}
+        c_0 = {"object_type": "char", "text": "0", "size": 9.0, "top": 283.5, "x0": 275.7, "x1": 279.0}
+        c_7b = {"object_type": "char", "text": "7", "size": 9.0, "top": 283.5, "x0": 279.1, "x1": 282.4}
+        c_sup1 = {"object_type": "char", "text": "1", "size": 8.0, "top": 284.3, "x0": 282.5, "x1": 285.0}
+        # Angka normal 7071 (semua 9pt)
+        n_7 = {"object_type": "char", "text": "7", "size": 9.0, "top": 300.0, "x0": 272.3, "x1": 275.6}
+        n_0 = {"object_type": "char", "text": "0", "size": 9.0, "top": 300.0, "x0": 275.7, "x1": 279.0}
+        n_7b = {"object_type": "char", "text": "7", "size": 9.0, "top": 300.0, "x0": 279.1, "x1": 282.4}
+        n_1 = {"object_type": "char", "text": "1", "size": 9.0, "top": 300.0, "x0": 282.5, "x1": 285.8}
+
+        cleaned = pdf_extractor.build_clean_table_page(_FakePage([c_7, c_0, c_7b, c_sup1, n_7, n_0, n_7b, n_1]))
+        row1 = "".join(c["text"] for c in cleaned.chars if c["top"] < 290)
+        row2 = "".join(c["text"] for c in cleaned.chars if c["top"] >= 290)
+        self.assertEqual(row1, "707")
+        self.assertEqual(row2, "7071")
+
 
 if __name__ == "__main__":
     unittest.main()

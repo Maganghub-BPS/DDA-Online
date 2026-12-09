@@ -140,6 +140,55 @@ def extract_page_tables_robust(clean_page):
     return []
 
 
+def build_clean_table_page(page):
+    """Filter watermark/invalid chars AND strip trailing superscript footnote digits (e.g. 707¹ -> 707, 915,15² -> 915,15)."""
+    clean_page = page.filter(is_valid_table_char)
+    chars = [c for c in clean_page.chars if c.get("text", "").strip()]
+    if not chars:
+        return clean_page
+    chars.sort(key=lambda c: (round(c["top"] / 4.0), c["x0"]))
+    sup_ids = set()
+    n_chars = len(chars)
+    for idx, c in enumerate(chars):
+        if c["text"] not in "123456789":
+            continue
+        sz = float(c.get("size", 0))
+        prev_c = None
+        min_dx = 999.0
+        lo = max(0, idx - 8)
+        hi = min(n_chars, idx + 8)
+        for j in range(lo, hi):
+            if j == idx:
+                continue
+            cand = chars[j]
+            if abs(cand["top"] - c["top"]) > 4.0:
+                continue
+            dx = c["x0"] - cand["x1"]
+            if -1.0 <= dx <= 3.0 and dx < min_dx:
+                min_dx = dx
+                prev_c = cand
+        if not prev_c or prev_c["text"] not in "0123456789":
+            continue
+        prev_sz = float(prev_c.get("size", 0))
+        if (prev_sz - sz) < 0.5:
+            continue
+        has_next_big = False
+        for j in range(lo, hi):
+            if j == idx:
+                continue
+            cand = chars[j]
+            if abs(cand["top"] - c["top"]) <= 4.0:
+                dx2 = cand["x0"] - c["x1"]
+                if -1.0 <= dx2 <= 3.0 and cand["text"] in "0123456789" and float(cand.get("size", 0)) >= prev_sz - 0.3:
+                    has_next_big = True
+                    break
+        if not has_next_big:
+            sup_ids.add(id(c))
+    if not sup_ids:
+        return clean_page
+    return clean_page.filter(lambda obj: id(obj) not in sup_ids)
+
+
 def get_cached_page_tables(pdf_path, page_num):
     cache_key = (pdf_path, page_num)
     with _PDF_PAGE_CACHE_LOCK:
@@ -149,7 +198,7 @@ def get_cached_page_tables(pdf_path, page_num):
     with pdfplumber.open(pdf_path) as pdf:
         if 0 <= page_num - 1 < len(pdf.pages):
             page = pdf.pages[page_num - 1]
-            clean_page = page.filter(is_valid_table_char)
+            clean_page = build_clean_table_page(page)
             page_tables = extract_page_tables_robust(clean_page)
             res = []
             for t in page_tables:
@@ -450,7 +499,7 @@ def extract_table_content(pdf_path, target_pdf_info):
                 cache_key = (pdf_path, p)
                 if 0 <= p - 1 < len(pdf.pages):
                     page = pdf.pages[p - 1]
-                    clean_page = page.filter(is_valid_table_char)
+                    clean_page = build_clean_table_page(page)
                     tables = extract_page_tables_robust(clean_page)
                     p_rows = []
                     for t in tables:
