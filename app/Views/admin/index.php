@@ -15,7 +15,7 @@
     <!-- Google Fonts Preconnect & Stylesheet -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800&family=Public+Sans:wght@300;400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="<?php echo base_url('aset/images/logo-aksara.png'); ?>?v=1.0">
     <link rel="shortcut icon" type="image/png" href="<?php echo base_url('aset/images/logo-aksara.png'); ?>?v=1.0">
@@ -71,6 +71,13 @@
             --bs-primary-rgb: 21, 70, 121;
             --bs-link-color: #154679;
             --bs-link-hover-color: #0f355c;
+            /* AKSARA Type Scale (6 tingkat baku) */
+            --fs-2xs: 0.6875rem; /* 11px — micro label, badge kecil, section label */
+            --fs-xs:  0.75rem;   /* 12px — label form, thead, metadata, caption */
+            --fs-sm:  0.8125rem; /* 13px — isi tabel kompak, tombol sm, dropdown filter */
+            --fs-md:  0.875rem;  /* 14px — body standar, input form, menu sidebar */
+            --fs-lg:  1.05rem;   /* 17px — subjudul kartu, modal title */
+            --fs-xl:  1.25rem;   /* 20px — judul halaman / kartu utama */
         }
 
         * {
@@ -85,7 +92,7 @@
             margin: 0;
             padding: 0;
             overflow: hidden;
-            font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             background: var(--content-bg);
         }
 
@@ -180,9 +187,9 @@
 
         /* ===== CORE ADMIN TYPOGRAPHY & TABLE UTILITIES (MENCEGAH FOUC / LAYOUT JUMP) ===== */
         .ls-1 { letter-spacing: 0.8px; }
-        .text-xxs { font-size: 0.75rem !important; }
-        .text-xs { font-size: 0.82rem !important; }
-        .text-sm { font-size: 0.92rem !important; }
+        .text-xxs { font-size: var(--fs-xs) !important; }
+        .text-xs { font-size: var(--fs-sm) !important; }
+        .text-sm { font-size: var(--fs-md) !important; }
         .font-weight-bolder { font-weight: 800 !important; }
 
         .border-radius-2xl { border-radius: 1.25rem !important; }
@@ -269,7 +276,7 @@
         }
 
         .sidebar-header .brand-text {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-weight: 800;
             font-size: 1.55rem;
             color: #154679;
@@ -280,7 +287,7 @@
         .sidebar-menu {
             flex-grow: 1;
             overflow-y: auto;
-            padding: 8px 0;
+            padding: 14px 12px 18px;
         }
 
         .sidebar-menu::-webkit-scrollbar {
@@ -293,8 +300,8 @@
         }
 
         .menu-label {
-            padding: 12px 20px 6px;
-            font-size: 0.68rem;
+            padding: 16px 12px 8px;
+            font-size: var(--fs-2xs);
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 1.2px;
@@ -302,42 +309,44 @@
         }
 
         .menu-label:first-child {
-            padding-top: 4px;
+            padding-top: 6px;
         }
 
         .sidebar-link {
             display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 10px 20px;
+            gap: 11px;
+            padding: 10px 12px;
             color: #64748b;
             text-decoration: none;
-            font-size: 0.88rem;
+            font-size: var(--fs-md);
             font-weight: 500;
-            transition: all 0.2s ease;
-            border-left: 4px solid transparent;
-            margin: 1px 0;
+            transition: background-color 0.18s ease, color 0.18s ease;
+            border-radius: 10px;
+            margin: 3px 0;
         }
 
         .sidebar-link:hover {
-            background: var(--sidebar-hover);
+            background: #f1f5f9;
             color: var(--primary-color);
             text-decoration: none;
-            border-left-color: transparent;
         }
 
         .sidebar-link.active {
-            background: rgba(21, 70, 121, 0.08);
+            background: rgba(21, 70, 121, 0.09);
             color: var(--primary-color);
             font-weight: 600;
-            border-left-color: var(--primary-color);
         }
 
-        .sidebar-link i {
-            font-size: 1.15rem;
-            width: 22px;
-            text-align: center;
+        .sidebar-link svg.sidebar-icon {
+            width: 18px;
+            height: 18px;
+            stroke-width: 1.85;
             flex-shrink: 0;
+        }
+
+        .sidebar-link.active svg.sidebar-icon {
+            stroke-width: 2.15;
         }
 
         .sidebar-footer {
@@ -474,12 +483,12 @@
         .user-info .user-name {
             font-weight: 600;
             color: #1e293b;
-            font-size: 0.86rem;
+            font-size: var(--fs-md);
             line-height: 1.25;
         }
 
         .user-info .user-role {
-            font-size: 0.68rem;
+            font-size: var(--fs-2xs);
             font-weight: 600;
             letter-spacing: 0.4px;
             color: #64748b;
@@ -493,8 +502,9 @@
             border: 1px solid #e2e8f0;
             background: #f8fafc;
             color: #1e293b;
-            font-size: 0.86rem;
+            font-size: var(--fs-sm);
             font-weight: 600;
+            font-variant-numeric: tabular-nums;
             display: inline-flex;
             align-items: center;
             gap: 7px;
@@ -725,7 +735,7 @@
         }
 
         .breadcrumb-container .page-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-weight: 700;
             color: #1e293b;
             font-size: 1.5rem;
@@ -786,13 +796,13 @@
             #sidebar.active .sidebar-link,
             html.sidebar-precollapsed #sidebar .sidebar-link {
                 justify-content: center;
-                padding: 12px 10px;
-                border-left-width: 3px;
+                padding: 10px;
             }
 
-            #sidebar.active .sidebar-link i,
-            html.sidebar-precollapsed #sidebar .sidebar-link i {
-                font-size: 1.35rem;
+            #sidebar.active .sidebar-link svg.sidebar-icon,
+            html.sidebar-precollapsed #sidebar .sidebar-link svg.sidebar-icon {
+                width: 20px;
+                height: 20px;
             }
 
             #sidebar.active .sidebar-footer,
@@ -964,7 +974,7 @@
             min-width: 0;
         }
         .top-page-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 1.12rem;
             font-weight: 700;
             color: #0f172a;
@@ -1037,14 +1047,36 @@
     
     $currentRoleKey = function_exists('current_user_role') ? current_user_role() : '';
     $ddaMenuLabel = 'Input Data DDA';
-    $ddaMenuIcon  = 'bi-pencil-square';
+    $ddaMenuIcon  = 'file-pen-line';
     if ($currentRoleKey === 'walidata_opd') {
         $ddaMenuLabel = 'Lihat Data DDA';
-        $ddaMenuIcon  = 'bi-table';
+        $ddaMenuIcon  = 'table-2';
     } elseif ($currentRoleKey === 'lo') {
         $ddaMenuLabel = 'Pemeriksaan Data DDA';
-        $ddaMenuIcon  = 'bi-clipboard-check';
+        $ddaMenuIcon  = 'clipboard-check';
     }
+
+    $sidebarIcons = [
+        'layout-dashboard' => '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+        'file-pen-line'    => '<path d="m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"/><path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/><path d="M8 18h1"/>',
+        'clipboard-check'  => '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+        'file-plus-2'      => '<path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M3 15h6"/><path d="M6 12v6"/>',
+        'messages-square'  => '<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>',
+        'file-search'      => '<path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M4.268 21a2 2 0 0 0 1.727 1H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3"/><path d="m9 18-1.5-1.5"/><circle cx="5" cy="14" r="3"/>',
+        'bar-chart-3'      => '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+        'file-spreadsheet' => '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>',
+        'table-2'          => '<path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/>',
+        'columns-3'        => '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/>',
+        'building-2'       => '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>',
+        'contact'          => '<path d="M16 2v2"/><path d="M7 22v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/><path d="M8 2v2"/><circle cx="12" cy="11" r="3"/><rect x="3" y="4" width="18" height="18" rx="2"/>',
+        'user-cog'         => '<circle cx="18" cy="15" r="3"/><circle cx="9" cy="7" r="4"/><path d="M10 15H6a4 4 0 0 0-4 4v2"/><path d="m21.7 16.4-.9-.3"/><path d="m15.2 13.9-.9-.3"/><path d="m16.6 18.7.3-.9"/><path d="m19.1 12.2.3-.9"/><path d="m19.6 18.7-.4-1"/><path d="m16.8 12.3-.4-1"/><path d="m14.3 16.6 1-.4"/><path d="m20.7 13.8 1-.4"/>',
+        'network'          => '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
+        'history'          => '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+    ];
+    $renderSidebarIcon = static function (string $name) use ($sidebarIcons): string {
+        $paths = $sidebarIcons[$name] ?? $sidebarIcons['layout-dashboard'];
+        return '<svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $paths . '</svg>';
+    };
 
     // Page title mapping
     $title_map = [
@@ -1055,6 +1087,7 @@
         'l_dda_new'      => 'Input Data DDA Baru',
         'l_dda_periksa'  => 'Pemeriksaan Data DDA',
         'l_master_tabel' => 'Master Tabel DDA',
+        'l_master_bab'   => 'Master Bab & Sub-Bab',
         'f_master_tabel' => 'Form Master Tabel',
         'l_master_dimensi' => 'Master Dimensi Tabel Dinamis',
         'l_master_tabel_opd' => (session()->get('admin_unitkerja') !== 'bps') ? 'Usulan Tabel Baru' : 'Review Tabel Usulan OPD',
@@ -1069,6 +1102,7 @@
         'l_forum_komen'  => 'Forum Komentar',
         'l_oi'           => 'Organization Info',
         'report'         => 'Laporan Rekap',
+        'v_export_excel' => 'Export Excel Multi-Tabel',
         'matching_pdf'   => 'Matching PDF',
         'f_passwod'      => 'Ganti Password',
         'f_profil'       => 'Profil Saya',
@@ -1093,6 +1127,7 @@
             'v_portal_tabel'     => [['label' => $ddaMenuLabel, 'url' => base_url('admin/dda')]],
             'v_tabel_dinamis'    => [['label' => $ddaMenuLabel, 'url' => base_url('admin/dda')]],
             'l_master_tabel_opd' => [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
+            'l_master_bab'       => [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
             'f_generator_tabel'  => [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
             'v_preview_bulk'     => [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
             'l_forum_topik'      => [['label' => 'Forum Diskusi', 'url' => base_url('admin/forum_diskusi')]],
@@ -1134,20 +1169,20 @@
 
                 <?php if (can('dashboard')): ?>
                     <a href="<?php echo base_url(); ?>admin/" class="sidebar-link <?php echo ($page == 'd_amain' || $page == 'dashboard') ? 'active' : ''; ?>">
-                        <i class="bi bi-grid-1x2-fill"></i>
+                        <?php echo $renderSidebarIcon('layout-dashboard'); ?>
                         <span class="link-text">Dashboard</span>
                     </a>
                 <?php endif; ?>
 
                 <?php if (can('input_dda_input') || can('view_dda')): ?>
                     <a href="<?php echo base_url(); ?>admin/dda" class="sidebar-link <?php echo (strpos($page, 'l_dda') !== false) ? 'active' : ''; ?>">
-                        <i class="bi <?php echo $ddaMenuIcon; ?>"></i>
+                        <?php echo $renderSidebarIcon($ddaMenuIcon); ?>
                         <span class="link-text"><?php echo esc($ddaMenuLabel); ?></span>
                     </a>
 
                     <?php if (session()->get('admin_unitkerja') !== 'bps'): ?>
                     <a href="<?php echo base_url(); ?>admin/master_tabel_opd" class="sidebar-link <?php echo (strpos($page, 'master_tabel_opd') !== false || $page === 'f_add_opd') ? 'active' : ''; ?>">
-                        <i class="bi bi-file-earmark-plus"></i>
+                        <?php echo $renderSidebarIcon('file-plus-2'); ?>
                         <span class="link-text">Usulan Tabel Baru</span>
                     </a>
                     <?php endif; ?>
@@ -1155,75 +1190,82 @@
 
                 <?php if (can('forum_diskusi')): ?>
                     <a href="<?php echo base_url(); ?>admin/forum_diskusi/" class="sidebar-link <?php echo (strpos($page, 'forum') !== false) ? 'active' : ''; ?>">
-                        <i class="bi bi-chat-dots"></i>
+                        <?php echo $renderSidebarIcon('messages-square'); ?>
                         <span class="link-text">Forum Diskusi</span>
                     </a>
                 <?php endif; ?>
 
-                <?php if (can('matching_pdf') || can('report') || can('master_tabel') || can('master_dimensi') || can('master_opd') || can('pengguna') || can('manage_admin') || can('master_tim') || can('activity_log')): ?>
+                <?php if (can('matching_pdf') || can('report') || can('export_excel') || can('master_tabel') || can('master_dimensi') || can('master_opd') || can('pengguna') || can('manage_admin') || can('master_tim') || can('activity_log')): ?>
                     <!-- SYSTEM ADMIN -->
                     <div class="menu-label">System Admin</div>
 
                     <!-- [Penambahan Fitur Matching PDF]: Navigasi Menu Sidebar ke modul Matching PDF DDA (Python Engine) -->
                     <?php if (can('matching_pdf')): ?>
                         <a href="<?php echo base_url(); ?>admin/matching_pdf/" class="sidebar-link <?php echo ($page == 'matching_pdf') ? 'active' : ''; ?>">
-                            <i class="bi bi-file-earmark-pdf"></i>
+                            <?php echo $renderSidebarIcon('file-search'); ?>
                             <span class="link-text">Matching PDF</span>
                         </a>
                     <?php endif; ?>
 
                     <?php if (can('report')): ?>
                         <a href="<?php echo base_url(); ?>admin/report/" class="sidebar-link <?php echo ($page == 'report') ? 'active' : ''; ?>">
-                            <i class="bi bi-bar-chart-line"></i>
+                            <?php echo $renderSidebarIcon('bar-chart-3'); ?>
                             <span class="link-text">Laporan Rekap</span>
                         </a>
                     <?php endif; ?>
 
+                    <?php if (can('export_excel')): ?>
+                        <a href="<?php echo base_url(); ?>admin/export_excel/" class="sidebar-link <?php echo ($page == 'v_export_excel') ? 'active' : ''; ?>">
+                            <?php echo $renderSidebarIcon('file-spreadsheet'); ?>
+                            <span class="link-text">Export Excel</span>
+                        </a>
+                    <?php endif; ?>
+
                     <?php if (can('master_tabel')): ?>
-                        <a href="<?php echo base_url(); ?>admin/master_tabel/" class="sidebar-link <?php echo (strpos($page, 'master_tabel') !== false) ? 'active' : ''; ?>">
-                            <i class="bi bi-table"></i>
+                        <a href="<?php echo base_url(); ?>admin/master_tabel/" class="sidebar-link <?php echo (strpos($page, 'master_tabel') !== false || $page === 'l_master_bab') ? 'active' : ''; ?>">
+                            <?php echo $renderSidebarIcon('table-2'); ?>
                             <span class="link-text">Master Tabel</span>
                         </a>
                     <?php endif; ?>
 
                     <?php if (can('master_dimensi')): ?>
                         <a href="<?php echo base_url(); ?>admin/master_dimensi/" class="sidebar-link <?php echo (strpos($page, 'dimensi') !== false) ? 'active' : ''; ?>">
-                            <i class="bi bi-grid-3x3-gap-fill"></i>
+                            <?php echo $renderSidebarIcon('columns-3'); ?>
                             <span class="link-text">Master Dimensi Tabel</span>
                         </a>
                     <?php endif; ?>
 
                     <?php if (can('master_opd')): ?>
                         <a href="<?php echo base_url(); ?>admin/master_opd/" class="sidebar-link <?php echo ($page == 'l_unitkerja') ? 'active' : ''; ?>">
-                            <i class="bi bi-building"></i>
+                            <?php echo $renderSidebarIcon('building-2'); ?>
                             <span class="link-text">Master Instansi</span>
                         </a>
                     <?php endif; ?>
 
                     <?php if (can('pengguna')): ?>
                         <a href="<?php echo base_url(); ?>admin/pengguna" class="sidebar-link <?php echo (strpos($page, 'pengguna') !== false) ? 'active' : ''; ?>">
-                            <i class="bi bi-people"></i>
+                            <?php echo $renderSidebarIcon('contact'); ?>
                             <span class="link-text">Instansi Pengguna</span>
                         </a>
                     <?php endif; ?>
 
                     <?php if (can('manage_admin')): ?>
                         <a href="<?php echo base_url(); ?>admin/manage_admin/" class="sidebar-link <?php echo (strpos($page, 'manage_admin') !== false) ? 'active' : ''; ?>">
-                            <i class="bi bi-person-gear"></i>
+                            <?php echo $renderSidebarIcon('user-cog'); ?>
                             <span class="link-text">Manajemen User</span>
                         </a>
                     <?php endif; ?>
 
                     <?php if (can('master_tim')): ?>
                         <a href="<?php echo base_url(); ?>admin/master_tim/" class="sidebar-link <?php echo ($page == 'l_master_tim') ? 'active' : ''; ?>">
-                            <i class="bi bi-diagram-3"></i>
+                            <?php echo $renderSidebarIcon('network'); ?>
                             <span class="link-text">Master Tim</span>
                         </a>
                     <?php endif; ?>
 
                     <?php if (can('activity_log')): ?>
                         <a href="<?php echo base_url(); ?>admin/log_aktivitas" class="sidebar-link <?php echo ($page == 'l_log_aktivitas') ? 'active' : ''; ?>">
-                            <i class="bi bi-clock-history"></i>
+                            <?php echo $renderSidebarIcon('history'); ?>
                             <span class="link-text">Log Aktivitas</span>
                         </a>
                     <?php endif; ?>

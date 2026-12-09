@@ -89,18 +89,18 @@ if (!empty($data)) {
             <div class="d-flex align-items-center">
                 <a href="<?php echo base_url(); ?>index.php/admin/forum_diskusi" class="btn btn-sm btn-light border-0 me-3 shadow-none bg-light-subtle d-inline-flex align-items-center justify-content-center" style="border-radius: 8px; width: 34px; height: 34px;" title="Kembali"><i class="bi bi-arrow-left"></i></a>
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: 1.05rem;">Forum Diskusi</h5>
-                    <span class="badge bg-light text-secondary border fw-semibold px-2.5 py-1" style="font-size: 0.74rem; border-radius: 8px;">
+                    <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: var(--fs-lg);">Forum Diskusi</h5>
+                    <span class="badge bg-light text-secondary border fw-semibold px-2.5 py-1" style="font-size: var(--fs-xs); border-radius: 8px;">
                         <i class="bi bi-building me-1"></i><?php echo esc($nama_opd); ?>
                     </span>
                 </div>
             </div>
             <div class="d-flex align-items-center gap-2">
                 <div class="input-group input-group-sm flex-nowrap" style="width: 240px; height: 34px;">
-                    <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px; font-size: 0.8rem;"><i class="bi bi-search"></i></span>
-                    <input type="text" class="form-control bg-light border-0 ps-0 pe-2" id="searchTopik" placeholder="Cari topik diskusi..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: 0.8rem; height: 34px;">
+                    <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px; font-size: var(--fs-sm);"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control bg-light border-0 ps-0 pe-2" id="searchTopik" placeholder="Cari topik diskusi..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: var(--fs-sm); height: 34px;">
                 </div>
-                <button type="button" class="btn btn-primary btn-sm px-3 mb-0 shadow-none fw-semibold d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#ModalTambahTopik" style="height: 34px; border-radius: 8px; font-size: 0.8rem; background-color: #154679; border-color: #154679; white-space: nowrap;">
+                <button type="button" class="btn btn-primary btn-sm px-3 mb-0 shadow-none fw-semibold d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#ModalTambahTopik" style="height: 34px; border-radius: 8px; font-size: var(--fs-sm); background-color: #154679; border-color: #154679; white-space: nowrap;">
                     <i class="bi bi-plus-circle"></i> Tambah Topik
                 </button>
             </div>
@@ -128,15 +128,15 @@ if (!empty($data)) {
                             $topikUrl = base_URL() . 'index.php/admin/forum_diskusi/view_comment?id_unitkerja=' . urlencode((string)$id_unitkerja) . '&id_topik=' . (int)$b->id_topik;
                     ?>
                     <tr class="topik-row" style="cursor: pointer;" onclick="window.location.href='<?php echo esc($topikUrl, 'js'); ?>'">
-                        <td class="text-center text-muted fw-bold topik-no" style="font-size: 0.85rem;"><?php echo $no;?></td>
+                        <td class="text-center text-muted fw-bold topik-no" style="font-size: var(--fs-sm);"><?php echo $no;?></td>
                         <td>
                             <div class="d-flex align-items-center py-1">
                                 <div class="icon-box me-3 bg-primary-subtle text-primary rounded-4 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; flex-shrink: 0;">
-                                    <i class="bi bi-chat-left-text-fill" style="font-size: 1.1rem;"></i>
+                                    <i class="bi bi-chat-left-text-fill" style="font-size: var(--fs-lg);"></i>
                                 </div>
                                 <div>
-                                    <h6 class="mb-0 fw-bold text-dark" style="font-size: 0.95rem; line-height: 1.4;"><?php echo esc($b->nama_topik);?></h6>
-                                    <span class="text-muted" style="font-size: 0.75rem;">Diskusi internal di instansi terkait</span>
+                                    <h6 class="mb-0 fw-bold text-dark" style="font-size: var(--fs-md); line-height: 1.4;"><?php echo esc($b->nama_topik);?></h6>
+                                    <span class="text-muted" style="font-size: var(--fs-xs);">Diskusi internal di instansi terkait</span>
                                 </div>
                             </div>
                         </td>

@@ -1,8 +1,5 @@
 <style>
     .ls-1 { letter-spacing: 0.8px; }
-    .text-xxs { font-size: 0.75rem !important; }
-    .text-xs { font-size: 0.82rem !important; }
-    .text-sm { font-size: 0.92rem !important; }
     .font-weight-bolder { font-weight: 800 !important; }
     
     .border-radius-2xl { border-radius: 1.25rem !important; }
@@ -15,8 +12,8 @@
     .bg-info-soft { background-color: rgba(13, 202, 240, 0.08) !important; color: #0dcaf0 !important; }
     .border-info-soft { border: 1px solid rgba(13, 202, 240, 0.2) !important; }
 
-    .table td, .table th { border-color: #f1f1f1 !important; vertical-align: middle !important; font-size: 0.95rem !important; }
-    .table thead th { border-bottom: 0 !important; font-size: 0.75rem !important; }
+    .table td, .table th { border-color: #f1f1f1 !important; vertical-align: middle !important; font-size: var(--fs-md) !important; }
+    .table thead th { border-bottom: 0 !important; font-size: var(--fs-xs) !important; }
     
     .input-group-alternative {
         transition: all 0.2s ease;

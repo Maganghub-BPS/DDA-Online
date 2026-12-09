@@ -50,7 +50,6 @@
 
 <style>
     .bg-danger-soft { background-color: rgba(220, 53, 69, 0.05) !important; color: #dc3545 !important; }
-    .text-xxs { font-size: 0.7rem !important; }
     .ls-1 { letter-spacing: 0.8px; }
     .bg-gray-50 { background-color: #fcfcfc !important; }
 </style>

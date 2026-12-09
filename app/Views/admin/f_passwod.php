@@ -73,8 +73,6 @@
 <style>
     .border-radius-2xl { border-radius: 1.25rem !important; }
     .border-radius-lg { border-radius: 0.6rem !important; }
-    .text-xs { font-size: 0.82rem !important; }
-    .text-sm { font-size: 0.88rem !important; }
     .pwd-group {
         border-color: #e2e8f0 !important;
         transition: border-color 0.15s ease, box-shadow 0.15s ease;

@@ -149,7 +149,7 @@ $nipDigits = strlen(preg_replace('/\D/', '', (string)($data->nip_kepsek ?? '')))
                     <label for="inputLogoInstansi" class="pengguna-logo-box mb-0" title="Klik untuk ganti logo">
                         <div id="logoPlaceholder" class="text-center p-1 <?php echo $logoUrl ? 'd-none' : ''; ?>">
                             <i class="bi bi-building fs-3 d-block" style="color: #154679;"></i>
-                            <span class="text-muted" style="font-size: 0.65rem; font-weight: 600;">Logo</span>
+                            <span class="text-muted" style="font-size: var(--fs-2xs); font-weight: 600;">Logo</span>
                         </div>
                         <img id="logoPreviewImg" src="<?php echo esc($logoUrl); ?>" alt="Logo Instansi" class="<?php echo $logoUrl ? '' : 'd-none'; ?>">
                         <div class="pengguna-logo-overlay">Ganti Logo</div>
@@ -163,28 +163,28 @@ $nipDigits = strlen(preg_replace('/\D/', '', (string)($data->nip_kepsek ?? '')))
 
                 <div class="p-4 pt-3 flex-grow-1 d-flex flex-column justify-content-between gap-3">
                     <div>
-                        <h5 id="liveNamaInstansi" class="fw-bold text-dark mb-1" style="font-size: 1.05rem; line-height: 1.35;">
+                        <h5 id="liveNamaInstansi" class="fw-bold text-dark mb-1" style="font-size: var(--fs-lg); line-height: 1.35;">
                             <?php echo esc($data->nama ?: 'Nama Instansi'); ?>
                         </h5>
-                        <p id="liveAlamatInstansi" class="text-secondary mb-0" style="font-size: 0.82rem; line-height: 1.55;">
+                        <p id="liveAlamatInstansi" class="text-secondary mb-0" style="font-size: var(--fs-sm); line-height: 1.55;">
                             <?php echo esc($data->alamat ?: 'Alamat instansi belum diisi'); ?>
                         </p>
-                        <div id="logoFileNameInfo" class="text-muted mt-2 d-none" style="font-size: 0.75rem;">
+                        <div id="logoFileNameInfo" class="text-muted mt-2 d-none" style="font-size: var(--fs-xs);">
                             <i class="bi bi-paperclip me-1"></i><span id="logoFileNameText"></span>
                         </div>
                     </div>
 
                     <div class="pengguna-leader-box">
-                        <div class="text-uppercase text-muted fw-bold mb-2" style="font-size: 0.68rem; letter-spacing: 0.05em;">
+                        <div class="text-uppercase text-muted fw-bold mb-2" style="font-size: var(--fs-2xs); letter-spacing: 0.05em;">
                             Pimpinan / Kepala Instansi
                         </div>
                         <div class="d-flex align-items-center gap-3">
                             <span id="liveLeaderInitials" class="pengguna-avatar">AS</span>
                             <div class="min-w-0">
-                                <div id="liveKepsek" class="fw-bold text-dark text-truncate" style="font-size: 0.88rem;">
+                                <div id="liveKepsek" class="fw-bold text-dark text-truncate" style="font-size: var(--fs-md);">
                                     <?php echo esc($data->kepsek ?: '-'); ?>
                                 </div>
-                                <div class="text-secondary" style="font-size: 0.78rem; font-family: monospace;">
+                                <div class="text-secondary" style="font-size: var(--fs-xs); font-family: monospace;">
                                     NIP. <span id="liveNipKepsek"><?php echo esc($data->nip_kepsek ?: '-'); ?></span>
                                 </div>
                             </div>
@@ -202,8 +202,8 @@ $nipDigits = strlen(preg_replace('/\D/', '', (string)($data->nip_kepsek ?? '')))
                         <i class="bi bi-building-gear fs-5"></i>
                     </div>
                     <div>
-                        <h5 class="mb-0 fw-bold text-dark" style="font-size: 1.02rem;">Konfigurasi Instansi</h5>
-                        <div class="text-muted" style="font-size: 0.76rem;">Informasi resmi untuk kop laporan dan identitas portal.</div>
+                        <h5 class="mb-0 fw-bold text-dark" style="font-size: var(--fs-lg);">Konfigurasi Instansi</h5>
+                        <div class="text-muted" style="font-size: var(--fs-xs);">Informasi resmi untuk kop laporan dan identitas portal.</div>
                     </div>
                 </div>
 
@@ -211,13 +211,13 @@ $nipDigits = strlen(preg_replace('/\D/', '', (string)($data->nip_kepsek ?? '')))
                     <div class="mb-4">
                         <div class="pengguna-section-label">1. Identitas &amp; Alamat</div>
                         <div class="mb-3">
-                            <label for="inpNamaInstansi" class="form-label fw-semibold text-dark mb-1" style="font-size: 0.82rem;">Nama Instansi</label>
+                            <label for="inpNamaInstansi" class="form-label fw-semibold text-dark mb-1" style="font-size: var(--fs-sm);">Nama Instansi</label>
                             <input id="inpNamaInstansi" type="text" name="nama" required value="<?php echo esc($data->nama); ?>"
                                    class="form-control pengguna-input shadow-none"
                                    placeholder="Contoh: BPS Provinsi Jawa Tengah" tabindex="1">
                         </div>
                         <div class="mb-0">
-                            <label for="inpAlamatInstansi" class="form-label fw-semibold text-dark mb-1" style="font-size: 0.82rem;">Alamat Lengkap</label>
+                            <label for="inpAlamatInstansi" class="form-label fw-semibold text-dark mb-1" style="font-size: var(--fs-sm);">Alamat Lengkap</label>
                             <textarea id="inpAlamatInstansi" name="alamat" required rows="3"
                                       class="form-control pengguna-input shadow-none"
                                       placeholder="Contoh: Jl. Pahlawan No. 6 Semarang" tabindex="2"><?php echo esc($data->alamat); ?></textarea>
@@ -228,15 +228,15 @@ $nipDigits = strlen(preg_replace('/\D/', '', (string)($data->nip_kepsek ?? '')))
                         <div class="pengguna-section-label">2. Pimpinan / Penanggung Jawab</div>
                         <div class="row g-3">
                             <div class="col-sm-6">
-                                <label for="inpKepsek" class="form-label fw-semibold text-dark mb-1" style="font-size: 0.82rem;">Nama Pimpinan / Kepala</label>
+                                <label for="inpKepsek" class="form-label fw-semibold text-dark mb-1" style="font-size: var(--fs-sm);">Nama Pimpinan / Kepala</label>
                                 <input id="inpKepsek" type="text" name="kepsek" required value="<?php echo esc($data->kepsek); ?>"
                                        class="form-control pengguna-input shadow-none"
                                        placeholder="Masukkan nama lengkap beserta gelar" tabindex="3">
                             </div>
                             <div class="col-sm-6">
                                 <div class="d-flex align-items-center justify-content-between mb-1">
-                                    <label for="inpNipKepsek" class="form-label fw-semibold text-dark mb-0" style="font-size: 0.82rem;">NIP Pimpinan</label>
-                                    <span id="nipDigitCounter" class="text-muted" style="font-size: 0.72rem; font-family: monospace;"><?php echo $nipDigits; ?>/18 digit</span>
+                                    <label for="inpNipKepsek" class="form-label fw-semibold text-dark mb-0" style="font-size: var(--fs-sm);">NIP Pimpinan</label>
+                                    <span id="nipDigitCounter" class="text-muted" style="font-size: var(--fs-xs); font-family: monospace;"><?php echo $nipDigits; ?>/18 digit</span>
                                 </div>
                                 <input id="inpNipKepsek" type="text" name="nip_kepsek" required value="<?php echo esc($data->nip_kepsek); ?>"
                                        class="form-control pengguna-input shadow-none" style="font-family: monospace;"

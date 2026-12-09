@@ -643,7 +643,7 @@ function get_dda_label_nested($col)
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
         z-index: 10000;
         border: 1px solid #eef2f7;
-        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         animation: slideInUp 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
     }
 

@@ -59,7 +59,6 @@
 
 <style>
     .bg-primary-soft { background-color: rgba(21, 70, 121, 0.08) !important; color: #154679 !important; }
-    .text-xxs { font-size: 0.7rem !important; }
     .ls-1 { letter-spacing: 0.8px; }
     .bg-gray-100 { background-color: #f8f9fa !important; }
 </style>

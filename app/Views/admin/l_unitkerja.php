@@ -1,8 +1,5 @@
 <style>
     .ls-1 { letter-spacing: 0.8px; }
-    .text-xxs { font-size: 0.75rem !important; }
-    .text-xs { font-size: 0.82rem !important; }
-    .text-sm { font-size: 0.9rem !important; }
     .font-weight-bolder { font-weight: 800 !important; }
     
     .border-radius-2xl { border-radius: 1.25rem !important; }
@@ -25,8 +22,8 @@
     .text-info { color: #0284c7 !important; }
     .border-info-subtle { border-color: #bae6fd !important; }
 
-    .table td, .table th { border-color: #f1f1f1 !important; vertical-align: middle !important; font-size: 0.92rem !important; }
-    .table thead th { border-bottom: 0 !important; font-size: 0.75rem !important; }
+    .table td, .table th { border-color: #f1f1f1 !important; vertical-align: middle !important; font-size: var(--fs-md) !important; }
+    .table thead th { border-bottom: 0 !important; font-size: var(--fs-xs) !important; }
     
     .btn-outline-primary {
         color: #154679 !important;
@@ -142,11 +139,11 @@
                     <form method="post" action="<?php echo base_URL(); ?>index.php/admin/master_opd/cari" class="flex-grow-1" onsubmit="return false;">
                         <?= csrf_field() ?>
                         <div class="input-group input-group-sm flex-nowrap" style="height: 38px;">
-                            <span class="input-group-text bg-light border-0 text-muted px-3" style="border-radius: 8px 0 0 8px; font-size: 0.82rem;"><i class="bi bi-search"></i></span>
-                            <input type="text" id="inputSearchOPD" class="form-control bg-light border-0 ps-0 pe-2" name="q" placeholder="Cari instansi..." style="border-radius: 0 8px 8px 0; font-size: 0.82rem; height: 38px; box-shadow: none;" autocomplete="off">
+                            <span class="input-group-text bg-light border-0 text-muted px-3" style="border-radius: 8px 0 0 8px; font-size: var(--fs-sm);"><i class="bi bi-search"></i></span>
+                            <input type="text" id="inputSearchOPD" class="form-control bg-light border-0 ps-0 pe-2" name="q" placeholder="Cari instansi..." style="border-radius: 0 8px 8px 0; font-size: var(--fs-sm); height: 38px; box-shadow: none;" autocomplete="off">
                         </div>
                     </form>
-                    <button type="button" class="btn btn-primary btn-sm px-3 border-radius-lg mb-0 shadow-none d-inline-flex align-items-center gap-1 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalMasterInstansi" data-mode="add" style="height: 38px; border-radius: 8px; font-size: 0.8rem; white-space: nowrap; background-color: #154679; border-color: #154679;">
+                    <button type="button" class="btn btn-primary btn-sm px-3 border-radius-lg mb-0 shadow-none d-inline-flex align-items-center gap-1 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalMasterInstansi" data-mode="add" style="height: 38px; border-radius: 8px; font-size: var(--fs-sm); white-space: nowrap; background-color: #154679; border-color: #154679;">
                         <i class="bi bi-plus-circle"></i> Tambah Instansi
                     </button>
                 </div>

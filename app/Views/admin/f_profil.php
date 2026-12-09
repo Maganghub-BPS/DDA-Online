@@ -320,8 +320,6 @@ document.addEventListener('DOMContentLoaded', function () {
 <style>
     .border-radius-2xl { border-radius: 1.25rem !important; }
     .border-radius-lg { border-radius: 0.65rem !important; }
-    .text-xs { font-size: 0.8rem !important; }
-    .text-sm { font-size: 0.88rem !important; }
     .bg-primary-soft { background-color: rgba(21, 70, 121, 0.08) !important; color: #154679 !important; }
     .border-primary-soft { border: 1px solid rgba(21, 70, 121, 0.2) !important; }
     .aksara-profile-banner {

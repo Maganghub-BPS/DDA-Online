@@ -1,30 +1,14 @@
 <style>
-    .text-sm {
-        font-size: 0.875rem !important;
-    }
-
     .text-md {
-        font-size: 1rem !important;
+        font-size: var(--fs-md) !important;
     }
 
     .text-lg {
-        font-size: 1.125rem !important;
+        font-size: var(--fs-lg) !important;
     }
 
     .ls-1 {
         letter-spacing: 0.8px;
-    }
-
-    .text-xxs {
-        font-size: 0.75rem !important;
-    }
-
-    .text-xs {
-        font-size: 0.82rem !important;
-    }
-
-    .text-sm {
-        font-size: 0.92rem !important;
     }
 
     .font-weight-bolder {
@@ -611,18 +595,18 @@ if ($jenis_rekap == '2') {
                 ?>
                         <tr class="hover:bg-gray-50 transition-colors portal-sync-row" data-opd="<?= esc($b->_uk_key, 'attr'); ?>" data-status="<?= esc($b->_status_key, 'attr'); ?>">
                             <td class="ps-3 pe-2 py-2.5" style="word-break: break-word; line-height: 1.4;">
-                                <span class="fw-bold text-dark text-xs"><?php echo esc($b->satker); ?></span>
+                                <span class="text-dark text-xs"><?php echo esc($b->satker); ?></span>
                             </td>
                             <td class="px-2 py-2.5" style="word-break: break-word; line-height: 1.4;">
                                 <?php if (!empty($b->no_tabel)): ?>
                                     <span class="badge bg-light text-secondary border text-xxs me-1"><?php echo esc($b->no_tabel); ?></span>
                                 <?php endif; ?>
-                                <span class="fw-bold text-dark text-xs"><?php echo esc($b->judul_dda); ?></span>
+                                <span class="text-dark text-xs"><?php echo esc($b->judul_dda); ?></span>
                             </td>
                             <td class="px-2 py-2.5" style="word-break: break-word; line-height: 1.4;">
                                 <div class="d-flex align-items-start gap-1">
                                     <i class="bi bi-link-45deg me-1 text-primary opacity-6 small flex-shrink-0 mt-0.5"></i>
-                                    <span class="text-secondary text-xs" style="word-break: break-word;"><?php echo esc($b->judul_portal); ?></span>
+                                    <span class="text-dark text-xs" style="word-break: break-word;"><?php echo esc($b->judul_portal); ?></span>
                                 </div>
                             </td>
                             <td class="text-center px-1 py-2.5">

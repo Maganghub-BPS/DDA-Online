@@ -75,7 +75,7 @@ $endRow     = min($totalRows, $curPage * $perPage);
         background: #fff8f8;
         box-shadow: 0 0 0 2px rgba(190, 18, 60, 0.08);
     }
-    .log-kpi-label { font-size: 0.75rem; color: #64748b; font-weight: 600; }
+    .log-kpi-label { font-size: var(--fs-xs); color: #64748b; font-weight: 600; }
     .log-kpi-value { font-size: 1.45rem; font-weight: 800; line-height: 1.15; margin-top: 0.2rem; font-variant-numeric: tabular-nums; }
     .log-kpi-icon {
         width: 40px;
@@ -92,7 +92,7 @@ $endRow     = min($totalRows, $curPage * $perPage);
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
-        font-size: 0.71rem;
+        font-size: var(--fs-2xs);
         font-weight: 500;
         color: #64748b;
         margin-top: 0.12rem;

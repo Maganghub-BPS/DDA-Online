@@ -69,9 +69,6 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
     }
 
     .ls-1 { letter-spacing: 0.8px; }
-    .text-xxs { font-size: 0.75rem !important; }
-    .text-xs { font-size: 0.82rem !important; }
-    .text-sm { font-size: 0.92rem !important; }
     .font-weight-bolder { font-weight: 800 !important; }
     
     .border-radius-2xl { border-radius: 1.25rem !important; }

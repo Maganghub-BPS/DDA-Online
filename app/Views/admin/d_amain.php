@@ -18,36 +18,17 @@
     }
 </style>
 
-<?php
-$rawLevel = strtolower(trim((string)session()->get('admin_level')));
-if (($user_role_scope ?? '') === 'walidata') {
-    $badgeIcon = 'bi-building';
-    $badgeText = 'Walidata';
-} elseif (($user_role_scope ?? '') === 'lo') {
-    $badgeIcon = 'bi-person-badge';
-    $badgeText = 'LO';
-} elseif (in_array($rawLevel, ['super admin', 'superadmin'], true)) {
-    $badgeIcon = 'bi-shield-check';
-    $badgeText = 'Super Admin';
-} else {
-    $badgeIcon = 'bi-shield-check';
-    $badgeText = 'Admin';
-}
-?>
-
 <!-- Ringkasan Konteks Dashboard -->
 <div class="bg-white border shadow-xs px-3 py-2 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2" style="border-radius: 12px; border-color: #e2e8f0 !important;">
     <div class="d-flex flex-wrap align-items-center gap-2 text-sm text-dark">
         <span class="fw-bold"><?= esc(session()->get('admin_nama')); ?></span>
-        <span class="badge rounded-pill d-inline-flex align-items-center gap-1 fw-semibold px-2.5 py-1" style="background-color: #eef4fb; color: #154679; border: 1px solid #c9dcf0; font-size: 0.72rem;">
-            <i class="bi <?= $badgeIcon; ?>"></i> <?= $badgeText; ?>
-        </span>
-        <span class="text-muted">—</span>
-        <span class="text-secondary">Progres DDA <strong class="text-dark"><?= esc($scope_label ?? 'Provinsi Jawa Tengah'); ?></strong></span>
     </div>
-    <span class="badge bg-light text-secondary border px-2.5 py-1 fw-semibold" style="font-size: 0.75rem;">
-        Tahun <?= esc(session()->get('admin_ta')); ?>
-    </span>
+    <div class="d-flex flex-wrap align-items-center gap-2 text-sm">
+        <span class="text-secondary">Progres DDA <strong class="text-dark"><?= esc($scope_label ?? 'Provinsi Jawa Tengah'); ?></strong></span>
+        <span class="badge bg-light text-secondary border px-2.5 py-1 fw-semibold" style="font-size: 0.75rem;">
+            Tahun <?= esc(session()->get('admin_ta')); ?>
+        </span>
+    </div>
 </div>
 
 <!-- Info Cards -->
@@ -206,20 +187,20 @@ if (($user_role_scope ?? '') === 'walidata') {
                             </a>
                         <?php else: ?>
                             <div class="input-group input-group-sm flex-nowrap" style="width: 220px; height: 34px;">
-                                <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px; font-size: 0.8rem;"><i class="bi bi-search"></i></span>
-                                <input type="text" class="form-control bg-light border-0 ps-0 pe-2" id="searchOPD" placeholder="Cari instansi..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: 0.8rem; height: 34px;">
+                                <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px; font-size: var(--fs-sm);"><i class="bi bi-search"></i></span>
+                                <input type="text" class="form-control bg-light border-0 ps-0 pe-2" id="searchOPD" placeholder="Cari instansi..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: var(--fs-sm); height: 34px;">
                             </div>
                             <input type="hidden" id="sortOPD" value="name-asc">
                             <div class="dropdown">
-                                <button class="btn btn-sm bg-white border fw-semibold d-inline-flex align-items-center gap-2 mb-0 shadow-xs dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="height: 31px; border-radius: 8px; font-size: 0.8rem; border-color: #cbd5e1 !important; color: #154679 !important;">
+                                <button class="btn btn-sm bg-white border fw-semibold d-inline-flex align-items-center gap-2 mb-0 shadow-xs dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="height: 31px; border-radius: 8px; font-size: var(--fs-sm); border-color: #cbd5e1 !important; color: #154679 !important;">
                                     <i class="bi bi-sort-alpha-down" style="color: #154679;"></i>
                                     <span id="sortOPDLabel">Nama A-Z</span>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end p-2 border shadow-lg" id="sortOPDMenu" style="border-radius: 0.85rem; border-color: #e2e8f0 !important; min-width: 195px;">
-                                    <li><button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2 sort-opd-opt" data-val="name-asc" data-label="Nama A-Z" style="font-size: 0.8rem; background-color: #eef4fb; color: #154679; font-weight: 700;"><span>Nama A-Z</span><i class="bi bi-check-lg" style="color: #154679;"></i></button></li>
-                                    <li><button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2 sort-opd-opt" data-val="name-desc" data-label="Nama Z-A" style="font-size: 0.8rem; color: #334155; font-weight: 600;"><span>Nama Z-A</span></button></li>
-                                    <li><button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2 sort-opd-opt" data-val="progress-desc" data-label="Progres Tertinggi" style="font-size: 0.8rem; color: #334155; font-weight: 600;"><span>Progres Tertinggi</span></button></li>
-                                    <li><button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2 sort-opd-opt" data-val="progress-asc" data-label="Progres Terendah" style="font-size: 0.8rem; color: #334155; font-weight: 600;"><span>Progres Terendah</span></button></li>
+                                    <li><button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2 sort-opd-opt" data-val="name-asc" data-label="Nama A-Z" style="font-size: var(--fs-sm); background-color: #eef4fb; color: #154679; font-weight: 700;"><span>Nama A-Z</span><i class="bi bi-check-lg" style="color: #154679;"></i></button></li>
+                                    <li><button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2 sort-opd-opt" data-val="name-desc" data-label="Nama Z-A" style="font-size: var(--fs-sm); color: #334155; font-weight: 600;"><span>Nama Z-A</span></button></li>
+                                    <li><button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2 sort-opd-opt" data-val="progress-desc" data-label="Progres Tertinggi" style="font-size: var(--fs-sm); color: #334155; font-weight: 600;"><span>Progres Tertinggi</span></button></li>
+                                    <li><button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2 sort-opd-opt" data-val="progress-asc" data-label="Progres Terendah" style="font-size: var(--fs-sm); color: #334155; font-weight: 600;"><span>Progres Terendah</span></button></li>
                                 </ul>
                             </div>
                         <?php endif; ?>

@@ -14,10 +14,10 @@ $backUrl = base_URL() . 'index.php/admin/forum_diskusi/view_topik?id=' . urlenco
             <a href="<?= esc($backUrl, 'attr'); ?>" class="btn btn-sm btn-light border-0 me-1 shadow-none bg-light-subtle d-inline-flex align-items-center justify-content-center" style="border-radius: 8px; width: 34px; height: 34px;" title="Kembali">
                 <i class="bi bi-arrow-left"></i>
             </a>
-            <span class="fw-bold text-dark" style="font-size: 0.95rem;">
+            <span class="fw-bold text-dark" style="font-size: var(--fs-md);">
                 <i class="bi bi-chat-dots me-1" style="color: #154679;"></i>Komentar:
             </span>
-            <span class="text-secondary fw-semibold" style="font-size: 0.85rem;"><?= esc($nama_topik); ?></span>
+            <span class="text-secondary fw-semibold" style="font-size: var(--fs-sm);"><?= esc($nama_topik); ?></span>
         </div>
     </div>
 </div>
@@ -26,7 +26,7 @@ $backUrl = base_URL() . 'index.php/admin/forum_diskusi/view_topik?id=' . urlenco
     <div class="col-lg-8 col-md-12">
         <div class="card border-0 shadow-sm border-radius-2xl h-100 overflow-hidden">
             <div class="card-header bg-white py-3 px-4 border-bottom">
-                <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.88rem;">
+                <h6 class="fw-bold mb-0 text-dark" style="font-size: var(--fs-md);">
                     <i class="bi bi-chat-left-text me-2" style="color: #154679;"></i>Daftar Komentar
                 </h6>
             </div>
@@ -87,7 +87,7 @@ $backUrl = base_URL() . 'index.php/admin/forum_diskusi/view_topik?id=' . urlenco
     <div class="col-lg-4 col-md-12">
         <div class="card border-0 shadow-sm border-radius-2xl sticky-top overflow-hidden" style="top: 20px;">
             <div class="card-header bg-white py-3 px-4 border-bottom">
-                <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.88rem;">
+                <h6 class="fw-bold mb-0 text-dark" style="font-size: var(--fs-md);">
                     <i class="bi bi-plus-circle me-2" style="color: #154679;"></i>Tambah Komentar
                 </h6>
             </div>
@@ -98,13 +98,13 @@ $backUrl = base_URL() . 'index.php/admin/forum_diskusi/view_topik?id=' . urlenco
                     <input type="hidden" name="id_unitkerja" value="<?= esc($id_unitkerja, 'attr'); ?>">
                     <div class="mb-3">
                         <label class="form-label fw-semibold text-dark text-xs mb-1">Tanggapan / Komentar</label>
-                        <textarea name="comment" class="form-control form-control-sm" rows="4" required style="border-radius: 10px; font-size: 0.84rem;"></textarea>
+                        <textarea name="comment" class="form-control form-control-sm" rows="4" required style="border-radius: 10px; font-size: var(--fs-sm);"></textarea>
                     </div>
                     <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-primary btn-sm px-3 mb-0 shadow-none fw-semibold d-inline-flex align-items-center justify-content-center gap-1" style="height: 36px; border-radius: 8px; font-size: 0.8rem; background-color: #154679; border-color: #154679;">
+                        <button type="submit" class="btn btn-primary btn-sm px-3 mb-0 shadow-none fw-semibold d-inline-flex align-items-center justify-content-center gap-1" style="height: 36px; border-radius: 8px; font-size: var(--fs-sm); background-color: #154679; border-color: #154679;">
                             <i class="bi bi-send"></i> Simpan Komentar
                         </button>
-                        <a href="<?= esc($backUrl, 'attr'); ?>" class="btn btn-outline-danger btn-sm px-3 mb-0 shadow-none fw-semibold d-inline-flex align-items-center justify-content-center gap-1" style="height: 36px; border-radius: 8px; font-size: 0.8rem; border-color: #ef4444; color: #dc2626;">
+                        <a href="<?= esc($backUrl, 'attr'); ?>" class="btn btn-outline-danger btn-sm px-3 mb-0 shadow-none fw-semibold d-inline-flex align-items-center justify-content-center gap-1" style="height: 36px; border-radius: 8px; font-size: var(--fs-sm); border-color: #ef4444; color: #dc2626;">
                             <i class="bi bi-x-circle"></i> Batal
                         </a>
                     </div>

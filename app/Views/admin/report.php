@@ -146,9 +146,7 @@ $jenis_rekap = $jenis_rekap ?? service('request')->getPost('jenis_rekap') ?? '0'
         <div class="row align-items-center g-3">
             <div class="col-lg-5">
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <h5 class="fw-bold mb-0 text-primary">
-                        <i class="bi bi-bar-chart-line me-2"></i>Laporan Rekap
-                    </h5>
+                    <h4 class="mb-0 font-weight-bolder text-dark">Laporan Rekap</h4>
                 </div>
             </div>
 
@@ -157,7 +155,7 @@ $jenis_rekap = $jenis_rekap ?? service('request')->getPost('jenis_rekap') ?? '0'
                     <?php if (!empty($is_superadmin)): ?>
                         <form method="post" action="<?php echo base_url('admin/sync_status_tahunan'); ?>" class="m-0">
                             <?= csrf_field() ?>
-                            <button type="submit" class="btn btn-sm fw-semibold d-inline-flex align-items-center gap-1 mb-0 shadow-none" style="border-radius: 10px; background: #eef4fb; color: #154679; border: 1px solid #c9dcf0; padding: 0.5rem 0.85rem; font-size: 0.82rem;" title="Sinkronkan ulang status pengisian dari data aktual untuk tahun aktif">
+                            <button type="submit" class="btn btn-sm fw-semibold d-inline-flex align-items-center gap-1 mb-0 shadow-none" style="border-radius: 10px; background: #eef4fb; color: #154679; border: 1px solid #c9dcf0; padding: 0.5rem 0.85rem; font-size: var(--fs-sm);" title="Sinkronkan ulang status pengisian dari data aktual untuk tahun aktif">
                                 <i class="bi bi-arrow-repeat"></i> Sinkronkan Status
                             </button>
                         </form>
@@ -173,7 +171,7 @@ $jenis_rekap = $jenis_rekap ?? service('request')->getPost('jenis_rekap') ?? '0'
                             ?>
                             <input type="hidden" name="jenis_rekap" id="jenisRekapInput" value="<?php echo $curRekapIdx; ?>">
                             <div class="dropdown">
-                                <button class="btn btn-sm bg-white border text-dark fw-bold d-inline-flex align-items-center gap-2 mb-0 shadow-xs dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 10px; border-color: #cbd5e1 !important; color: #154679 !important; padding: 0.5rem 0.95rem; font-size: 0.85rem;">
+                                <button class="btn btn-sm bg-white border text-dark fw-bold d-inline-flex align-items-center gap-2 mb-0 shadow-xs dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 10px; border-color: #cbd5e1 !important; color: #154679 !important; padding: 0.5rem 0.95rem; font-size: var(--fs-sm);">
                                     <i class="bi bi-filter text-primary-orange"></i>
                                     <span><?php echo esc($curRekapLabel); ?></span>
                                 </button>
@@ -181,7 +179,7 @@ $jenis_rekap = $jenis_rekap ?? service('request')->getPost('jenis_rekap') ?? '0'
                                     <?php foreach ($l_jenis_rekap as $i => $label): ?>
                                         <?php $isActR = ($curRekapIdx === (int)$i); ?>
                                         <li>
-                                            <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2" style="font-size: 0.82rem; <?php echo $isActR ? 'background-color: #eef4fb; color: #154679; font-weight: 700;' : 'color: #334155; font-weight: 600;'; ?>" onclick="document.getElementById('jenisRekapInput').value='<?php echo (int)$i; ?>'; document.getElementById('formRekap').submit();">
+                                            <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2" style="font-size: var(--fs-sm); <?php echo $isActR ? 'background-color: #eef4fb; color: #154679; font-weight: 700;' : 'color: #334155; font-weight: 600;'; ?>" onclick="document.getElementById('jenisRekapInput').value='<?php echo (int)$i; ?>'; document.getElementById('formRekap').submit();">
                                                 <span><?php echo esc($label); ?></span>
                                                 <?php if ($isActR): ?><i class="bi bi-check-lg" style="color: #154679;"></i><?php endif; ?>
                                             </button>

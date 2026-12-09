@@ -85,7 +85,6 @@ if ($mode == "edt" || $mode == "act_edt") {
 
 <style>
     .ls-1 { letter-spacing: 0.8px; }
-    .text-xxs { font-size: 0.75rem !important; }
     .border-radius-2xl { border-radius: 1.25rem !important; }
     .border-radius-lg { border-radius: 0.8rem !important; }
     .custom-radio .form-check-input:checked {

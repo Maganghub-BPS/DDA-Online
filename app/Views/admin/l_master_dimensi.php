@@ -372,10 +372,10 @@
 
 /* Master Dimensi Table Styling - Readable matching other admin pages */
 .table-dimensi {
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
 }
 .table-dimensi thead th {
-    font-size: 0.8125rem;
+    font-size: var(--fs-xs);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.3px;
@@ -389,21 +389,21 @@
     vertical-align: middle;
 }
 .table-dimensi .item-title {
-    font-size: 0.92rem;
+    font-size: var(--fs-md);
     font-weight: 600;
     color: #1e293b;
 }
 .table-dimensi .item-sub {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     font-style: italic;
 }
 .table-dimensi .item-badge {
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
     padding: 5px 12px;
 }
 .btn-action-dimensi {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     font-weight: 500;
     padding: 5px 10px;
     border-radius: 6px;

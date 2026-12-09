@@ -1,8 +1,5 @@
 <style>
     .ls-1 { letter-spacing: 0.8px; }
-    .text-xxs { font-size: 0.75rem !important; }
-    .text-xs { font-size: 0.82rem !important; }
-    .text-sm { font-size: 0.92rem !important; }
     .font-weight-bolder { font-weight: 800 !important; }
     
     .border-radius-2xl { border-radius: 1.25rem !important; }
@@ -20,8 +17,8 @@
     .border-success-soft { border: 1px solid rgba(45, 206, 137, 0.15) !important; }
     .border-info-soft { border: 1px solid rgba(17, 205, 239, 0.15) !important; }
 
-    .table td, .table th { border-color: #f1f1f1 !important; vertical-align: middle !important; font-size: 0.95rem !important; }
-    .table thead th { border-bottom: 0 !important; font-size: 0.75rem !important; }
+    .table td, .table th { border-color: #f1f1f1 !important; vertical-align: middle !important; font-size: var(--fs-md) !important; }
+    .table thead th { border-bottom: 0 !important; font-size: var(--fs-xs) !important; }
     
     .avatar-sm {
         width: 32px;
@@ -1519,8 +1516,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 <!-- Step 2: Preview & Atur Role -->
                 <div id="bulkStep2" class="d-none">
-                    <div id="bulkRoleChangeAlert" class="alert alert-warning py-2 px-3 text-xs d-none align-items-center mb-3" role="alert">
-                        <i class="bi bi-exclamation-triangle-fill me-2 flex-shrink-0"></i>
+                    <div id="bulkRoleChangeAlert" class="d-none align-items-center gap-2 py-2 px-3 mb-3 text-xs" style="background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 10px;" role="alert">
+                        <i class="bi bi-exclamation-circle flex-shrink-0" style="color: #d97706;"></i>
                         <span id="bulkRoleChangeAlertText"></span>
                     </div>
 
@@ -1550,8 +1547,8 @@ document.addEventListener('DOMContentLoaded', function () {
                                     </th>
                                     <th class="text-xxs text-uppercase text-secondary fw-bold py-2" id="bulkColUserTh" style="width: auto;">Pegawai</th>
                                     <th class="text-xxs text-uppercase text-secondary fw-bold py-2 d-none" id="bulkColInstansiTh" style="width: auto;">Asal Instansi</th>
-                                    <th class="text-xxs text-uppercase text-secondary fw-bold py-2" style="width: 150px;">Status</th>
-                                    <th class="text-xxs text-uppercase text-secondary fw-bold py-2" style="width: 200px;">Level Akses</th>
+                                    <th class="text-xxs text-uppercase text-secondary fw-bold py-2" style="width: 175px;">Status</th>
+                                    <th class="text-xxs text-uppercase text-secondary fw-bold py-2" style="width: 175px;">Level Akses</th>
                                 </tr>
                             </thead>
                             <tbody id="bulkPreviewBody"></tbody>
@@ -1733,7 +1730,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (countChanged > 0) {
             roleChangeAlert.classList.remove('d-none');
             roleChangeAlert.classList.add('d-flex');
-            roleChangeAlertText.textContent = 'Perhatian: Terdapat ' + countChanged + ' user yang sudah ada dengan perubahan role. Baris tersebut tidak dicentang otomatis — centang manual jika memang ingin mengubah rolenya.';
+            roleChangeAlertText.textContent = countChanged + ' user mengalami perubahan role dan tidak dicentang otomatis. Centang manual jika ingin menyimpan perubahan.';
         } else {
             roleChangeAlert.classList.add('d-none');
             roleChangeAlert.classList.remove('d-flex');
@@ -1747,7 +1744,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function buildStatusBadge(row) {
         var span = document.createElement('span');
-        span.className = 'badge border text-xxs fw-semibold px-2 py-1 ';
+        span.className = 'badge border text-xxs fw-semibold px-2 py-1 text-wrap text-start lh-sm ';
         if (row.row_status === 'error') {
             span.className += 'bg-danger-soft text-danger border-danger-soft';
             span.textContent = 'Gagal';
@@ -1789,7 +1786,7 @@ document.addEventListener('DOMContentLoaded', function () {
         bulkRows.forEach(function (row, idx) {
             var tr = document.createElement('tr');
             if (isRoleChanged(row)) {
-                tr.className = 'table-warning';
+                tr.style.backgroundColor = '#fffdf5';
             }
 
             // Col 1: Checkbox

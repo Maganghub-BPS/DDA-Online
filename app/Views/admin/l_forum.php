@@ -66,12 +66,10 @@ $unitkerjalogin = session()->get('admin_unitkerja');
     <!-- Header Toolbar: Judul & Kotak Pencarian Realtime -->
     <div class="card-header pb-2 pt-3 px-4 bg-white border-0 flex-shrink-0">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <h5 class="fw-bold mb-0 text-primary">
-                <i class="bi bi-chat-square-text me-2"></i>Forum Diskusi
-            </h5>
+            <h4 class="mb-0 font-weight-bolder text-dark">Forum Diskusi</h4>
             <div class="input-group input-group-sm flex-nowrap" style="max-width: 260px; height: 34px;">
-                <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px; font-size: 0.8rem;"><i class="bi bi-search"></i></span>
-                <input type="text" class="form-control bg-light border-0 ps-0 pe-2" id="searchOPD" placeholder="Cari instansi..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: 0.8rem; height: 34px;">
+                <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px; font-size: var(--fs-sm);"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control bg-light border-0 ps-0 pe-2" id="searchOPD" placeholder="Cari instansi..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: var(--fs-sm); height: 34px;">
             </div>
         </div>
     </div>
