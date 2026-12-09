@@ -18,19 +18,6 @@
     }
 </style>
 
-<!-- Ringkasan Konteks Dashboard -->
-<div class="bg-white border shadow-xs px-3 py-2 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2" style="border-radius: 12px; border-color: #e2e8f0 !important;">
-    <div class="d-flex flex-wrap align-items-center gap-2 text-sm text-dark">
-        <span class="fw-bold"><?= esc(session()->get('admin_nama')); ?></span>
-    </div>
-    <div class="d-flex flex-wrap align-items-center gap-2 text-sm">
-        <span class="text-secondary">Progres DDA <strong class="text-dark"><?= esc($scope_label ?? 'Provinsi Jawa Tengah'); ?></strong></span>
-        <span class="badge bg-light text-secondary border px-2.5 py-1 fw-semibold" style="font-size: 0.75rem;">
-            Tahun <?= esc(session()->get('admin_ta')); ?>
-        </span>
-    </div>
-</div>
-
 <!-- Info Cards -->
 <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
     <?php

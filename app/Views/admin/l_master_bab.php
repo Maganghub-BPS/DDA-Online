@@ -138,6 +138,9 @@
         <div class="col-lg-5">
             <div class="aksara-card">
                 <div class="p-2 border-bottom d-flex align-items-center gap-2 flex-shrink-0">
+                    <a href="<?= base_url('admin/master_tabel'); ?>" class="btn btn-sm btn-aksara-outline px-2 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 35px;" title="Kembali ke Master Tabel">
+                        <i class="bi bi-arrow-left"></i>
+                    </a>
                     <div class="input-group input-group-sm aksara-search-group px-2 py-0 flex-grow-1">
                         <span class="input-group-text bg-transparent border-0 py-0 ps-0 pe-2">
                             <i class="bi bi-search text-muted" style="font-size: var(--fs-sm);"></i>
@@ -170,11 +173,6 @@
                     </div>
                 </div>
                 <div id="subTableWrap" class="sub-list-scroll"></div>
-                <div class="px-3 py-2 border-top bg-white d-flex justify-content-end flex-shrink-0">
-                    <a href="<?= base_url('admin/master_tabel'); ?>" class="btn btn-sm btn-aksara-outline px-3 d-inline-flex align-items-center gap-1">
-                        <i class="bi bi-arrow-left"></i><span>Kembali ke Master Tabel</span>
-                    </a>
-                </div>
             </div>
         </div>
     </div>

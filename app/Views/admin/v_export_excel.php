@@ -162,6 +162,9 @@
             <div class="aksara-card">
                 <div class="p-2 border-bottom">
                     <div class="d-flex flex-wrap align-items-center gap-2">
+                        <a href="<?= base_url('admin/master_tabel'); ?>" class="btn btn-aksara-outline px-2 d-inline-flex align-items-center justify-content-center" style="width: 35px;" title="Kembali ke Master Tabel">
+                            <i class="bi bi-arrow-left"></i>
+                        </a>
                         <!-- Dropdown Bab -->
                         <div class="dropdown">
                             <button type="button" id="btnDdBab" class="btn btn-outline-secondary btn-sm border shadow-none px-2 py-1 d-flex align-items-center gap-2 bg-white text-dark dropdown-toggle exp-dd-btn" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">
