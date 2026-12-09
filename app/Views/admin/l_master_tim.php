@@ -179,8 +179,11 @@
                         <td class="text-center">
                             <div class="d-flex gap-1.5 justify-content-center align-items-center">
                                 <!-- Tombol Kelola Anggota -->
-                                <button type="button" class="btn btn-outline-primary btn-sm px-2.5 py-1.5 border-radius-lg shadow-none d-flex align-items-center gap-1"
-                                        data-bs-toggle="modal" data-bs-target="#modalKelolaAnggota-<?php echo $b->id; ?>"
+                                <button type="button" class="btn btn-outline-primary btn-sm px-2.5 py-1.5 border-radius-lg shadow-none d-flex align-items-center gap-1 btn-kelola-anggota"
+                                        data-bs-toggle="modal" data-bs-target="#modalKelolaAnggota"
+                                        data-team-id="<?php echo (int)$b->id; ?>"
+                                        data-team-kode="<?php echo esc($b->kode_tim, 'attr'); ?>"
+                                        data-team-nama="<?php echo esc($b->nama, 'attr'); ?>"
                                         title="Kelola Anggota Tim">
                                     <i class="bi bi-people-fill"></i>
                                     <span style="font-size: 11.5px; font-weight: 600;">Kelola (<?php echo $count_members; ?>)</span>
@@ -217,131 +220,105 @@
 </div>
 
 <!-- ======================================================== -->
-<!-- MODAL KELOLA ANGGOTA (Dibuat untuk masing-masing Tim)    -->
+<!-- MODAL KELOLA ANGGOTA (1 Modal Bersama)                   -->
 <!-- ======================================================== -->
-<?php if (!empty($teams)): ?>
-    <?php foreach ($teams as $b): ?>
-        <div class="modal fade" id="modalKelolaAnggota-<?php echo $b->id; ?>" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-            <div class="modal-dialog modal-dialog-centered modal-lg">
-                <div class="modal-content border-0 shadow-lg border-radius-2xl overflow-hidden">
-                    <div class="modal-header bg-white border-0 pt-4 px-4 pb-2">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="icon-shape bg-primary-soft text-primary d-flex align-items-center justify-content-center border-radius-md" style="width: 42px; height: 42px;">
-                                <i class="bi bi-people-fill fs-5"></i>
-                            </div>
-                            <div>
-                                <h5 class="mb-0 font-weight-bolder text-dark">Kelola Anggota: <?php echo htmlspecialchars($b->nama); ?></h5>
-                                <span class="badge bg-gray-100 text-dark border px-2 py-1 text-xs mt-2 d-inline-block">Kode: <?php echo htmlspecialchars($b->kode_tim); ?></span>
-                            </div>
-                        </div>
-                        <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+<?php
+$timMembersMap = [];
+if (!empty($teams)) {
+    foreach ($teams as $tRow) {
+        $mList = [];
+        foreach (($tRow->members ?? []) as $mItem) {
+            $mList[] = [
+                'rel_id'   => (int)$mItem->rel_id,
+                'nama'     => (string)$mItem->nama,
+                'nip'      => (string)($mItem->nip ?: '-'),
+                'username' => (string)$mItem->username,
+            ];
+        }
+        $timMembersMap[(int)$tRow->id] = $mList;
+    }
+}
+?>
+<div class="modal fade" id="modalKelolaAnggota" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg border-radius-2xl overflow-hidden">
+            <div class="modal-header bg-white border-0 pt-4 px-4 pb-2">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="icon-shape bg-primary-soft text-primary d-flex align-items-center justify-content-center border-radius-md" style="width: 42px; height: 42px;">
+                        <i class="bi bi-people-fill fs-5"></i>
                     </div>
-
-                    <div class="modal-body p-4 pt-2">
-                        <!-- Form Tambah Anggota Baru ke Tim Ini -->
-                        <div class="card bg-gray-100 border-0 border-radius-lg p-3 mb-4">
-                            <label class="form-label text-xs fw-bold text-dark mb-2">
-                                <i class="bi bi-person-plus-fill text-primary me-1"></i> Tambah Pegawai ke Tim Ini:
-                            </label>
-                            <form action="<?php echo base_url('admin/master_tim/act_add_anggota'); ?>" method="post" class="row g-2 align-items-center">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="kode_tim" value="<?php echo htmlspecialchars($b->kode_tim); ?>">
-                                <div class="col-sm-9">
-                                    <select name="id_admin" class="form-select border-0 text-sm py-2 px-3 bg-white border-radius-md shadow-none select2-staff-lo" required>
-                                        <option value="">-- Pilih Pegawai BPS --</option>
-                                        <?php if (!empty($staff_bps)): ?>
-                                            <?php foreach ($staff_bps as $s): ?>
-                                                <?php 
-                                                $is_assigned = !empty($s->assigned_tim);
-                                                $tim_label = !empty($s->assigned_tim_nama) ? $s->assigned_tim_nama : strtoupper($s->assigned_tim ?? '');
-                                                ?>
-                                                <option value="<?php echo $s->id; ?>" <?php echo $is_assigned ? 'disabled class="text-muted bg-light"' : ''; ?>>
-                                                    <?php echo htmlspecialchars($s->nama); ?> 
-                                                    <?php if ($is_assigned): ?>
-                                                        — [Sudah di <?php echo htmlspecialchars($tim_label); ?>]
-                                                    <?php else: ?>
-                                                        — [Tersedia]
-                                                    <?php endif; ?>
-                                                </option>
-                                            <?php endforeach; ?>
-                                        <?php endif; ?>
-                                    </select>
-                                </div>
-                                <div class="col-sm-3">
-                                    <button type="submit" class="btn btn-primary btn-sm w-100 py-2 border-radius-md shadow-none mb-0">
-                                        <i class="bi bi-plus-lg me-1"></i> Tambahkan
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-
-                        <!-- Tabel Anggota Saat Ini -->
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h6 class="text-xs text-uppercase font-weight-bolder text-secondary ls-1 mb-0">
-                                Daftar Anggota Tim (<?php echo count($b->members); ?>)
-                            </h6>
-                        </div>
-
-                        <div class="table-responsive rounded-3 border border-light overflow-hidden" style="max-height: 280px; overflow-y: auto;">
-                            <table class="table table-hover align-middle mb-0" style="font-size: 13px;">
-                                <thead class="bg-gray-100 sticky-top" style="z-index: 1;">
-                                    <tr>
-                                        <th width="40" class="text-center py-2 text-secondary text-xxs font-weight-bolder">No</th>
-                                        <th class="py-2 text-secondary text-xxs font-weight-bolder">Nama Pegawai</th>
-                                        <th width="180" class="py-2 text-secondary text-xxs font-weight-bolder">NIP / Username</th>
-                                        <th width="80" class="text-center py-2 text-secondary text-xxs font-weight-bolder">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php if (empty($b->members)): ?>
-                                        <tr>
-                                            <td colspan="4" class="text-center py-4 text-muted small fst-italic">
-                                                Belum ada anggota terdaftar di tim ini. Gunakan form di atas untuk menambahkan.
-                                            </td>
-                                        </tr>
-                                    <?php else: ?>
-                                        <?php $no_m = 1; foreach ($b->members as $m): ?>
-                                            <tr>
-                                                <td class="text-center text-muted fw-semibold"><?php echo $no_m++; ?></td>
-                                                <td>
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="rounded-circle bg-primary-soft text-primary d-flex align-items-center justify-content-center fw-bold me-2" 
-                                                             style="width: 28px; height: 28px; font-size: 11px;">
-                                                            <?php echo strtoupper(substr(trim($m->nama), 0, 1)); ?>
-                                                        </div>
-                                                        <div class="fw-bold text-dark lh-sm"><?php echo htmlspecialchars($m->nama); ?></div>
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <div class="text-secondary small font-monospace"><?php echo htmlspecialchars($m->nip ?: '-'); ?></div>
-                                                    <span class="badge bg-light text-muted border px-1.5 py-0" style="font-size: 10px;">@<?php echo htmlspecialchars($m->username); ?></span>
-                                                </td>
-                                                <td class="text-center">
-                                                    <a href="<?php echo base_url('admin/master_tim/act_del_anggota/' . $m->rel_id); ?>" 
-                                                       class="btn btn-icon-only btn-outline-danger btn-sm border-radius-lg p-1 shadow-none btn-confirm-tim-action"
-                                                       data-title="Keluarkan Anggota?"
-                                                       data-message="Keluarkan <?= esc($m->nama, 'attr'); ?> dari tim <?= esc($b->kode_tim, 'attr'); ?>?"
-                                                       data-confirm-text="Ya, Keluarkan"
-                                                       data-bs-toggle="tooltip" title="Keluarkan dari Tim">
-                                                        <i class="bi bi-x-circle fs-6"></i>
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    <?php endif; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div class="modal-footer border-0 p-4 pt-0 d-flex justify-content-end">
-                        <button type="button" class="btn btn-link text-secondary text-sm mb-0 px-0 shadow-none font-weight-bold" data-bs-dismiss="modal">Tutup</button>
+                    <div>
+                        <h5 class="mb-0 font-weight-bolder text-dark" id="kelolaTimTitle">Kelola Anggota</h5>
+                        <span class="badge bg-gray-100 text-dark border px-2 py-1 text-xs mt-2 d-inline-block" id="kelolaTimKode">Kode: -</span>
                     </div>
                 </div>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body p-4 pt-2">
+                <div class="card bg-gray-100 border-0 border-radius-lg p-3 mb-4">
+                    <label class="form-label text-xs fw-bold text-dark mb-2" for="kelolaStaffSelect">
+                        <i class="bi bi-person-plus-fill text-primary me-1"></i> Tambah Pegawai ke Tim Ini:
+                    </label>
+                    <form action="<?php echo base_url('admin/master_tim/act_add_anggota'); ?>" method="post" class="row g-2 align-items-center">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="kode_tim" id="kelolaTimKodeInput" value="">
+                        <div class="col-sm-9">
+                            <select name="id_admin" id="kelolaStaffSelect" class="form-select border-0 text-sm py-2 px-3 bg-white border-radius-md shadow-none select2-staff-lo" required>
+                                <option value="">-- Pilih Pegawai BPS --</option>
+                                <?php if (!empty($staff_bps)): ?>
+                                    <?php foreach ($staff_bps as $s): ?>
+                                        <?php
+                                        $is_assigned = !empty($s->assigned_tim);
+                                        $tim_label = !empty($s->assigned_tim_nama) ? $s->assigned_tim_nama : strtoupper($s->assigned_tim ?? '');
+                                        ?>
+                                        <option value="<?php echo (int)$s->id; ?>" <?php echo $is_assigned ? 'disabled class="text-muted bg-light"' : ''; ?>>
+                                            <?php echo htmlspecialchars($s->nama); ?>
+                                            <?php if ($is_assigned): ?>
+                                                — [Sudah di <?php echo htmlspecialchars($tim_label); ?>]
+                                            <?php else: ?>
+                                                — [Tersedia]
+                                            <?php endif; ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </select>
+                        </div>
+                        <div class="col-sm-3">
+                            <button type="submit" class="btn btn-primary btn-sm w-100 py-2 border-radius-md shadow-none mb-0">
+                                <i class="bi bi-plus-lg me-1"></i> Tambahkan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-xs text-uppercase font-weight-bolder text-secondary ls-1 mb-0" id="kelolaAnggotaCount">
+                        Daftar Anggota Tim (0)
+                    </h6>
+                </div>
+
+                <div class="table-responsive rounded-3 border border-light overflow-hidden" style="max-height: 280px; overflow-y: auto;">
+                    <table class="table table-hover align-middle mb-0" style="font-size: var(--fs-sm);">
+                        <thead class="bg-gray-100 sticky-top" style="z-index: 1;">
+                            <tr>
+                                <th width="40" class="text-center py-2 text-secondary text-xxs font-weight-bolder">No</th>
+                                <th class="py-2 text-secondary text-xxs font-weight-bolder">Nama Pegawai</th>
+                                <th width="180" class="py-2 text-secondary text-xxs font-weight-bolder">NIP / Username</th>
+                                <th width="80" class="text-center py-2 text-secondary text-xxs font-weight-bolder">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kelolaAnggotaBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer border-0 p-4 pt-0 d-flex justify-content-end">
+                <button type="button" class="btn btn-link text-secondary text-sm mb-0 px-0 shadow-none font-weight-bold" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>
-    <?php endforeach; ?>
-<?php endif; ?>
+    </div>
+</div>
 
 <!-- ======================================================== -->
 <!-- MODAL TAMBAH TIM BARU                                   -->
@@ -499,7 +476,87 @@ $(document).ready(function() {
 </style>
 
 <script>
+window.timMembersMap = <?= json_encode($timMembersMap, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+
 document.addEventListener('click', function (e) {
+    var btnKelola = e.target.closest('.btn-kelola-anggota');
+    if (btnKelola) {
+        var teamId = btnKelola.getAttribute('data-team-id') || '';
+        var kode = btnKelola.getAttribute('data-team-kode') || '';
+        var nama = btnKelola.getAttribute('data-team-nama') || '';
+        var members = (window.timMembersMap && window.timMembersMap[teamId]) ? window.timMembersMap[teamId] : [];
+
+        document.getElementById('kelolaTimTitle').textContent = 'Kelola Anggota: ' + nama;
+        document.getElementById('kelolaTimKode').textContent = 'Kode: ' + kode;
+        document.getElementById('kelolaTimKodeInput').value = kode;
+        document.getElementById('kelolaAnggotaCount').textContent = 'Daftar Anggota Tim (' + members.length + ')';
+
+        var tbody = document.getElementById('kelolaAnggotaBody');
+        tbody.innerHTML = '';
+        if (!members.length) {
+            var emptyTr = document.createElement('tr');
+            var emptyTd = document.createElement('td');
+            emptyTd.colSpan = 4;
+            emptyTd.className = 'text-center py-4 text-muted small fst-italic';
+            emptyTd.textContent = 'Belum ada anggota terdaftar di tim ini. Gunakan form di atas untuk menambahkan.';
+            emptyTr.appendChild(emptyTd);
+            tbody.appendChild(emptyTr);
+        } else {
+            var baseDelUrl = <?= json_encode(base_url('admin/master_tim/act_del_anggota/'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+            members.forEach(function (m, idx) {
+                var tr = document.createElement('tr');
+
+                var tdNo = document.createElement('td');
+                tdNo.className = 'text-center text-muted fw-semibold';
+                tdNo.textContent = String(idx + 1);
+                tr.appendChild(tdNo);
+
+                var tdName = document.createElement('td');
+                var wrap = document.createElement('div');
+                wrap.className = 'd-flex align-items-center';
+                var av = document.createElement('div');
+                av.className = 'rounded-circle bg-primary-soft text-primary d-flex align-items-center justify-content-center fw-bold me-2';
+                av.style.cssText = 'width: 28px; height: 28px; font-size: 11px;';
+                av.textContent = (m.nama || '?').trim().charAt(0).toUpperCase();
+                var nm = document.createElement('div');
+                nm.className = 'fw-bold text-dark lh-sm';
+                nm.textContent = m.nama || '';
+                wrap.appendChild(av);
+                wrap.appendChild(nm);
+                tdName.appendChild(wrap);
+                tr.appendChild(tdName);
+
+                var tdNip = document.createElement('td');
+                var nipDiv = document.createElement('div');
+                nipDiv.className = 'text-secondary small font-monospace';
+                nipDiv.textContent = m.nip || '-';
+                var usrBadge = document.createElement('span');
+                usrBadge.className = 'badge bg-light text-muted border px-1.5 py-0';
+                usrBadge.style.fontSize = '10px';
+                usrBadge.textContent = '@' + (m.username || '');
+                tdNip.appendChild(nipDiv);
+                tdNip.appendChild(usrBadge);
+                tr.appendChild(tdNip);
+
+                var tdAct = document.createElement('td');
+                tdAct.className = 'text-center';
+                var delA = document.createElement('a');
+                delA.href = baseDelUrl + encodeURIComponent(String(m.rel_id));
+                delA.className = 'btn btn-icon-only btn-outline-danger btn-sm border-radius-lg p-1 shadow-none btn-confirm-tim-action';
+                delA.setAttribute('data-title', 'Keluarkan Anggota?');
+                delA.setAttribute('data-message', 'Keluarkan ' + (m.nama || '') + ' dari tim ' + kode + '?');
+                delA.setAttribute('data-confirm-text', 'Ya, Keluarkan');
+                delA.title = 'Keluarkan dari Tim';
+                delA.innerHTML = '<i class="bi bi-x-circle fs-6"></i>';
+                tdAct.appendChild(delA);
+                tr.appendChild(tdAct);
+
+                tbody.appendChild(tr);
+            });
+        }
+        return;
+    }
+
     var btn = e.target.closest('.btn-confirm-tim-action');
     if (!btn) return;
     e.preventDefault();

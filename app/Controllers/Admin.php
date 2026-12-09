@@ -336,7 +336,7 @@ class Admin extends BaseController
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been deleted </div>");
 			return redirect()->to('admin/manage_admin');
 		} else if ($mau_ke == "cari") {
-			$a['data']		= $this->db->query("SELECT * FROM t_admin WHERE nama LIKE ? ORDER BY id DESC", ['%' . $cari . '%'])->getResult();
+			$a['data']		= $this->db->query("SELECT id, username, nama, nip, email, foto, id_unitkerja, level FROM t_admin WHERE nama LIKE ? ORDER BY id DESC", ['%' . $cari . '%'])->getResult();
 			$a['page']		= "l_manage_admin";
 		} else if ($mau_ke == "add" || $mau_ke == "edt") {
 			return redirect()->to('admin/manage_admin');
@@ -466,7 +466,7 @@ class Admin extends BaseController
 		} else {
 			$sso = new \App\Libraries\BpsSsoService();
 			$googleAuth = new \App\Libraries\GoogleAuthService();
-			$a['data']                      = $this->db->query("SELECT * FROM t_admin ORDER BY id ASC")->getResult();
+			$a['data']                      = $this->db->query("SELECT id, username, nama, nip, email, foto, id_unitkerja, level FROM t_admin ORDER BY id ASC")->getResult();
 			$a['page']                      = "l_manage_admin";
 			$a['login_methods']             = $sso->getLoginMethods($this->db);
 			$a['sso_oidc_configured']       = $sso->isOidcConfigured();
@@ -2406,11 +2406,14 @@ class Admin extends BaseController
 		$nama 					= $this->session->get('admin_nama');
 
 		if ($mau_ke == 'view_topik') {
-			$id_unitkerja = $this->input->get('id');
+			$id_unitkerja = (string)$this->input->get('id');
 			if ($unitkerjalogin == 'bps' || $this->session->get('admin_level') == 'kominfo') {
 				$a['data']		= $this->db->query("SELECT * FROM m_forumtopic where id_unitkerja=? ORDER BY id_topik DESC", [$id_unitkerja])->getResult();
 				$a['page']		= "l_forum_topik";
 			} else {
+				if ($id_unitkerja !== (string)$unitkerjalogin) {
+					return redirect()->to('admin/forum_diskusi/view_topik?id=' . urlencode((string)$unitkerjalogin));
+				}
 				$a['data']		= $this->db->query("SELECT * FROM m_forumtopic where id_unitkerja=? ORDER BY id_topik DESC", [$unitkerjalogin])->getResult();
 				$a['page']		= "l_forum_topik";
 			}
@@ -2566,13 +2569,11 @@ class Admin extends BaseController
 					}
 				}
 				$a['page']		= "l_forum";
-			} else {
-				$a['data']		= $this->db->query("SELECT * FROM m_unitkerja where id_unitkerja=?", [$unitkerjalogin])->getResult();
-				$a['page']		= "l_forum";
-			}
-			if ($this->session->get('admin_level') == 'kominfo') {
+			} else if ($this->session->get('admin_level') == 'kominfo') {
 				$a['data']		= $this->db->query("SELECT * FROM m_unitkerja ORDER BY unitkerja_ind ASC")->getResult();
 				$a['page']		= "l_forum";
+			} else {
+				return redirect()->to('admin/forum_diskusi/view_topik?id=' . urlencode((string)$unitkerjalogin));
 			}
 		}
 		return view('admin/index', $a);
@@ -3670,6 +3671,7 @@ class Admin extends BaseController
 
 		$a['rekap_instansi'] = [];
 		$a['rekap_tim']      = [];
+		$a['rekap_portal']   = [];
 		if ($jenis_rekap == '0' || $jenis_rekap == '1') {
 			$this->load->model('m_kelolakegiatan');
 			$bundle = $this->m_kelolakegiatan->get_dashboard_bundle($ta, null, null, true);
@@ -3677,6 +3679,33 @@ class Admin extends BaseController
 			usort($rekapInstansi, static fn($x, $y) => strcasecmp((string)$x->unitkerja_ind, (string)$y->unitkerja_ind));
 			$a['rekap_instansi'] = $rekapInstansi;
 			$a['rekap_tim']      = $bundle['per_tim'];
+		} elseif ($jenis_rekap == '2') {
+			$hasTahunTabel = $this->db->tableExists('t_tahun_tabel');
+			$selectTt = $hasTahunTabel ? ", tt.config_tabel as tt_config" : ", NULL as tt_config";
+			$joinTt   = $hasTahunTabel ? "LEFT JOIN t_tahun_tabel tt ON tt.id_tabel = mt.id AND tt.tahun = ?" : "";
+			$portalParams = $hasTahunTabel ? [(string)$ta] : [];
+
+			$a['rekap_portal'] = $this->db->query("
+				SELECT 
+					mt.id,
+					mt.id_unitkerja,
+					COALESCE(u.unitkerja_ind, mt.id_unitkerja) as satker, 
+					mt.no_tabel,
+					mt.judul_ind as judul_dda, 
+					COALESCE(NULLIF(TRIM(ka.id_api), ''), mt.judul_ind) as judul_portal, 
+					ka.tahun_tersedia,
+					ka.config_tabel as ka_config
+					{$selectTt}
+				FROM m_list_tabel mt
+				JOIN m_konfigurasi_api ka ON mt.id = ka.id_tabel
+				LEFT JOIN m_unitkerja u ON mt.id_unitkerja = u.id_unitkerja
+				{$joinTt}
+				WHERE mt.is_active = 1
+					AND mt.no_tabel IS NOT NULL
+					AND TRIM(mt.no_tabel) != ''
+					AND TRIM(mt.no_tabel) != '-'
+				ORDER BY satker ASC, mt.no_tabel ASC
+			", $portalParams)->getResult();
 		}
 
 		$a['is_superadmin'] = (\App\Libraries\RbacService::resolveRole($this->session) === 'superadmin');

@@ -381,32 +381,7 @@ if ($jenis_rekap == '2') {
     $thData = ((int)$ta) - 1;
     $thDataStr = (string)$thData;
 
-    $dbPortal = \Config\Database::connect();
-    $hasTahunTabel = $dbPortal->tableExists('t_tahun_tabel');
-    $selectTt = $hasTahunTabel ? ", tt.config_tabel as tt_config" : ", NULL as tt_config";
-    $joinTt   = $hasTahunTabel ? "LEFT JOIN t_tahun_tabel tt ON tt.id_tabel = mt.id AND tt.tahun = " . $dbPortal->escape((string)$ta) : "";
-
-    $data = $dbPortal->query("
-        SELECT 
-            mt.id,
-            mt.id_unitkerja,
-            COALESCE(u.unitkerja_ind, mt.id_unitkerja) as satker, 
-            mt.no_tabel,
-            mt.judul_ind as judul_dda, 
-            COALESCE(NULLIF(TRIM(ka.id_api), ''), mt.judul_ind) as judul_portal, 
-            ka.tahun_tersedia,
-            ka.config_tabel as ka_config
-            {$selectTt}
-        FROM m_list_tabel mt
-        JOIN m_konfigurasi_api ka ON mt.id = ka.id_tabel
-        LEFT JOIN m_unitkerja u ON mt.id_unitkerja = u.id_unitkerja
-        {$joinTt}
-        WHERE mt.is_active = 1
-            AND mt.no_tabel IS NOT NULL
-            AND TRIM(mt.no_tabel) != ''
-            AND TRIM(mt.no_tabel) != '-'
-        ORDER BY satker ASC, mt.no_tabel ASC
-    ")->getResult();
+    $data = $rekap_portal ?? [];
 
     $portalOpdList = [];
     $portalRows = [];
