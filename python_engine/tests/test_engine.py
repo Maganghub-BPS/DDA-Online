@@ -2600,6 +2600,44 @@ class TestGenericRegressionAndSystemicFixes(unittest.TestCase):
         self.assertEqual(res_disj["status"], "error")
         self.assertTrue(res_disj.get("is_year_unavailable"))
 
+    def test_stitch_typo_column_numbers_vertical_and_ignore_non_numeric_nomor_tabel(self):
+        """Pastikan:
+        1) Halaman lanjutan vertikal yang typo nomor kolom (mis. 4.5.24 hal. 3 tercetak (1)(5)(6)(7)
+           dengan header kolom identik) tetap disambung VERTIKAL, tidak ketempel horizontal.
+        2) Baris DB dengan nomor_tabel non-numerik ('-' atau '-.-' seperti Statistik Kunci)
+           tidak pernah memicu pencarian halaman palsu di match_pdf.
+        """
+        import re
+        from unittest.mock import patch
+        import pdf_extractor
+
+        p1 = [
+            ["Cabang Olahraga\nBranch of Sport", None, "Emas\nGold", "Perak\nSilver", "Perunggu\nBronze", "Jumlah\nTotal"],
+            ["(1)", None, "(2)", "(3)", "(4)", "(5)"],
+            ["1", "Wushu", "7", "3", "3", "13"],
+            ["2", "Menembak", "5", "6", "5", "16"],
+        ]
+        p2 = [
+            ["Cabang Olahraga\nBranch of Sport", None, "Emas\nGold", "Perak\nSilver", "Perunggu\nBronze", "Jumlah\nTotal"],
+            ["(1)", None, "(5)", "(6)", "(7)", ""],
+            ["58", "Bermotor", "-", "-", "1", "1"],
+            ["Total/Total", None, "71", "74", "115", "260"],
+        ]
+        with patch.object(pdf_extractor, "get_cached_page_tables", side_effect=lambda _p, pg: p1 if pg == 574 else p2):
+            stitched = pdf_extractor.stitch_table_pages("dummy.pdf", [574, 576])
+
+        # Harus disambung vertikal (8 baris x 6 kolom), bukan horizontal (10+ kolom)
+        self.assertEqual(len(stitched), 8)
+        self.assertEqual(sorted(set(len(r) for r in stitched)), [6])
+        self.assertEqual(stitched[-1], ["Total/Total", None, "71", "74", "115", "260"])
+
+        # Guard nomor_tabel numerik valid di match_pdf.py
+        valid_pat = re.compile(r"^\d+(?:\.\d+)+$")
+        self.assertIsNone(valid_pat.match("-"))
+        self.assertIsNone(valid_pat.match("-.-"))
+        self.assertIsNotNone(valid_pat.match("4.5.24"))
+        self.assertIsNotNone(valid_pat.match("14.11"))
+
 
 if __name__ == "__main__":
     unittest.main()

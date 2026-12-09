@@ -1855,6 +1855,8 @@ class M_tabeldinamis extends Model
         if (!empty($ctx['tahun_tabel'])) {
             $indikator->tahun = $ctx['tahun_tabel']->tahun;
             $indikator->no_tabel = $ctx['tahun_tabel']->no_tabel ?: $indikator->no_tabel;
+            $indikator->master_judul_ind = $ctx['tahun_tabel']->judul_ind ?? ($indikator->judul_ind ?? '');
+            $indikator->has_status_row_for_pub_year = !empty($ctx['tahun_tabel']->id_status_tahunan) ? 1 : 0;
             $indikator->has_status_for_pub_year = (
                 (int)($ctx['tahun_tabel']->is_periksa ?? 0) === 1
                 || (string)($ctx['tahun_tabel']->is_confirm ?? '0') !== '0'
@@ -1896,10 +1898,11 @@ class M_tabeldinamis extends Model
     public function exportDynamicTablesForMatching(int $tahun): array
     {
         $indikators = $this->db->table('m_indikator_tabel i')
-            ->select('i.*, m.id as id_tahun_tabel_resolved, COALESCE(t.tahun, ' . (int)$tahun . ') as tahun, CASE WHEN t.id IS NOT NULL AND (t.is_periksa = 1 OR t.is_confirm != \'0\' OR t.is_publish = 1) THEN 1 ELSE 0 END as has_status_for_pub_year, m.no_tabel as no_tabel, m.id as master_tabel_id', false)
+            ->select('i.*, m.id as id_tahun_tabel_resolved, COALESCE(t.tahun, ' . (int)$tahun . ') as tahun, CASE WHEN t.id IS NOT NULL THEN 1 ELSE 0 END as has_status_row_for_pub_year, CASE WHEN t.id IS NOT NULL AND (t.is_periksa = 1 OR t.is_confirm != \'0\' OR t.is_publish = 1) THEN 1 ELSE 0 END as has_status_for_pub_year, m.no_tabel as no_tabel, m.judul_ind as master_judul_ind, m.id as master_tabel_id', false)
             ->join('m_list_tabel m', 'm.id = i.id_tabel', 'inner')
             ->join('t_status_tahunan t', 't.id_tabel = m.id AND t.tahun = ' . (int)$tahun, 'left')
             ->where('(m.is_active = 1 OR m.is_active IS NULL)')
+            ->where("(m.jenis_sumber IS NULL OR m.jenis_sumber != 'api_kominfo')", null, false)
             ->get()
             ->getResult();
 
@@ -1959,7 +1962,7 @@ class M_tabeldinamis extends Model
             }
         }
         if (!empty($indIds)) {
-            $targetDataYear = ($tahun >= 1900 && $tahun <= 2100) ? ($tahun - 1) : null;
+            $targetDataYear = ($tahun >= 1900 && $tahun <= 2100) ? $tahun : null;
             $rows = $this->db->table('t_nilai_dinamis')
                 ->whereIn('id_indikator', $indIds)
                 ->orderBy('tahun_data', 'ASC')
@@ -2066,8 +2069,22 @@ class M_tabeldinamis extends Model
 
         $filledEligible = [];
         $hasStatusForPubYear = !empty($indikator->has_status_for_pub_year);
+        $hasStatusRowForPubYear = !empty($indikator->has_status_row_for_pub_year);
         if ($pubYear >= 1900 && $pubYear <= 2100) {
+            // Aturan adaptif batas tahun data terhadap tahun publikasi $pubYear:
+            // Default N-1 (mis. 2025 untuk DDA 2026), tetapi izinkan tahun berjalan N (mis. 2026 untuk
+            // tabel anggaran seperti 10.1.10 PAGU DIPA 2026) jika data tahun N tersedia dan judul
+            // eksplisit menyebut $pubYear atau hanya tahun $pubYear yang terisi (tanpa N-1).
             $maxDataYear = $pubYear - 1;
+            $judulForYear = trim((string)($indikator->master_judul_ind ?? ($indikator->judul_ind ?? '')));
+            $titleMentionsPubYear = ($judulForYear !== '' && preg_match('/\b' . $pubYear . '\b/', $judulForYear) === 1);
+            $hasPubYearDataOnly = in_array($pubYear, $dataYearsInt, true)
+                && !in_array($pubYear - 1, $dataYearsInt, true)
+                && (empty($tahunTampil) || in_array($pubYear, $tahunTampil, true));
+            if (in_array($pubYear, $dataYearsInt, true) && ($titleMentionsPubYear || $hasPubYearDataOnly)) {
+                $maxDataYear = $pubYear;
+            }
+
             $filledEligible = array_values(array_filter($dataYearsInt, function ($y) use ($maxDataYear) {
                 return $y <= $maxDataYear;
             }));
@@ -2083,21 +2100,25 @@ class M_tabeldinamis extends Model
                 }
                 // Expanding Window untuk tahun publikasi baru (mis. DDA 2027 saat data baru s.d. 2025 dan belum ada status 2027):
                 // sertakan $maxDataYear agar template_grid & cell_coords siap menerima pengisian tahun depan.
-                if (!$hasStatusForPubYear && !empty($rawYears) && $maxDataYear > max($rawYears) && !in_array($maxDataYear, $activeYears, true)) {
+                if (!$hasStatusForPubYear && !$hasStatusRowForPubYear && !empty($rawYears) && $maxDataYear > max($rawYears) && !in_array($maxDataYear, $activeYears, true)) {
                     $activeYears[] = $maxDataYear;
                 }
                 sort($activeYears);
             } else {
                 // Tabel 1 Tahun:
-                // 1) Jika $maxDataYear (N-1) sudah terisi, gunakan [$maxDataYear].
-                // 2) Jika $maxDataYear belum ada tetapi tabel ini memang sudah terverifikasi/diperiksa untuk buku $pubYear
+                // 1) Jika $maxDataYear sudah terisi, gunakan [$maxDataYear].
+                // 2) Jika $maxDataYear belum ada tetapi tabel ini memang sudah terdaftar/diperiksa untuk buku $pubYear
                 //    dengan data tahun periodik/sensus sebelumnya (mis. Pemilu 2024 atau Industri 2022 di DDA 2026),
                 //    pertahankan tahun data terakhir yang valid di $filledEligible.
                 // 3) Selain itu (mis. buku tahun depan DDA 2027 yang datanya belum diisi), kunci ke [$maxDataYear]
                 //    agar tidak membocorkan data tahun sebelumnya (2025) dan siap di-autofill untuk tahun 2026.
+                $explicitPinnedLagYear = $hasStatusRowForPubYear
+                    && !empty($tahunTampil)
+                    && !empty($filledEligible)
+                    && in_array((int)end($filledEligible), $tahunTampil, true);
                 if (in_array($maxDataYear, $filledEligible, true)) {
                     $activeYears = [$maxDataYear];
-                } elseif ($hasStatusForPubYear && !empty($filledEligible)) {
+                } elseif (($hasStatusForPubYear || $explicitPinnedLagYear) && !empty($filledEligible)) {
                     $activeYears = [(int)end($filledEligible)];
                 } else {
                     $activeYears = [$maxDataYear];
@@ -2124,7 +2145,6 @@ class M_tabeldinamis extends Model
                 $runtunYears = [$baseY, $baseY - 1, $baseY - 2, $baseY - 3, $baseY - 4];
             }
             if ($pubYear >= 1900 && $pubYear <= 2100) {
-                $maxDataYear = $pubYear - 1;
                 $filteredRuntun = array_values(array_filter($runtunYears, function ($y) use ($maxDataYear) {
                     return $y <= $maxDataYear;
                 }));
@@ -2363,8 +2383,8 @@ class M_tabeldinamis extends Model
             }
         }
 
-        // Ambil nilai sel dari t_nilai_dinamis
-        $maxDataYrLookup = ($pubYear >= 1900 && $pubYear <= 2100) ? ($pubYear - 1) : null;
+        // Ambil nilai sel dari t_nilai_dinamis (ikuti $maxDataYear adaptif, bukan hardcode $pubYear - 1)
+        $maxDataYrLookup = isset($maxDataYear) ? $maxDataYear : (($pubYear >= 1900 && $pubYear <= 2100) ? ($pubYear - 1) : null);
         $lookup = ($cache !== null) ? ($cache['nilai'][$idIndikator] ?? []) : $this->getMatrixLookup($idIndikator, $maxDataYrLookup);
         $filledCellCount = 0;
         $countedIds = [];
@@ -2518,10 +2538,12 @@ class M_tabeldinamis extends Model
             }
 
             $hasRenderedTotal = false;
-            $isSubRowHierarchy = (($indikator->tampilan_baris ?? '1_kolom') === '2_kolom')
-                && !in_array(strtolower(trim((string)($kelompokBaris->judul_sub_baris_ind ?? ''))), ['', 'satuan', 'unit'], true);
+            $isTwoColBaris = (($indikator->tampilan_baris ?? '1_kolom') === '2_kolom');
+            $subBarisTitleLower = strtolower(trim((string)($kelompokBaris->judul_sub_baris_ind ?? '')));
+            $isSubRowUnit = $isTwoColBaris && in_array($subBarisTitleLower, ['', 'satuan', 'unit'], true);
+            $isSubRowHierarchy = $isTwoColBaris && !$isSubRowUnit;
             $parentHasChildren = [];
-            if ($isSubRowHierarchy) {
+            if ($isSubRowHierarchy || $isSubRowUnit) {
                 $curPId = null;
                 foreach ($itemsBaris as $bItem) {
                     $bLvl = (int)($bItem->level_indentasi ?? 0);
@@ -2534,23 +2556,32 @@ class M_tabeldinamis extends Model
                 }
             }
             $currentParentBaris = '';
+            $currentParentBarisId = 0;
 
             foreach ($itemsBaris as $baris) {
                 $idB = (int)$baris->id;
                 $tipeBaris = strtolower(trim($baris->tipe_baris ?? ''));
                 $namaBaris = trim((string)($baris->nama_baris_ind ?? ($baris->item_ind ?? '')));
-                if ($isSubRowHierarchy) {
+                $fallbackParentId = 0;
+                if ($isSubRowHierarchy || $isSubRowUnit) {
                     $lvlBaris = (int)($baris->level_indentasi ?? 0);
                     if ($lvlBaris === 0) {
                         if (!empty($parentHasChildren[$idB])) {
                             $currentParentBaris = $namaBaris;
+                            $currentParentBarisId = $idB;
                             continue;
                         }
                         $currentParentBaris = '';
+                        $currentParentBarisId = 0;
                     } else {
                         $tipeBaris = 'data';
                         if ($currentParentBaris !== '') {
-                            $namaBaris = $currentParentBaris . ' - ' . $namaBaris;
+                            $namaBaris = $isSubRowUnit
+                                ? $currentParentBaris
+                                : ($currentParentBaris . ' - ' . $namaBaris);
+                            if ($isSubRowUnit && $currentParentBarisId > 0) {
+                                $fallbackParentId = $currentParentBarisId;
+                            }
                         }
                     }
                 }
@@ -2570,12 +2601,16 @@ class M_tabeldinamis extends Model
                     if ($cfgTotal === 'none') {
                         continue;
                     }
-                    if ($cfgTotal === 'jawa_tengah') {
-                        $namaBaris = 'Jawa Tengah';
-                    } elseif ($cfgTotal === 'jumlah' || $cfgTotal === 'runtun_waktu') {
-                        $namaBaris = 'Jumlah';
-                    } elseif ($cfgTotal === 'kustom' && !empty($indikator->label_total_kustom)) {
-                        $namaBaris = $indikator->label_total_kustom;
+                    // Hanya timpa label baris total pada level_indentasi = 0 agar sub-baris total berindentasi
+                    // (mis. rincian kelompok umur di bawah Jumlah seperti 15-24, 15-59, 60+) tidak berubah semua jadi 'Jumlah'.
+                    if ((int)($baris->level_indentasi ?? 0) === 0) {
+                        if ($cfgTotal === 'jawa_tengah') {
+                            $namaBaris = 'Jawa Tengah';
+                        } elseif ($cfgTotal === 'jumlah' || $cfgTotal === 'runtun_waktu') {
+                            $namaBaris = 'Jumlah';
+                        } elseif ($cfgTotal === 'kustom' && !empty($indikator->label_total_kustom)) {
+                            $namaBaris = $indikator->label_total_kustom;
+                        }
                     }
                 }
 
@@ -2616,7 +2651,16 @@ class M_tabeldinamis extends Model
                         $tRow = [$namaBaris];
                         foreach ($leafColumns as $lc) {
                             $cId = (int)$lc['item_id'];
-                            $pushCellWithCoord($row, $tRow, $idB, $cId, (int)$idPeriodeAktif, $resolveLookupCell($idB, $cId, (int)$idPeriodeAktif));
+                            $val = $resolveLookupCell($idB, $cId, (int)$idPeriodeAktif);
+                            $coordB = $idB;
+                            if (($val === null || ($val['nilai'] === null && trim((string)($val['simbol'] ?? '')) === '-')) && $fallbackParentId > 0) {
+                                $pVal = $resolveLookupCell($fallbackParentId, $cId, (int)$idPeriodeAktif);
+                                if ($pVal !== null && ($val === null || $pVal['nilai'] !== null)) {
+                                    $val = $pVal;
+                                    $coordB = $fallbackParentId;
+                                }
+                            }
+                            $pushCellWithCoord($row, $tRow, $coordB, $cId, (int)$idPeriodeAktif, $val);
                         }
                         $grid[] = $row;
                         $templateGrid[] = $tRow;
@@ -2628,7 +2672,16 @@ class M_tabeldinamis extends Model
                         foreach ($leafColumns as $lc) {
                             $cId = (int)$lc['item_id'];
                             $pId = (int)$p->id;
-                            $pushCellWithCoord($row, $tRow, $idB, $cId, $pId, $resolveLookupCell($idB, $cId, $pId));
+                            $val = $resolveLookupCell($idB, $cId, $pId);
+                            $coordB = $idB;
+                            if (($val === null || ($val['nilai'] === null && trim((string)($val['simbol'] ?? '')) === '-')) && $fallbackParentId > 0) {
+                                $pVal = $resolveLookupCell($fallbackParentId, $cId, $pId);
+                                if ($pVal !== null && ($val === null || $pVal['nilai'] !== null)) {
+                                    $val = $pVal;
+                                    $coordB = $fallbackParentId;
+                                }
+                            }
+                            $pushCellWithCoord($row, $tRow, $coordB, $cId, $pId, $val);
                         }
                         $grid[] = $row;
                         $templateGrid[] = $tRow;
@@ -2639,7 +2692,16 @@ class M_tabeldinamis extends Model
                     foreach ($leafColumns as $lc) {
                         $pId = (int)$lc['periode_id'];
                         $cId = (int)$lc['item_id'];
-                        $pushCellWithCoord($row, $tRow, $idB, $cId, $pId, $resolveLookupCell($idB, $cId, $pId));
+                        $val = $resolveLookupCell($idB, $cId, $pId);
+                        $coordB = $idB;
+                        if ($val === null && $fallbackParentId > 0) {
+                            $pVal = $resolveLookupCell($fallbackParentId, $cId, $pId);
+                            if ($pVal !== null) {
+                                $val = $pVal;
+                                $coordB = $fallbackParentId;
+                            }
+                        }
+                        $pushCellWithCoord($row, $tRow, $coordB, $cId, $pId, $val);
                     }
                     $grid[] = $row;
                     $templateGrid[] = $tRow;

@@ -282,8 +282,14 @@ def stitch_table_pages(pdf_path, pages):
             curr_hdr = _norm_data_col_headers(all_pages_data[i], curr_idx, curr_cols)
             is_repeated_same_hdr = bool(
                 curr_hdr and any(curr_hdr) and (
-                    (prev_hdr and len(prev_hdr) == len(curr_hdr) and prev_hdr == curr_hdr) or
-                    (first_hdr and len(first_hdr) == len(curr_hdr) and first_hdr == curr_hdr)
+                    (prev_hdr and (
+                        (len(prev_hdr) == len(curr_hdr) and prev_hdr == curr_hdr) or
+                        (len(curr_hdr) < len(prev_hdr) and prev_hdr[:len(curr_hdr)] == curr_hdr)
+                    )) or
+                    (first_hdr and (
+                        (len(first_hdr) == len(curr_hdr) and first_hdr == curr_hdr) or
+                        (len(curr_hdr) < len(first_hdr) and first_hdr[:len(curr_hdr)] == curr_hdr)
+                    ))
                 )
             )
             bps_incremented = bool(curr_data_nums and any(n > max_prev and n > max((c[1] for c in page_col_info[0][1]), default=0) for n in curr_data_nums))
@@ -320,7 +326,7 @@ def stitch_table_pages(pdf_path, pages):
         else:
             prev_num, prev_data, prev_b_idx, prev_b_cols = current_block[-1]
             prev_col_nums = [c[1] for c in prev_b_cols]
-            if page_is_horiz_start[p_idx] or any(n > max(prev_col_nums) and n > max((c[1] for c in page_col_info[0][1]), default=0) for n in col_numbers if n > 1):
+            if page_is_horiz_start[p_idx]:
                 blocks.append(current_block)
                 current_block = [(p_num, all_pages_data[p_idx], bps_idx, bps_cols)]
             else:

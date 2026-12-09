@@ -659,6 +659,8 @@ def align_columns_semantically(src_headers, pdf_headers, src_dict, pdf_dict, tar
     def extract_tokens(text):
         if not text: return set()
         t_base = re.sub(r'\bolah\s+raga\b', 'olahraga', str(text).lower())
+        t_base = re.sub(r'\bpedesaan\b', 'perdesaan', t_base)
+        t_base = re.sub(r'\+', ' ', t_base)
         t_base = re.sub(r'\b([a-z]{4,})[1-9]+\b', r'\1', t_base)
         t_split = re.sub(r'(?<=\d)(?=[ds]\d)', ' ', t_base)
         cleaned = re.sub(r'[\(\)\[\]\{\}\.,:;/\-–—\*\d]', ' ', t_base)

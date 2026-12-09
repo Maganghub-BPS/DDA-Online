@@ -6185,7 +6185,9 @@ class Admin extends BaseController
 
 				if (($dbList[$idx]['link_tabel'] ?? null) !== $freshLink
 					|| ($dbList[$idx]['config_tabel'] ?? null) !== $freshCfg
-					|| ($dbList[$idx]['source_type'] ?? '') !== $freshSrcType) {
+					|| ($dbList[$idx]['source_type'] ?? '') !== $freshSrcType
+					|| ($mItem['source_type'] ?? '') !== $freshSrcType
+					|| (int)($mItem['is_dynamic'] ?? 0) !== ($isDynMeta ? 1 : 0)) {
 					$dbList[$idx]['link_tabel'] = $freshLink;
 					$dbList[$idx]['config_tabel'] = $freshCfg;
 					$dbList[$idx]['is_dynamic'] = $isDynMeta ? 1 : 0;
