@@ -1869,6 +1869,28 @@ class M_tabeldinamis extends Model
     }
 
     /**
+     * Mengekspor satu tabel dinamis untuk rentang tahun tertentu (dipakai oleh Export Excel Multi-Tabel).
+     */
+    public function exportDynamicTableForYearRange(int $idTabel, int $dariTahun, int $sampaiTahun): ?array
+    {
+        $ctx = $this->resolveTableContext($idTabel, $sampaiTahun + 1, true);
+        $indikator = $ctx['indikator'] ?? null;
+        if (!$indikator) {
+            return null;
+        }
+
+        if ($dariTahun > $sampaiTahun) {
+            [$dariTahun, $sampaiTahun] = [$sampaiTahun, $dariTahun];
+        }
+
+        $indikator->tahun = $sampaiTahun + 1;
+        $indikator->tahun_tampil = implode(',', range($dariTahun, $sampaiTahun));
+        $indikator->has_status_for_pub_year = 1;
+
+        return $this->buildDynamicTableExport($indikator);
+    }
+
+    /**
      * Mengekspor seluruh tabel dinamis pada tahun tertentu sekaligus (keyed by id_tabel & id_tahun_tabel).
      */
     public function exportDynamicTablesForMatching(int $tahun): array

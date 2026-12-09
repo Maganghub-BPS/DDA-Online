@@ -45,5 +45,14 @@ $routes->get('admin/log_aktivitas', 'Admin::log_aktivitas', ['filter' => 'rbac:a
 $routes->get('admin/log_aktivitas/export', 'Admin::export_log_aktivitas', ['filter' => 'rbac:activity_log']);
 $routes->post('admin/log_aktivitas/cleanup', 'Admin::cleanup_log_aktivitas', ['filter' => 'rbac:activity_log']);
 $routes->post('admin/sync_status_tahunan', 'Admin::sync_status_tahunan', ['filter' => 'rbac:report']);
+$routes->get('admin/master_bab', 'Admin::master_bab', ['filter' => 'rbac:master_bab']);
+$routes->post('admin/ajax_save_bab', 'Admin::ajax_save_bab', ['filter' => 'rbac:master_bab']);
+$routes->post('admin/ajax_delete_bab', 'Admin::ajax_delete_bab', ['filter' => 'rbac:master_bab']);
+$routes->post('admin/ajax_save_sub_bab', 'Admin::ajax_save_sub_bab', ['filter' => 'rbac:master_bab']);
+$routes->post('admin/ajax_delete_sub_bab', 'Admin::ajax_delete_sub_bab', ['filter' => 'rbac:master_bab']);
+$routes->get('admin/ajax_get_bab_sub_bab', 'Admin::ajax_get_bab_sub_bab');
+$routes->get('admin/export_excel', 'Admin::export_excel', ['filter' => 'rbac:export_excel']);
+$routes->get('admin/ajax_export_excel_tables', 'Admin::ajax_export_excel_tables', ['filter' => 'rbac:export_excel']);
+$routes->post('admin/do_export_excel_multi', 'Admin::do_export_excel_multi', ['filter' => 'rbac:export_excel']);
 $routes->get('home/view_dinamis/(:num)', 'Home::view_dinamis/$1');
 // Trigger deploy env refresh

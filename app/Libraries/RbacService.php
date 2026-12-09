@@ -202,6 +202,22 @@ class RbacService
                 'walidata_vertikal' => false,
                 'walidata_opd'      => false,
             ],
+            // 15b. Master Bab & Sub-Bab
+            'master_bab' => [
+                'superadmin'        => true,
+                'admin'             => true,
+                'lo'                => false,
+                'walidata_vertikal' => false,
+                'walidata_opd'      => false,
+            ],
+            // 15c. Export Excel Multi-Tabel
+            'export_excel' => [
+                'superadmin'        => true,
+                'admin'             => true,
+                'lo'                => false,
+                'walidata_vertikal' => false,
+                'walidata_opd'      => false,
+            ],
             // 16. Ganti Password
             'ganti_password' => [
                 'superadmin'        => true,

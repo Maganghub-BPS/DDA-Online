@@ -2974,6 +2974,7 @@ class Admin extends BaseController
 		$a['ta'] = $ta;
 
 		$loadFilterMetadata = function () use (&$a) {
+			$a['list_bab'] = (new \App\Models\M_bab())->getAllBabWithSubBab(true);
 			$listOpd = $this->db->query("SELECT * FROM m_unitkerja ORDER BY unitkerja_ind ASC")->getResult();
 			$a['list_opd'] = $listOpd;
 
@@ -12063,6 +12064,270 @@ class Admin extends BaseController
 
 		$this->session->setFlashdata('k', '<div class="alert alert-success" id="alert">Berhasil membersihkan ' . number_format($deleted) . ' log aktivitas yang lebih lama dari ' . $days . ' hari.</div>');
 		return redirect()->to('admin/log_aktivitas');
+	}
+
+	/**
+	 * Halaman Master Bab & Sub-Bab DDA (Khusus Super Admin & Admin).
+	 */
+	public function master_bab()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return redirect()->to('admin/login');
+		}
+		if (!can('master_bab')) {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert"><i class="bi bi-shield-x me-2"></i>Akses ditolak: Anda tidak memiliki izin untuk mengelola Master Bab & Sub-Bab.</div>');
+			return redirect()->to('admin');
+		}
+
+		$mBab = new \App\Models\M_bab();
+		$a = [
+			'page'     => 'l_master_bab',
+			'title'    => 'Master Bab & Sub-Bab',
+			'ta'       => $this->session->get('admin_ta') ?: date('Y'),
+			'list_bab' => $mBab->getAllBabWithSubBab(false),
+		];
+
+		return view('admin/index', $a);
+	}
+
+	public function ajax_get_bab_sub_bab()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return $this->response->setJSON(['status' => 'error', 'message' => 'Sesi berakhir.'])->setStatusCode(401);
+		}
+
+		$mBab = new \App\Models\M_bab();
+		return $this->response->setJSON([
+			'status' => 'success',
+			'data'   => $mBab->getAllBabWithSubBab(true),
+		]);
+	}
+
+	public function ajax_save_bab()
+	{
+		if (!can('master_bab')) {
+			return $this->response->setJSON(['status' => 'error', 'message' => 'Akses ditolak.'])->setStatusCode(403);
+		}
+
+		$idBab      = (int) ($this->request->getPost('id_bab') ?? 0);
+		$syncKode   = (string) ($this->request->getPost('sync_no_tabel') ?? '1') === '1';
+		$mBab       = new \App\Models\M_bab();
+		$res        = $mBab->saveBab([
+			'kode_bab'  => $this->request->getPost('kode_bab'),
+			'nama_bab'  => $this->request->getPost('nama_bab'),
+			'urutan'    => $this->request->getPost('urutan'),
+			'is_active' => $this->request->getPost('is_active') ?? 1,
+		], $idBab > 0 ? $idBab : null, $syncKode);
+
+		return $this->response->setJSON([
+			'status'     => $res['status'] ? 'success' : 'error',
+			'message'    => $res['status'] ? 'Data Bab berhasil disimpan.' : ($res['message'] ?? 'Gagal menyimpan Bab.'),
+			'csrf_token' => csrf_token(),
+			'csrf_hash'  => csrf_hash(),
+		]);
+	}
+
+	public function ajax_delete_bab()
+	{
+		if (!can('master_bab')) {
+			return $this->response->setJSON(['status' => 'error', 'message' => 'Akses ditolak.'])->setStatusCode(403);
+		}
+
+		$idBab = (int) ($this->request->getPost('id_bab') ?? 0);
+		$mBab  = new \App\Models\M_bab();
+		$res   = $mBab->deleteBab($idBab);
+
+		return $this->response->setJSON([
+			'status'     => $res['status'] ? 'success' : 'error',
+			'message'    => $res['status'] ? 'Data Bab berhasil dihapus.' : ($res['message'] ?? 'Gagal menghapus Bab.'),
+			'csrf_token' => csrf_token(),
+			'csrf_hash'  => csrf_hash(),
+		]);
+	}
+
+	public function ajax_save_sub_bab()
+	{
+		if (!can('master_bab')) {
+			return $this->response->setJSON(['status' => 'error', 'message' => 'Akses ditolak.'])->setStatusCode(403);
+		}
+
+		$idSubBab = (int) ($this->request->getPost('id_sub_bab') ?? 0);
+		$syncKode = (string) ($this->request->getPost('sync_no_tabel') ?? '1') === '1';
+		$mBab     = new \App\Models\M_bab();
+		$res      = $mBab->saveSubBab([
+			'id_bab'       => $this->request->getPost('id_bab'),
+			'kode_sub_bab' => $this->request->getPost('kode_sub_bab'),
+			'nama_sub_bab' => $this->request->getPost('nama_sub_bab'),
+			'urutan'       => $this->request->getPost('urutan'),
+			'is_active'    => $this->request->getPost('is_active') ?? 1,
+		], $idSubBab > 0 ? $idSubBab : null, $syncKode);
+
+		return $this->response->setJSON([
+			'status'     => $res['status'] ? 'success' : 'error',
+			'message'    => $res['status'] ? 'Data Sub-bab berhasil disimpan.' : ($res['message'] ?? 'Gagal menyimpan Sub-bab.'),
+			'csrf_token' => csrf_token(),
+			'csrf_hash'  => csrf_hash(),
+		]);
+	}
+
+	public function ajax_delete_sub_bab()
+	{
+		if (!can('master_bab')) {
+			return $this->response->setJSON(['status' => 'error', 'message' => 'Akses ditolak.'])->setStatusCode(403);
+		}
+
+		$idSubBab = (int) ($this->request->getPost('id_sub_bab') ?? 0);
+		$mBab     = new \App\Models\M_bab();
+		$res      = $mBab->deleteSubBab($idSubBab);
+
+		return $this->response->setJSON([
+			'status'     => $res['status'] ? 'success' : 'error',
+			'message'    => $res['status'] ? 'Data Sub-bab berhasil dihapus.' : ($res['message'] ?? 'Gagal menghapus Sub-bab.'),
+			'csrf_token' => csrf_token(),
+			'csrf_hash'  => csrf_hash(),
+		]);
+	}
+
+	/**
+	 * Halaman Export Excel Multi-Tabel (Tabel Dinamis & API Satu Data).
+	 */
+	public function export_excel()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return redirect()->to('admin/login');
+		}
+		if (!can('export_excel')) {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert"><i class="bi bi-shield-x me-2"></i>Akses ditolak: Anda tidak memiliki izin untuk mengakses Export Excel.</div>');
+			return redirect()->to('admin');
+		}
+
+		$mBab = new \App\Models\M_bab();
+		$ta   = (int) ($this->session->get('admin_ta') ?: date('Y'));
+		$a    = [
+			'page'          => 'v_export_excel',
+			'title'         => 'Export Excel Multi-Tabel',
+			'ta'            => $ta,
+			'list_bab'      => $mBab->getAllBabWithSubBab(true),
+			'default_sampai'=> $ta > 2000 ? ($ta - 1) : ((int) date('Y') - 1),
+		];
+		$a['default_dari'] = max(2018, $a['default_sampai'] - 2);
+
+		return view('admin/index', $a);
+	}
+
+	/**
+	 * Endpoint AJAX mengambil daftar tabel aktif terfilter berdasarkan Bab, Sub-bab, Sumber Data, & pencarian.
+	 */
+	public function ajax_export_excel_tables()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return $this->response->setJSON(['status' => 'error', 'message' => 'Sesi berakhir.'])->setStatusCode(401);
+		}
+		if (!can('export_excel')) {
+			return $this->response->setJSON(['status' => 'error', 'message' => 'Akses ditolak.'])->setStatusCode(403);
+		}
+
+		$kodeBab    = trim((string) ($this->request->getGet('kode_bab') ?? ''));
+		$kodeSubBab = trim((string) ($this->request->getGet('kode_sub_bab') ?? ''));
+		$sumber     = trim((string) ($this->request->getGet('sumber') ?? 'all'));
+		$q          = trim((string) ($this->request->getGet('q') ?? ''));
+
+		$builder = $this->db->table('m_list_tabel ml')
+			->select("ml.id, ml.no_tabel, ml.judul_ind, (CASE WHEN ml.jenis_sumber = 'api_kominfo' THEN 0 WHEN ml.jenis_sumber = 'dinamis' THEN 1 WHEN mi.id IS NOT NULL THEN 1 ELSE 0 END) AS is_dynamic, COALESCE(u.unitkerja_ind, ml.id_unitkerja) AS unitkerja_ind", false)
+			->join('m_unitkerja u', 'u.id_unitkerja = ml.id_unitkerja', 'left')
+			->join('m_indikator_tabel mi', 'mi.id_tabel = ml.id', 'left')
+			->where('ml.is_active', 1)
+			->where('ml.no_tabel IS NOT NULL', null, false)
+			->where("TRIM(ml.no_tabel) !=", '');
+
+		if ($sumber === 'dinamis') {
+			$builder->groupStart()
+				->where('ml.jenis_sumber', 'dinamis')
+				->orGroupStart()
+					->where('ml.jenis_sumber !=', 'api_kominfo')
+					->where('mi.id IS NOT NULL', null, false)
+				->groupEnd()
+			->groupEnd();
+		} elseif ($sumber === 'api') {
+			$builder->where('ml.jenis_sumber', 'api_kominfo');
+		}
+
+		if ($kodeSubBab !== '' && preg_match('/^[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*$/', $kodeSubBab)) {
+			$builder->like('ml.no_tabel', $kodeSubBab . '.', 'after');
+		} elseif ($kodeBab === '-') {
+			$builder->groupStart()
+				->where('ml.no_tabel', '-')
+				->orWhere('ml.no_tabel', '-.-')
+				->orLike('ml.no_tabel', '-.', 'after')
+				->groupEnd();
+		} elseif ($kodeBab !== '' && preg_match('/^[A-Za-z0-9]+$/', $kodeBab)) {
+			$builder->like('ml.no_tabel', $kodeBab . '.', 'after');
+		}
+
+		if ($q !== '') {
+			$builder->groupStart()
+				->like('ml.no_tabel', $q)
+				->orLike('ml.judul_ind', $q)
+				->orLike('u.unitkerja_ind', $q)
+				->groupEnd();
+		}
+
+		$rows = $builder->get()->getResultArray();
+
+		usort($rows, static function ($a, $b) {
+			$na = trim((string) ($a['no_tabel'] ?? ''));
+			$nb = trim((string) ($b['no_tabel'] ?? ''));
+			if ($na === '' && $nb !== '') {
+				return -1;
+			}
+			if ($na !== '' && $nb === '') {
+				return 1;
+			}
+			return strnatcasecmp($na, $nb);
+		});
+
+		return $this->response->setJSON([
+			'status' => 'success',
+			'data'   => $rows,
+		]);
+	}
+
+	/**
+	 * Generate & unduh file Excel (.xlsx) multi-sheet untuk tabel-tabel terpilih.
+	 */
+	public function do_export_excel_multi()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return redirect()->to('admin/login');
+		}
+		if (!can('export_excel')) {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Akses ditolak.</div>');
+			return redirect()->to('admin');
+		}
+
+		$tableIds    = $this->request->getPost('table_ids');
+		$dariTahun   = (int) ($this->request->getPost('dari_tahun') ?? (date('Y') - 3));
+		$sampaiTahun = (int) ($this->request->getPost('sampai_tahun') ?? (date('Y') - 1));
+		$customName  = trim((string) ($this->request->getPost('file_name') ?? ''));
+
+		if (!is_array($tableIds) || empty($tableIds)) {
+			$this->session->setFlashdata('k', '<div class="alert alert-warning" id="alert">Pilih minimal 1 tabel untuk diekspor.</div>');
+			return redirect()->to('admin/export_excel');
+		}
+		if ($dariTahun < 1990 || $dariTahun > 2100 || $sampaiTahun < 1990 || $sampaiTahun > 2100) {
+			$this->session->setFlashdata('k', '<div class="alert alert-warning" id="alert">Rentang tahun tidak valid.</div>');
+			return redirect()->to('admin/export_excel');
+		}
+
+		$exporter = new \App\Libraries\MultiExcelExporter();
+		$result   = $exporter->generate($tableIds, $dariTahun, $sampaiTahun, $customName);
+
+		if (empty($result['status'])) {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">' . esc($result['message'] ?? 'Gagal membuat file Excel.') . '</div>');
+			return redirect()->to('admin/export_excel');
+		}
+
+		return $this->response->download($result['file_path'], null)->setFileName($result['file_name']);
 	}
 
 }
