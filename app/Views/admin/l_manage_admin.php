@@ -888,7 +888,7 @@ $(document).ready(function () {
                             <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Email</label>
                             <div class="input-group input-group-alternative border-radius-lg border border-gray-100 overflow-hidden shadow-none">
                                 <span class="input-group-text bg-white border-0"><i class="bi bi-envelope" style="color: #154679 !important;"></i></span>
-                                <input type="email" name="email" id="modalEmail" required class="form-control border-0 py-2 ps-1 text-sm bg-white">
+                                <input type="email" name="email" id="modalEmail" required class="form-control border-0 py-2 ps-1 text-sm bg-white" placeholder="nama@instansi.go.id">
                             </div>
                             <div id="modalGoogleBpsWarn" class="text-danger fw-semibold mt-1 ps-1 d-none" style="font-size: 0.72rem;">
                                 Email @bps.go.id harus didaftarkan melalui tab SSO BPS.
@@ -929,7 +929,7 @@ $(document).ready(function () {
                             </div>
                             <div class="input-group input-group-alternative border-radius-lg border border-gray-100 overflow-hidden shadow-none">
                                 <span class="input-group-text bg-white border-0"><i class="bi bi-person" style="color: #154679 !important;"></i></span>
-                                <input type="text" name="nama" id="modalNama" required class="form-control border-0 py-2 ps-1 text-sm bg-white">
+                                <input type="text" name="nama" id="modalNama" required class="form-control border-0 py-2 ps-1 text-sm bg-white" placeholder="Masukkan nama lengkap...">
                             </div>
                             <div id="modalNamaAutoSyncHint" class="d-none mt-2 d-flex align-items-start gap-2 rounded-3 border px-3 py-2 text-secondary" style="background: #f8fafc; border-color: #e2e8f0 !important; font-size: 0.74rem; line-height: 1.45;">
                                 <i class="bi bi-info-circle flex-shrink-0" style="color: #154679; font-size: 0.9rem; margin-top: 1px;"></i>
@@ -941,7 +941,7 @@ $(document).ready(function () {
                             <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Username</label>
                             <div class="input-group input-group-alternative border-radius-lg border border-gray-100 overflow-hidden shadow-none">
                                 <span class="input-group-text bg-white border-0"><i class="bi bi-at" style="color: #154679 !important;"></i></span>
-                                <input type="text" name="username" id="modalUsername" required class="form-control border-0 py-2 ps-1 text-sm bg-white">
+                                <input type="text" name="username" id="modalUsername" required class="form-control border-0 py-2 ps-1 text-sm bg-white" placeholder="Masukkan username...">
                             </div>
                         </div>
 
@@ -949,7 +949,7 @@ $(document).ready(function () {
                             <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">NIP <span id="modalNipOptLabel" class="text-muted fw-normal d-none">(Opsional)</span></label>
                             <div class="input-group input-group-alternative border-radius-lg border border-gray-100 overflow-hidden shadow-none">
                                 <span class="input-group-text bg-white border-0"><i class="bi bi-upc" style="color: #154679 !important;"></i></span>
-                                <input type="text" name="nip" id="modalNip" required class="form-control border-0 py-2 ps-1 text-sm bg-white">
+                                <input type="text" name="nip" id="modalNip" required class="form-control border-0 py-2 ps-1 text-sm bg-white" placeholder="Masukkan NIP...">
                             </div>
                         </div>
 

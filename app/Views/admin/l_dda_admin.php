@@ -120,8 +120,8 @@ $unitkerjalogin = session()->get('admin_unitkerja');
             <table class="table table-hover align-middle mb-0 table-sticky-header" id="tableOPD">
                 <thead class="table-light">
                     <tr>
-                        <th width="5%" class="text-center">No.</th>
-                        <th width="65%">Nama Organisasi</th>
+                        <th style="width: 64px;" class="text-center">No.</th>
+                        <th<?php echo (session()->get('admin_level') != 'lo') ? ' width="65%"' : ''; ?>>Nama Organisasi</th>
                         <?php if(session()->get('admin_level') != 'lo'): ?>
                         <th width="30%" class="text-center">Penanggung Jawab (Tim)</th>
                         <?php endif; ?>

@@ -186,7 +186,8 @@ if (!empty($data)) {
                     </div>
                     <div>
                         <label for="inputNamaTopik" class="form-label fw-semibold text-dark text-xs mb-1">Judul / Topik Diskusi</label>
-                        <textarea id="inputNamaTopik" name="nama_topik" class="form-control form-control-sm" rows="3" required style="border-radius: 10px; font-size: 0.84rem;"></textarea>
+                        <style>#inputNamaTopik::placeholder { color: #64748b; opacity: 0.5; }</style>
+                        <textarea id="inputNamaTopik" name="nama_topik" class="form-control form-control-sm" rows="3" required placeholder="Contoh: Konfirmasi data tabel 2.1.3 tahun 2025..." style="border-radius: 10px; font-size: 0.84rem;"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer bg-white border-top px-4 py-2 justify-content-between">
