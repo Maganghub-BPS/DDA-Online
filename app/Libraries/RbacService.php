@@ -250,6 +250,21 @@ class RbacService
                 'walidata_vertikal' => false,
                 'walidata_opd'      => false,
             ],
+            // 20. Dokumen & Surat Pengantar (Admin kelola, LO pantau binaan, Walidata unduh & unggah surat)
+            'dokumen_surat' => [
+                'superadmin'        => true,
+                'admin'             => true,
+                'lo'                => true,
+                'walidata_vertikal' => true,
+                'walidata_opd'      => true,
+            ],
+            'dokumen_surat_manage' => [
+                'superadmin'        => true,
+                'admin'             => true,
+                'lo'                => false,
+                'walidata_vertikal' => false,
+                'walidata_opd'      => false,
+            ],
         ];
 
         return $matrix[$permission][$role] ?? false;

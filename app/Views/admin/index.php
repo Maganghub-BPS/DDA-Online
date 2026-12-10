@@ -406,6 +406,13 @@
             background: #94a3b8;
         }
 
+        .form-control::placeholder,
+        input::placeholder,
+        textarea::placeholder {
+            color: #64748b !important;
+            opacity: 0.45 !important;
+        }
+
         /* ===== TOP NAVBAR ===== */
         .top-navbar {
             background: #ffffff;
@@ -1072,6 +1079,7 @@
         'user-cog'         => '<circle cx="18" cy="15" r="3"/><circle cx="9" cy="7" r="4"/><path d="M10 15H6a4 4 0 0 0-4 4v2"/><path d="m21.7 16.4-.9-.3"/><path d="m15.2 13.9-.9-.3"/><path d="m16.6 18.7.3-.9"/><path d="m19.1 12.2.3-.9"/><path d="m19.6 18.7-.4-1"/><path d="m16.8 12.3-.4-1"/><path d="m14.3 16.6 1-.4"/><path d="m20.7 13.8 1-.4"/>',
         'network'          => '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
         'history'          => '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+        'file-text'        => '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
     ];
     $renderSidebarIcon = static function (string $name) use ($sidebarIcons): string {
         $paths = $sidebarIcons[$name] ?? $sidebarIcons['layout-dashboard'];
@@ -1111,6 +1119,7 @@
         'f_generator_tabel' => 'Generator Indikator Tabel & Matriks Dinamis',
         'v_tabel_dinamis' => 'View Tabel Dinamis',
         'l_log_aktivitas' => 'Log Aktivitas',
+        'l_dokumen_surat' => 'Surat Pengantar',
     ];
 
     $page_key = is_scalar($page) ? $page : 'dashboard';
@@ -1238,6 +1247,13 @@
                     <a href="<?php echo base_url(); ?>admin/forum_diskusi/" class="sidebar-link <?php echo (strpos($page, 'forum') !== false) ? 'active' : ''; ?>">
                         <?php echo $renderSidebarIcon('messages-square'); ?>
                         <span class="link-text">Forum Diskusi</span>
+                    </a>
+                <?php endif; ?>
+
+                <?php if (can('dokumen_surat')): ?>
+                    <a href="<?php echo base_url(); ?>admin/dokumen_surat" class="sidebar-link <?php echo ($page === 'l_dokumen_surat') ? 'active' : ''; ?>">
+                        <?php echo $renderSidebarIcon('file-text'); ?>
+                        <span class="link-text">Surat Pengantar</span>
                     </a>
                 <?php endif; ?>
 
