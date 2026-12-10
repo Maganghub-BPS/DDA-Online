@@ -15,7 +15,7 @@ def is_valid_table_char(obj):
     if not obj.get('upright', True):
         return False
     font = str(obj.get('fontname', ''))
-    size = float(obj.get('size', 0))
+    size = float(obj.get('size') or 0)
     if 'Arial' in font and size > 15:
         return False
     return True
@@ -152,7 +152,7 @@ def build_clean_table_page(page):
     for idx, c in enumerate(chars):
         if c["text"] not in "123456789":
             continue
-        sz = float(c.get("size", 0))
+        sz = float(c.get("size") or 0)
         prev_c = None
         min_dx = 999.0
         lo = max(0, idx - 8)
@@ -164,29 +164,30 @@ def build_clean_table_page(page):
             if abs(cand["top"] - c["top"]) > 4.0:
                 continue
             dx = c["x0"] - cand["x1"]
-            if -1.0 <= dx <= 3.0 and dx < min_dx:
+            if -1.0 <= dx <= 1.5 and dx < min_dx:
                 min_dx = dx
                 prev_c = cand
         if not prev_c or prev_c["text"] not in "0123456789":
             continue
-        prev_sz = float(prev_c.get("size", 0))
+        prev_sz = float(prev_c.get("size") or 0)
         if (prev_sz - sz) < 0.5:
             continue
-        has_next_big = False
+        has_next_cont = False
         for j in range(lo, hi):
             if j == idx:
                 continue
             cand = chars[j]
             if abs(cand["top"] - c["top"]) <= 4.0:
                 dx2 = cand["x0"] - c["x1"]
-                if -1.0 <= dx2 <= 3.0 and cand["text"] in "0123456789" and float(cand.get("size", 0)) >= prev_sz - 0.3:
-                    has_next_big = True
+                if -1.0 <= dx2 <= 2.0 and cand["text"] in "0123456789.," and float(cand.get("size") or 0) >= sz - 0.3:
+                    has_next_cont = True
                     break
-        if not has_next_big:
+        if not has_next_cont:
             sup_ids.add(id(c))
     if not sup_ids:
         return clean_page
     return clean_page.filter(lambda obj: id(obj) not in sup_ids)
+
 
 
 def get_cached_page_tables(pdf_path, page_num):

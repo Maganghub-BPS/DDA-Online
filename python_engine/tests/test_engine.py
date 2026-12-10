@@ -2666,6 +2666,38 @@ class TestGenericRegressionAndSystemicFixes(unittest.TestCase):
         self.assertEqual(row1, "707")
         self.assertEqual(row2, "7071")
 
+    def test_strip_superscript_preserves_adjacent_smaller_font_number_brebes_6137(self):
+        """Pastikan angka berfont sedikit lebih kecil yang berdekatan di kolom sebelah
+        (seperti 143.337 [9pt] diikuti 6.137 [8pt] pada Tabel 4.1.3 Brebes) TIDAK terpotong
+        menjadi '.137' oleh filter pangkat catatan kaki."""
+        import pdf_extractor
+
+        class _FakePage:
+            def __init__(self, chars):
+                self.chars = chars
+            def filter(self, fn):
+                return _FakePage([c for c in self.chars if fn(c)])
+
+        # Geometri riil Tabel 4.1.3 Hal. 325 baris Brebes: '7' (9pt) + spasi + '6.137' (8pt)
+        chars = [
+            {"object_type": "char", "text": "7", "size": 9.0, "top": 387.30, "x0": 211.78, "x1": 215.17},
+            {"object_type": "char", "text": "6", "size": 8.0, "top": 387.68, "x0": 218.01, "x1": 221.02},
+            {"object_type": "char", "text": ".", "size": 8.0, "top": 387.68, "x0": 221.02, "x1": 222.54},
+            {"object_type": "char", "text": "1", "size": 8.0, "top": 387.68, "x0": 222.54, "x1": 225.55},
+            {"object_type": "char", "text": "3", "size": 8.0, "top": 387.68, "x0": 225.55, "x1": 228.57},
+            {"object_type": "char", "text": "7", "size": 8.0, "top": 387.68, "x0": 228.57, "x1": 231.58},
+            # Kasus ekstrim: bahkan jika dx=0.5pt tanpa spasi, '6' diikuti '.' tetap bukan pangkat
+            {"object_type": "char", "text": "7", "size": 9.0, "top": 405.00, "x0": 211.78, "x1": 215.17},
+            {"object_type": "char", "text": "6", "size": 8.0, "top": 405.38, "x0": 215.67, "x1": 218.68},
+            {"object_type": "char", "text": ".", "size": 8.0, "top": 405.38, "x0": 218.68, "x1": 220.20},
+            {"object_type": "char", "text": "1", "size": 8.0, "top": 405.38, "x0": 220.20, "x1": 223.21},
+        ]
+        cleaned = pdf_extractor.build_clean_table_page(_FakePage(chars))
+        row1 = "".join(c["text"] for c in cleaned.chars if c["top"] < 400)
+        row2 = "".join(c["text"] for c in cleaned.chars if c["top"] >= 400)
+        self.assertEqual(row1, "76.137")
+        self.assertEqual(row2, "76.1")
+
 
 if __name__ == "__main__":
     unittest.main()
