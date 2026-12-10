@@ -321,10 +321,12 @@ class M_tabeldinamis extends Model
             }
 
             $is_standalone = 0;
-            $lower_ind = strtolower($item_ind);
-            $lower_en  = strtolower($item_en ?? '');
-            if ($lower_ind === 'total' || $lower_ind === 'jumlah' || $lower_en === 'total') {
-                $is_standalone = 1;
+            if ($totalSegs === 1) {
+                $lower_ind = strtolower($item_ind);
+                $lower_en  = strtolower($item_en ?? '');
+                if ($lower_ind === 'total' || $lower_ind === 'jumlah' || $lower_en === 'total') {
+                    $is_standalone = 1;
+                }
             }
 
             $items[] = [
@@ -461,7 +463,7 @@ class M_tabeldinamis extends Model
                 }
             }
 
-            if (empty($is_standalone)) {
+            if (empty($is_standalone) && empty($grup_induk_ind) && empty($grup_sub_ind)) {
                 $lower_ind = strtolower($item_ind);
                 $lower_en  = strtolower($item_en ?? '');
                 if ($lower_ind === 'total' || $lower_ind === 'jumlah' || $lower_en === 'total') {

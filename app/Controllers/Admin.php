@@ -336,7 +336,7 @@ class Admin extends BaseController
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been deleted </div>");
 			return redirect()->to('admin/manage_admin');
 		} else if ($mau_ke == "cari") {
-			$a['data']		= $this->db->query("SELECT * FROM t_admin WHERE nama LIKE ? ORDER BY id DESC", ['%' . $cari . '%'])->getResult();
+			$a['data']		= $this->db->query("SELECT id, username, nama, nip, email, foto, id_unitkerja, level FROM t_admin WHERE nama LIKE ? ORDER BY id DESC", ['%' . $cari . '%'])->getResult();
 			$a['page']		= "l_manage_admin";
 		} else if ($mau_ke == "add" || $mau_ke == "edt") {
 			return redirect()->to('admin/manage_admin');
@@ -466,7 +466,7 @@ class Admin extends BaseController
 		} else {
 			$sso = new \App\Libraries\BpsSsoService();
 			$googleAuth = new \App\Libraries\GoogleAuthService();
-			$a['data']                      = $this->db->query("SELECT * FROM t_admin ORDER BY id ASC")->getResult();
+			$a['data']                      = $this->db->query("SELECT id, username, nama, nip, email, foto, id_unitkerja, level FROM t_admin ORDER BY id ASC")->getResult();
 			$a['page']                      = "l_manage_admin";
 			$a['login_methods']             = $sso->getLoginMethods($this->db);
 			$a['sso_oidc_configured']       = $sso->isOidcConfigured();
@@ -2406,11 +2406,14 @@ class Admin extends BaseController
 		$nama 					= $this->session->get('admin_nama');
 
 		if ($mau_ke == 'view_topik') {
-			$id_unitkerja = $this->input->get('id');
+			$id_unitkerja = (string)$this->input->get('id');
 			if ($unitkerjalogin == 'bps' || $this->session->get('admin_level') == 'kominfo') {
 				$a['data']		= $this->db->query("SELECT * FROM m_forumtopic where id_unitkerja=? ORDER BY id_topik DESC", [$id_unitkerja])->getResult();
 				$a['page']		= "l_forum_topik";
 			} else {
+				if ($id_unitkerja !== (string)$unitkerjalogin) {
+					return redirect()->to('admin/forum_diskusi/view_topik?id=' . urlencode((string)$unitkerjalogin));
+				}
 				$a['data']		= $this->db->query("SELECT * FROM m_forumtopic where id_unitkerja=? ORDER BY id_topik DESC", [$unitkerjalogin])->getResult();
 				$a['page']		= "l_forum_topik";
 			}
@@ -2566,13 +2569,11 @@ class Admin extends BaseController
 					}
 				}
 				$a['page']		= "l_forum";
-			} else {
-				$a['data']		= $this->db->query("SELECT * FROM m_unitkerja where id_unitkerja=?", [$unitkerjalogin])->getResult();
-				$a['page']		= "l_forum";
-			}
-			if ($this->session->get('admin_level') == 'kominfo') {
+			} else if ($this->session->get('admin_level') == 'kominfo') {
 				$a['data']		= $this->db->query("SELECT * FROM m_unitkerja ORDER BY unitkerja_ind ASC")->getResult();
 				$a['page']		= "l_forum";
+			} else {
+				return redirect()->to('admin/forum_diskusi/view_topik?id=' . urlencode((string)$unitkerjalogin));
 			}
 		}
 		return view('admin/index', $a);
@@ -3670,6 +3671,7 @@ class Admin extends BaseController
 
 		$a['rekap_instansi'] = [];
 		$a['rekap_tim']      = [];
+		$a['rekap_portal']   = [];
 		if ($jenis_rekap == '0' || $jenis_rekap == '1') {
 			$this->load->model('m_kelolakegiatan');
 			$bundle = $this->m_kelolakegiatan->get_dashboard_bundle($ta, null, null, true);
@@ -3677,6 +3679,33 @@ class Admin extends BaseController
 			usort($rekapInstansi, static fn($x, $y) => strcasecmp((string)$x->unitkerja_ind, (string)$y->unitkerja_ind));
 			$a['rekap_instansi'] = $rekapInstansi;
 			$a['rekap_tim']      = $bundle['per_tim'];
+		} elseif ($jenis_rekap == '2') {
+			$hasTahunTabel = $this->db->tableExists('t_tahun_tabel');
+			$selectTt = $hasTahunTabel ? ", tt.config_tabel as tt_config" : ", NULL as tt_config";
+			$joinTt   = $hasTahunTabel ? "LEFT JOIN t_tahun_tabel tt ON tt.id_tabel = mt.id AND tt.tahun = ?" : "";
+			$portalParams = $hasTahunTabel ? [(string)$ta] : [];
+
+			$a['rekap_portal'] = $this->db->query("
+				SELECT 
+					mt.id,
+					mt.id_unitkerja,
+					COALESCE(u.unitkerja_ind, mt.id_unitkerja) as satker, 
+					mt.no_tabel,
+					mt.judul_ind as judul_dda, 
+					COALESCE(NULLIF(TRIM(ka.id_api), ''), mt.judul_ind) as judul_portal, 
+					ka.tahun_tersedia,
+					ka.config_tabel as ka_config
+					{$selectTt}
+				FROM m_list_tabel mt
+				JOIN m_konfigurasi_api ka ON mt.id = ka.id_tabel
+				LEFT JOIN m_unitkerja u ON mt.id_unitkerja = u.id_unitkerja
+				{$joinTt}
+				WHERE mt.is_active = 1
+					AND mt.no_tabel IS NOT NULL
+					AND TRIM(mt.no_tabel) != ''
+					AND TRIM(mt.no_tabel) != '-'
+				ORDER BY satker ASC, mt.no_tabel ASC
+			", $portalParams)->getResult();
 		}
 
 		$a['is_superadmin'] = (\App\Libraries\RbacService::resolveRole($this->session) === 'superadmin');
@@ -12359,6 +12388,1058 @@ class Admin extends BaseController
 		}
 
 		return $this->response->download($result['file_path'], null)->setFileName($result['file_name']);
+	}
+
+	/**
+	 * Pastikan tabel fitur Dokumen & Surat tersedia dan seed template bawaan per tahun.
+	 */
+	private function ensureDokumenSuratTables(int $ta): void
+	{
+		$this->db->query("
+			CREATE TABLE IF NOT EXISTS `t_surat_pengaturan` (
+				`tahun` INT(4) NOT NULL,
+				`teks_surat_bps` VARCHAR(255) NOT NULL DEFAULT '',
+				`updated_by` VARCHAR(100) DEFAULT NULL,
+				`updated_at` DATETIME DEFAULT NULL,
+				PRIMARY KEY (`tahun`)
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+		");
+
+		$this->db->query("
+			CREATE TABLE IF NOT EXISTS `m_dokumen_surat` (
+				`id` INT(11) NOT NULL AUTO_INCREMENT,
+				`tahun` INT(4) NOT NULL,
+				`judul` VARCHAR(255) NOT NULL,
+				`keterangan` TEXT DEFAULT NULL,
+				`jenis_dokumen` ENUM('umum','template_surat') NOT NULL DEFAULT 'umum',
+				`target_instansi` ENUM('semua','opd','vertikal') NOT NULL DEFAULT 'semua',
+				`teks_rujukan_opd` VARCHAR(255) DEFAULT NULL,
+				`teks_rujukan_vertikal` VARCHAR(255) DEFAULT NULL,
+				`nama_file_asli` VARCHAR(255) NOT NULL,
+				`nama_file_simpan` VARCHAR(255) NOT NULL,
+				`ukuran_file` INT(11) NOT NULL DEFAULT 0,
+				`is_active` TINYINT(1) NOT NULL DEFAULT 1,
+				`created_by` VARCHAR(100) DEFAULT NULL,
+				`created_at` DATETIME DEFAULT NULL,
+				`updated_at` DATETIME DEFAULT NULL,
+				PRIMARY KEY (`id`),
+				KEY `idx_dokumen_tahun_active` (`tahun`, `is_active`)
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+		");
+
+		$this->db->query("
+			CREATE TABLE IF NOT EXISTS `t_surat_opd` (
+				`id` INT(11) NOT NULL AUTO_INCREMENT,
+				`tahun` INT(4) NOT NULL,
+				`id_unitkerja` VARCHAR(50) NOT NULL,
+				`nama_file_asli` VARCHAR(255) NOT NULL,
+				`nama_file_simpan` VARCHAR(255) NOT NULL,
+				`ukuran_file` INT(11) NOT NULL DEFAULT 0,
+				`catatan` VARCHAR(255) DEFAULT NULL,
+				`uploaded_by` VARCHAR(100) DEFAULT NULL,
+				`uploaded_at` DATETIME DEFAULT NULL,
+				`updated_at` DATETIME DEFAULT NULL,
+				PRIMARY KEY (`id`),
+				UNIQUE KEY `uniq_surat_opd_tahun` (`tahun`, `id_unitkerja`),
+				KEY `idx_surat_opd_tahun` (`tahun`)
+			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+		");
+
+		// Tambahkan kolom baru bila tabel m_dokumen_surat sudah dibuat sebelumnya
+		$dokCols = array_column($this->db->query("SHOW COLUMNS FROM m_dokumen_surat")->getResultArray(), 'Field');
+		if (!in_array('target_instansi', $dokCols, true)) {
+			$this->db->query("ALTER TABLE m_dokumen_surat ADD COLUMN `target_instansi` ENUM('semua','opd','vertikal') NOT NULL DEFAULT 'semua' AFTER `jenis_dokumen`");
+		}
+		if (!in_array('teks_rujukan_opd', $dokCols, true)) {
+			$this->db->query("ALTER TABLE m_dokumen_surat ADD COLUMN `teks_rujukan_opd` VARCHAR(255) DEFAULT NULL AFTER `target_instansi`");
+		}
+		if (!in_array('teks_rujukan_vertikal', $dokCols, true)) {
+			$this->db->query("ALTER TABLE m_dokumen_surat ADD COLUMN `teks_rujukan_vertikal` VARCHAR(255) DEFAULT NULL AFTER `teks_rujukan_opd`");
+		}
+
+		// Seed default template surat pengantar untuk tahun aktif jika belum ada sama sekali
+		$hasTemplate = (int) ($this->db->query(
+			"SELECT COUNT(*) AS jml FROM m_dokumen_surat WHERE tahun = ? AND jenis_dokumen = 'template_surat'",
+			[$ta]
+		)->getRow()->jml ?? 0);
+
+		$defaultTemplateSrc = APPPATH . 'Templates/surat_pengantar_template.docx';
+		if ($hasTemplate === 0 && is_file($defaultTemplateSrc)) {
+			$dir = WRITEPATH . 'uploads/dokumen_surat/';
+			if (!is_dir($dir)) {
+				@mkdir($dir, 0755, true);
+			}
+			$savedName = 'template_surat_pengantar_' . $ta . '_' . bin2hex(random_bytes(4)) . '.docx';
+			if (@copy($defaultTemplateSrc, $dir . $savedName)) {
+				$now = date('Y-m-d H:i:s');
+				$this->db->table('m_dokumen_surat')->insert([
+					'tahun'            => $ta,
+					'judul'            => 'Template Surat Pengantar Data DDA ' . $ta,
+					'keterangan'       => 'Template otomatis terisi nama instansi, kalimat rujukan surat BPS, dan daftar tabel bernomor yang berstatus Sudah Diisi.',
+					'jenis_dokumen'    => 'template_surat',
+					'nama_file_asli'   => 'Surat_Pengantar_Data_DDA_' . $ta . '.docx',
+					'nama_file_simpan' => $savedName,
+					'ukuran_file'      => (int) filesize($dir . $savedName),
+					'is_active'        => 1,
+					'created_by'       => 'system',
+					'created_at'       => $now,
+					'updated_at'       => $now,
+				]);
+			}
+		}
+	}
+
+	/**
+	 * Tentukan scope akses fitur Dokumen & Surat berdasarkan role pengguna.
+	 *
+	 * @return array{role:string,allowed_opd:?array<int,string>,unitkerja:string}
+	 */
+	private function getDokumenSuratScope(): array
+	{
+		$role = \App\Libraries\RbacService::resolveRole($this->session);
+		$unitkerja = trim((string) $this->session->get('admin_unitkerja'));
+		$userId = (int) $this->session->get('admin_id');
+		$username = trim((string) $this->session->get('admin_user'));
+
+		if (in_array($role, ['superadmin', 'admin'], true)) {
+			return [
+				'role'        => 'admin',
+				'allowed_opd' => null,
+				'unitkerja'   => $unitkerja,
+			];
+		}
+
+		if ($role === 'lo') {
+			$userTeams = $this->db->query("SELECT kode_tim FROM t_tim_anggota WHERE id_admin = ?", [$userId])->getResultArray();
+			$teamCodes = array_values(array_filter(array_column($userTeams, 'kode_tim')));
+			if ($username !== '' && !in_array($username, $teamCodes, true)) {
+				$isWali = $this->db->query("SELECT 1 FROM m_unitkerja WHERE user_wali = ? LIMIT 1", [$username])->getNumRows();
+				if ($isWali > 0) {
+					$teamCodes[] = $username;
+				}
+			}
+
+			$allowed = [];
+			if (!empty($teamCodes)) {
+				$inClause = implode(',', array_fill(0, count($teamCodes), '?'));
+				$rows = $this->db->query("SELECT id_unitkerja FROM m_unitkerja WHERE user_wali IN ($inClause)", $teamCodes)->getResultArray();
+				$allowed = array_merge($allowed, array_column($rows, 'id_unitkerja'));
+			}
+			if ($username !== '') {
+				$spvRows = $this->db->query("SELECT id_unitkerja FROM m_unitkerja WHERE user_spv = ?", [$username])->getResultArray();
+				$allowed = array_merge($allowed, array_column($spvRows, 'id_unitkerja'));
+			}
+			$allowed = array_values(array_unique(array_filter($allowed)));
+
+			return [
+				'role'        => 'lo',
+				'allowed_opd' => $allowed,
+				'unitkerja'   => $unitkerja,
+			];
+		}
+
+		return [
+			'role'        => 'walidata',
+			'allowed_opd' => $unitkerja !== '' ? [$unitkerja] : [],
+			'unitkerja'   => $unitkerja,
+		];
+	}
+
+	/**
+	 * Ambil daftar tabel aktif milik OPD yang sudah bernomor dan berstatus SUDAH DIISI.
+	 *
+	 * @return array<int,array{no_tabel:string,judul:string}>
+	 */
+	private function getFilledNumberedTablesForOpd(string $idUnitkerja, int $ta): array
+	{
+		if ($idUnitkerja === '') {
+			return [];
+		}
+
+		$thDda = $ta;
+		$thData = $ta - 1;
+		$thDataStr = (string) $thData;
+
+		$rows = $this->db->query("
+			SELECT
+				m.id,
+				m.no_tabel,
+				m.judul_ind,
+				MAX(CASE
+					WHEN (m.jenis_sumber = 'dinamis' OR mi.id IS NOT NULL) THEN
+						CASE WHEN EXISTS (
+							SELECT 1 FROM t_nilai_dinamis nd
+							WHERE nd.id_indikator = mi.id
+							  AND nd.tahun_data = ?
+							  AND nd.id_unitkerja = (CASE WHEN tk.id_unitkerja IS NOT NULL THEN ? ELSE '' END)
+							  AND (nd.nilai IS NOT NULL OR (nd.simbol IS NOT NULL AND nd.simbol != ''))
+						) THEN 1 ELSE 0 END
+					WHEN m.jenis_sumber = 'api_kominfo' AND (ka.link_api LIKE '%view_portal_tabel%' OR (ka.id_api IS NOT NULL AND ka.id_api != '')) THEN
+						CASE WHEN ka.tahun_tersedia IS NOT NULL AND ka.tahun_tersedia != '' AND (FIND_IN_SET(?, ka.tahun_tersedia) > 0 OR ka.tahun_tersedia LIKE ?) THEN 1 ELSE 0 END
+					WHEN t.is_periksa = 1 THEN 1
+					ELSE 0
+				END) AS is_periksa
+			FROM m_list_tabel m
+			LEFT JOIN t_tabel_kontributor tk ON tk.id_tabel = m.id AND tk.id_unitkerja = ?
+			LEFT JOIN t_status_tahunan t ON m.id = t.id_tabel AND t.tahun = ? AND t.id_unitkerja = (CASE WHEN tk.id_unitkerja IS NOT NULL THEN ? ELSE '' END)
+			LEFT JOIN m_indikator_tabel mi ON mi.id_tabel = m.id
+			LEFT JOIN m_konfigurasi_api ka ON ka.id_tabel = m.id
+			WHERE (m.id_unitkerja = ? OR tk.id_unitkerja = ?)
+			  AND m.is_active = 1
+			  AND TRIM(COALESCE(m.no_tabel, '')) != ''
+			  AND TRIM(COALESCE(m.no_tabel, '')) != '-'
+			GROUP BY m.id, m.no_tabel, m.judul_ind
+			HAVING is_periksa = 1
+			ORDER BY m.no_tabel ASC, m.id ASC
+		", [$thData, $idUnitkerja, $thDataStr, "%$thDataStr%", $idUnitkerja, $thDda, $idUnitkerja, $idUnitkerja, $idUnitkerja])->getResult();
+
+		$this->sortPeriksaRowsByNoTabel($rows);
+
+		$result = [];
+		foreach ($rows as $r) {
+			$noTabel = trim((string) ($r->no_tabel ?? ''));
+			$judul = trim((string) ($r->judul_ind ?? ''));
+			if ($noTabel !== '' && stripos($judul, $noTabel) === 0) {
+				$judul = ltrim(substr($judul, strlen($noTabel)), " \t.-:");
+			}
+			$result[] = [
+				'no_tabel' => $noTabel,
+				'judul'    => $judul !== '' ? $judul : trim((string) ($r->judul_ind ?? '')),
+			];
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Resolusi kalimat rujukan surat pada sebuah dokumen berdasarkan jenis instansi (opd / vertikal).
+	 */
+	private function resolveDocRujukanText(?object $doc, string $jenisInstansi): string
+	{
+		$jenis = strtolower(trim($jenisInstansi)) === 'opd' ? 'opd' : 'vertikal';
+		$opdText = trim((string) ($doc->teks_rujukan_opd ?? ''));
+		$verText = trim((string) ($doc->teks_rujukan_vertikal ?? ''));
+
+		if ($jenis === 'opd') {
+			if ($opdText !== '') {
+				return $opdText;
+			}
+			if ($verText !== '') {
+				return $verText;
+			}
+		} else {
+			if ($verText !== '') {
+				return $verText;
+			}
+			if ($opdText !== '') {
+				return $opdText;
+			}
+		}
+
+		return 'Kepala BPS Provinsi Jawa Tengah No. ................';
+	}
+
+	/**
+	 * Halaman utama Dokumen & Surat Pengantar untuk Admin, LO, dan Walidata.
+	 */
+	public function dokumen_surat()
+	{
+		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
+			return redirect()->to('admin/login');
+		}
+		if (!can('dokumen_surat')) {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Akses ditolak.</div>');
+			return redirect()->to('admin');
+		}
+
+		$ta = (int) ($this->session->get('admin_ta') ?: date('Y'));
+		$this->ensureDokumenSuratTables($ta);
+
+		$scope = $this->getDokumenSuratScope();
+		$jenisInstansiSaya = '';
+
+		if ($scope['role'] === 'admin') {
+			$dokumenList = $this->db->query(
+				"SELECT * FROM m_dokumen_surat WHERE tahun = ? ORDER BY jenis_dokumen DESC, id DESC",
+				[$ta]
+			)->getResult();
+		} elseif ($scope['role'] === 'walidata') {
+			$jenisInstansiSaya = \App\Libraries\RbacService::getJenisInstansi($scope['unitkerja'], $this->session);
+			$dokumenList = $this->db->query(
+				"SELECT * FROM m_dokumen_surat WHERE tahun = ? AND is_active = 1 AND (target_instansi = 'semua' OR target_instansi = ?) ORDER BY jenis_dokumen DESC, id DESC",
+				[$ta, $jenisInstansiSaya]
+			)->getResult();
+		} else {
+			$dokumenList = $this->db->query(
+				"SELECT * FROM m_dokumen_surat WHERE tahun = ? AND is_active = 1 ORDER BY jenis_dokumen DESC, id DESC",
+				[$ta]
+			)->getResult();
+		}
+
+		$monitoringOpd = [];
+		$totalOpdScope = 0;
+		$totalSudahUnggah = 0;
+		$suratSaya = null;
+		$filledTables = [];
+		$filledTablesCount = 0;
+		$namaOpdSaya = '';
+
+		if ($scope['role'] === 'admin') {
+			$monitoringOpd = $this->db->query("
+				SELECT
+					u.id_unitkerja,
+					u.unitkerja_ind,
+					u.jenis_instansi,
+					s.id AS id_surat,
+					s.nama_file_asli,
+					s.ukuran_file,
+					s.catatan,
+					s.uploaded_by,
+					s.uploaded_at,
+					s.updated_at
+				FROM m_unitkerja u
+				LEFT JOIN t_surat_opd s ON s.id_unitkerja = u.id_unitkerja AND s.tahun = ?
+				WHERE LOWER(u.id_unitkerja) != 'bps'
+				ORDER BY (s.id IS NULL) ASC, u.unitkerja_ind ASC
+			", [$ta])->getResult();
+		} elseif ($scope['role'] === 'lo') {
+			if (!empty($scope['allowed_opd'])) {
+				$inClause = implode(',', array_fill(0, count($scope['allowed_opd']), '?'));
+				$params = array_merge([$ta], $scope['allowed_opd']);
+				$monitoringOpd = $this->db->query("
+					SELECT
+						u.id_unitkerja,
+						u.unitkerja_ind,
+						u.jenis_instansi,
+						s.id AS id_surat,
+						s.nama_file_asli,
+						s.ukuran_file,
+						s.catatan,
+						s.uploaded_by,
+						s.uploaded_at,
+						s.updated_at
+					FROM m_unitkerja u
+					LEFT JOIN t_surat_opd s ON s.id_unitkerja = u.id_unitkerja AND s.tahun = ?
+					WHERE u.id_unitkerja IN ($inClause)
+					ORDER BY (s.id IS NULL) ASC, u.unitkerja_ind ASC
+				", $params)->getResult();
+			}
+		} else {
+			$unitId = $scope['unitkerja'];
+			$uRow = $this->db->table('m_unitkerja')->where('id_unitkerja', $unitId)->get()->getRow();
+			$namaOpdSaya = $uRow->unitkerja_ind ?? strtoupper($unitId);
+			$suratSaya = $this->db->table('t_surat_opd')
+				->where('tahun', $ta)
+				->where('id_unitkerja', $unitId)
+				->get()
+				->getRow();
+			$filledTables = $this->getFilledNumberedTablesForOpd($unitId, $ta);
+			$filledTablesCount = count($filledTables);
+		}
+
+		if ($scope['role'] === 'admin' || $scope['role'] === 'lo') {
+			$totalOpdScope = count($monitoringOpd);
+			foreach ($monitoringOpd as $m) {
+				if (!empty($m->id_surat)) {
+					$totalSudahUnggah++;
+				}
+			}
+		}
+
+		$templateDoc = $this->db->query(
+			"SELECT * FROM m_dokumen_surat WHERE tahun = ? AND jenis_dokumen = 'template_surat' ORDER BY id DESC LIMIT 1",
+			[$ta]
+		)->getRow();
+
+		$a['ta']                  = $ta;
+		$a['scope_role']          = $scope['role'];
+		$a['jenis_instansi_saya'] = $jenisInstansiSaya;
+		$a['template_doc']        = $templateDoc;
+		$a['dokumen_list']        = $dokumenList;
+		$a['monitoring_opd']     = $monitoringOpd;
+		$a['total_opd_scope']    = $totalOpdScope;
+		$a['total_sudah_unggah'] = $totalSudahUnggah;
+		$a['surat_saya']         = $suratSaya;
+		$a['filled_tables']      = $filledTables;
+		$a['filled_count']       = $filledTablesCount;
+		$a['nama_opd_saya']      = $namaOpdSaya;
+		$a['page']               = 'l_dokumen_surat';
+
+		return view('admin/index', $a);
+	}
+
+	/**
+	 * Simpan pengaturan 1 Template Surat (.docx opsional) + rujukan OPD & Instansi Vertikal per tahun aktif.
+	 */
+	public function dokumen_surat_simpan_pengaturan()
+	{
+		if (!can('dokumen_surat_manage')) {
+			return redirect()->to('admin');
+		}
+
+		$ta = (int) ($this->session->get('admin_ta') ?: date('Y'));
+		$this->ensureDokumenSuratTables($ta);
+
+		$templateDoc = $this->db->query(
+			"SELECT * FROM m_dokumen_surat WHERE tahun = ? AND jenis_dokumen = 'template_surat' ORDER BY id DESC LIMIT 1",
+			[$ta]
+		)->getRow();
+
+		$teksOpd = mb_substr(trim((string) $this->request->getPost('teks_rujukan_opd')), 0, 255, 'UTF-8');
+		$teksVertikal = mb_substr(trim((string) $this->request->getPost('teks_rujukan_vertikal')), 0, 255, 'UTF-8');
+
+		$file = $this->request->getFile('file_template');
+		$hasNewFile = ($file !== null && $file->getError() !== UPLOAD_ERR_NO_FILE);
+
+		$savedName = $templateDoc ? (string) $templateDoc->nama_file_simpan : '';
+		$origName  = $templateDoc ? (string) $templateDoc->nama_file_asli : ('Surat_Pengantar_Data_DDA_' . $ta . '.docx');
+		$fileSize  = $templateDoc ? (int) $templateDoc->ukuran_file : 0;
+
+		if ($hasNewFile) {
+			if (!$file->isValid()) {
+				$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Upload template gagal: ' . esc($file->getErrorString()) . '</div>');
+				return redirect()->to('admin/dokumen_surat');
+			}
+			if ($file->getSize() > 5 * 1024 * 1024) {
+				$this->session->setFlashdata('k', '<div class="alert alert-warning" id="alert">Ukuran file template maksimal 5 MB.</div>');
+				return redirect()->to('admin/dokumen_surat');
+			}
+			$ext = strtolower($file->getClientExtension());
+			if ($ext !== 'docx') {
+				$this->session->setFlashdata('k', '<div class="alert alert-warning" id="alert">File template wajib berformat .docx.</div>');
+				return redirect()->to('admin/dokumen_surat');
+			}
+
+			$tmpPath = $file->getTempName();
+			$head = @file_get_contents($tmpPath, false, null, 0, 4);
+			if ($head !== "PK\x03\x04") {
+				$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">File bukan dokumen .docx yang valid.</div>');
+				return redirect()->to('admin/dokumen_surat');
+			}
+			if (class_exists(\ZipArchive::class)) {
+				$z = new \ZipArchive();
+				if ($z->open($tmpPath) !== true || $z->locateName('word/document.xml') === false) {
+					if ($z->numFiles >= 0) {
+						@$z->close();
+					}
+					$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Struktur file .docx tidak valid.</div>');
+					return redirect()->to('admin/dokumen_surat');
+				}
+				$z->close();
+			}
+
+			$missingMarkers = \App\Libraries\SuratPengantarDocxService::validateTemplate($tmpPath);
+			if (!empty($missingMarkers)) {
+				$this->session->setFlashdata(
+					'k',
+					'<div class="alert alert-warning" id="alert">Upload template ditolak karena penanda wajib tidak ditemukan: <strong>' . esc(implode(', ', $missingMarkers)) . '</strong>. Template sebelumnya tetap digunakan.</div>'
+				);
+				return redirect()->to('admin/dokumen_surat');
+			}
+
+			$dir = WRITEPATH . 'uploads/dokumen_surat/';
+			if (!is_dir($dir)) {
+				@mkdir($dir, 0755, true);
+			}
+			$newSavedName = 'tpl_' . $ta . '_' . bin2hex(random_bytes(8)) . '.docx';
+			$file->move($dir, $newSavedName);
+
+			if ($templateDoc && !empty($templateDoc->nama_file_simpan)) {
+				$oldPath = $dir . basename((string) $templateDoc->nama_file_simpan);
+				if (is_file($oldPath)) {
+					@unlink($oldPath);
+				}
+			}
+
+			$savedName = $newSavedName;
+			$origName  = $file->getClientName();
+			$fileSize  = (int) filesize($dir . $newSavedName);
+		}
+
+		$now = date('Y-m-d H:i:s');
+		if ($templateDoc) {
+			$this->db->table('m_dokumen_surat')->where('id', (int) $templateDoc->id)->update([
+				'target_instansi'       => 'semua',
+				'teks_rujukan_opd'      => $teksOpd,
+				'teks_rujukan_vertikal' => $teksVertikal,
+				'nama_file_asli'        => $origName,
+				'nama_file_simpan'      => $savedName,
+				'ukuran_file'           => $fileSize,
+				'is_active'             => 1,
+				'updated_at'            => $now,
+			]);
+		} else {
+			$this->db->table('m_dokumen_surat')->insert([
+				'tahun'                 => $ta,
+				'judul'                 => 'Template Surat Pengantar Data DDA ' . $ta,
+				'keterangan'            => 'Template surat pengantar resmi OPD/Walidata.',
+				'jenis_dokumen'         => 'template_surat',
+				'target_instansi'       => 'semua',
+				'teks_rujukan_opd'      => $teksOpd,
+				'teks_rujukan_vertikal' => $teksVertikal,
+				'nama_file_asli'        => $origName,
+				'nama_file_simpan'      => $savedName,
+				'ukuran_file'           => $fileSize,
+				'is_active'             => 1,
+				'created_by'            => (string) $this->session->get('admin_user'),
+				'created_at'            => $now,
+				'updated_at'            => $now,
+			]);
+		}
+
+		$this->session->setFlashdata('k', '<div class="alert alert-success" id="alert">Pengaturan template &amp; rujukan surat tahun ' . $ta . ' berhasil disimpan.</div>');
+		return redirect()->to('admin/dokumen_surat');
+	}
+
+	/**
+	 * Simpan 1 kalimat rujukan surat BPS per tahun aktif (Superadmin & Admin).
+	 */
+	public function dokumen_surat_simpan_rujukan()
+	{
+		if (!can('dokumen_surat_manage')) {
+			return redirect()->to('admin');
+		}
+
+		$ta = (int) ($this->session->get('admin_ta') ?: date('Y'));
+		$this->ensureDokumenSuratTables($ta);
+
+		$teks = trim((string) $this->request->getPost('teks_surat_bps'));
+		if (mb_strlen($teks, 'UTF-8') > 255) {
+			$this->session->setFlashdata('k', '<div class="alert alert-warning" id="alert">Kalimat rujukan maksimal 255 karakter.</div>');
+			return redirect()->to('admin/dokumen_surat');
+		}
+
+		$exists = $this->db->table('t_surat_pengaturan')->where('tahun', $ta)->countAllResults() > 0;
+		$payload = [
+			'teks_surat_bps' => $teks,
+			'updated_by'     => (string) $this->session->get('admin_user'),
+			'updated_at'     => date('Y-m-d H:i:s'),
+		];
+
+		if ($exists) {
+			$this->db->table('t_surat_pengaturan')->where('tahun', $ta)->update($payload);
+		} else {
+			$payload['tahun'] = $ta;
+			$this->db->table('t_surat_pengaturan')->insert($payload);
+		}
+
+		$this->session->setFlashdata('k', '<div class="alert alert-success" id="alert">Kalimat rujukan surat BPS tahun ' . $ta . ' berhasil disimpan.</div>');
+		return redirect()->to('admin/dokumen_surat');
+	}
+
+	/**
+	 * Tambah atau perbarui dokumen / template surat (Superadmin & Admin).
+	 */
+	public function dokumen_surat_simpan_dokumen()
+	{
+		if (!can('dokumen_surat_manage')) {
+			return redirect()->to('admin');
+		}
+
+		$ta = (int) ($this->session->get('admin_ta') ?: date('Y'));
+		$this->ensureDokumenSuratTables($ta);
+
+		$id = (int) $this->request->getPost('id');
+		$judul = trim((string) $this->request->getPost('judul'));
+		$keterangan = trim((string) $this->request->getPost('keterangan'));
+		$jenis = trim((string) $this->request->getPost('jenis_dokumen'));
+		if (!in_array($jenis, ['umum', 'template_surat'], true)) {
+			$jenis = 'umum';
+		}
+		$targetInstansi = trim((string) $this->request->getPost('target_instansi'));
+		if (!in_array($targetInstansi, ['semua', 'opd', 'vertikal'], true)) {
+			$targetInstansi = 'semua';
+		}
+		$teksRujukanOpd = mb_substr(trim((string) $this->request->getPost('teks_rujukan_opd')), 0, 255, 'UTF-8');
+		$teksRujukanVertikal = mb_substr(trim((string) $this->request->getPost('teks_rujukan_vertikal')), 0, 255, 'UTF-8');
+		if ($jenis !== 'template_surat') {
+			$teksRujukanOpd = null;
+			$teksRujukanVertikal = null;
+		} else {
+			if ($targetInstansi === 'opd') {
+				$teksRujukanVertikal = null;
+			} elseif ($targetInstansi === 'vertikal') {
+				$teksRujukanOpd = null;
+			}
+		}
+
+		if ($judul === '') {
+			$this->session->setFlashdata('k', '<div class="alert alert-warning" id="alert">Judul dokumen wajib diisi.</div>');
+			return redirect()->to('admin/dokumen_surat');
+		}
+
+		$existing = null;
+		if ($id > 0) {
+			$existing = $this->db->table('m_dokumen_surat')->where('id', $id)->where('tahun', $ta)->get()->getRow();
+			if (!$existing) {
+				$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Dokumen tidak ditemukan.</div>');
+				return redirect()->to('admin/dokumen_surat');
+			}
+		}
+
+		$file = $this->request->getFile('file_dokumen');
+		$hasNewFile = ($file !== null && $file->getError() !== UPLOAD_ERR_NO_FILE);
+
+		if (!$existing && !$hasNewFile) {
+			$this->session->setFlashdata('k', '<div class="alert alert-warning" id="alert">Silakan pilih file dokumen yang akan diunggah.</div>');
+			return redirect()->to('admin/dokumen_surat');
+		}
+
+		$savedName = $existing ? $existing->nama_file_simpan : '';
+		$origName  = $existing ? $existing->nama_file_asli : '';
+		$fileSize  = $existing ? (int) $existing->ukuran_file : 0;
+
+		if ($hasNewFile) {
+			if (!$file->isValid()) {
+				$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Upload file gagal: ' . esc($file->getErrorString()) . '</div>');
+				return redirect()->to('admin/dokumen_surat');
+			}
+
+			$maxAdminBytes = 5 * 1024 * 1024;
+			if ($file->getSize() > $maxAdminBytes) {
+				$this->session->setFlashdata('k', '<div class="alert alert-warning" id="alert">Ukuran file dokumen admin maksimal 5 MB.</div>');
+				return redirect()->to('admin/dokumen_surat');
+			}
+
+			$ext = strtolower($file->getClientExtension());
+			$allowedExt = ($jenis === 'template_surat') ? ['docx'] : ['pdf', 'docx', 'xlsx'];
+			if (!in_array($ext, $allowedExt, true)) {
+				$msg = ($jenis === 'template_surat')
+					? 'Template Surat Pengantar wajib berformat .docx.'
+					: 'Format dokumen yang diizinkan: PDF, DOCX, atau XLSX.';
+				$this->session->setFlashdata('k', '<div class="alert alert-warning" id="alert">' . $msg . '</div>');
+				return redirect()->to('admin/dokumen_surat');
+			}
+
+			// Magic bytes validation
+			$tmpPath = $file->getTempName();
+			$head = @file_get_contents($tmpPath, false, null, 0, 8);
+			if ($ext === 'pdf' && ($head === false || !str_starts_with($head, '%PDF-'))) {
+				$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">File tidak valid sebagai PDF.</div>');
+				return redirect()->to('admin/dokumen_surat');
+			}
+			if (in_array($ext, ['docx', 'xlsx'], true) && ($head === false || !str_starts_with($head, "PK\x03\x04"))) {
+				$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">File tidak valid sebagai dokumen Office (.docx/.xlsx).</div>');
+				return redirect()->to('admin/dokumen_surat');
+			}
+
+			if ($jenis === 'template_surat' && class_exists(\ZipArchive::class)) {
+				$z = new \ZipArchive();
+				if ($z->open($tmpPath) !== true || $z->locateName('word/document.xml') === false) {
+					if ($z->numFiles >= 0) {
+						@$z->close();
+					}
+					$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Struktur file .docx tidak valid.</div>');
+					return redirect()->to('admin/dokumen_surat');
+				}
+				$z->close();
+			}
+
+			$missingMarkers = \App\Libraries\SuratPengantarDocxService::validateTemplate($tmpPath);
+			if (!empty($missingMarkers)) {
+				$this->session->setFlashdata(
+					'k',
+					'<div class="alert alert-warning" id="alert">Upload template ditolak karena penanda wajib tidak ditemukan: <strong>' . esc(implode(', ', $missingMarkers)) . '</strong>. Template sebelumnya tetap digunakan.</div>'
+				);
+				return redirect()->to('admin/dokumen_surat');
+			}
+
+			$dir = WRITEPATH . 'uploads/dokumen_surat/';
+			if (!is_dir($dir)) {
+				@mkdir($dir, 0755, true);
+			}
+
+			$newSavedName = 'dok_' . $ta . '_' . bin2hex(random_bytes(10)) . '.' . $ext;
+			$file->move($dir, $newSavedName);
+
+			if ($existing && !empty($existing->nama_file_simpan)) {
+				$oldPath = $dir . basename($existing->nama_file_simpan);
+				if (is_file($oldPath)) {
+					@unlink($oldPath);
+				}
+			}
+
+			$savedName = $newSavedName;
+			$origName  = $file->getClientName();
+			$fileSize  = (int) filesize($dir . $newSavedName);
+		} elseif ($existing && $jenis === 'template_surat') {
+			$extExisting = strtolower(pathinfo((string) $existing->nama_file_asli, PATHINFO_EXTENSION));
+			if ($extExisting !== 'docx') {
+				$this->session->setFlashdata('k', '<div class="alert alert-warning" id="alert">Untuk mengubah tipe menjadi Template Surat Pengantar, unggah file berformat .docx.</div>');
+				return redirect()->to('admin/dokumen_surat');
+			}
+		}
+
+		$now = date('Y-m-d H:i:s');
+		if ($existing) {
+			$this->db->table('m_dokumen_surat')->where('id', $id)->update([
+				'judul'                 => $judul,
+				'keterangan'            => $keterangan,
+				'jenis_dokumen'         => $jenis,
+				'target_instansi'       => $targetInstansi,
+				'teks_rujukan_opd'      => $teksRujukanOpd,
+				'teks_rujukan_vertikal' => $teksRujukanVertikal,
+				'nama_file_asli'        => $origName,
+				'nama_file_simpan'      => $savedName,
+				'ukuran_file'           => $fileSize,
+				'updated_at'            => $now,
+			]);
+			$this->session->setFlashdata('k', '<div class="alert alert-success" id="alert">Dokumen berhasil diperbarui.</div>');
+		} else {
+			$this->db->table('m_dokumen_surat')->insert([
+				'tahun'                 => $ta,
+				'judul'                 => $judul,
+				'keterangan'            => $keterangan,
+				'jenis_dokumen'         => $jenis,
+				'target_instansi'       => $targetInstansi,
+				'teks_rujukan_opd'      => $teksRujukanOpd,
+				'teks_rujukan_vertikal' => $teksRujukanVertikal,
+				'nama_file_asli'        => $origName,
+				'nama_file_simpan'      => $savedName,
+				'ukuran_file'           => $fileSize,
+				'is_active'             => 1,
+				'created_by'            => (string) $this->session->get('admin_user'),
+				'created_at'            => $now,
+				'updated_at'            => $now,
+			]);
+			$this->session->setFlashdata('k', '<div class="alert alert-success" id="alert">Dokumen baru berhasil diunggah.</div>');
+		}
+
+		return redirect()->to('admin/dokumen_surat');
+	}
+
+	/**
+	 * Aktifkan / nonaktifkan dokumen (Superadmin & Admin).
+	 */
+	public function dokumen_surat_toggle()
+	{
+		if (!can('dokumen_surat_manage')) {
+			return redirect()->to('admin');
+		}
+
+		$id = (int) $this->request->getPost('id');
+		$row = $this->db->table('m_dokumen_surat')->where('id', $id)->get()->getRow();
+		if ($row) {
+			$newState = ((int) $row->is_active === 1) ? 0 : 1;
+			$this->db->table('m_dokumen_surat')->where('id', $id)->update([
+				'is_active'  => $newState,
+				'updated_at' => date('Y-m-d H:i:s'),
+			]);
+			$this->session->setFlashdata('k', '<div class="alert alert-success" id="alert">Status dokumen berhasil diubah.</div>');
+		}
+
+		return redirect()->to('admin/dokumen_surat');
+	}
+
+	/**
+	 * Hapus dokumen dari daftar & hapus file fisiknya (Superadmin & Admin).
+	 */
+	public function dokumen_surat_hapus()
+	{
+		if (!can('dokumen_surat_manage')) {
+			return redirect()->to('admin');
+		}
+
+		$id = (int) $this->request->getPost('id');
+		$row = $this->db->table('m_dokumen_surat')->where('id', $id)->get()->getRow();
+		if ($row) {
+			$filePath = WRITEPATH . 'uploads/dokumen_surat/' . basename((string) $row->nama_file_simpan);
+			if (is_file($filePath)) {
+				@unlink($filePath);
+			}
+			$this->db->table('m_dokumen_surat')->where('id', $id)->delete();
+			$this->session->setFlashdata('k', '<div class="alert alert-success" id="alert">Dokumen berhasil dihapus.</div>');
+		}
+
+		return redirect()->to('admin/dokumen_surat');
+	}
+
+	/**
+	 * AJAX preview daftar tabel bernomor yang berstatus Sudah Diisi untuk modal Walidata.
+	 */
+	public function dokumen_surat_ajax_preview_tabel()
+	{
+		if (!can('dokumen_surat')) {
+			return $this->response->setJSON(['status' => 'error', 'message' => 'Akses ditolak.'])->setStatusCode(403);
+		}
+
+		$ta = (int) ($this->session->get('admin_ta') ?: date('Y'));
+		$this->ensureDokumenSuratTables($ta);
+
+		$scope = $this->getDokumenSuratScope();
+		$targetOpd = $scope['unitkerja'];
+		if ($scope['role'] === 'admin') {
+			$reqOpd = trim((string) $this->request->getGet('id_unitkerja'));
+			if ($reqOpd !== '') {
+				$targetOpd = $reqOpd;
+			}
+		}
+
+		$uRow = $this->db->table('m_unitkerja')->where('id_unitkerja', $targetOpd)->get()->getRow();
+		$namaOpd = $uRow->unitkerja_ind ?? strtoupper($targetOpd);
+		$jenisInstansi = !empty($uRow->jenis_instansi) ? strtolower(trim((string) $uRow->jenis_instansi)) : 'vertikal';
+
+		$docId = (int) $this->request->getGet('doc_id');
+		$doc = ($docId > 0) ? $this->db->table('m_dokumen_surat')->where('id', $docId)->get()->getRow() : null;
+		$teksSuratBps = $this->resolveDocRujukanText($doc, $jenisInstansi);
+		$tables = $this->getFilledNumberedTablesForOpd($targetOpd, $ta);
+
+		$htmlPreview = '';
+		if ($doc && !empty($doc->nama_file_simpan)) {
+			$tplPath = WRITEPATH . 'uploads/dokumen_surat/' . basename((string) $doc->nama_file_simpan);
+			if (is_file($tplPath)) {
+				try {
+					$htmlPreview = \App\Libraries\SuratPengantarDocxService::renderHtmlPreview($tplPath, [
+						'nama_opd'       => $namaOpd,
+						'teks_surat_bps' => $teksSuratBps,
+						'tahun'          => $ta,
+						'tables'         => $tables,
+					]);
+				} catch (\Throwable $e) {
+					$htmlPreview = '';
+				}
+			}
+		}
+
+		return $this->response->setJSON([
+			'status'         => 'ok',
+			'tahun'          => $ta,
+			'nama_opd'       => $namaOpd,
+			'jenis_instansi' => $jenisInstansi,
+			'teks_surat_bps' => $teksSuratBps,
+			'total'          => count($tables),
+			'tables'         => $tables,
+			'html_preview'   => $htmlPreview,
+		]);
+	}
+
+	/**
+	 * Unduh dokumen umum atau generate on-the-fly Template Surat Pengantar (.docx).
+	 */
+	public function dokumen_surat_unduh($id = 0)
+	{
+		if (!can('dokumen_surat')) {
+			return redirect()->to('admin');
+		}
+
+		$id = (int) $id;
+		$scope = $this->getDokumenSuratScope();
+		$builder = $this->db->table('m_dokumen_surat')->where('id', $id);
+		if ($scope['role'] !== 'admin') {
+			$builder->where('is_active', 1);
+		}
+		$doc = $builder->get()->getRow();
+		if (!$doc) {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Dokumen tidak ditemukan.</div>');
+			return redirect()->to('admin/dokumen_surat');
+		}
+
+		$filePath = WRITEPATH . 'uploads/dokumen_surat/' . basename((string) $doc->nama_file_simpan);
+		if (!is_file($filePath)) {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">File dokumen tidak tersedia di server.</div>');
+			return redirect()->to('admin/dokumen_surat');
+		}
+
+		$reqOpd = trim((string) $this->request->getGet('id_unitkerja'));
+		// Admin mengunduh file template mentah agar marker/placeholder tetap utuh untuk diedit & diunggah ulang
+		if ($doc->jenis_dokumen === 'template_surat' && !($scope['role'] === 'admin' && $reqOpd === '')) {
+			$ta = (int) $doc->tahun;
+			$targetOpd = ($scope['role'] === 'admin' && $reqOpd !== '') ? $reqOpd : $scope['unitkerja'];
+
+			$uRow = $this->db->table('m_unitkerja')->where('id_unitkerja', $targetOpd)->get()->getRow();
+			$namaOpd = $uRow->unitkerja_ind ?? strtoupper($targetOpd);
+			$jenisInstansi = !empty($uRow->jenis_instansi) ? strtolower(trim((string) $uRow->jenis_instansi)) : 'vertikal';
+
+			if ($scope['role'] === 'walidata' && ($doc->target_instansi ?? 'semua') !== 'semua' && $doc->target_instansi !== $jenisInstansi) {
+				$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Dokumen ini tidak ditujukan untuk jenis instansi Anda.</div>');
+				return redirect()->to('admin/dokumen_surat');
+			}
+
+			$teksSuratBps = $this->resolveDocRujukanText($doc, $jenisInstansi);
+			$tables = $this->getFilledNumberedTablesForOpd($targetOpd, $ta);
+
+			try {
+				$binary = \App\Libraries\SuratPengantarDocxService::generate($filePath, [
+					'nama_opd'       => $namaOpd,
+					'teks_surat_bps' => $teksSuratBps,
+					'tahun'          => $ta,
+					'tables'         => $tables,
+				]);
+			} catch (\Throwable $e) {
+				$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Gagal membuat surat pengantar: ' . esc($e->getMessage()) . '</div>');
+				return redirect()->to('admin/dokumen_surat');
+			}
+
+			$slugOpd = preg_replace('/[^A-Za-z0-9]+/', '_', $targetOpd);
+			$downloadName = 'Surat_Pengantar_DDA_' . $ta . '_' . trim((string) $slugOpd, '_') . '.docx';
+
+			return $this->response
+				->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+				->setHeader('Content-Disposition', 'attachment; filename="' . $downloadName . '"')
+				->setHeader('X-Content-Type-Options', 'nosniff')
+				->setBody($binary);
+		}
+
+		return $this->response->download($filePath, null)->setFileName((string) $doc->nama_file_asli);
+	}
+
+	/**
+	 * Walidata mengunggah Surat Pengantar final (PDF, maksimal 1 MB).
+	 * File lama di tahun yang sama otomatis dihapus agar tidak menumpuk.
+	 */
+	public function dokumen_surat_upload_opd()
+	{
+		if (!can('dokumen_surat')) {
+			return redirect()->to('admin');
+		}
+
+		$scope = $this->getDokumenSuratScope();
+		if ($scope['role'] !== 'walidata' || $scope['unitkerja'] === '') {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Hanya akun Walidata/OPD yang dapat mengunggah surat pengantar instansi.</div>');
+			return redirect()->to('admin/dokumen_surat');
+		}
+
+		$ta = (int) ($this->session->get('admin_ta') ?: date('Y'));
+		$this->ensureDokumenSuratTables($ta);
+
+		$file = $this->request->getFile('file_surat_opd');
+		if ($file === null || !$file->isValid()) {
+			$this->session->setFlashdata('k', '<div class="alert alert-warning" id="alert">Pilih file PDF surat pengantar terlebih dahulu.</div>');
+			return redirect()->to('admin/dokumen_surat');
+		}
+
+		// Batas ketat 1 MB
+		$maxBytes = 1024 * 1024;
+		if ($file->getSize() > $maxBytes) {
+			$this->session->setFlashdata('k', '<div class="alert alert-warning" id="alert">Ukuran file melebihi batas maksimal 1 MB. Silakan kompres PDF terlebih dahulu.</div>');
+			return redirect()->to('admin/dokumen_surat');
+		}
+
+		$ext = strtolower($file->getClientExtension());
+		if ($ext !== 'pdf') {
+			$this->session->setFlashdata('k', '<div class="alert alert-warning" id="alert">Surat pengantar final wajib berformat PDF (.pdf).</div>');
+			return redirect()->to('admin/dokumen_surat');
+		}
+
+		$tmpPath = $file->getTempName();
+		$head = @file_get_contents($tmpPath, false, null, 0, 5);
+		$mime = '';
+		if (function_exists('finfo_open')) {
+			$finfo = @finfo_open(FILEINFO_MIME_TYPE);
+			if ($finfo) {
+				$mime = (string) @finfo_file($finfo, $tmpPath);
+				@finfo_close($finfo);
+			}
+		}
+		if ($head !== '%PDF-' || ($mime !== '' && !in_array($mime, ['application/pdf', 'application/x-pdf'], true))) {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">File yang diunggah bukan berkas PDF yang valid.</div>');
+			return redirect()->to('admin/dokumen_surat');
+		}
+
+		$dir = WRITEPATH . 'uploads/surat_opd/' . $ta . '/';
+		if (!is_dir($dir)) {
+			@mkdir($dir, 0755, true);
+		}
+
+		$unitId = $scope['unitkerja'];
+		$safeUnit = preg_replace('/[^A-Za-z0-9_-]+/', '', $unitId);
+		$savedName = 'surat_' . $ta . '_' . ($safeUnit !== '' ? $safeUnit : 'opd') . '_' . bin2hex(random_bytes(8)) . '.pdf';
+		$file->move($dir, $savedName);
+
+		$existing = $this->db->table('t_surat_opd')
+			->where('tahun', $ta)
+			->where('id_unitkerja', $unitId)
+			->get()
+			->getRow();
+
+		if ($existing && !empty($existing->nama_file_simpan)) {
+			$oldPath = $dir . basename((string) $existing->nama_file_simpan);
+			if (is_file($oldPath)) {
+				@unlink($oldPath);
+			}
+		}
+
+		$catatan = trim((string) $this->request->getPost('catatan'));
+		if (mb_strlen($catatan, 'UTF-8') > 255) {
+			$catatan = mb_substr($catatan, 0, 255, 'UTF-8');
+		}
+		$now = date('Y-m-d H:i:s');
+		$payload = [
+			'nama_file_asli'   => $file->getClientName(),
+			'nama_file_simpan' => $savedName,
+			'ukuran_file'      => (int) filesize($dir . $savedName),
+			'catatan'          => $catatan,
+			'uploaded_by'      => (string) $this->session->get('admin_user'),
+			'uploaded_at'      => $now,
+			'updated_at'       => $now,
+		];
+
+		if ($existing) {
+			$this->db->table('t_surat_opd')->where('id', (int) $existing->id)->update($payload);
+		} else {
+			$payload['tahun'] = $ta;
+			$payload['id_unitkerja'] = $unitId;
+			$this->db->table('t_surat_opd')->insert($payload);
+		}
+
+		$this->session->setFlashdata('k', '<div class="alert alert-success" id="alert">Surat pengantar final berhasil diunggah.</div>');
+		return redirect()->to('admin/dokumen_surat');
+	}
+
+	/**
+	 * Helper otorisasi & pengiriman file PDF surat OPD (inline atau attachment).
+	 */
+	private function serveSuratOpdFile(int $id, bool $inline)
+	{
+		if (!can('dokumen_surat')) {
+			return redirect()->to('admin');
+		}
+
+		$row = $this->db->table('t_surat_opd')->where('id', $id)->get()->getRow();
+		if (!$row) {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Surat pengantar tidak ditemukan.</div>');
+			return redirect()->to('admin/dokumen_surat');
+		}
+
+		$scope = $this->getDokumenSuratScope();
+		if ($scope['role'] !== 'admin') {
+			$allowed = $scope['allowed_opd'] ?? [];
+			if (!in_array((string) $row->id_unitkerja, $allowed, true)) {
+				$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">Akses ditolak: Anda tidak memiliki izin melihat surat instansi ini.</div>');
+				return redirect()->to('admin/dokumen_surat');
+			}
+		}
+
+		$filePath = WRITEPATH . 'uploads/surat_opd/' . (int) $row->tahun . '/' . basename((string) $row->nama_file_simpan);
+		if (!is_file($filePath)) {
+			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">File surat tidak ditemukan di server.</div>');
+			return redirect()->to('admin/dokumen_surat');
+		}
+
+		$safeName = preg_replace('/[^A-Za-z0-9._-]+/', '_', (string) $row->nama_file_asli);
+		if ($safeName === '' || !str_ends_with(strtolower($safeName), '.pdf')) {
+			$safeName = 'Surat_Pengantar_' . $row->id_unitkerja . '_' . $row->tahun . '.pdf';
+		}
+
+		if ($inline) {
+			return $this->response
+				->setHeader('Content-Type', 'application/pdf')
+				->setHeader('Content-Disposition', 'inline; filename="' . $safeName . '"')
+				->setHeader('X-Content-Type-Options', 'nosniff')
+				->setBody((string) file_get_contents($filePath));
+		}
+
+		return $this->response->download($filePath, null)->setFileName($safeName);
+	}
+
+	public function dokumen_surat_lihat_opd($id = 0)
+	{
+		return $this->serveSuratOpdFile((int) $id, true);
+	}
+
+	public function dokumen_surat_unduh_opd($id = 0)
+	{
+		return $this->serveSuratOpdFile((int) $id, false);
 	}
 
 }

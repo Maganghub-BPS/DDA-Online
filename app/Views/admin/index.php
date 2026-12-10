@@ -406,6 +406,13 @@
             background: #94a3b8;
         }
 
+        .form-control::placeholder,
+        input::placeholder,
+        textarea::placeholder {
+            color: #64748b !important;
+            opacity: 0.45 !important;
+        }
+
         /* ===== TOP NAVBAR ===== */
         .top-navbar {
             background: #ffffff;
@@ -1078,6 +1085,7 @@
         'user-cog'         => '<circle cx="18" cy="15" r="3"/><circle cx="9" cy="7" r="4"/><path d="M10 15H6a4 4 0 0 0-4 4v2"/><path d="m21.7 16.4-.9-.3"/><path d="m15.2 13.9-.9-.3"/><path d="m16.6 18.7.3-.9"/><path d="m19.1 12.2.3-.9"/><path d="m19.6 18.7-.4-1"/><path d="m16.8 12.3-.4-1"/><path d="m14.3 16.6 1-.4"/><path d="m20.7 13.8 1-.4"/>',
         'network'          => '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
         'history'          => '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+        'file-text'        => '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
     ];
     $renderSidebarIcon = static function (string $name) use ($sidebarIcons): string {
         $paths = $sidebarIcons[$name] ?? $sidebarIcons['layout-dashboard'];
@@ -1117,6 +1125,7 @@
         'f_generator_tabel' => 'Generator Indikator Tabel & Matriks Dinamis',
         'v_tabel_dinamis' => 'View Tabel Dinamis',
         'l_log_aktivitas' => 'Log Aktivitas',
+        'l_dokumen_surat' => 'Surat Pengantar',
     ];
 
     $page_key = is_scalar($page) ? $page : 'dashboard';
@@ -1134,18 +1143,64 @@
             'v_tabel_dinamis'    => [['label' => $ddaMenuLabel, 'url' => base_url('admin/dda')]],
             'l_master_tabel_opd' => [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
             'l_master_bab'       => [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
+            'v_export_excel'     => [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
             'f_generator_tabel'  => [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
             'v_preview_bulk'     => [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
             'l_forum_topik'      => [['label' => 'Forum Diskusi', 'url' => base_url('admin/forum_diskusi')]],
-            'l_forum_komen'      => [
-                ['label' => 'Forum Diskusi', 'url' => base_url('admin/forum_diskusi')],
-                ['label' => 'Forum Topik', 'url' => base_url('admin/forum_diskusi/view_topik') . ($ukParam !== '' ? '?id=' . urlencode($ukParam) : '')],
-            ],
+            'l_forum_komen'      => [['label' => 'Forum Diskusi', 'url' => base_url('admin/forum_diskusi')]],
         ];
         if (isset($parent_map[$page_key])) {
             $breadcrumb_trail = $parent_map[$page_key];
         }
         $currentLabel = $page_title;
+        if (in_array($page_key, ['l_dda_periksa', 'l_forum_topik'], true) && $ukParam !== '' && ($unitkerja === 'bps' || $level === 'kominfo')) {
+            $ukBreadcrumbRow = \Config\Database::connect()->query("SELECT unitkerja_ind FROM m_unitkerja WHERE id_unitkerja = ? LIMIT 1", [$ukParam])->getRow();
+            if ($ukBreadcrumbRow && !empty($ukBreadcrumbRow->unitkerja_ind)) {
+                $currentLabel = $ukBreadcrumbRow->unitkerja_ind;
+            }
+        } elseif (in_array($page_key, ['v_portal_tabel', 'v_tabel_dinamis'], true)) {
+            $dbBc = \Config\Database::connect();
+            $bcTableId = ($page_key === 'v_tabel_dinamis')
+                ? (int)service('uri')->getSegment(3)
+                : (int)$req->getGet('table_id');
+            $tblBcRow = null;
+            if ($bcTableId > 0) {
+                $tblBcRow = $dbBc->query("SELECT ml.no_tabel, ml.judul_ind, ml.id_unitkerja, u.unitkerja_ind FROM m_list_tabel ml LEFT JOIN m_unitkerja u ON u.id_unitkerja = ml.id_unitkerja WHERE ml.id = ? LIMIT 1", [$bcTableId])->getRow();
+            } elseif ($page_key === 'v_portal_tabel' && $ukParam !== '') {
+                $tblBcRow = $dbBc->query("SELECT ml.no_tabel, ml.judul_ind, ml.id_unitkerja, u.unitkerja_ind FROM m_konfigurasi_api ka INNER JOIN m_list_tabel ml ON ml.id = ka.id_tabel LEFT JOIN m_unitkerja u ON u.id_unitkerja = ml.id_unitkerja WHERE ka.id_api = ? LIMIT 1", [$ukParam])->getRow();
+            }
+            if ($tblBcRow) {
+                if (($unitkerja === 'bps' || $level === 'kominfo') && !empty($tblBcRow->id_unitkerja)) {
+                    $ukBcLabel = !empty($tblBcRow->unitkerja_ind) ? $tblBcRow->unitkerja_ind : $tblBcRow->id_unitkerja;
+                    $breadcrumb_trail[] = [
+                        'label' => mb_strimwidth((string)$ukBcLabel, 0, 38, '...'),
+                        'url'   => base_url('admin/dda/periksa_tabel?id=' . urlencode((string)$tblBcRow->id_unitkerja)),
+                    ];
+                }
+                $cleanJudulBc = trim(str_ireplace('[PERIODE]', '', (string)($tblBcRow->judul_ind ?? '')));
+                $fullTblBc = trim((!empty($tblBcRow->no_tabel) ? $tblBcRow->no_tabel . ' ' : '') . $cleanJudulBc);
+                if ($fullTblBc !== '') {
+                    $currentLabel = mb_strimwidth($fullTblBc, 0, 48, '...');
+                }
+            }
+        } elseif ($page_key === 'l_forum_komen') {
+            $idTopikBc = (int)$req->getGet('id_topik');
+            if ($idTopikBc > 0) {
+                $ftBcRow = \Config\Database::connect()->query("SELECT ft.nama_topik, ft.id_unitkerja, u.unitkerja_ind FROM m_forumtopic ft LEFT JOIN m_unitkerja u ON u.id_unitkerja = ft.id_unitkerja WHERE ft.id_topik = ? LIMIT 1", [$idTopikBc])->getRow();
+                if ($ftBcRow) {
+                    if (($unitkerja === 'bps' || $level === 'kominfo') && !empty($ftBcRow->id_unitkerja)) {
+                        $ukFtLabel = !empty($ftBcRow->unitkerja_ind) ? $ftBcRow->unitkerja_ind : $ftBcRow->id_unitkerja;
+                        $breadcrumb_trail[] = [
+                            'label' => mb_strimwidth((string)$ukFtLabel, 0, 38, '...'),
+                            'url'   => base_url('admin/forum_diskusi/view_topik?id=' . urlencode((string)$ftBcRow->id_unitkerja)),
+                        ];
+                    }
+                    if (!empty($ftBcRow->nama_topik)) {
+                        $currentLabel = mb_strimwidth(trim((string)$ftBcRow->nama_topik), 0, 48, '...');
+                    }
+                }
+            }
+        }
         if ($page_key === 'l_master_dimensi') {
             $dimTab = (string)($req->getGet('tab') ?? 'karakteristik');
             $tabLabels = ['karakteristik' => 'Kolom', 'baris' => 'Baris', 'periode' => 'Periode'];
@@ -1201,6 +1256,13 @@
                     </a>
                 <?php endif; ?>
 
+                <?php if (can('dokumen_surat')): ?>
+                    <a href="<?php echo base_url(); ?>admin/dokumen_surat" class="sidebar-link <?php echo ($page === 'l_dokumen_surat') ? 'active' : ''; ?>">
+                        <?php echo $renderSidebarIcon('file-text'); ?>
+                        <span class="link-text">Surat Pengantar</span>
+                    </a>
+                <?php endif; ?>
+
                 <?php if (can('matching_pdf') || can('report') || can('export_excel') || can('master_tabel') || can('master_dimensi') || can('master_opd') || can('pengguna') || can('manage_admin') || can('master_tim') || can('activity_log')): ?>
                     <!-- SYSTEM ADMIN -->
                     <div class="menu-label">System Admin</div>
@@ -1220,15 +1282,8 @@
                         </a>
                     <?php endif; ?>
 
-                    <?php if (can('export_excel')): ?>
-                        <a href="<?php echo base_url(); ?>admin/export_excel/" class="sidebar-link <?php echo ($page == 'v_export_excel') ? 'active' : ''; ?>">
-                            <?php echo $renderSidebarIcon('file-spreadsheet'); ?>
-                            <span class="link-text">Export Excel</span>
-                        </a>
-                    <?php endif; ?>
-
                     <?php if (can('master_tabel')): ?>
-                        <a href="<?php echo base_url(); ?>admin/master_tabel/" class="sidebar-link <?php echo (strpos($page, 'master_tabel') !== false || $page === 'l_master_bab') ? 'active' : ''; ?>">
+                        <a href="<?php echo base_url(); ?>admin/master_tabel/" class="sidebar-link <?php echo (strpos($page, 'master_tabel') !== false || $page === 'l_master_bab' || $page === 'v_export_excel') ? 'active' : ''; ?>">
                             <?php echo $renderSidebarIcon('table-2'); ?>
                             <span class="link-text">Master Tabel</span>
                         </a>

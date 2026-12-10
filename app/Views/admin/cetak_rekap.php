@@ -95,9 +95,9 @@ $unitkerja=substr($id,20,5);
 //$unitkerja=session()->get('admin_unitkerja');
 $bidang = substr($unitkerja,0,4);
 $id_bidang=$bidang."0";
-$querykabid=\Config\Database::connect()->query("select * from t_admin where id_unitkerja='$id_bidang' LIMIT 1")->getRow();
-$namakabid=$querykabid->nama;
-$nipkabid=$querykabid->nip;
+$querykabid = \Config\Database::connect()->query("SELECT nama, nip FROM t_admin WHERE id_unitkerja = ? LIMIT 1", [$id_bidang])->getRow();
+$namakabid  = $querykabid->nama ?? '';
+$nipkabid   = $querykabid->nip ?? '';
 ?>
 
 	<tr>

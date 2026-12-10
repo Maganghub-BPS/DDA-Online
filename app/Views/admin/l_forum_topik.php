@@ -1,6 +1,7 @@
 <?php
-$id_unitkerja = (string)service('request')->getGet('id');
 $unitkerjalogin = session()->get('admin_unitkerja');
+$isForumPrivileged = ($unitkerjalogin === 'bps' || session()->get('admin_level') === 'kominfo');
+$id_unitkerja = $isForumPrivileged ? (string)service('request')->getGet('id') : (string)$unitkerjalogin;
 $hariini = tgl_jam_sql(date('Y-m-d'));
 
 $db = \Config\Database::connect();
@@ -87,7 +88,9 @@ if (!empty($data)) {
     <div class="card-header pb-2 pt-3 px-4 bg-white border-0 flex-shrink-0">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div class="d-flex align-items-center">
-                <a href="<?php echo base_url(); ?>index.php/admin/forum_diskusi" class="btn btn-sm btn-light border-0 me-3 shadow-none bg-light-subtle d-inline-flex align-items-center justify-content-center" style="border-radius: 8px; width: 34px; height: 34px;" title="Kembali"><i class="bi bi-arrow-left"></i></a>
+                <?php if (session()->get('admin_unitkerja') === 'bps' || session()->get('admin_level') === 'kominfo'): ?>
+                    <a href="<?php echo base_url(); ?>index.php/admin/forum_diskusi" class="btn btn-sm btn-light border-0 me-3 shadow-none bg-light-subtle d-inline-flex align-items-center justify-content-center" style="border-radius: 8px; width: 34px; height: 34px;" title="Kembali"><i class="bi bi-arrow-left"></i></a>
+                <?php endif; ?>
                 <div class="d-flex align-items-center gap-2 flex-wrap">
                     <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: var(--fs-lg);">Forum Diskusi</h5>
                     <span class="badge bg-light text-secondary border fw-semibold px-2.5 py-1" style="font-size: var(--fs-xs); border-radius: 8px;">
@@ -183,7 +186,8 @@ if (!empty($data)) {
                     </div>
                     <div>
                         <label for="inputNamaTopik" class="form-label fw-semibold text-dark text-xs mb-1">Judul / Topik Diskusi</label>
-                        <textarea id="inputNamaTopik" name="nama_topik" class="form-control form-control-sm" rows="3" required style="border-radius: 10px; font-size: 0.84rem;"></textarea>
+                        <style>#inputNamaTopik::placeholder { color: #64748b; opacity: 0.5; }</style>
+                        <textarea id="inputNamaTopik" name="nama_topik" class="form-control form-control-sm" rows="3" required placeholder="Contoh: Konfirmasi data tabel 2.1.3 tahun 2025..." style="border-radius: 10px; font-size: 0.84rem;"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer bg-white border-top px-4 py-2 justify-content-between">

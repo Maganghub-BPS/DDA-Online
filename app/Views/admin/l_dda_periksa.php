@@ -250,13 +250,22 @@
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
             <?php
                 $is_bps_user = (session()->get('admin_unitkerja') == 'bps') || (!empty($is_bps));
-                $back_url = $is_bps_user ? base_url('admin/dda') : base_url('admin');
+                $back_url = base_url('admin/dda');
+                $periksaRoleKey = function_exists('current_user_role') ? current_user_role() : '';
+                $periksaTitle = 'Pemeriksaan Tabel DDA';
+                if ($periksaRoleKey === 'walidata_vertikal') {
+                    $periksaTitle = 'Input Data';
+                } elseif ($periksaRoleKey === 'walidata_opd') {
+                    $periksaTitle = 'Lihat Data';
+                }
             ?>
             <div class="d-flex align-items-center">
-                <a href="<?= $back_url; ?>" class="btn btn-sm btn-light border-0 me-3 shadow-none bg-light-subtle d-inline-flex align-items-center justify-content-center" style="border-radius: 8px; width: 34px; height: 34px;" title="Kembali"><i class="bi bi-arrow-left"></i></a>
+                <?php if ($is_bps_user): ?>
+                    <a href="<?= $back_url; ?>" class="btn btn-sm btn-light border-0 me-3 shadow-none bg-light-subtle d-inline-flex align-items-center justify-content-center" style="border-radius: 8px; width: 34px; height: 34px;" title="Kembali"><i class="bi bi-arrow-left"></i></a>
+                <?php endif; ?>
                 <div>
-                    <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: 1.05rem;">
-                        Pemeriksaan Tabel DDA
+                    <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: var(--fs-lg);">
+                        <?= esc($periksaTitle); ?>
                     </h5>
                 </div>
             </div>

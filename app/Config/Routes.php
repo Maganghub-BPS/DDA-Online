@@ -54,5 +54,16 @@ $routes->get('admin/ajax_get_bab_sub_bab', 'Admin::ajax_get_bab_sub_bab');
 $routes->get('admin/export_excel', 'Admin::export_excel', ['filter' => 'rbac:export_excel']);
 $routes->get('admin/ajax_export_excel_tables', 'Admin::ajax_export_excel_tables', ['filter' => 'rbac:export_excel']);
 $routes->post('admin/do_export_excel_multi', 'Admin::do_export_excel_multi', ['filter' => 'rbac:export_excel']);
+$routes->get('admin/dokumen_surat', 'Admin::dokumen_surat', ['filter' => 'rbac:dokumen_surat']);
+$routes->post('admin/dokumen_surat/simpan_pengaturan', 'Admin::dokumen_surat_simpan_pengaturan', ['filter' => 'rbac:dokumen_surat_manage']);
+$routes->post('admin/dokumen_surat/simpan_rujukan', 'Admin::dokumen_surat_simpan_rujukan', ['filter' => 'rbac:dokumen_surat_manage']);
+$routes->post('admin/dokumen_surat/simpan_dokumen', 'Admin::dokumen_surat_simpan_dokumen', ['filter' => 'rbac:dokumen_surat_manage']);
+$routes->post('admin/dokumen_surat/toggle_dokumen', 'Admin::dokumen_surat_toggle', ['filter' => 'rbac:dokumen_surat_manage']);
+$routes->post('admin/dokumen_surat/hapus_dokumen', 'Admin::dokumen_surat_hapus', ['filter' => 'rbac:dokumen_surat_manage']);
+$routes->get('admin/dokumen_surat/unduh/(:num)', 'Admin::dokumen_surat_unduh/$1', ['filter' => 'rbac:dokumen_surat']);
+$routes->get('admin/dokumen_surat/ajax_preview_tabel', 'Admin::dokumen_surat_ajax_preview_tabel', ['filter' => 'rbac:dokumen_surat']);
+$routes->post('admin/dokumen_surat/upload_surat_opd', 'Admin::dokumen_surat_upload_opd', ['filter' => 'rbac:dokumen_surat']);
+$routes->get('admin/dokumen_surat/lihat_surat_opd/(:num)', 'Admin::dokumen_surat_lihat_opd/$1', ['filter' => 'rbac:dokumen_surat']);
+$routes->get('admin/dokumen_surat/unduh_surat_opd/(:num)', 'Admin::dokumen_surat_unduh_opd/$1', ['filter' => 'rbac:dokumen_surat']);
 $routes->get('home/view_dinamis/(:num)', 'Home::view_dinamis/$1');
 // Trigger deploy env refresh
