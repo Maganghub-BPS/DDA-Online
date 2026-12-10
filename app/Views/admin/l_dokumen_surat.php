@@ -37,7 +37,7 @@ $renderStatusFilterDropdown = static function (): string {
                 id="btnFilterStatusSuratOpd"
                 data-bs-toggle="dropdown"
                 aria-expanded="false"
-                style="height: 34px; min-width: 132px; border-radius: 8px; font-size: var(--fs-xs, 0.8125rem); border-color: #cbd5e1 !important; color: #334155 !important;">
+                style="height: 34px; min-width: 132px; border-radius: 8px; font-size: var(--fs-sm, 0.8125rem); border-color: #cbd5e1 !important; color: #334155 !important;">
             <span id="labelFilterStatusSuratOpd">Semua</span>
         </button>
         <ul class="dropdown-menu dropdown-menu-end p-2 border shadow-lg" style="border-radius: 0.85rem; border-color: #e2e8f0 !important; min-width: 175px;">
@@ -48,7 +48,7 @@ $renderStatusFilterDropdown = static function (): string {
                             class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2 ds-status-opt"
                             data-value="<?= esc($val, 'attr') ?>"
                             data-label="<?= esc($label, 'attr') ?>"
-                            style="font-size: var(--fs-xs, 0.8125rem); <?= $isFirst ? 'background-color: #eef4fb; color: #154679; font-weight: 700;' : 'color: #334155; font-weight: 600;' ?>">
+                            style="font-size: var(--fs-sm, 0.8125rem); <?= $isFirst ? 'background-color: #eef4fb; color: #154679; font-weight: 700;' : 'color: #334155; font-weight: 600;' ?>">
                         <span><?= esc($label) ?></span>
                         <i class="bi bi-check-lg ds-status-check <?= $isFirst ? '' : 'd-none' ?>" style="color: #154679;"></i>
                     </button>
@@ -80,47 +80,12 @@ $renderStatusFilterDropdown = static function (): string {
 .ds-card-body {
     padding: 20px;
 }
-.ds-nav-pills {
-    display: inline-flex;
-    background: #f1f5f9;
-    padding: 4px;
-    border-radius: 10px;
-    gap: 4px;
-}
-.ds-nav-pills button {
-    border: 0;
-    background: transparent;
-    color: #64748b;
-    font-size: var(--fs-xs, 0.8125rem);
-    font-weight: 600;
-    padding: 6px 14px;
-    border-radius: 8px;
-    transition: all 0.15s ease;
-}
-.ds-nav-pills button.active {
-    background: #ffffff;
-    color: #154679;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-}
-.ds-tab-count {
-    font-size: var(--fs-2xs, 0.72rem);
-    font-weight: 700;
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: #e2e8f0;
-    color: #334155;
-    margin-left: 4px;
-}
-.ds-nav-pills button.active .ds-tab-count {
-    background: #e0edff;
-    color: #154679;
-}
 .ds-btn-navy {
     background-color: #154679;
     border: 0;
     color: #ffffff;
     font-weight: 600;
-    font-size: var(--fs-xs, 0.8125rem);
+    font-size: var(--fs-sm, 0.8125rem);
     border-radius: 9px;
     padding: 8px 15px;
     display: inline-flex;
@@ -136,7 +101,7 @@ $renderStatusFilterDropdown = static function (): string {
     border: 1px solid #e2e8f0;
     background: #ffffff;
     color: #334155;
-    font-size: var(--fs-xs, 0.8rem);
+    font-size: var(--fs-sm, 0.8125rem);
     font-weight: 600;
     border-radius: 8px;
     padding: 6px 11px;
@@ -153,7 +118,7 @@ $renderStatusFilterDropdown = static function (): string {
 .ds-select {
     border: 1px solid #e2e8f0;
     border-radius: 9px;
-    font-size: var(--fs-xs, 0.8125rem);
+    font-size: var(--fs-sm, 0.8125rem);
     font-weight: 500;
     color: #334155;
     padding: 6px 2.1rem 6px 12px;
@@ -176,16 +141,17 @@ $renderStatusFilterDropdown = static function (): string {
     top: 50%;
     transform: translateY(-50%);
     color: #94a3b8;
-    font-size: 0.82rem;
+    font-size: var(--fs-sm, 0.8125rem);
     pointer-events: none;
 }
 .ds-search-box input {
     width: 100%;
+    height: 34px;
     border: 1px solid #e2e8f0;
-    border-radius: 9px;
+    border-radius: 8px;
     padding: 6px 12px 6px 32px;
-    font-size: var(--fs-xs, 0.8125rem);
-    background-color: #ffffff;
+    font-size: var(--fs-sm, 0.8125rem);
+    background-color: #f8fafc;
     color: #0f172a;
     outline: none;
 }
@@ -196,7 +162,7 @@ $renderStatusFilterDropdown = static function (): string {
 .ds-input {
     border: 1px solid #e2e8f0;
     border-radius: 9px;
-    font-size: var(--fs-sm, 0.84rem);
+    font-size: var(--fs-md, 0.875rem);
     padding: 8px 12px;
 }
 .ds-input:focus {
@@ -206,7 +172,7 @@ $renderStatusFilterDropdown = static function (): string {
 .ds-input::placeholder,
 .ds-search-box input::placeholder {
     color: #64748b;
-    opacity: 0.5;
+    opacity: 0.45;
 }
 .ds-progress-strip {
     padding: 10px 20px;
@@ -215,7 +181,7 @@ $renderStatusFilterDropdown = static function (): string {
     display: flex;
     align-items: center;
     gap: 14px;
-    font-size: var(--fs-xs, 0.78rem);
+    font-size: var(--fs-sm, 0.8125rem);
     color: #64748b;
 }
 .ds-progress-track {
@@ -232,7 +198,7 @@ $renderStatusFilterDropdown = static function (): string {
     border-radius: 999px;
 }
 .ds-table thead th {
-    font-size: var(--fs-2xs, 0.72rem);
+    font-size: var(--fs-xs, 0.75rem);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -246,7 +212,7 @@ $renderStatusFilterDropdown = static function (): string {
     padding: 13px 16px;
     vertical-align: middle;
     border-bottom: 1px solid #f1f5f9;
-    font-size: var(--fs-sm, 0.86rem);
+    font-size: var(--fs-md, 0.875rem);
     color: #0f172a;
 }
 .ds-table tbody tr:last-child td {
@@ -259,7 +225,7 @@ $renderStatusFilterDropdown = static function (): string {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: var(--fs-2xs, 0.75rem);
+    font-size: var(--fs-xs, 0.75rem);
     font-weight: 600;
     padding: 3px 10px;
     border-radius: 999px;
@@ -273,9 +239,52 @@ $renderStatusFilterDropdown = static function (): string {
     color: #64748b;
 }
 .ds-meta {
-    font-size: var(--fs-2xs, 0.77rem);
+    font-size: var(--fs-xs, 0.75rem);
     color: #64748b;
 }
+<?php if ($scope_role === 'admin' || $scope_role === 'lo'): ?>
+#mainSuratCard {
+    height: auto;
+    max-height: calc(100vh - 106px);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+.table-scroll-container {
+    height: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden !important;
+    position: relative;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f1f5f9;
+}
+.table-scroll-container::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+.table-scroll-container::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 4px;
+}
+.table-scroll-container::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+.table-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+.table-sticky-header thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: #f8fafc !important;
+    box-shadow: inset 0 -2px 0 #e2e8f0;
+    vertical-align: middle;
+}
+<?php endif; ?>
 </style>
 
 <div class="container-fluid px-0">
@@ -286,59 +295,69 @@ $renderStatusFilterDropdown = static function (): string {
     }
     ?>
 
-    <?php if ($scope_role === 'admin'): ?>
-        <!-- ================= ADMIN BPS: 2 TAB ================= -->
-        <div class="ds-card mb-4">
-            <div class="ds-card-top">
-                <div class="ds-nav-pills" role="tablist">
-                    <button type="button" class="active" data-ds-tab="mon">
-                        Monitoring Surat OPD <span class="ds-tab-count"><?= $total_sudah_unggah ?>/<?= $total_opd_scope ?></span>
-                    </button>
-                    <button type="button" data-ds-tab="tpl">
-                        Template &amp; Rujukan
-                    </button>
-                </div>
+    <?php if ($scope_role === 'admin' || $scope_role === 'lo'): ?>
+        <!-- ================= ADMIN & LO: MONITORING SURAT PENGANTAR (SERAGAM FORUM DISKUSI) ================= -->
+        <div class="card border-0 shadow-sm border-radius-2xl mb-0" id="mainSuratCard" style="height: auto; max-height: calc(100vh - 106px); min-height: 0; display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;">
+            <div class="card-header pb-2 pt-3 px-4 bg-white border-0 flex-shrink-0">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <h4 class="mb-0 font-weight-bolder text-dark">
+                        <?= $scope_role === 'admin' ? 'Monitoring Surat Pengantar' : 'Monitoring Surat Pengantar Binaan Tahun ' . $ta ?>
+                    </h4>
 
-                <div class="d-flex flex-nowrap align-items-center gap-2" id="dsToolbarMon">
-                    <?= $renderStatusFilterDropdown() ?>
-                    <div class="ds-search-box">
-                        <i class="bi bi-search"></i>
-                        <input type="text" id="searchSuratOpd" placeholder="Cari instansi...">
+                    <div class="d-flex flex-wrap align-items-center gap-2" id="dsToolbarMon">
+                        <div class="input-group input-group-sm flex-nowrap" style="width: 220px; height: 34px;">
+                            <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px; font-size: var(--fs-sm);"><i class="bi bi-search"></i></span>
+                            <input type="text" class="form-control bg-light border-0 ps-0 pe-2" id="searchSuratOpd" placeholder="Cari instansi..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: var(--fs-sm); height: 34px;">
+                        </div>
+                        <?= $renderStatusFilterDropdown() ?>
+                        <?php if ($scope_role === 'admin'): ?>
+                            <button type="button"
+                                    class="ds-btn-navy"
+                                    style="height: 34px; padding: 0 14px;"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalPengaturanTemplate">
+                                <i class="bi bi-sliders"></i> Pengaturan Template
+                            </button>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
 
-            <!-- Tab 1: Monitoring -->
-            <div id="dsPaneMon">
-                <div class="ds-progress-strip">
-                    <span>Progres unggah: <strong class="text-dark"><?= $total_sudah_unggah ?> / <?= $total_opd_scope ?> instansi</strong> (<?= number_format($progressPct, 1, ',', '.') ?>%)</span>
-                    <div class="ds-progress-track">
-                        <div class="ds-progress-fill" style="width: <?= $progressPct ?>%;"></div>
-                    </div>
+            <hr class="horizontal dark my-0 flex-shrink-0">
+
+            <div class="ds-progress-strip px-4 flex-shrink-0">
+                <span>Progres unggah: <strong class="text-dark"><?= $total_sudah_unggah ?> / <?= $total_opd_scope ?> instansi</strong> (<?= number_format($progressPct, 1, ',', '.') ?>%)</span>
+                <div class="ds-progress-track">
+                    <div class="ds-progress-fill" style="width: <?= $progressPct ?>%;"></div>
                 </div>
-                <div class="table-responsive">
-                    <table class="table ds-table mb-0" id="tableMonitoringSuratOpd">
-                        <thead>
+            </div>
+
+            <div class="card-body p-0 flex-grow-1 d-flex flex-column" style="min-height: 0; overflow: hidden;">
+                <div class="table-responsive table-scroll-container flex-grow-1" style="height: auto; min-height: 0; overflow-y: auto; overflow-x: hidden;">
+                    <table class="table table-hover align-middle mb-0 table-sticky-header" id="tableMonitoringSuratOpd">
+                        <thead class="table-light">
                             <tr>
-                                <th style="width: 52px;">No.</th>
-                                <th>Instansi</th>
+                                <th style="width: 64px;" class="text-center">No.</th>
+                                <th>Nama OPD</th>
                                 <th style="width: 155px;">Status</th>
                                 <th>Surat Pengantar Final</th>
-                                <th class="text-end" style="width: 165px;">Aksi</th>
+                                <th class="text-end pe-4" style="width: 155px;">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php if (empty($monitoring_opd)): ?>
                                 <tr>
-                                    <td colspan="5" class="text-center text-muted py-4">Belum ada data instansi.</td>
+                                    <td colspan="5" class="text-center py-4 text-muted">
+                                        <i class="bi bi-inbox me-2"></i><?= $scope_role === 'admin' ? 'Belum ada data instansi.' : 'Belum ada instansi binaan yang terdaftar pada tim Anda.' ?>
+                                    </td>
                                 </tr>
                             <?php else: ?>
                                 <?php foreach ($monitoring_opd as $idx => $opd): ?>
                                     <?php $isUploaded = !empty($opd->id_surat); ?>
                                     <tr data-status="<?= $isUploaded ? 'uploaded' : 'pending' ?>"
                                         data-nama="<?= esc(strtolower((string) $opd->unitkerja_ind), 'attr') ?>">
-                                        <td class="text-muted"><?= $idx + 1 ?></td>
-                                        <td class="fw-semibold"><?= esc($opd->unitkerja_ind) ?></td>
+                                        <td class="text-center ds-row-no"><?= $idx + 1 ?></td>
+                                        <td class="fw-medium text-dark"><?= esc($opd->unitkerja_ind) ?></td>
                                         <td>
                                             <?php if ($isUploaded): ?>
                                                 <span class="ds-status-pill ok"><i class="bi bi-check-circle-fill"></i> Sudah Unggah</span>
@@ -348,8 +367,8 @@ $renderStatusFilterDropdown = static function (): string {
                                         </td>
                                         <td>
                                             <?php if ($isUploaded): ?>
-                                                <div class="fw-medium"><?= esc($opd->nama_file_asli) ?></div>
-                                                <div class="ds-meta">
+                                                <div class="fw-medium text-dark" style="font-size: var(--fs-sm, 0.8125rem);"><?= esc($opd->nama_file_asli) ?></div>
+                                                <div class="ds-meta" style="font-size: var(--fs-2xs, 0.6875rem);">
                                                     <?= $formatBytes((int) $opd->ukuran_file) ?> &middot;
                                                     <?= esc(date('d M Y H:i', strtotime((string) $opd->uploaded_at))) ?>
                                                     <?php if (!empty($opd->catatan)): ?>
@@ -357,10 +376,10 @@ $renderStatusFilterDropdown = static function (): string {
                                                     <?php endif; ?>
                                                 </div>
                                             <?php else: ?>
-                                                <span class="ds-meta">Belum ada berkas</span>
+                                                <span class="ds-meta" style="font-size: var(--fs-xs, 0.75rem);">Belum ada berkas</span>
                                             <?php endif; ?>
                                         </td>
-                                        <td class="text-end">
+                                        <td class="text-end pe-4">
                                             <?php if ($isUploaded): ?>
                                                 <div class="d-inline-flex gap-1">
                                                     <a href="<?= base_url('admin/dokumen_surat/lihat_surat_opd/' . (int) $opd->id_surat) ?>"
@@ -377,177 +396,105 @@ $renderStatusFilterDropdown = static function (): string {
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
+                                <tr class="d-none" id="noResultSuratRow">
+                                    <td colspan="5" class="text-center py-4 text-danger fw-bold">-- Tidak ada instansi yang cocok dengan pencarian --</td>
+                                </tr>
                             <?php endif; ?>
                         </tbody>
                     </table>
                 </div>
             </div>
+        </div>
+    <?php endif; ?>
 
-            <!-- Tab 2: Template & Rujukan (1 Form Pengaturan) -->
-            <div id="dsPaneTpl" class="d-none">
-                <div class="ds-card-body">
+    <?php if ($scope_role === 'admin'): ?>
+
+        <!-- Modal Pengaturan Template & Kalimat Rujukan -->
+        <div class="modal fade" id="modalPengaturanTemplate" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
                     <form action="<?= base_url('admin/dokumen_surat/simpan_pengaturan') ?>"
                           method="post"
                           enctype="multipart/form-data">
                         <?= csrf_field() ?>
-                        <div class="row g-4">
-                            <div class="col-lg-6">
-                                <div class="fw-bold mb-2" style="font-size: 0.92rem;">File Template Surat (.docx)</div>
-                                <?php if ($template_doc): ?>
-                                    <div class="p-3 rounded-3 border bg-light mb-3 d-flex align-items-center justify-content-between gap-2">
-                                        <div class="text-truncate">
-                                            <div class="fw-semibold text-dark text-truncate" style="font-size: 0.84rem;">
-                                                <i class="bi bi-file-earmark-word text-primary me-1"></i> <?= esc($template_doc->nama_file_asli) ?>
-                                            </div>
-                                            <div class="ds-meta mt-1">
-                                                <?= $formatBytes((int) $template_doc->ukuran_file) ?> &middot; Template aktif tahun <?= $ta ?>
-                                            </div>
-                                        </div>
-                                        <a href="<?= base_url('admin/dokumen_surat/unduh/' . (int) $template_doc->id) ?>"
-                                           class="ds-btn-ghost flex-shrink-0">
-                                            <i class="bi bi-download"></i> Unduh
-                                        </a>
-                                    </div>
-                                <?php endif; ?>
-                                <label for="fileTemplateDocx" class="form-label fw-semibold mb-1" style="font-size: var(--fs-xs, 0.8rem);">
-                                    Ganti File Template (Opsional, .docx)
-                                </label>
-                                <input type="file"
-                                       class="form-control ds-input"
-                                       id="fileTemplateDocx"
-                                       name="file_template"
-                                       accept=".docx">
-                                <div class="mt-3 p-3 rounded-3 border bg-light" style="font-size: var(--fs-2xs, 0.76rem); color: #475569;">
-                                    <div class="fw-semibold text-dark mb-1">Penanda otomatis di dalam file template:</div>
-                                    <div><code>[Kop Instansi Dinamis]</code> &amp; <code>[Nama Satuan Kerja Dinamis]</code> &rarr; otomatis nama instansi</div>
-                                    <div class="mt-1"><code>[Surat Rujukan]</code> &rarr; diisi dari form kanan</div>
-                                    <div class="mt-1">Tabel daftar tabel &rarr; otomatis terisi tabel bernomor yang Sudah Diisi</div>
-                                </div>
+                        <div class="modal-header border-bottom px-4 py-3">
+                            <div>
+                                <h5 class="modal-title fw-bold mb-0">Pengaturan Template &amp; Kalimat Rujukan</h5>
+                                <div class="ds-meta">Atur file template .docx dan kalimat rujukan untuk tahun <?= $ta ?></div>
                             </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
 
-                            <div class="col-lg-6">
-                                <div class="fw-bold mb-2" style="font-size: 0.92rem;">Kalimat Rujukan Surat</div>
-                                <div class="mb-3">
-                                    <label for="teksRujukanOpd" class="form-label fw-semibold mb-1" style="font-size: var(--fs-xs, 0.8rem);">OPD</label>
-                                    <input type="text"
+                        <div class="modal-body p-4">
+                            <div class="row g-4">
+                                <div class="col-lg-6">
+                                    <div class="fw-bold mb-2" style="font-size: var(--fs-md, 0.875rem);">File Template Surat (.docx)</div>
+                                    <?php if ($template_doc): ?>
+                                        <div class="p-3 rounded-3 border bg-light mb-3 d-flex align-items-center justify-content-between gap-2">
+                                            <div class="text-truncate">
+                                                <div class="fw-semibold text-dark text-truncate" style="font-size: var(--fs-sm, 0.8125rem);">
+                                                    <i class="bi bi-file-earmark-word text-primary me-1"></i> <?= esc($template_doc->nama_file_asli) ?>
+                                                </div>
+                                                <div class="ds-meta mt-1">
+                                                    <?= $formatBytes((int) $template_doc->ukuran_file) ?> &middot; Template aktif tahun <?= $ta ?>
+                                                </div>
+                                            </div>
+                                            <a href="<?= base_url('admin/dokumen_surat/unduh/' . (int) $template_doc->id) ?>"
+                                               class="ds-btn-ghost flex-shrink-0">
+                                                <i class="bi bi-download"></i> Unduh
+                                            </a>
+                                        </div>
+                                    <?php endif; ?>
+                                    <label for="fileTemplateDocx" class="form-label fw-semibold mb-1" style="font-size: var(--fs-sm, 0.8125rem);">
+                                        Ganti File Template (Opsional, .docx)
+                                    </label>
+                                    <input type="file"
                                            class="form-control ds-input"
-                                           id="teksRujukanOpd"
-                                           name="teks_rujukan_opd"
-                                           maxlength="255"
-                                           value="<?= esc((string) ($template_doc->teks_rujukan_opd ?? ''), 'attr') ?>"
-                                           placeholder="Kepala Diskominfo Prov. Jateng No. ...">
+                                           id="fileTemplateDocx"
+                                           name="file_template"
+                                           accept=".docx">
+                                    <div class="mt-3 p-3 rounded-3 border bg-light" style="font-size: var(--fs-xs, 0.75rem); color: #475569;">
+                                        <div class="fw-semibold text-dark mb-1">Penanda otomatis di dalam file template:</div>
+                                        <div><code>[Kop Instansi Dinamis]</code> &amp; <code>[Nama Satuan Kerja Dinamis]</code> &rarr; otomatis nama instansi</div>
+                                        <div class="mt-1"><code>[Surat Rujukan]</code> &rarr; diisi dari form kanan</div>
+                                        <div class="mt-1">Tabel daftar tabel &rarr; otomatis terisi tabel bernomor yang Sudah Diisi</div>
+                                    </div>
                                 </div>
-                                <div class="mb-3">
-                                    <label for="teksRujukanVertikal" class="form-label fw-semibold mb-1" style="font-size: var(--fs-xs, 0.8rem);">Instansi Vertikal</label>
-                                    <input type="text"
-                                           class="form-control ds-input"
-                                           id="teksRujukanVertikal"
-                                           name="teks_rujukan_vertikal"
-                                           maxlength="255"
-                                           value="<?= esc((string) ($template_doc->teks_rujukan_vertikal ?? ''), 'attr') ?>"
-                                           placeholder="Kepala BPS Prov. Jateng No. ...">
-                                </div>
-                                <div class="text-end">
-                                    <button type="submit" class="ds-btn-navy">
-                                        <i class="bi bi-check2-circle"></i> Simpan Pengaturan
-                                    </button>
+
+                                <div class="col-lg-6">
+                                    <div class="fw-bold mb-2" style="font-size: var(--fs-md, 0.875rem);">Kalimat Rujukan Surat</div>
+                                    <div class="mb-3">
+                                        <label for="teksRujukanOpd" class="form-label fw-semibold mb-1" style="font-size: var(--fs-sm, 0.8125rem);">OPD</label>
+                                        <input type="text"
+                                               class="form-control ds-input"
+                                               id="teksRujukanOpd"
+                                               name="teks_rujukan_opd"
+                                               maxlength="255"
+                                               value="<?= esc((string) ($template_doc->teks_rujukan_opd ?? ''), 'attr') ?>"
+                                               placeholder="Kepala Diskominfo Prov. Jateng No. ...">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="teksRujukanVertikal" class="form-label fw-semibold mb-1" style="font-size: var(--fs-sm, 0.8125rem);">Instansi Vertikal</label>
+                                        <input type="text"
+                                               class="form-control ds-input"
+                                               id="teksRujukanVertikal"
+                                               name="teks_rujukan_vertikal"
+                                               maxlength="255"
+                                               value="<?= esc((string) ($template_doc->teks_rujukan_vertikal ?? ''), 'attr') ?>"
+                                               placeholder="Kepala BPS Prov. Jateng No. ...">
+                                    </div>
                                 </div>
                             </div>
                         </div>
+
+                        <div class="modal-footer border-top px-4 py-3">
+                            <button type="button" class="ds-btn-ghost" data-bs-dismiss="modal">Tutup</button>
+                            <button type="submit" class="ds-btn-navy">
+                                <i class="bi bi-check2-circle"></i> Simpan Pengaturan
+                            </button>
+                        </div>
                     </form>
                 </div>
-            </div>
-        </div>
-    <?php endif; ?>
-
-    <?php if ($scope_role === 'lo'): ?>
-        <!-- ================= LO: MONITORING OPD BINAAN ================= -->
-        <div class="ds-card mb-4">
-            <div class="ds-card-top">
-                <div>
-                    <h4 class="mb-0 font-weight-bolder text-dark">Monitoring Surat OPD Binaan Tahun <?= $ta ?></h4>
-                    <div class="ds-meta mt-1">
-                        Sudah mengunggah: <strong class="text-dark"><?= $total_sudah_unggah ?> / <?= $total_opd_scope ?> instansi</strong> (<?= number_format($progressPct, 1, ',', '.') ?>%)
-                    </div>
-                </div>
-                <div class="d-flex flex-nowrap align-items-center gap-2">
-                    <?= $renderStatusFilterDropdown() ?>
-                    <div class="ds-search-box">
-                        <i class="bi bi-search"></i>
-                        <input type="text" id="searchSuratOpd" placeholder="Cari instansi...">
-                    </div>
-                </div>
-            </div>
-            <div class="ds-progress-strip">
-                <span>Progres binaan: <strong class="text-dark"><?= $total_sudah_unggah ?> / <?= $total_opd_scope ?> instansi</strong></span>
-                <div class="ds-progress-track">
-                    <div class="ds-progress-fill" style="width: <?= $progressPct ?>%;"></div>
-                </div>
-            </div>
-            <div class="table-responsive">
-                <table class="table ds-table mb-0" id="tableMonitoringSuratOpd">
-                    <thead>
-                        <tr>
-                            <th style="width: 52px;">No.</th>
-                            <th>Instansi Binaan</th>
-                            <th style="width: 155px;">Status</th>
-                            <th>Surat Pengantar Final</th>
-                            <th class="text-end" style="width: 165px;">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if (empty($monitoring_opd)): ?>
-                            <tr>
-                                <td colspan="5" class="text-center text-muted py-4">Belum ada instansi binaan yang terdaftar pada tim Anda.</td>
-                            </tr>
-                        <?php else: ?>
-                            <?php foreach ($monitoring_opd as $idx => $opd): ?>
-                                <?php $isUploaded = !empty($opd->id_surat); ?>
-                                <tr data-status="<?= $isUploaded ? 'uploaded' : 'pending' ?>"
-                                    data-nama="<?= esc(strtolower((string) $opd->unitkerja_ind), 'attr') ?>">
-                                    <td class="text-muted"><?= $idx + 1 ?></td>
-                                    <td class="fw-semibold"><?= esc($opd->unitkerja_ind) ?></td>
-                                    <td>
-                                        <?php if ($isUploaded): ?>
-                                            <span class="ds-status-pill ok"><i class="bi bi-check-circle-fill"></i> Sudah Unggah</span>
-                                        <?php else: ?>
-                                            <span class="ds-status-pill wait">Belum Unggah</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <?php if ($isUploaded): ?>
-                                            <div class="fw-medium"><?= esc($opd->nama_file_asli) ?></div>
-                                            <div class="ds-meta">
-                                                <?= $formatBytes((int) $opd->ukuran_file) ?> &middot;
-                                                <?= esc(date('d M Y H:i', strtotime((string) $opd->uploaded_at))) ?>
-                                                <?php if (!empty($opd->catatan)): ?>
-                                                    &middot; <?= esc($opd->catatan) ?>
-                                                <?php endif; ?>
-                                            </div>
-                                        <?php else: ?>
-                                            <span class="ds-meta">Belum ada berkas</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td class="text-end">
-                                        <?php if ($isUploaded): ?>
-                                            <div class="d-inline-flex gap-1">
-                                                <a href="<?= base_url('admin/dokumen_surat/lihat_surat_opd/' . (int) $opd->id_surat) ?>"
-                                                   target="_blank" rel="noopener"
-                                                   class="ds-btn-ghost">
-                                                    <i class="bi bi-eye"></i> Lihat
-                                                </a>
-                                                <a href="<?= base_url('admin/dokumen_surat/unduh_surat_opd/' . (int) $opd->id_surat) ?>"
-                                                   class="ds-btn-ghost" title="Unduh PDF">
-                                                    <i class="bi bi-download"></i>
-                                                </a>
-                                            </div>
-                                        <?php endif; ?>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
             </div>
         </div>
     <?php endif; ?>
@@ -735,39 +682,33 @@ $renderStatusFilterDropdown = static function (): string {
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // Admin: Tab switcher (Monitoring vs Template & Rujukan)
-    var tabBtns = document.querySelectorAll('[data-ds-tab]');
-    var paneMon = document.getElementById('dsPaneMon');
-    var paneTpl = document.getElementById('dsPaneTpl');
-    var tbMon = document.getElementById('dsToolbarMon');
-    if (tabBtns.length && paneMon && paneTpl) {
-        tabBtns.forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                tabBtns.forEach(function (b) { b.classList.remove('active'); });
-                btn.classList.add('active');
-                var isMon = btn.getAttribute('data-ds-tab') === 'mon';
-                paneMon.classList.toggle('d-none', !isMon);
-                if (tbMon) tbMon.classList.toggle('d-none', !isMon);
-                paneTpl.classList.toggle('d-none', isMon);
-            });
-        });
-    }
-
     // Admin & LO: Filter Monitoring Surat OPD
     var searchOpd = document.getElementById('searchSuratOpd');
     var filterStatus = document.getElementById('filterStatusSuratOpd');
     var tblMonitoring = document.getElementById('tableMonitoringSuratOpd');
     if (tblMonitoring && (searchOpd || filterStatus)) {
+        var noResultRow = document.getElementById('noResultSuratRow');
         var applyMonitoringFilter = function () {
             var q = searchOpd ? searchOpd.value.trim().toLowerCase() : '';
             var st = filterStatus ? filterStatus.value : 'all';
+            var num = 1;
+            var visibleCount = 0;
             tblMonitoring.querySelectorAll('tbody tr[data-status]').forEach(function (tr) {
                 var rowStatus = tr.getAttribute('data-status') || '';
                 var rowNama = tr.getAttribute('data-nama') || '';
                 var matchStatus = (st === 'all') || (rowStatus === st);
                 var matchText = (q === '') || rowNama.indexOf(q) !== -1;
-                tr.style.display = (matchStatus && matchText) ? '' : 'none';
+                var show = matchStatus && matchText;
+                tr.style.display = show ? '' : 'none';
+                if (show) {
+                    var noCell = tr.querySelector('.ds-row-no');
+                    if (noCell) noCell.textContent = num++;
+                    visibleCount++;
+                }
             });
+            if (noResultRow) {
+                noResultRow.classList.toggle('d-none', visibleCount > 0);
+            }
         };
         if (searchOpd) searchOpd.addEventListener('input', applyMonitoringFilter);
         if (filterStatus) filterStatus.addEventListener('change', applyMonitoringFilter);

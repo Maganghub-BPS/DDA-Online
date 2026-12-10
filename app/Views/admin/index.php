@@ -702,7 +702,8 @@
         body #wrapper #content #mainMasterTabelOpdCard,
         body #wrapper #content #mainMasterTimCard,
         body #wrapper #content #mainMasterOpdCard,
-        body #wrapper #content #mainReportCard {
+        body #wrapper #content #mainReportCard,
+        body #wrapper #content #mainSuratCard {
             max-height: calc(100vh - 106px) !important;
         }
         body #wrapper #content #mainReportCard {
@@ -717,7 +718,8 @@
         body #wrapper #content #mainMasterTabelOpdCard > .card-body,
         body #wrapper #content #mainMasterTimCard > .card-body,
         body #wrapper #content #mainMasterOpdCard > .card-body,
-        body #wrapper #content #mainReportCard > .card-body {
+        body #wrapper #content #mainReportCard > .card-body,
+        body #wrapper #content #mainSuratCard > .card-body {
             min-height: 0 !important;
             overflow: hidden !important;
             display: flex !important;
@@ -731,7 +733,8 @@
         body #wrapper #content #mainMasterTabelOpdCard .table-scroll-container,
         body #wrapper #content #mainMasterTimCard .table-scroll-container,
         body #wrapper #content #mainMasterOpdCard .table-scroll-container,
-        body #wrapper #content #mainReportCard .table-scroll-container {
+        body #wrapper #content #mainReportCard .table-scroll-container,
+        body #wrapper #content #mainSuratCard .table-scroll-container {
             max-height: none !important;
             flex: 1 1 auto !important;
             min-height: 0 !important;
