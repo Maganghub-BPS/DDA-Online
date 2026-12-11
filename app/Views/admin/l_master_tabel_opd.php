@@ -376,7 +376,7 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
                 <a href="<?php echo base_url(); ?>index.php/admin/master_tabel/" class="btn btn-sm btn-light border-0 me-3 shadow-none bg-light-subtle d-inline-flex align-items-center justify-content-center" style="border-radius: 8px; width: 34px; height: 34px;" title="Kembali">
                     <i class="bi bi-arrow-left"></i>
                 </a>
-                <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: 1.05rem;">Review Tabel Usulan</h5>
+                <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: 1.05rem;">Daftar Tabel Usulan</h5>
                 <?php else: ?>
                 <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: 1.05rem;">Daftar Usulan Tabel</h5>
                 <?php endif; ?>

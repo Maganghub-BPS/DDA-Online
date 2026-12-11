@@ -252,12 +252,9 @@
                 $is_bps_user = (session()->get('admin_unitkerja') == 'bps') || (!empty($is_bps));
                 $back_url = base_url('admin/dda');
                 $periksaRoleKey = function_exists('current_user_role') ? current_user_role() : '';
-                $periksaTitle = 'Pemeriksaan Tabel DDA';
-                if ($periksaRoleKey === 'walidata_vertikal') {
-                    $periksaTitle = 'Input Data';
-                } elseif ($periksaRoleKey === 'walidata_opd') {
-                    $periksaTitle = 'Lihat Data';
-                }
+                $periksaTitle = in_array($periksaRoleKey, ['walidata_vertikal', 'walidata_opd', 'lo'], true)
+                    ? 'Daftar Tabel'
+                    : 'Pemeriksaan Tabel DDA';
             ?>
             <div class="d-flex align-items-center">
                 <?php if ($is_bps_user): ?>

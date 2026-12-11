@@ -383,7 +383,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="row align-items-center g-3">
             <div class="col-lg-6">
                 <div class="d-flex align-items-center gap-3">
-                    <h4 class="mb-0 font-weight-bolder text-dark">Manajemen User</h4>
+                    <h4 class="mb-0 font-weight-bolder text-dark">Daftar User</h4>
                 </div>
             </div>
             <div class="col-lg-6">

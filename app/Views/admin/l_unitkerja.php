@@ -131,7 +131,7 @@
         <div class="row align-items-center g-3">
             <div class="col-lg-6">
                 <div class="d-flex align-items-center gap-3">
-                    <h4 class="mb-0 font-weight-bolder text-dark">Master Instansi</h4>
+                    <h4 class="mb-0 font-weight-bolder text-dark">Daftar Instansi</h4>
                 </div>
             </div>
             <div class="col-lg-6">
@@ -157,8 +157,8 @@
                 <thead class="bg-gray-100">
                     <tr>
                         <th width="120" class="text-center py-3 text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Kode Instansi</th>
-                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Nama Organisasi (ID)</th>
-                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Organization Name (EN)</th>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Nama Instansi (ID)</th>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Institution Name (EN)</th>
                         <th width="140" class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Klasifikasi</th>
                         <th width="140" class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Walidata</th>
                         <th width="100" class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Aksi</th>

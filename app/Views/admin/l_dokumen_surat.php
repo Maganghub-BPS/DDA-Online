@@ -300,9 +300,7 @@ $renderStatusFilterDropdown = static function (): string {
         <div class="card border-0 shadow-sm border-radius-2xl mb-0" id="mainSuratCard" style="height: auto; max-height: calc(100vh - 106px); min-height: 0; display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;">
             <div class="card-header pb-2 pt-3 px-4 bg-white border-0 flex-shrink-0">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                    <h4 class="mb-0 font-weight-bolder text-dark">
-                        <?= $scope_role === 'admin' ? 'Monitoring Surat Pengantar' : 'Monitoring Surat Pengantar Binaan Tahun ' . $ta ?>
-                    </h4>
+                    <h4 class="mb-0 font-weight-bolder text-dark">Monitoring Surat Pengantar</h4>
 
                     <div class="d-flex flex-wrap align-items-center gap-2" id="dsToolbarMon">
                         <div class="input-group input-group-sm flex-nowrap" style="width: 220px; height: 34px;">
@@ -338,9 +336,9 @@ $renderStatusFilterDropdown = static function (): string {
                         <thead class="table-light">
                             <tr>
                                 <th style="width: 64px;" class="text-center">No.</th>
-                                <th>Nama OPD</th>
+                                <th>Nama Instansi</th>
                                 <th style="width: 155px;">Status</th>
-                                <th>Surat Pengantar Final</th>
+                                <th>Berkas</th>
                                 <th class="text-end pe-4" style="width: 155px;">Aksi</th>
                             </tr>
                         </thead>
@@ -397,7 +395,7 @@ $renderStatusFilterDropdown = static function (): string {
                                     </tr>
                                 <?php endforeach; ?>
                                 <tr class="d-none" id="noResultSuratRow">
-                                    <td colspan="5" class="text-center py-4 text-danger fw-bold">-- Tidak ada instansi yang cocok dengan pencarian --</td>
+                                    <td colspan="5" class="text-center py-5 text-secondary font-weight-bold opacity-7"><i class="bi bi-search fs-2 d-block mb-2 text-muted"></i>Tidak ada instansi yang cocok dengan pencarian</td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>

@@ -121,7 +121,7 @@ $unitkerjalogin = session()->get('admin_unitkerja');
                 <thead class="table-light">
                     <tr>
                         <th style="width: 64px;" class="text-center">No.</th>
-                        <th<?php echo (session()->get('admin_level') != 'lo') ? ' width="65%"' : ''; ?>>Nama Organisasi</th>
+                        <th<?php echo (session()->get('admin_level') != 'lo') ? ' width="65%"' : ''; ?>>Nama Instansi</th>
                         <?php if(session()->get('admin_level') != 'lo'): ?>
                         <th width="30%" class="text-center">Penanggung Jawab (Tim)</th>
                         <?php endif; ?>
@@ -154,7 +154,7 @@ $unitkerjalogin = session()->get('admin_unitkerja');
                     }
                     ?>
                     <tr class="no-result-row d-none" id="noResultRow">
-                        <td colspan="3" class="text-center py-4 text-danger fw-bold">-- Tidak ada organisasi yang cocok dengan pencarian --</td>
+                        <td colspan="3" class="text-center py-5 text-secondary font-weight-bold opacity-7"><i class="bi bi-search fs-2 d-block mb-2 text-muted"></i>Tidak ada instansi yang cocok dengan pencarian</td>
                     </tr>
                 </tbody>
             </table>

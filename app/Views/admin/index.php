@@ -1102,20 +1102,22 @@
         'l_dda'          => $ddaMenuLabel,
         'l_dda_admin'    => ($currentRoleKey === 'lo') ? 'Pemeriksaan Data DDA' : 'Input Data DDA',
         'l_dda_new'      => 'Input Data DDA Baru',
-        'l_dda_periksa'  => 'Pemeriksaan Data DDA',
+        'l_dda_periksa'  => ($currentRoleKey === 'walidata_opd')
+            ? 'Lihat Data DDA'
+            : (($currentRoleKey === 'walidata_vertikal') ? 'Input Data DDA' : 'Pemeriksaan Data DDA'),
         'l_master_tabel' => 'Master Tabel DDA',
         'l_master_bab'   => 'Master Bab & Sub-Bab',
         'f_master_tabel' => 'Form Master Tabel',
         'l_master_dimensi' => 'Master Dimensi Tabel Dinamis',
         'l_master_tabel_opd' => (session()->get('admin_unitkerja') !== 'bps') ? 'Usulan Tabel Baru' : 'Review Tabel Usulan OPD',
-        'l_unitkerja'    => 'Manajemen Instansi',
+        'l_unitkerja'    => 'Master Instansi',
         'f_unitkerja'    => 'Form Master Instansi',
         'l_manage_admin' => 'Manajemen User',
         'f_manage_admin' => 'Form Manajemen Admin',
         'l_master_tim'   => 'Master Tim',
         'f_pengguna'     => 'Instansi Pengguna',
         'l_forum'        => 'Forum Diskusi',
-        'l_forum_topik'  => 'Forum Topik',
+        'l_forum_topik'  => in_array($currentRoleKey, ['walidata_opd', 'walidata_vertikal'], true) ? 'Forum Diskusi' : 'Forum Topik',
         'l_forum_komen'  => 'Forum Komentar',
         'l_oi'           => 'Organization Info',
         'report'         => 'Laporan Rekap',
@@ -1141,15 +1143,15 @@
         $req = service('request');
         $ukParam = (string)($req->getGet('id_unitkerja') ?? $req->getGet('id') ?? '');
         $parent_map = [
-            'l_dda_periksa'      => [['label' => $ddaMenuLabel, 'url' => base_url('admin/dda')]],
+            'l_dda_periksa'      => in_array($currentRoleKey, ['walidata_opd', 'walidata_vertikal'], true) ? [] : [['label' => $ddaMenuLabel, 'url' => base_url('admin/dda')]],
             'v_portal_tabel'     => [['label' => $ddaMenuLabel, 'url' => base_url('admin/dda')]],
             'v_tabel_dinamis'    => [['label' => $ddaMenuLabel, 'url' => base_url('admin/dda')]],
-            'l_master_tabel_opd' => [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
+            'l_master_tabel_opd' => in_array($currentRoleKey, ['walidata_opd', 'walidata_vertikal'], true) ? [] : [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
             'l_master_bab'       => [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
             'v_export_excel'     => [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
             'f_generator_tabel'  => [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
             'v_preview_bulk'     => [['label' => 'Master Tabel DDA', 'url' => base_url('admin/master_tabel')]],
-            'l_forum_topik'      => [['label' => 'Forum Diskusi', 'url' => base_url('admin/forum_diskusi')]],
+            'l_forum_topik'      => in_array($currentRoleKey, ['walidata_opd', 'walidata_vertikal'], true) ? [] : [['label' => 'Forum Diskusi', 'url' => base_url('admin/forum_diskusi')]],
             'l_forum_komen'      => [['label' => 'Forum Diskusi', 'url' => base_url('admin/forum_diskusi')]],
         ];
         if (isset($parent_map[$page_key])) {
@@ -1188,19 +1190,14 @@
             }
         } elseif ($page_key === 'l_forum_komen') {
             $idTopikBc = (int)$req->getGet('id_topik');
-            if ($idTopikBc > 0) {
-                $ftBcRow = \Config\Database::connect()->query("SELECT ft.nama_topik, ft.id_unitkerja, u.unitkerja_ind FROM m_forumtopic ft LEFT JOIN m_unitkerja u ON u.id_unitkerja = ft.id_unitkerja WHERE ft.id_topik = ? LIMIT 1", [$idTopikBc])->getRow();
-                if ($ftBcRow) {
-                    if (($unitkerja === 'bps' || $level === 'kominfo') && !empty($ftBcRow->id_unitkerja)) {
-                        $ukFtLabel = !empty($ftBcRow->unitkerja_ind) ? $ftBcRow->unitkerja_ind : $ftBcRow->id_unitkerja;
-                        $breadcrumb_trail[] = [
-                            'label' => mb_strimwidth((string)$ukFtLabel, 0, 38, '...'),
-                            'url'   => base_url('admin/forum_diskusi/view_topik?id=' . urlencode((string)$ftBcRow->id_unitkerja)),
-                        ];
-                    }
-                    if (!empty($ftBcRow->nama_topik)) {
-                        $currentLabel = mb_strimwidth(trim((string)$ftBcRow->nama_topik), 0, 48, '...');
-                    }
+            if ($idTopikBc > 0 && ($unitkerja === 'bps' || $level === 'kominfo')) {
+                $ftBcRow = \Config\Database::connect()->query("SELECT ft.id_unitkerja, u.unitkerja_ind FROM m_forumtopic ft LEFT JOIN m_unitkerja u ON u.id_unitkerja = ft.id_unitkerja WHERE ft.id_topik = ? LIMIT 1", [$idTopikBc])->getRow();
+                if ($ftBcRow && !empty($ftBcRow->id_unitkerja)) {
+                    $ukFtLabel = !empty($ftBcRow->unitkerja_ind) ? $ftBcRow->unitkerja_ind : $ftBcRow->id_unitkerja;
+                    $breadcrumb_trail[] = [
+                        'label' => mb_strimwidth((string)$ukFtLabel, 0, 38, '...'),
+                        'url'   => base_url('admin/forum_diskusi/view_topik?id=' . urlencode((string)$ftBcRow->id_unitkerja)),
+                    ];
                 }
             }
         }

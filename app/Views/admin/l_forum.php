@@ -66,7 +66,7 @@ $unitkerjalogin = session()->get('admin_unitkerja');
     <!-- Header Toolbar: Judul & Kotak Pencarian Realtime -->
     <div class="card-header pb-2 pt-3 px-4 bg-white border-0 flex-shrink-0">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <h4 class="mb-0 font-weight-bolder text-dark">Forum Diskusi</h4>
+            <h4 class="mb-0 font-weight-bolder text-dark">Daftar Instansi</h4>
             <div class="input-group input-group-sm flex-nowrap" style="width: 220px; height: 34px;">
                 <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px; font-size: var(--fs-sm);"><i class="bi bi-search"></i></span>
                 <input type="text" class="form-control bg-light border-0 ps-0 pe-2" id="searchOPD" placeholder="Cari instansi..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: var(--fs-sm); height: 34px;">
@@ -83,7 +83,7 @@ $unitkerjalogin = session()->get('admin_unitkerja');
                 <thead class="table-light">
                     <tr>
                         <th style="width: 64px;" class="text-center">No.</th>
-                        <th>Nama OPD</th>
+                        <th>Nama Instansi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -108,7 +108,7 @@ $unitkerjalogin = session()->get('admin_unitkerja');
                     }
                     ?>
                     <tr class="no-result-row d-none" id="noResultRow">
-                        <td colspan="2" class="text-center py-4 text-danger fw-bold">-- Tidak ada OPD yang cocok dengan pencarian --</td>
+                        <td colspan="2" class="text-center py-5 text-secondary font-weight-bold opacity-7"><i class="bi bi-search fs-2 d-block mb-2 text-muted"></i>Tidak ada instansi yang cocok dengan pencarian</td>
                     </tr>
                 </tbody>
             </table>

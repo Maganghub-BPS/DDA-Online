@@ -92,10 +92,7 @@ if (!empty($data)) {
                     <a href="<?php echo base_url(); ?>index.php/admin/forum_diskusi" class="btn btn-sm btn-light border-0 me-3 shadow-none bg-light-subtle d-inline-flex align-items-center justify-content-center" style="border-radius: 8px; width: 34px; height: 34px;" title="Kembali"><i class="bi bi-arrow-left"></i></a>
                 <?php endif; ?>
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: var(--fs-lg);">Forum Diskusi</h5>
-                    <span class="badge bg-light text-secondary border fw-semibold px-2.5 py-1" style="font-size: var(--fs-xs); border-radius: 8px;">
-                        <i class="bi bi-building me-1"></i><?php echo esc($nama_opd); ?>
-                    </span>
+                    <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: var(--fs-lg);">Daftar Topik</h5>
                 </div>
             </div>
             <div class="d-flex align-items-center gap-2">

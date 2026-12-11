@@ -35,12 +35,6 @@
 .no-result-tabel.active {
     display: table-row;
 }
-.no-result-tabel td {
-    text-align: center;
-    font-weight: bold;
-    color: #ef4444;
-    padding: 20px !important;
-}
 #tableTabel thead th { font-size: 0.85rem; text-transform: uppercase; background-color: #f1f3f5; color: #495057; font-weight: 700; border-bottom: 2px solid #dee2e6; }
 .tabel-pemeriksaan-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .tabel-judul-cell { min-width: 300px; white-space: normal !important; word-wrap: break-word; }
@@ -330,7 +324,7 @@ if (empty($data)) {
 }
 ?>
                 <tr class="no-result-tabel" id="noResultTabel">
-                    <td colspan="5">-- Tidak ada tabel yang cocok dengan pencarian --</td>
+                    <td colspan="5" class="text-center py-5 text-secondary font-weight-bold opacity-7"><i class="bi bi-search fs-2 d-block mb-2 text-muted"></i>Tidak ada tabel yang cocok dengan pencarian</td>
                 </tr>
                 </tbody>
             </table>
