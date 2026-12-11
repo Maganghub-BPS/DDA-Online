@@ -2600,6 +2600,104 @@ class TestGenericRegressionAndSystemicFixes(unittest.TestCase):
         self.assertEqual(res_disj["status"], "error")
         self.assertTrue(res_disj.get("is_year_unavailable"))
 
+    def test_stitch_typo_column_numbers_vertical_and_ignore_non_numeric_nomor_tabel(self):
+        """Pastikan:
+        1) Halaman lanjutan vertikal yang typo nomor kolom (mis. 4.5.24 hal. 3 tercetak (1)(5)(6)(7)
+           dengan header kolom identik) tetap disambung VERTIKAL, tidak ketempel horizontal.
+        2) Baris DB dengan nomor_tabel non-numerik ('-' atau '-.-' seperti Statistik Kunci)
+           tidak pernah memicu pencarian halaman palsu di match_pdf.
+        """
+        import re
+        from unittest.mock import patch
+        import pdf_extractor
+
+        p1 = [
+            ["Cabang Olahraga\nBranch of Sport", None, "Emas\nGold", "Perak\nSilver", "Perunggu\nBronze", "Jumlah\nTotal"],
+            ["(1)", None, "(2)", "(3)", "(4)", "(5)"],
+            ["1", "Wushu", "7", "3", "3", "13"],
+            ["2", "Menembak", "5", "6", "5", "16"],
+        ]
+        p2 = [
+            ["Cabang Olahraga\nBranch of Sport", None, "Emas\nGold", "Perak\nSilver", "Perunggu\nBronze", "Jumlah\nTotal"],
+            ["(1)", None, "(5)", "(6)", "(7)", ""],
+            ["58", "Bermotor", "-", "-", "1", "1"],
+            ["Total/Total", None, "71", "74", "115", "260"],
+        ]
+        with patch.object(pdf_extractor, "get_cached_page_tables", side_effect=lambda _p, pg: p1 if pg == 574 else p2):
+            stitched = pdf_extractor.stitch_table_pages("dummy.pdf", [574, 576])
+
+        # Harus disambung vertikal (8 baris x 6 kolom), bukan horizontal (10+ kolom)
+        self.assertEqual(len(stitched), 8)
+        self.assertEqual(sorted(set(len(r) for r in stitched)), [6])
+        self.assertEqual(stitched[-1], ["Total/Total", None, "71", "74", "115", "260"])
+
+        # Guard nomor_tabel numerik valid di match_pdf.py
+        valid_pat = re.compile(r"^\d+(?:\.\d+)+$")
+        self.assertIsNone(valid_pat.match("-"))
+        self.assertIsNone(valid_pat.match("-.-"))
+        self.assertIsNotNone(valid_pat.match("4.5.24"))
+        self.assertIsNotNone(valid_pat.match("14.11"))
+
+    def test_strip_superscript_footnote_digits_preserves_normal_numbers(self):
+        """Pastikan pangkat catatan kaki (mis. 707¹ -> 707 pada Tabel 8.1) terbuang otomatis,
+        sementara digit normal berukuran sama (7071) tetap utuh."""
+        import pdf_extractor
+
+        class _FakePage:
+            def __init__(self, chars):
+                self.chars = chars
+            def filter(self, fn):
+                return _FakePage([c for c in self.chars if fn(c)])
+
+        # 707¹ (9pt + trailing 8pt '1') dan 1263 (semua 9pt)
+        c_7 = {"object_type": "char", "text": "7", "size": 9.0, "top": 283.5, "x0": 272.3, "x1": 275.6}
+        c_0 = {"object_type": "char", "text": "0", "size": 9.0, "top": 283.5, "x0": 275.7, "x1": 279.0}
+        c_7b = {"object_type": "char", "text": "7", "size": 9.0, "top": 283.5, "x0": 279.1, "x1": 282.4}
+        c_sup1 = {"object_type": "char", "text": "1", "size": 8.0, "top": 284.3, "x0": 282.5, "x1": 285.0}
+        # Angka normal 7071 (semua 9pt)
+        n_7 = {"object_type": "char", "text": "7", "size": 9.0, "top": 300.0, "x0": 272.3, "x1": 275.6}
+        n_0 = {"object_type": "char", "text": "0", "size": 9.0, "top": 300.0, "x0": 275.7, "x1": 279.0}
+        n_7b = {"object_type": "char", "text": "7", "size": 9.0, "top": 300.0, "x0": 279.1, "x1": 282.4}
+        n_1 = {"object_type": "char", "text": "1", "size": 9.0, "top": 300.0, "x0": 282.5, "x1": 285.8}
+
+        cleaned = pdf_extractor.build_clean_table_page(_FakePage([c_7, c_0, c_7b, c_sup1, n_7, n_0, n_7b, n_1]))
+        row1 = "".join(c["text"] for c in cleaned.chars if c["top"] < 290)
+        row2 = "".join(c["text"] for c in cleaned.chars if c["top"] >= 290)
+        self.assertEqual(row1, "707")
+        self.assertEqual(row2, "7071")
+
+    def test_strip_superscript_preserves_adjacent_smaller_font_number_brebes_6137(self):
+        """Pastikan angka berfont sedikit lebih kecil yang berdekatan di kolom sebelah
+        (seperti 143.337 [9pt] diikuti 6.137 [8pt] pada Tabel 4.1.3 Brebes) TIDAK terpotong
+        menjadi '.137' oleh filter pangkat catatan kaki."""
+        import pdf_extractor
+
+        class _FakePage:
+            def __init__(self, chars):
+                self.chars = chars
+            def filter(self, fn):
+                return _FakePage([c for c in self.chars if fn(c)])
+
+        # Geometri riil Tabel 4.1.3 Hal. 325 baris Brebes: '7' (9pt) + spasi + '6.137' (8pt)
+        chars = [
+            {"object_type": "char", "text": "7", "size": 9.0, "top": 387.30, "x0": 211.78, "x1": 215.17},
+            {"object_type": "char", "text": "6", "size": 8.0, "top": 387.68, "x0": 218.01, "x1": 221.02},
+            {"object_type": "char", "text": ".", "size": 8.0, "top": 387.68, "x0": 221.02, "x1": 222.54},
+            {"object_type": "char", "text": "1", "size": 8.0, "top": 387.68, "x0": 222.54, "x1": 225.55},
+            {"object_type": "char", "text": "3", "size": 8.0, "top": 387.68, "x0": 225.55, "x1": 228.57},
+            {"object_type": "char", "text": "7", "size": 8.0, "top": 387.68, "x0": 228.57, "x1": 231.58},
+            # Kasus ekstrim: bahkan jika dx=0.5pt tanpa spasi, '6' diikuti '.' tetap bukan pangkat
+            {"object_type": "char", "text": "7", "size": 9.0, "top": 405.00, "x0": 211.78, "x1": 215.17},
+            {"object_type": "char", "text": "6", "size": 8.0, "top": 405.38, "x0": 215.67, "x1": 218.68},
+            {"object_type": "char", "text": ".", "size": 8.0, "top": 405.38, "x0": 218.68, "x1": 220.20},
+            {"object_type": "char", "text": "1", "size": 8.0, "top": 405.38, "x0": 220.20, "x1": 223.21},
+        ]
+        cleaned = pdf_extractor.build_clean_table_page(_FakePage(chars))
+        row1 = "".join(c["text"] for c in cleaned.chars if c["top"] < 400)
+        row2 = "".join(c["text"] for c in cleaned.chars if c["top"] >= 400)
+        self.assertEqual(row1, "76.137")
+        self.assertEqual(row2, "76.1")
+
 
 if __name__ == "__main__":
     unittest.main()

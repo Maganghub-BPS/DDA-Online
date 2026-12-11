@@ -15,7 +15,7 @@ def is_valid_table_char(obj):
     if not obj.get('upright', True):
         return False
     font = str(obj.get('fontname', ''))
-    size = float(obj.get('size', 0))
+    size = float(obj.get('size') or 0)
     if 'Arial' in font and size > 15:
         return False
     return True
@@ -140,6 +140,56 @@ def extract_page_tables_robust(clean_page):
     return []
 
 
+def build_clean_table_page(page):
+    """Filter watermark/invalid chars AND strip trailing superscript footnote digits (e.g. 707¹ -> 707, 915,15² -> 915,15)."""
+    clean_page = page.filter(is_valid_table_char)
+    chars = [c for c in clean_page.chars if c.get("text", "").strip()]
+    if not chars:
+        return clean_page
+    chars.sort(key=lambda c: (round(c["top"] / 4.0), c["x0"]))
+    sup_ids = set()
+    n_chars = len(chars)
+    for idx, c in enumerate(chars):
+        if c["text"] not in "123456789":
+            continue
+        sz = float(c.get("size") or 0)
+        prev_c = None
+        min_dx = 999.0
+        lo = max(0, idx - 8)
+        hi = min(n_chars, idx + 8)
+        for j in range(lo, hi):
+            if j == idx:
+                continue
+            cand = chars[j]
+            if abs(cand["top"] - c["top"]) > 4.0:
+                continue
+            dx = c["x0"] - cand["x1"]
+            if -1.0 <= dx <= 1.5 and dx < min_dx:
+                min_dx = dx
+                prev_c = cand
+        if not prev_c or prev_c["text"] not in "0123456789":
+            continue
+        prev_sz = float(prev_c.get("size") or 0)
+        if (prev_sz - sz) < 0.5:
+            continue
+        has_next_cont = False
+        for j in range(lo, hi):
+            if j == idx:
+                continue
+            cand = chars[j]
+            if abs(cand["top"] - c["top"]) <= 4.0:
+                dx2 = cand["x0"] - c["x1"]
+                if -1.0 <= dx2 <= 2.0 and cand["text"] in "0123456789.," and float(cand.get("size") or 0) >= sz - 0.3:
+                    has_next_cont = True
+                    break
+        if not has_next_cont:
+            sup_ids.add(id(c))
+    if not sup_ids:
+        return clean_page
+    return clean_page.filter(lambda obj: id(obj) not in sup_ids)
+
+
+
 def get_cached_page_tables(pdf_path, page_num):
     cache_key = (pdf_path, page_num)
     with _PDF_PAGE_CACHE_LOCK:
@@ -149,7 +199,7 @@ def get_cached_page_tables(pdf_path, page_num):
     with pdfplumber.open(pdf_path) as pdf:
         if 0 <= page_num - 1 < len(pdf.pages):
             page = pdf.pages[page_num - 1]
-            clean_page = page.filter(is_valid_table_char)
+            clean_page = build_clean_table_page(page)
             page_tables = extract_page_tables_robust(clean_page)
             res = []
             for t in page_tables:
@@ -282,8 +332,14 @@ def stitch_table_pages(pdf_path, pages):
             curr_hdr = _norm_data_col_headers(all_pages_data[i], curr_idx, curr_cols)
             is_repeated_same_hdr = bool(
                 curr_hdr and any(curr_hdr) and (
-                    (prev_hdr and len(prev_hdr) == len(curr_hdr) and prev_hdr == curr_hdr) or
-                    (first_hdr and len(first_hdr) == len(curr_hdr) and first_hdr == curr_hdr)
+                    (prev_hdr and (
+                        (len(prev_hdr) == len(curr_hdr) and prev_hdr == curr_hdr) or
+                        (len(curr_hdr) < len(prev_hdr) and prev_hdr[:len(curr_hdr)] == curr_hdr)
+                    )) or
+                    (first_hdr and (
+                        (len(first_hdr) == len(curr_hdr) and first_hdr == curr_hdr) or
+                        (len(curr_hdr) < len(first_hdr) and first_hdr[:len(curr_hdr)] == curr_hdr)
+                    ))
                 )
             )
             bps_incremented = bool(curr_data_nums and any(n > max_prev and n > max((c[1] for c in page_col_info[0][1]), default=0) for n in curr_data_nums))
@@ -320,7 +376,7 @@ def stitch_table_pages(pdf_path, pages):
         else:
             prev_num, prev_data, prev_b_idx, prev_b_cols = current_block[-1]
             prev_col_nums = [c[1] for c in prev_b_cols]
-            if page_is_horiz_start[p_idx] or any(n > max(prev_col_nums) and n > max((c[1] for c in page_col_info[0][1]), default=0) for n in col_numbers if n > 1):
+            if page_is_horiz_start[p_idx]:
                 blocks.append(current_block)
                 current_block = [(p_num, all_pages_data[p_idx], bps_idx, bps_cols)]
             else:
@@ -444,7 +500,7 @@ def extract_table_content(pdf_path, target_pdf_info):
                 cache_key = (pdf_path, p)
                 if 0 <= p - 1 < len(pdf.pages):
                     page = pdf.pages[p - 1]
-                    clean_page = page.filter(is_valid_table_char)
+                    clean_page = build_clean_table_page(page)
                     tables = extract_page_tables_robust(clean_page)
                     p_rows = []
                     for t in tables:

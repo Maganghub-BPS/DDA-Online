@@ -228,11 +228,11 @@ def build_index(pdf_path, db_tables=None):
         groups.append(curr)
         return max(groups, key=len)
 
-    # Ensure any table in db_tables with nomor_tabel is in toc
+    # Ensure any table in db_tables with valid numeric nomor_tabel (e.g. 1.1.1, 14.1) is in toc
     if db_tables:
         for r in db_tables:
             no = r.get("nomor_tabel", "").strip()
-            if no and no not in toc:
+            if no and re.match(r"^\d+(?:\.\d+)+$", no) and no not in toc:
                 p_direct = find_pages_direct(no)
                 if p_direct:
                     toc[no] = {

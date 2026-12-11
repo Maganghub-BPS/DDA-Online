@@ -6079,7 +6079,9 @@ class Admin extends BaseController
 			$mlSig = json_encode($mlRow);
 		}
 
-		return md5(json_encode($sigRow) . '_' . $stSig . '_' . $kaSig . '_' . $mlSig . '_' . $ta);
+		$codeSig = @filemtime(APPPATH . 'Models/M_tabeldinamis.php') . '_' . @filemtime(APPPATH . 'Controllers/Admin.php');
+
+		return md5(json_encode($sigRow) . '_' . $stSig . '_' . $kaSig . '_' . $mlSig . '_' . $codeSig . '_' . $ta);
 	}
 
 	/**
@@ -6214,7 +6216,9 @@ class Admin extends BaseController
 
 				if (($dbList[$idx]['link_tabel'] ?? null) !== $freshLink
 					|| ($dbList[$idx]['config_tabel'] ?? null) !== $freshCfg
-					|| ($dbList[$idx]['source_type'] ?? '') !== $freshSrcType) {
+					|| ($dbList[$idx]['source_type'] ?? '') !== $freshSrcType
+					|| ($mItem['source_type'] ?? '') !== $freshSrcType
+					|| (int)($mItem['is_dynamic'] ?? 0) !== ($isDynMeta ? 1 : 0)) {
 					$dbList[$idx]['link_tabel'] = $freshLink;
 					$dbList[$idx]['config_tabel'] = $freshCfg;
 					$dbList[$idx]['is_dynamic'] = $isDynMeta ? 1 : 0;
@@ -6664,80 +6668,107 @@ class Admin extends BaseController
 			return $this->response->setJSON(['status' => 'error', 'message' => 'Unauthorized']);
 		}
 
-		$file = $this->request->getFile('pdf_file');
-		
-		if (!$file || !$file->isValid()) {
-			$err = $file ? $file->getErrorString() : 'File kosong';
-			return $this->response->setJSON(['status' => 'error', 'message' => 'File PDF tidak valid atau gagal diunggah: ' . $err]);
-		}
-		
-		$uploadErr = $this->validateUploadedAsset(
-			$file,
-			['pdf'],
-			['application/pdf'],
-			50 * 1024 * 1024,
-			'%PDF-'
-		);
-		if ($uploadErr !== null) {
-			return $this->response->setStatusCode(400)->setJSON(['status' => 'error', 'message' => $uploadErr]);
-		}
-
 		$uploadPath = WRITEPATH . 'uploads/';
 		if (!is_dir($uploadPath)) {
 			mkdir($uploadPath, 0755, true);
 		}
 
-		// Pindahkan dulu ke file temporer unik agar file asli 2026/tahun lain tidak langsung tertimpa sebelum deteksi tahun cover PDF
-		$origClientName = (string)($file->getClientName() ?: '');
-		$tmpPdfName = 'tmp_upload_' . str_replace('.', '', uniqid('', true)) . '.pdf';
-		$tmpPdfPath = $uploadPath . $tmpPdfName;
-
-		try {
-			$file->move($uploadPath, $tmpPdfName, true);
-		} catch (\Exception $e) {
-			return $this->response->setJSON(['status' => 'error', 'message' => 'Gagal memindahkan file PDF: ' . $e->getMessage()]);
-		}
-
 		$pythonScript = FCPATH . '../python_engine/match_pdf.py';
 		$pyBin = $this->getPythonBin();
+		$reuseExisting = ((string)$this->request->getPost('reuse_existing_pdf') === '1');
 
-		// Deteksi tahun publikasi dari cover PDF (Opsi A: pisahkan slot otomatis per tahun buku PDF)
-		$detectedYear = null;
-		$detectCmd = "{$pyBin} " . escapeshellarg($pythonScript) . " --detect-year " . escapeshellarg($tmpPdfPath) . " " . escapeshellarg($origClientName) . " 2>&1";
-		$detectOut = @shell_exec($detectCmd);
-		if (!empty($detectOut)) {
-			$jsonStart = strpos($detectOut, '{');
-			$jsonEnd = strrpos($detectOut, '}');
-			if ($jsonStart !== false && $jsonEnd !== false && $jsonEnd >= $jsonStart) {
-				$detData = json_decode(substr($detectOut, $jsonStart, $jsonEnd - $jsonStart + 1), true);
-				if (!empty($detData['year']) && preg_match('/^(20\d{2})$/', (string)$detData['year'])) {
-					$detectedYear = (string)$detData['year'];
+		if ($reuseExisting) {
+			$ta = $this->request->getPost('ta') ?: ($this->session->get('admin_ta') ?: (string)date('Y'));
+			$ta = preg_replace('/[^0-9]/', '', (string)$ta) ?: (string)date('Y');
+			$this->session->set('admin_ta', $ta);
+
+			$pdfMasterName = "dda_master_{$ta}.pdf";
+			$pdfPath = $uploadPath . $pdfMasterName;
+			$dbJsonPath = $uploadPath . "dda_db_{$ta}.json";
+			$matchedJsonPath = $uploadPath . "dda_matched_{$ta}.json";
+
+			if (!file_exists($pdfPath)) {
+				return $this->response->setJSON(['status' => 'error', 'message' => "File PDF master tahun {$ta} belum tersedia di server. Silakan unggah PDF terlebih dahulu."]);
+			}
+
+			// Simpan sementara PDF master sebelum membersihkan cache JSON/PNG/state lama, lalu kembalikan lagi
+			$tmpKeepPath = $uploadPath . 'tmp_reindex_' . str_replace('.', '', uniqid('', true)) . '.pdf';
+			if (!@copy($pdfPath, $tmpKeepPath)) {
+				return $this->response->setJSON(['status' => 'error', 'message' => 'Gagal menyiapkan file PDF master untuk re-index.']);
+			}
+			$this->clearMatchingYearCache((string)$ta);
+			if (!@rename($tmpKeepPath, $pdfPath)) {
+				@copy($tmpKeepPath, $pdfPath);
+				@unlink($tmpKeepPath);
+			}
+		} else {
+			$file = $this->request->getFile('pdf_file');
+
+			if (!$file || !$file->isValid()) {
+				$err = $file ? $file->getErrorString() : 'File kosong';
+				return $this->response->setJSON(['status' => 'error', 'message' => 'File PDF tidak valid atau gagal diunggah: ' . $err]);
+			}
+
+			$uploadErr = $this->validateUploadedAsset(
+				$file,
+				['pdf'],
+				['application/pdf'],
+				50 * 1024 * 1024,
+				'%PDF-'
+			);
+			if ($uploadErr !== null) {
+				return $this->response->setStatusCode(400)->setJSON(['status' => 'error', 'message' => $uploadErr]);
+			}
+
+			// Pindahkan dulu ke file temporer unik agar file asli 2026/tahun lain tidak langsung tertimpa sebelum deteksi tahun cover PDF
+			$origClientName = (string)($file->getClientName() ?: '');
+			$tmpPdfName = 'tmp_upload_' . str_replace('.', '', uniqid('', true)) . '.pdf';
+			$tmpPdfPath = $uploadPath . $tmpPdfName;
+
+			try {
+				$file->move($uploadPath, $tmpPdfName, true);
+			} catch (\Exception $e) {
+				return $this->response->setJSON(['status' => 'error', 'message' => 'Gagal memindahkan file PDF: ' . $e->getMessage()]);
+			}
+
+			// Deteksi tahun publikasi dari cover PDF (Opsi A: pisahkan slot otomatis per tahun buku PDF)
+			$detectedYear = null;
+			$detectCmd = "{$pyBin} " . escapeshellarg($pythonScript) . " --detect-year " . escapeshellarg($tmpPdfPath) . " " . escapeshellarg($origClientName) . " 2>&1";
+			$detectOut = @shell_exec($detectCmd);
+			if (!empty($detectOut)) {
+				$jsonStart = strpos($detectOut, '{');
+				$jsonEnd = strrpos($detectOut, '}');
+				if ($jsonStart !== false && $jsonEnd !== false && $jsonEnd >= $jsonStart) {
+					$detData = json_decode(substr($detectOut, $jsonStart, $jsonEnd - $jsonStart + 1), true);
+					if (!empty($detData['year']) && preg_match('/^(20\d{2})$/', (string)$detData['year'])) {
+						$detectedYear = (string)$detData['year'];
+					}
 				}
 			}
-		}
 
-		$ta = $detectedYear ?: ($this->session->get('admin_ta') ?: (string)date('Y'));
-		$ta = preg_replace('/[^0-9]/', '', (string)$ta) ?: (string)date('Y');
-		$this->session->set('admin_ta', $ta);
+			$ta = $detectedYear ?: ($this->session->get('admin_ta') ?: (string)date('Y'));
+			$ta = preg_replace('/[^0-9]/', '', (string)$ta) ?: (string)date('Y');
+			$this->session->set('admin_ta', $ta);
 
-		// Master file paths for detected/active year $ta
-		$pdfMasterName = "dda_master_{$ta}.pdf";
-		$pdfPath = $uploadPath . $pdfMasterName;
-		$dbJsonPath = $uploadPath . "dda_db_{$ta}.json";
-		$matchedJsonPath = $uploadPath . "dda_matched_{$ta}.json";
+			// Master file paths for detected/active year $ta
+			$pdfMasterName = "dda_master_{$ta}.pdf";
+			$pdfPath = $uploadPath . $pdfMasterName;
+			$dbJsonPath = $uploadPath . "dda_db_{$ta}.json";
+			$matchedJsonPath = $uploadPath . "dda_matched_{$ta}.json";
 
-		// Bersihkan master & seluruh cache validasi/PNG/rekap lama untuk tahun $ta agar tidak pernah nyangkut
-		$this->clearMatchingYearCache((string)$ta);
+			// Bersihkan master & seluruh cache validasi/PNG/rekap lama untuk tahun $ta agar tidak pernah nyangkut
+			$this->clearMatchingYearCache((string)$ta);
 
-		if (!@rename($tmpPdfPath, $pdfPath)) {
-			@copy($tmpPdfPath, $pdfPath);
-			@unlink($tmpPdfPath);
-		}
-		if (!file_exists($pdfPath)) {
-			if (file_exists($tmpPdfPath)) {
+			if (!@rename($tmpPdfPath, $pdfPath)) {
+				@copy($tmpPdfPath, $pdfPath);
 				@unlink($tmpPdfPath);
 			}
-			return $this->response->setJSON(['status' => 'error', 'message' => 'Gagal menyimpan file PDF master ke slot tahun ' . $ta]);
+			if (!file_exists($pdfPath)) {
+				if (file_exists($tmpPdfPath)) {
+					@unlink($tmpPdfPath);
+				}
+				return $this->response->setJSON(['status' => 'error', 'message' => 'Gagal menyimpan file PDF master ke slot tahun ' . $ta]);
+			}
 		}
 
 		// Ambil data database (termasuk Tabel Dinamis & API Satu Data sesuai aturan N-1 untuk $ta)
