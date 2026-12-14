@@ -236,6 +236,35 @@ class SuratPengantarDocxService
             return;
         }
 
+        // Hapus blok/warna penanda template (mis. shading navy #154679 + teks putih) agar hasil surat Walidata tetap bersih
+        $rPrNodes = $xpath->query('.//w:rPr', $p);
+        if ($rPrNodes !== false) {
+            foreach ($rPrNodes as $rPr) {
+                if (!$rPr instanceof \DOMElement) {
+                    continue;
+                }
+                foreach (['shd', 'highlight'] as $stripTag) {
+                    $nodes = $xpath->query('w:' . $stripTag, $rPr);
+                    if ($nodes !== false) {
+                        foreach ($nodes as $n) {
+                            $rPr->removeChild($n);
+                        }
+                    }
+                }
+                $colorNodes = $xpath->query('w:color', $rPr);
+                if ($colorNodes !== false) {
+                    foreach ($colorNodes as $cn) {
+                        if ($cn instanceof \DOMElement) {
+                            $val = strtoupper((string) $cn->getAttributeNS(self::W_NS, 'val'));
+                            if ($val === '' || $val === 'FFFFFF' || $val === '154679') {
+                                $rPr->removeChild($cn);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         $first = $textNodes->item(0);
         if ($first instanceof \DOMElement) {
             $first->setAttributeNS(self::XML_NS, 'xml:space', 'preserve');
@@ -425,24 +454,9 @@ class SuratPengantarDocxService
                         $html .= '<div style="height:8px;"></div>';
                         continue;
                     }
-                    $jcList = $xp->query('./w:pPr/w:jc/@w:val', $child);
-                    $jc = ($jcList !== false && $jcList->length > 0) ? strtolower((string) $jcList->item(0)->nodeValue) : 'left';
-                    $align = match ($jc) {
-                        'center' => 'text-align:center;',
-                        'right'  => 'text-align:right;',
-                        'both', 'distribute' => 'text-align:justify;',
-                        default  => 'text-align:left;',
-                    };
-                    $isBold = ($xp->query('.//w:rPr/w:b', $child)->length ?? 0) > 0;
-                    $isUnderline = ($xp->query('.//w:rPr/w:u', $child)->length ?? 0) > 0;
-                    $style = $align . 'margin-bottom:4px;';
-                    if ($isBold) {
-                        $style .= 'font-weight:700;';
-                    }
-                    if ($isUnderline) {
-                        $style .= 'text-decoration:underline;';
-                    }
-                    $html .= '<p style="' . $style . '">' . htmlspecialchars($text, ENT_QUOTES, 'UTF-8') . '</p>';
+                    $align = self::getParagraphAlignCss($xp, $child);
+                    $innerHtml = self::renderParagraphRunsHtml($xp, $child);
+                    $html .= '<p style="' . $align . 'margin-bottom:4px;">' . $innerHtml . '</p>';
                 } elseif ($child->localName === 'tbl') {
                     $isDataTbl = ($child === self::findDataTable($xp));
                     $rows = $xp->query('./w:tr', $child);
@@ -468,22 +482,26 @@ class SuratPengantarDocxService
                         $html .= '</tbody></table>';
                     } else {
                         // Borderless signature / layout table
-                        $html .= '<table class="table table-borderless table-sm mt-4 mb-0" style="font-size:0.86rem;"><tbody>';
+                        $html .= '<table class="table table-borderless table-sm mt-4 mb-0" style="font-size:0.86rem;width:100%;"><tbody>';
                         foreach ($rows as $row) {
                             $html .= '<tr>';
                             $cells = $xp->query('./w:tc', $row);
                             if ($cells !== false) {
                                 foreach ($cells as $cell) {
-                                    $html .= '<td style="vertical-align:top;padding:4px 8px;">';
+                                    $html .= '<td style="vertical-align:top;padding:4px 8px;width:50%;">';
                                     $ps = $xp->query('./w:p', $cell);
                                     if ($ps !== false) {
                                         foreach ($ps as $cp) {
+                                            if (!$cp instanceof \DOMElement) {
+                                                continue;
+                                            }
                                             $pText = trim(self::extractNodeText($xp, $cp));
                                             if ($pText === '') {
                                                 $html .= '<div style="height:18px;"></div>';
                                             } else {
-                                                $b = ($xp->query('.//w:rPr/w:b', $cp)->length ?? 0) > 0 ? 'font-weight:700;' : '';
-                                                $html .= '<div style="' . $b . '">' . htmlspecialchars($pText, ENT_QUOTES, 'UTF-8') . '</div>';
+                                                $cAlign = self::getParagraphAlignCss($xp, $cp);
+                                                $cInner = self::renderParagraphRunsHtml($xp, $cp);
+                                                $html .= '<div style="' . $cAlign . '">' . $cInner . '</div>';
                                             }
                                         }
                                     }
@@ -504,6 +522,83 @@ class SuratPengantarDocxService
                 @unlink($tmpFile);
             }
         }
+    }
+
+    private static function getParagraphAlignCss(\DOMXPath $xp, \DOMElement $p): string
+    {
+        $jcList = $xp->query('./w:pPr/w:jc/@w:val', $p);
+        $jc = ($jcList !== false && $jcList->length > 0) ? strtolower((string) $jcList->item(0)->nodeValue) : 'left';
+        return match ($jc) {
+            'center'             => 'text-align:center;',
+            'right'              => 'text-align:right;',
+            'both', 'distribute' => 'text-align:justify;',
+            default              => 'text-align:left;',
+        };
+    }
+
+    private static function renderParagraphRunsHtml(\DOMXPath $xp, \DOMElement $p): string
+    {
+        $runs = $xp->query('.//w:r', $p);
+        if ($runs === false || $runs->length === 0) {
+            return htmlspecialchars(self::extractNodeText($xp, $p), ENT_QUOTES, 'UTF-8');
+        }
+
+        $out = '';
+        foreach ($runs as $run) {
+            if (!$run instanceof \DOMElement) {
+                continue;
+            }
+            $runHtml = '';
+            foreach ($run->childNodes as $rc) {
+                if (!$rc instanceof \DOMElement) {
+                    continue;
+                }
+                if ($rc->localName === 't' || $rc->localName === 'delText') {
+                    $runHtml .= htmlspecialchars((string) $rc->nodeValue, ENT_QUOTES, 'UTF-8');
+                } elseif ($rc->localName === 'tab') {
+                    $runHtml .= '&emsp;';
+                } elseif ($rc->localName === 'br') {
+                    $runHtml .= '<br>';
+                }
+            }
+            if ($runHtml === '') {
+                continue;
+            }
+
+            $styles = [];
+            $bNodes = $xp->query('./w:rPr/w:b', $run);
+            if ($bNodes !== false && $bNodes->length > 0) {
+                $bEl = $bNodes->item(0);
+                $bVal = ($bEl instanceof \DOMElement) ? strtolower((string) $bEl->getAttributeNS(self::W_NS, 'val')) : '';
+                if ($bVal !== '0' && $bVal !== 'false') {
+                    $styles[] = 'font-weight:700';
+                }
+            }
+            $iNodes = $xp->query('./w:rPr/w:i', $run);
+            if ($iNodes !== false && $iNodes->length > 0) {
+                $iEl = $iNodes->item(0);
+                $iVal = ($iEl instanceof \DOMElement) ? strtolower((string) $iEl->getAttributeNS(self::W_NS, 'val')) : '';
+                if ($iVal !== '0' && $iVal !== 'false') {
+                    $styles[] = 'font-style:italic';
+                }
+            }
+            $uNodes = $xp->query('./w:rPr/w:u', $run);
+            if ($uNodes !== false && $uNodes->length > 0) {
+                $uEl = $uNodes->item(0);
+                $uVal = ($uEl instanceof \DOMElement) ? strtolower((string) $uEl->getAttributeNS(self::W_NS, 'val')) : '';
+                if ($uVal !== 'none' && $uVal !== '0' && $uVal !== 'false') {
+                    $styles[] = 'text-decoration:underline';
+                }
+            }
+
+            if (!empty($styles)) {
+                $out .= '<span style="' . implode(';', $styles) . ';">' . $runHtml . '</span>';
+            } else {
+                $out .= $runHtml;
+            }
+        }
+
+        return $out;
     }
 
     private static function extractNodeText(\DOMXPath $xp, \DOMNode $node): string

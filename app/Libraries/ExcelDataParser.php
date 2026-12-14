@@ -730,13 +730,41 @@ class ExcelDataParser
         // Setiap kolom data (leaf column) diverifikasi teks judul headernya
         // =====================================================================
         $firstDataRow = $dataStartRowExcel > 0 ? $dataStartRowExcel : (!empty($rowItems) ? (int)$rowItems[0]['excel_row'] : 7);
-        $minHeaderRow = max(1, $firstDataRow - 5);
+        $minHeaderRow = max(1, min($firstDataRow - 5, 7));
+
+        // Petakan nilai sel header yang di-merge agar kolom anak (seperti Kolom E pada header bertingkat) ikut membaca label grup induknya
+        $mergedHeaderMap = [];
+        foreach ($dataSheet->getMergeCells() as $mergeRange) {
+            [$rangeStart, $rangeEnd] = Coordinate::rangeBoundaries($mergeRange);
+            $startCol = (int)$rangeStart[0];
+            $startRow = (int)$rangeStart[1];
+            $endCol   = (int)$rangeEnd[0];
+            $endRow   = (int)$rangeEnd[1];
+
+            if ($endRow < $minHeaderRow || $startRow >= $firstDataRow) {
+                continue;
+            }
+
+            $topLeftVal = trim((string)$dataSheet->getCell(Coordinate::stringFromColumnIndex($startCol) . $startRow)->getValue());
+            if ($topLeftVal === '') {
+                continue;
+            }
+
+            $rFrom = max($minHeaderRow, $startRow);
+            $rTo   = min($firstDataRow - 1, $endRow);
+            for ($mr = $rFrom; $mr <= $rTo; $mr++) {
+                for ($mc = $startCol; $mc <= $endCol; $mc++) {
+                    $mergedHeaderMap[$mr][$mc] = $topLeftVal;
+                }
+            }
+        }
 
         foreach ($leafColumns as $colItem) {
             $colLetter = trim((string)($colItem['excel_col'] ?? ''));
             if (empty($colLetter)) {
                 continue;
             }
+            $colIndex = Coordinate::columnIndexFromString($colLetter);
 
             // Kumpulkan calon teks label yang diharapkan untuk kolom ini
             $candidates = [];
@@ -746,6 +774,14 @@ class ExcelDataParser
             if (!empty($colItem['item_en']))         $candidates[] = trim((string)$colItem['item_en']);
             if (!empty($colItem['group_title_ind'])) $candidates[] = trim((string)$colItem['group_title_ind']);
             if (!empty($colItem['group_title_en']))  $candidates[] = trim((string)$colItem['group_title_en']);
+            foreach (['item_ind', 'item_en'] as $itemKey) {
+                if (!empty($colItem[$itemKey]) && strpos((string)$colItem[$itemKey], '||') !== false) {
+                    $parts = array_values(array_filter(array_map('trim', explode('||', (string)$colItem[$itemKey])), fn($v) => $v !== ''));
+                    if (!empty($parts)) {
+                        $candidates[] = end($parts);
+                    }
+                }
+            }
 
             // Jika tidak ada kandidat nama di metadata, lewati pemeriksaan spesifik
             if (empty($candidates)) {
@@ -754,11 +790,14 @@ class ExcelDataParser
 
             $primaryExpectedLabel = $candidates[0];
 
-            // Baca seluruh teks di kolom ini pada rentang baris header (di atas baris data pertama)
+            // Baca seluruh teks di kolom ini pada rentang baris header (termasuk nilai dari sel ter-merge, tanpa baris nomor kolom)
             $headerTexts = [];
             for ($r = $minHeaderRow; $r < $firstDataRow; $r++) {
                 $valCell = trim((string)$dataSheet->getCell("{$colLetter}{$r}")->getValue());
-                if ($valCell !== '') {
+                if ($valCell === '' && isset($mergedHeaderMap[$r][$colIndex])) {
+                    $valCell = $mergedHeaderMap[$r][$colIndex];
+                }
+                if ($valCell !== '' && !preg_match('/^\(\d+\)$/', $valCell)) {
                     $headerTexts[] = $valCell;
                 }
             }

@@ -3156,7 +3156,7 @@ class Admin extends BaseController
 				$this->session->setFlashdata("k", "<div class=\"alert alert-warning\" id=\"alert\">Data tabel tidak ditemukan atau sudah dihapus.</div>");
 			}
 
-			return redirect()->to('admin/master_tabel/');
+			return redirect()->to('admin/master_tabel');
 		} else if ($mau_ke == "cari") {
 			$filter_opd    = $this->session->get('sess_f_opd') ?? 'all';
 			$filter_bidang = $this->session->get('sess_f_bidang') ?? 'all';
@@ -3403,12 +3403,12 @@ class Admin extends BaseController
 				return redirect()->to('admin/generator_tabel/' . $m_id);
 			}
 
-			return redirect()->to('admin/master_tabel/');
+			return redirect()->to('admin/master_tabel');
 		} else if ($mau_ke == "act_edt") {
 			$ctx = $mTabelDinamis->resolveTableContext($idp, $ta, true);
 			if (!$ctx['tabel']) {
 				$this->session->setFlashdata("k", "<div class=\"alert alert-warning\" id=\"alert\">Master tabel tidak ditemukan.</div>");
-				return redirect()->to('admin/master_tabel/');
+				return redirect()->to('admin/master_tabel');
 			}
 			$m_id = $ctx['id_tabel'];
 
@@ -3543,7 +3543,7 @@ class Admin extends BaseController
 				return redirect()->to('admin/generator_tabel/' . $m_id);
 			}
 
-			return redirect()->to('admin/master_tabel/');
+			return redirect()->to('admin/master_tabel');
 		} else {
 			if (isset($_GET['action']) && $_GET['action'] == 'reset') {
 				session()->remove('sess_f_opd');
@@ -3791,7 +3791,7 @@ class Admin extends BaseController
 			$id_delete   = $this->input->get('delete_id');
 			$rowDel      = $this->db->query("select * from m_master_tabel_usulan where id=?", [$id_delete])->getRow();
 			if (!$rowDel || (!$this->isAdminBps() && $rowDel->id_unitkerja !== $unitkerja)) {
-				return redirect()->to('admin/master_tabel_opd/');
+				return redirect()->to('admin/master_tabel_opd');
 			}
 			$a['datpil']  = $rowDel;
 			$a['act_url'] = base_url('index.php/admin/master_tabel_opd/act_del/');
@@ -3808,7 +3808,7 @@ class Admin extends BaseController
 				]);
 				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been deleted </div>");
 			}
-			return redirect()->to('admin/master_tabel_opd/');
+			return redirect()->to('admin/master_tabel_opd');
 		} else if ($mau_ke == "cari") {
 			$is_bps = $this->isAdminBps();
 			$unitkerja = $this->session->get('admin_unitkerja');
@@ -3828,7 +3828,7 @@ class Admin extends BaseController
 		} else if ($mau_ke == "edt") {
 			if (!$this->isAdminBps()) {
 				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Akses ditolak! Hanya Admin BPS yang berwenang menelaah dan menyetujui usulan tabel.</div>");
-				return redirect()->to('admin/master_tabel_opd/');
+				return redirect()->to('admin/master_tabel_opd');
 			}
 
 			$datpil = $this->db->query("SELECT * from m_master_tabel_usulan WHERE id = ?", [$idu])->getRow();
@@ -3884,11 +3884,11 @@ class Admin extends BaseController
 				$errMsg = $this->upload->display_errors() ?: 'Gagal mengunggah berkas tabel pendukung.';
 				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Gagal mengirim usulan: " . esc($errMsg) . "</div>");
 			}
-			return redirect()->to('admin/master_tabel_opd/');
+			return redirect()->to('admin/master_tabel_opd');
 		} else if ($mau_ke == "act_edt") {
 			if (!can('master_tabel')) {
 				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Akses ditolak! Hanya Admin BPS yang berwenang menyetujui usulan tabel.</div>");
-				return redirect()->to('admin/master_tabel_opd/');
+				return redirect()->to('admin/master_tabel_opd');
 			}
 			// =================================================================
 			// PROSES PERSETUJUAN (ACC) USULAN TABEL DARI OPD
@@ -3970,7 +3970,7 @@ class Admin extends BaseController
 			]);
 
 			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Tabel usulan berhasil disetujui (ACC) dan ditautkan ke Master Tabel #{$m_id} untuk DDA Tahun {$ta}</div>");
-			return redirect()->to('admin/master_tabel_opd/');
+			return redirect()->to('admin/master_tabel_opd');
 		} else {
 			$is_bps = $this->isAdminBps();
 			$unitkerja = $this->session->get('admin_unitkerja');
@@ -12395,6 +12395,11 @@ class Admin extends BaseController
 	 */
 	private function ensureDokumenSuratTables(int $ta): void
 	{
+		$schemaSessionKey = 'dokumen_surat_schema_ok_' . $ta;
+		if ($this->session->get($schemaSessionKey)) {
+			return;
+		}
+
 		$this->db->query("
 			CREATE TABLE IF NOT EXISTS `t_surat_pengaturan` (
 				`tahun` INT(4) NOT NULL,
@@ -12487,6 +12492,8 @@ class Admin extends BaseController
 				]);
 			}
 		}
+
+		$this->session->set($schemaSessionKey, 1);
 	}
 
 	/**
