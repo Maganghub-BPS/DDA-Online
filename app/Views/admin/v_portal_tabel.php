@@ -575,17 +575,16 @@ function get_dda_label_nested($col)
 
     .btn-rounded-modern {
         border-radius: 50px;
-        padding: 6px 18px;
-        /* Reduced from 8px 24px */
+        padding: 6px 14px;
         font-weight: 600;
-        font-size: 0.8rem;
-        /* Slightly smaller from 0.85rem */
-        transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+        font-size: 0.78rem;
+        transition: all 0.2s ease;
         border: none;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        gap: 6px;
+        white-space: nowrap;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
     }
 
     /* Responsiveness for small screens */
@@ -786,7 +785,7 @@ function get_dda_label_nested($col)
     <div class="row g-3 mb-4 align-items-center">
         <div class="col-12 col-md-auto">
             <a href="<?php echo htmlspecialchars($back_url); ?>" class="btn-rounded-modern btn-back-modern w-100 w-md-auto">
-                <i class="bi bi-arrow-left"></i> KEMBALI
+                <i class="bi bi-arrow-left"></i> Kembali
             </a>
         </div>
 
@@ -841,18 +840,18 @@ function get_dda_label_nested($col)
             $refreshPortalUrl = current_url() . '?' . http_build_query($refreshQuery);
             ?>
             <a href="<?= esc($refreshPortalUrl, 'attr'); ?>" class="btn-rounded-modern btn-back-modern shadow-sm text-decoration-none" title="Tarik ulang data terbaru langsung dari API SatuData">
-                <i class="bi bi-arrow-repeat text-primary"></i> <span class="d-none d-sm-inline">SEGARKAN DATA</span>
+                <i class="bi bi-arrow-repeat text-primary"></i> <span class="d-none d-sm-inline">Segarkan Data</span>
             </a>
 
             <?php if (!in_array($curRolePortal, ['walidata_opd', 'walidata_vertikal'], true)): ?>
                 <button onclick="openConfigModal()" class="btn-rounded-modern btn-back-modern shadow-sm" title="Buka Pengaturan Konfigurasi Tabel">
-                    <i class="bi bi-sliders text-primary"></i> KONFIGURASI
+                    <i class="bi bi-sliders text-primary"></i> Konfigurasi
                 </button>
             <?php endif; ?>
 
             <?php if ($curRolePortal !== 'lo'): ?>
                 <button onclick="exportTableToExcel('dda-container-all', 'portal-data-export')" class="btn-rounded-modern export-btn-modern shadow-primary">
-                    <i class="bi bi-file-earmark-excel"></i> <span class="d-none d-sm-inline">EXPORT EXCEL</span><span class="d-inline d-sm-none">EXPORT</span>
+                    <i class="bi bi-file-earmark-excel"></i> <span class="d-none d-sm-inline">Export Excel</span><span class="d-inline d-sm-none">Export</span>
                 </button>
             <?php endif; ?>
         </div>

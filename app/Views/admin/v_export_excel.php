@@ -228,7 +228,7 @@
         flex: 1 1 auto;
         min-height: 0;
         overflow-y: auto;
-        overflow-x: hidden;
+        overflow-x: auto;
         scrollbar-width: thin;
         scrollbar-color: #cbd5e1 #f8fafc;
     }
@@ -404,6 +404,110 @@
         font-size: 0.76rem;
         font-weight: 500;
     }
+    .btn-filter-active {
+        background: #eef4fb !important;
+        border-color: #93c5fd !important;
+        color: #154679 !important;
+        font-weight: 600 !important;
+    }
+    .exp-filter-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: #154679;
+        color: #ffffff;
+        font-size: 0.68rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+    .exp-filter-popover {
+        position: fixed;
+        display: none;
+        width: 340px;
+        max-width: calc(100vw - 24px);
+        z-index: 1080;
+        padding: 14px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+    }
+    .exp-filter-popover.is-open {
+        display: block;
+    }
+    .exp-nested-dd {
+        position: relative;
+    }
+    .exp-nested-dd .exp-dd-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        min-width: 100%;
+        display: none;
+        z-index: 1090;
+    }
+    .exp-nested-dd .exp-dd-menu.is-open {
+        display: block;
+    }
+    .exp-src-pills {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        background: #f1f5f9;
+        padding: 3px;
+        border-radius: 8px;
+    }
+    .exp-src-pill-btn {
+        border: none;
+        background: transparent;
+        color: #475569;
+        font-size: 0.74rem;
+        font-weight: 600;
+        padding: 6px 4px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.12s ease;
+    }
+    .exp-src-pill-btn.active {
+        background: #ffffff;
+        color: #154679;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .exp-active-strip {
+        padding: 7px 14px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        font-size: 0.75rem;
+    }
+    .exp-active-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #eef4fb;
+        color: #154679;
+        border: 1px solid #c9dcf0;
+        border-radius: 6px;
+        padding: 2px 8px;
+        font-weight: 500;
+    }
+    .exp-active-chip button {
+        border: none;
+        background: transparent;
+        color: #154679;
+        padding: 0;
+        line-height: 1;
+        font-size: 0.85rem;
+        cursor: pointer;
+    }
 </style>
 
 <div class="container-fluid p-0">
@@ -412,106 +516,117 @@
         <div class="col-lg-8">
             <div class="aksara-card">
                 <div class="exp-toolbar">
-                    <div class="d-flex flex-wrap flex-lg-nowrap align-items-center gap-2">
-                        <a href="<?= base_url('admin/master_tabel'); ?>" class="btn btn-aksara-outline px-2 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 34px;" title="Kembali ke Master Tabel">
+                    <div class="d-flex align-items-center gap-2">
+                        <a href="<?= base_url('admin/master_tabel'); ?>" class="btn btn-aksara-outline px-2 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px;" title="Kembali ke Master Tabel">
                             <i class="bi bi-arrow-left"></i>
                         </a>
-                        <!-- Dropdown Bab -->
-                        <div class="dropdown flex-shrink-0">
-                            <button type="button" id="btnDdBab" class="btn btn-sm d-flex align-items-center justify-content-between dropdown-toggle exp-dd-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">
-                                <span class="text-truncate" id="labelDdBab" style="max-width: 120px;">Semua Bab</span>
-                                <i class="bi bi-chevron-down exp-dd-chevron"></i>
+
+                        <!-- Search Box -->
+                        <div class="input-group input-group-sm aksara-search-group px-2 py-0 flex-grow-1 min-w-0">
+                            <span class="input-group-text bg-transparent border-0 py-0 ps-0 pe-2">
+                                <i class="bi bi-search" style="font-size: var(--fs-sm); color: #94a3b8;"></i>
+                            </span>
+                            <input type="text" id="expSearchInput" class="form-control bg-transparent border-0 ps-0 py-1" placeholder="Cari nomor atau judul tabel...">
+                        </div>
+
+                        <!-- Popover Filter -->
+                        <div class="position-relative flex-shrink-0">
+                            <button type="button" id="btnExpFilter" class="btn btn-aksara-outline px-3 d-inline-flex align-items-center gap-2" aria-expanded="false">
+                                <i class="bi bi-sliders2"></i>
+                                <span>Filter</span>
+                                <span class="exp-filter-badge d-none" id="expFilterCount">0</span>
+                                <i class="bi bi-chevron-down" style="font-size: 0.7rem; color: #94a3b8;"></i>
                             </button>
-                            <div class="dropdown-menu exp-dd-menu" id="menuDdBab" style="min-width: 310px;">
-                                <div class="exp-dd-search-wrap">
-                                    <div class="position-relative">
-                                        <i class="bi bi-search exp-dd-search-icon"></i>
-                                        <input type="text" class="exp-dd-search" placeholder="Cari bab..." data-dd-search="menuDdBab">
-                                    </div>
+
+                            <div class="exp-filter-popover" id="expFilterPopover">
+                                <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
+                                    <span style="font-size: 0.84rem; font-weight: 700; color: #0f172a;">Filter Daftar Tabel</span>
+                                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="btnResetExpFilter" style="font-size: 0.76rem; color: #64748b;">Reset</button>
                                 </div>
-                                <div class="exp-dd-list">
-                                    <button type="button" class="dropdown-item active" data-val="" data-label="Semua Bab">
-                                        <span>Semua Bab</span>
-                                        <i class="bi bi-check2 exp-dd-check"></i>
-                                    </button>
-                                    <?php foreach (($list_bab ?? []) as $bab): ?>
-                                        <?php
-                                        $kodeBab = (string) ($bab['kode_bab'] ?? '');
-                                        $namaBab = $kodeBab === '-' ? 'Tanpa Bab' : (string) ($bab['nama_bab'] ?? '');
-                                        $lbl     = $kodeBab === '-' ? 'Tanpa Bab' : ($kodeBab . '. ' . $namaBab);
-                                        ?>
-                                        <button type="button" class="dropdown-item" data-val="<?= esc($kodeBab, 'attr'); ?>" data-label="<?= esc($lbl, 'attr'); ?>">
-                                            <span class="d-flex align-items-center gap-2 min-w-0">
-                                                <span class="exp-kode-badge"><?= esc($kodeBab); ?></span>
-                                                <span class="text-truncate"><?= esc($namaBab); ?></span>
-                                            </span>
-                                            <i class="bi bi-check2 exp-dd-check"></i>
+
+                                <!-- Dropdown Bab -->
+                                <div class="mb-2">
+                                    <label class="exp-field-label">Bab</label>
+                                    <div class="exp-nested-dd">
+                                        <button type="button" id="btnDdBab" class="btn btn-sm d-flex align-items-center justify-content-between w-100 exp-dd-btn" aria-expanded="false">
+                                            <span class="text-truncate" id="labelDdBab">Semua Bab</span>
+                                            <i class="bi bi-chevron-down exp-dd-chevron"></i>
                                         </button>
-                                    <?php endforeach; ?>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Dropdown Sub-bab -->
-                        <div class="dropdown flex-shrink-0">
-                            <button type="button" id="btnDdSubBab" class="btn btn-sm d-flex align-items-center justify-content-between dropdown-toggle exp-dd-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" disabled>
-                                <span class="text-truncate" id="labelDdSubBab" style="max-width: 115px;">Semua Sub-bab</span>
-                                <i class="bi bi-chevron-down exp-dd-chevron"></i>
-                            </button>
-                            <div class="dropdown-menu exp-dd-menu" id="menuDdSubBab" style="min-width: 290px;">
-                                <div class="exp-dd-search-wrap">
-                                    <div class="position-relative">
-                                        <i class="bi bi-search exp-dd-search-icon"></i>
-                                        <input type="text" class="exp-dd-search" placeholder="Cari sub-bab..." data-dd-search="menuDdSubBab">
+                                        <div class="dropdown-menu exp-dd-menu" id="menuDdBab">
+                                            <div class="exp-dd-search-wrap">
+                                                <div class="position-relative">
+                                                    <i class="bi bi-search exp-dd-search-icon"></i>
+                                                    <input type="text" class="exp-dd-search" placeholder="Cari bab..." data-dd-search="menuDdBab">
+                                                </div>
+                                            </div>
+                                            <div class="exp-dd-list">
+                                                <button type="button" class="dropdown-item active" data-val="" data-label="Semua Bab">
+                                                    <span>Semua Bab</span>
+                                                    <i class="bi bi-check2 exp-dd-check"></i>
+                                                </button>
+                                                <?php foreach (($list_bab ?? []) as $bab): ?>
+                                                    <?php
+                                                    $kodeBab = (string) ($bab['kode_bab'] ?? '');
+                                                    $namaBab = $kodeBab === '-' ? 'Tanpa Bab' : (string) ($bab['nama_bab'] ?? '');
+                                                    $lbl     = $kodeBab === '-' ? 'Tanpa Bab' : ($kodeBab . '. ' . $namaBab);
+                                                    ?>
+                                                    <button type="button" class="dropdown-item" data-val="<?= esc($kodeBab, 'attr'); ?>" data-label="<?= esc($lbl, 'attr'); ?>">
+                                                        <span class="d-flex align-items-center gap-2 min-w-0">
+                                                            <span class="exp-kode-badge"><?= esc($kodeBab); ?></span>
+                                                            <span class="text-truncate"><?= esc($namaBab); ?></span>
+                                                        </span>
+                                                        <i class="bi bi-check2 exp-dd-check"></i>
+                                                    </button>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="exp-dd-list">
-                                    <button type="button" class="dropdown-item active" data-val="" data-label="Semua Sub-bab">
-                                        <span>Semua Sub-bab</span>
-                                        <i class="bi bi-check2 exp-dd-check"></i>
-                                    </button>
+
+                                <!-- Dropdown Sub-bab -->
+                                <div class="mb-3">
+                                    <label class="exp-field-label">Sub-bab</label>
+                                    <div class="exp-nested-dd">
+                                        <button type="button" id="btnDdSubBab" class="btn btn-sm d-flex align-items-center justify-content-between w-100 exp-dd-btn" aria-expanded="false" disabled>
+                                            <span class="text-truncate" id="labelDdSubBab">Semua Sub-bab</span>
+                                            <i class="bi bi-chevron-down exp-dd-chevron"></i>
+                                        </button>
+                                        <div class="dropdown-menu exp-dd-menu" id="menuDdSubBab">
+                                            <div class="exp-dd-search-wrap">
+                                                <div class="position-relative">
+                                                    <i class="bi bi-search exp-dd-search-icon"></i>
+                                                    <input type="text" class="exp-dd-search" placeholder="Cari sub-bab..." data-dd-search="menuDdSubBab">
+                                                </div>
+                                            </div>
+                                            <div class="exp-dd-list">
+                                                <button type="button" class="dropdown-item active" data-val="" data-label="Semua Sub-bab">
+                                                    <span>Semua Sub-bab</span>
+                                                    <i class="bi bi-check2 exp-dd-check"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Sumber Data -->
+                                <div>
+                                    <label class="exp-field-label">Sumber Data</label>
+                                    <div class="exp-src-pills" id="expSrcPills">
+                                        <button type="button" class="exp-src-pill-btn active" data-val="all" data-label="Semua Sumber">Semua</button>
+                                        <button type="button" class="exp-src-pill-btn" data-val="dinamis" data-label="Tabel Dinamis">Dinamis</button>
+                                        <button type="button" class="exp-src-pill-btn" data-val="api" data-label="API Satu Data">API Portal</button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Dropdown Sumber -->
-                        <div class="dropdown flex-shrink-0">
-                            <button type="button" id="btnDdSumber" class="btn btn-sm d-flex align-items-center justify-content-between dropdown-toggle exp-dd-btn" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">
-                                <span class="text-truncate" id="labelDdSumber" style="max-width: 105px;">Semua Sumber</span>
-                                <i class="bi bi-chevron-down exp-dd-chevron"></i>
-                            </button>
-                            <div class="dropdown-menu exp-dd-menu" id="menuDdSumber" style="min-width: 185px;">
-                                <div class="exp-dd-list">
-                                    <button type="button" class="dropdown-item active" data-val="all" data-label="Semua Sumber">
-                                        <span>Semua Sumber</span>
-                                        <i class="bi bi-check2 exp-dd-check"></i>
-                                    </button>
-                                    <button type="button" class="dropdown-item" data-val="dinamis" data-label="Tabel Dinamis">
-                                        <span>Tabel Dinamis</span>
-                                        <i class="bi bi-check2 exp-dd-check"></i>
-                                    </button>
-                                    <button type="button" class="dropdown-item" data-val="api" data-label="API Satu Data">
-                                        <span>API Satu Data</span>
-                                        <i class="bi bi-check2 exp-dd-check"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Search Box & Pilih Semua -->
-                        <div class="ms-auto d-flex align-items-center gap-2 flex-grow-1 justify-content-end min-w-0">
-                            <div class="input-group input-group-sm aksara-search-group px-2 py-0" style="min-width: 120px; max-width: 210px;">
-                                <span class="input-group-text bg-transparent border-0 py-0 ps-0 pe-2">
-                                    <i class="bi bi-search" style="font-size: var(--fs-sm); color: #94a3b8;"></i>
-                                </span>
-                                <input type="text" id="expSearchInput" class="form-control bg-transparent border-0 ps-0 py-1" placeholder="Cari nomor atau judul...">
-                            </div>
-                            <button type="button" class="btn btn-aksara-outline px-2 d-inline-flex align-items-center gap-1 flex-shrink-0" id="btnSelectVisible">
-                                <i class="bi bi-check2-all" style="color: #154679;"></i><span>Pilih Semua</span>
-                            </button>
-                        </div>
+                        <button type="button" class="btn btn-aksara-outline px-2 px-xl-3 d-inline-flex align-items-center gap-1 flex-shrink-0" id="btnSelectVisible">
+                            <i class="bi bi-check2-all" style="color: #154679;"></i><span>Pilih Semua</span>
+                        </button>
                     </div>
                 </div>
+
+                <div class="exp-active-strip d-none" id="expActiveFilterStrip"></div>
 
                 <div class="exp-table-scroll">
                     <table class="table mb-0 exp-table">
@@ -769,19 +884,191 @@ document.addEventListener('DOMContentLoaded', function () {
         btnSub.disabled = false;
     }
 
-    bindDropdownMenu('btnDdBab', 'menuDdBab', 'labelDdBab', function (val) {
+    var btnFilterEl   = document.getElementById('btnExpFilter');
+    var popoverEl     = document.getElementById('expFilterPopover');
+    var filterCountEl = document.getElementById('expFilterCount');
+    var activeStripEl = document.getElementById('expActiveFilterStrip');
+
+    function closeNestedDropdowns() {
+        document.querySelectorAll('.exp-nested-dd .exp-dd-menu').forEach(function (m) { m.classList.remove('is-open'); });
+        document.querySelectorAll('.exp-nested-dd .exp-dd-btn').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+    }
+
+    function positionFilterPopover() {
+        var rect = btnFilterEl.getBoundingClientRect();
+        var popW = Math.min(340, window.innerWidth - 24);
+        popoverEl.style.top  = (rect.bottom + 6) + 'px';
+        popoverEl.style.left = Math.max(12, rect.right - popW) + 'px';
+    }
+
+    function toggleFilterPopover(force) {
+        var open = typeof force === 'boolean' ? force : !popoverEl.classList.contains('is-open');
+        if (open) {
+            positionFilterPopover();
+            popoverEl.classList.add('is-open');
+            btnFilterEl.setAttribute('aria-expanded', 'true');
+        } else {
+            closeNestedDropdowns();
+            popoverEl.classList.remove('is-open');
+            btnFilterEl.setAttribute('aria-expanded', 'false');
+        }
+    }
+
+    btnFilterEl.addEventListener('click', function (e) {
+        e.stopPropagation();
+        toggleFilterPopover();
+    });
+    popoverEl.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!e.target.closest('.exp-nested-dd')) closeNestedDropdowns();
+    });
+    document.addEventListener('click', function () {
+        closeNestedDropdowns();
+        toggleFilterPopover(false);
+    });
+    window.addEventListener('resize', function () {
+        if (popoverEl.classList.contains('is-open')) positionFilterPopover();
+    });
+
+    function updateFilterIndicators() {
+        var count = 0;
+        var chips = [];
+        if (selectedBab) {
+            count++;
+            chips.push({ key: 'bab', text: 'Bab: ' + document.getElementById('labelDdBab').textContent });
+        }
+        if (selectedSubBab) {
+            count++;
+            chips.push({ key: 'sub', text: 'Sub-bab: ' + document.getElementById('labelDdSubBab').textContent });
+        }
+        if (selectedSumber !== 'all') {
+            count++;
+            chips.push({ key: 'src', text: 'Sumber: ' + (selectedSumber === 'dinamis' ? 'Tabel Dinamis' : 'API Satu Data') });
+        }
+
+        filterCountEl.textContent = String(count);
+        filterCountEl.classList.toggle('d-none', count === 0);
+        btnFilterEl.classList.toggle('btn-filter-active', count > 0);
+
+        activeStripEl.innerHTML = '';
+        if (count === 0) {
+            activeStripEl.classList.add('d-none');
+            return;
+        }
+        var prefix = document.createElement('span');
+        prefix.className = 'text-muted me-1';
+        prefix.textContent = 'Filter aktif:';
+        activeStripEl.appendChild(prefix);
+
+        chips.forEach(function (c) {
+            var chip = document.createElement('span');
+            chip.className = 'exp-active-chip';
+            var txt = document.createElement('span');
+            txt.textContent = c.text;
+            var rm = document.createElement('button');
+            rm.type = 'button';
+            rm.innerHTML = '&times;';
+            rm.title = 'Hapus filter';
+            rm.addEventListener('click', function () {
+                if (c.key === 'bab') {
+                    selectedBab = '';
+                    document.getElementById('labelDdBab').textContent = 'Semua Bab';
+                    document.querySelectorAll('#menuDdBab .dropdown-item').forEach(function (el) {
+                        el.classList.toggle('active', (el.getAttribute('data-val') || '') === '');
+                    });
+                    populateSubBabMenu('');
+                } else if (c.key === 'sub') {
+                    selectedSubBab = '';
+                    document.getElementById('labelDdSubBab').textContent = 'Semua Sub-bab';
+                    document.querySelectorAll('#menuDdSubBab .dropdown-item').forEach(function (el) {
+                        el.classList.toggle('active', (el.getAttribute('data-val') || '') === '');
+                    });
+                } else if (c.key === 'src') {
+                    selectedSumber = 'all';
+                    document.querySelectorAll('#expSrcPills .exp-src-pill-btn').forEach(function (b) {
+                        b.classList.toggle('active', b.getAttribute('data-val') === 'all');
+                    });
+                }
+                updateFilterIndicators();
+                loadTables();
+            });
+            chip.appendChild(txt);
+            chip.appendChild(rm);
+            activeStripEl.appendChild(chip);
+        });
+        activeStripEl.classList.remove('d-none');
+    }
+
+    function bindNestedDropdown(btnId, menuId, labelId, onSelect) {
+        var btnEl   = document.getElementById(btnId);
+        var menuEl  = document.getElementById(menuId);
+        var labelEl = document.getElementById(labelId);
+
+        btnEl.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (btnEl.disabled) return;
+            var willOpen = !menuEl.classList.contains('is-open');
+            closeNestedDropdowns();
+            if (willOpen) {
+                menuEl.classList.add('is-open');
+                btnEl.setAttribute('aria-expanded', 'true');
+                var searchInput = menuEl.querySelector('.exp-dd-search');
+                if (searchInput) {
+                    searchInput.value = '';
+                    menuEl.querySelectorAll('.dropdown-item').forEach(function (el) { el.classList.remove('d-none'); });
+                    setTimeout(function () { searchInput.focus(); }, 10);
+                }
+            }
+        });
+
+        menuEl.addEventListener('click', function (e) {
+            var item = e.target.closest('.dropdown-item');
+            if (!item) return;
+            menuEl.querySelectorAll('.dropdown-item').forEach(function (el) { el.classList.remove('active'); });
+            item.classList.add('active');
+            labelEl.textContent = item.getAttribute('data-label') || item.textContent.trim();
+            closeNestedDropdowns();
+            onSelect(item.getAttribute('data-val') || '');
+        });
+    }
+
+    bindNestedDropdown('btnDdBab', 'menuDdBab', 'labelDdBab', function (val) {
         selectedBab = val;
         populateSubBabMenu(val);
+        updateFilterIndicators();
         loadTables();
     });
-    bindDropdownMenu('btnDdSubBab', 'menuDdSubBab', 'labelDdSubBab', function (val) {
+    bindNestedDropdown('btnDdSubBab', 'menuDdSubBab', 'labelDdSubBab', function (val) {
         selectedSubBab = val;
+        updateFilterIndicators();
         loadTables();
     });
-    bindDropdownMenu('btnDdSumber', 'menuDdSumber', 'labelDdSumber', function (val) {
-        selectedSumber = val || 'all';
+
+    document.querySelectorAll('#expSrcPills .exp-src-pill-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('#expSrcPills .exp-src-pill-btn').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            selectedSumber = btn.getAttribute('data-val') || 'all';
+            updateFilterIndicators();
+            loadTables();
+        });
+    });
+
+    document.getElementById('btnResetExpFilter').addEventListener('click', function () {
+        selectedBab = '';
+        document.getElementById('labelDdBab').textContent = 'Semua Bab';
+        document.querySelectorAll('#menuDdBab .dropdown-item').forEach(function (el) {
+            el.classList.toggle('active', (el.getAttribute('data-val') || '') === '');
+        });
+        populateSubBabMenu('');
+        selectedSumber = 'all';
+        document.querySelectorAll('#expSrcPills .exp-src-pill-btn').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-val') === 'all');
+        });
+        updateFilterIndicators();
         loadTables();
     });
+
     bindDropdownMenu('btnDdDari', 'menuDdDari', 'labelDdDari', function (val) {
         document.getElementById('expDariTahun').value = val;
     });

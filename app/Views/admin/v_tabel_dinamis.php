@@ -203,15 +203,16 @@ $isConfigured  = ($indikator && $dimCount >= 2);
     /* Action Toolbar Buttons */
     .btn-rounded-modern {
         border-radius: 50px;
-        padding: 6px 18px;
+        padding: 6px 14px;
         font-weight: 600;
-        font-size: 0.8rem;
-        transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+        font-size: 0.78rem;
+        transition: all 0.2s ease;
         border: none;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        gap: 6px;
+        white-space: nowrap;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
         text-decoration: none;
         cursor: pointer;
     }
@@ -544,7 +545,7 @@ $isConfigured  = ($indikator && $dimCount >= 2);
     <div class="row g-3 mb-4 align-items-center no-print">
         <div class="col-12 col-md-auto">
             <a href="<?= esc($back_url); ?>" class="btn-rounded-modern btn-back-modern w-100 w-md-auto">
-                <i class="bi bi-arrow-left"></i> KEMBALI
+                <i class="bi bi-arrow-left"></i> Kembali
             </a>
         </div>
 
@@ -623,7 +624,7 @@ $isConfigured  = ($indikator && $dimCount >= 2);
             <!-- Tombol Konfigurasi Tabel (Khusus Admin BPS) -->
             <?php if (!empty($is_admin_bps)): ?>
                 <button type="button" class="btn-rounded-modern btn-back-modern shadow-sm" data-bs-toggle="modal" data-bs-target="#configModalDinamis">
-                    <i class="bi bi-sliders text-primary"></i> KONFIGURASI
+                    <i class="bi bi-sliders text-primary"></i> Konfigurasi
                 </button>
             <?php endif; ?>
 
@@ -631,7 +632,7 @@ $isConfigured  = ($indikator && $dimCount >= 2);
             <?php if (can('input_dda_input')): ?>
                 <?php $isSumReadOnly = (!empty($is_multi_kontributor) && !empty($is_bps_admin) && (($sumber_aktif ?? 'SUM') === 'SUM')); ?>
                 <button type="button" class="btn-rounded-modern btn-back-modern shadow-sm" <?= $isSumReadOnly ? 'disabled title="Pilih kode instansi pada dropdown terlebih dahulu untuk mengunggah data" style="opacity:0.55;cursor:not-allowed;"' : 'data-bs-toggle="modal" data-bs-target="#ModalUploadExcelDinamis"'; ?>>
-                    <i class="bi bi-cloud-arrow-up text-primary"></i> <span class="d-none d-sm-inline">UPLOAD EXCEL</span><span class="d-inline d-sm-none">UPLOAD</span>
+                    <i class="bi bi-cloud-arrow-up text-primary"></i> <span class="d-none d-sm-inline">Upload Excel</span><span class="d-inline d-sm-none">Upload</span>
                 </button>
                 <?php
                 $thDataOtomatis = (int)$ta - 1;
@@ -639,7 +640,7 @@ $isConfigured  = ($indikator && $dimCount >= 2);
                 ?>
                 <!-- Tombol Unduh Template Excel Otomatis Sesuai Tahun Publikasi ($ta - 1) -->
                 <a href="<?= base_url('admin/download_template_tabel/' . $tabel->id . '/' . $thDataOtomatis) . $tplSumberQuery; ?>" class="btn-rounded-modern export-btn-modern shadow-primary" title="Unduh Template Excel Resmi Data Tahun <?= $thDataOtomatis; ?>">
-                    <i class="bi bi-file-earmark-excel"></i> <span class="d-none d-sm-inline">UNDUH TEMPLATE</span><span class="d-inline d-sm-none">UNDUH</span>
+                    <i class="bi bi-file-earmark-excel"></i> <span class="d-none d-sm-inline">Unduh Template</span><span class="d-inline d-sm-none">Unduh</span>
                 </a>
             <?php else: ?>
                 <?php if (!(function_exists('current_user_role') && current_user_role() === 'lo')): ?>
