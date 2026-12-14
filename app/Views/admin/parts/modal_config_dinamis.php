@@ -164,17 +164,19 @@
                     </li>
                 </ul>
 
-                <div id="guide-section-dinamis" class="mb-4 bg-info bg-opacity-10 p-3 rounded-4 border border-info border-opacity-25" style="display:none">
-                    <div class="d-flex justify-content-between align-items-start mb-2">
-                        <h6 class="fw-bold text-info mb-0"><i class="bi bi-lightbulb-fill me-2"></i> Panduan Singkat</h6>
-                        <button type="button" class="btn-close btn-close-sm" onclick="toggleGuideDinamis()" style="font-size:10px"></button>
+                <div id="guide-section-dinamis" class="mb-3 rounded-3" style="display:none; background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid #154679; padding: 14px 16px;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0 d-flex align-items-center" style="font-size: 0.84rem; font-weight: 600; color: #154679;">
+                            <i class="bi bi-lightbulb me-2"></i>Panduan Singkat
+                        </h6>
+                        <button type="button" class="btn-close btn-close-sm" onclick="toggleGuideDinamis()" style="font-size:10px" aria-label="Tutup panduan"></button>
                     </div>
-                    <ul class="small text-dark mb-0 ps-3">
-                        <li class="mb-1"><b>Grup Wilayah:</b> Mengelompokkan dan memberi sekat pembatas kategori antara Kabupaten dan Kota.</li>
-                        <li class="mb-1"><b>Total Horizontal:</b> Menambahkan kolom kalkulasi (Jumlah / Rata-rata) di sisi kanan tabel.</li>
-                        <li class="mb-1"><b>Total Vertikal:</b> Menampilkan baris total di baris terbawah (Jawa Tengah, Total Jumlah, atau runtun waktu).</li>
-                        <li class="mb-1"><b>Pivot Mode:</b> Memutar orientasi Tahun menjadi baris vertikal (Portrait Mode) atau mengatur prioritas karakteristik.</li>
-                        <li><b>Terapkan:</b> Klik tombol "Terapkan & Simpan" untuk memperbarui tampilan tabel secara langsung.</li>
+                    <ul class="mb-0 ps-3 d-flex flex-column gap-1" style="font-size: 0.78rem; color: #475569; line-height: 1.5;">
+                        <li><span class="fw-semibold text-dark">Grup Wilayah:</span> Mengelompokkan dan memberi sekat pembatas kategori antara Kabupaten dan Kota.</li>
+                        <li><span class="fw-semibold text-dark">Total Horizontal:</span> Menambahkan kolom kalkulasi (Jumlah / Rata-rata) di sisi kanan tabel.</li>
+                        <li><span class="fw-semibold text-dark">Total Vertikal:</span> Menampilkan baris total di baris terbawah (Jawa Tengah, Total Jumlah, atau runtun waktu).</li>
+                        <li><span class="fw-semibold text-dark">Pivot Mode:</span> Memutar orientasi Tahun menjadi baris vertikal (<em>Portrait Mode</em>) atau mengatur prioritas karakteristik.</li>
+                        <li><span class="fw-semibold text-dark">Terapkan:</span> Klik tombol <span class="fw-semibold text-dark">Terapkan &amp; Simpan</span> untuk memperbarui tampilan tabel secara langsung.</li>
                     </ul>
                 </div>
 

@@ -32,15 +32,79 @@ $catatan_val = $indikator->catatan ?? '';
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js" integrity="sha384-d3UHjPdzJkZuk5H3qKYMLRyWLAQBJbby2yr2Q58hXXtAGF8RSNO9jpLDlKKPv5v3" crossorigin="anonymous"></script>
 
 <style>
+    /* Gunakan scroll native viewport (hanya html yang scroll, body/wrapper/content overflow: visible)
+       sehingga #sidebar dan .top-navbar tetap sticky sempurna dan scroll 100% mulus bebas bug 100vh */
+    html {
+        height: auto !important;
+        min-height: 100% !important;
+        overflow-y: scroll !important;
+        overflow-x: clip !important;
+    }
+    body {
+        height: auto !important;
+        min-height: 100vh !important;
+        overflow: visible !important;
+    }
+    #wrapper {
+        display: flex !important;
+        align-items: flex-start !important;
+        height: auto !important;
+        min-height: 100vh !important;
+        overflow: visible !important;
+    }
+    #sidebar {
+        position: sticky !important;
+        top: 0 !important;
+        height: 100vh !important;
+        align-self: flex-start !important;
+    }
+    #content {
+        display: block !important;
+        flex: 1 1 0% !important;
+        min-width: 0 !important;
+        height: auto !important;
+        min-height: 100vh !important;
+        overflow: visible !important;
+        transition: none !important;
+        overflow-anchor: none !important;
+    }
+    .top-navbar {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 999 !important;
+    }
+    body #wrapper #content .main-content {
+        display: block !important;
+        min-height: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+        padding-bottom: 36px !important;
+    }
+    body #wrapper #content .content-body {
+        display: block !important;
+        min-height: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+    }
     /* Styling Khusus Generator Tabel Dinamis */
     .generator-card {
         border-radius: 14px;
-        transition: all 0.2s ease;
+    }
+    #formGenerator .col-lg-4,
+    #formGenerator .col-md-6,
+    #formGenerator .col-md-12,
+    #box_desimal {
+        position: relative;
     }
     .badge-dynamic-active {
-        background: linear-gradient(135deg, #4f46e5, #7c3aed);
-        color: #ffffff;
-        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+        background: #eef4fb;
+        color: #154679;
+        border: 1px solid #c9dcf0;
+        box-shadow: none;
     }
     .badge-dynamic-inactive {
         background: #f1f5f9;
@@ -54,11 +118,12 @@ $catatan_val = $indikator->catatan ?? '';
         width: 100%;
         max-width: 100%;
     }
-    /* Scroll Container Mandiri untuk Tabel Matriks */
+    /* Scroll Container Murni Horizontal untuk Tabel Matriks (bebas nested vertical scroll) */
     .matrix-scroll-wrapper {
         overflow-x: auto !important;
-        overflow-y: auto !important;
-        max-height: 600px;
+        overflow-y: hidden !important;
+        height: auto !important;
+        max-height: none !important;
         border: 1px solid #cbd5e1;
         border-radius: 8px;
         background: #ffffff;
@@ -278,40 +343,20 @@ $catatan_val = $indikator->catatan ?? '';
         transform: translateY(0) !important;
     }
 
-    /* 1. View Tabel Dinamis: Biru BPS */
-    .btn-top-blue {
-        background-color: #0284c7 !important;
-        border: 1px solid #0369a1 !important;
-        color: #ffffff !important;
-    }
-    .btn-top-blue:hover {
-        background-color: #0369a1 !important;
-        border-color: #075985 !important;
-        color: #ffffff !important;
-    }
-
-    /* 2. Spreadsheet: Hijau Sheet */
-    .btn-top-green {
-        background-color: #059669 !important;
-        border: 1px solid #047857 !important;
-        color: #ffffff !important;
-    }
-    .btn-top-green:hover {
-        background-color: #047857 !important;
-        border-color: #065f46 !important;
-        color: #ffffff !important;
-    }
-
-    /* 3. Edit Master: Abu-abu Slate */
+    /* Tombol Aksi Atas Seragam AKSARA */
+    .btn-top-blue,
+    .btn-top-green,
     .btn-top-slate {
-        background-color: #475569 !important;
-        border: 1px solid #334155 !important;
-        color: #ffffff !important;
+        background-color: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #334155 !important;
     }
+    .btn-top-blue:hover,
+    .btn-top-green:hover,
     .btn-top-slate:hover {
-        background-color: #334155 !important;
-        border-color: #1e293b !important;
-        color: #ffffff !important;
+        background-color: #f8fafc !important;
+        border-color: #154679 !important;
+        color: #154679 !important;
     }
 
     /* ===== SELECT2 CUSTOM OVERRIDES SESUAI TEMA BPS NAVY BLUE ===== */
@@ -330,6 +375,18 @@ $catatan_val = $indikator->catatan ?? '';
     .select2-container--bootstrap-5.select2-container--open .select2-selection {
         border-color: #154679 !important;
         box-shadow: 0 0 0 0.2rem rgba(21, 70, 121, 0.18) !important;
+    }
+    #box_satuan #inputSatuan {
+        height: 32px;
+        border-radius: 8px;
+        border-color: #cbd5e1;
+    }
+    #box_desimal .select2-container--bootstrap-5 .select2-selection {
+        min-height: 32px !important;
+        height: 32px !important;
+        font-size: var(--fs-xs, 0.75rem) !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
     }
     .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
         color: #1e293b !important;
@@ -380,7 +437,17 @@ $catatan_val = $indikator->catatan ?? '';
         font-weight: 600 !important;
     }
 
-    /* ===== TINGKAT KOLOM PILLS (CHECKBOX ELEGAN & INTERAKTIF) ===== */
+    /* ===== TINGKAT KOLOM SEGMENTED (TANPA IKON, SERASI POSISI HIRARKI) ===== */
+    #container_tingkat_kolom {
+        display: inline-flex;
+        align-items: center;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 2px;
+        gap: 2px;
+        min-height: 32px;
+    }
     .tingkat-pill-item {
         cursor: pointer;
         margin: 0;
@@ -393,51 +460,28 @@ $catatan_val = $indikator->catatan ?? '';
     .tingkat-pill-content {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        padding: 4px 12px;
-        border-radius: 50px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        border: 1.5px solid #cbd5e1;
-        background: #ffffff;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 0.74rem;
+        font-weight: 500;
+        border: none;
+        background: transparent;
         color: #64748b;
-        transition: all 0.2s cubic-bezier(0.165, 0.84, 0.44, 1);
-        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        transition: all 0.15s ease;
     }
     .tingkat-pill-content:hover {
-        border-color: #94a3b8;
-        background: #f8fafc;
-        color: #1e293b;
-        transform: translateY(-1px);
+        color: #0f172a;
     }
     .tingkat-pill-item input[type="checkbox"]:checked + .tingkat-pill-content {
-        border-color: #154679;
-        background: #f0f7ff;
+        background: #ffffff;
         color: #154679;
-        box-shadow: 0 2px 8px rgba(21, 70, 121, 0.22);
-    }
-    .tingkat-pill-item .icon-checked {
-        display: none;
-        color: #154679;
-        font-size: 0.85rem;
-    }
-    .tingkat-pill-item .icon-unchecked {
-        display: inline-block;
-        color: #94a3b8;
-        font-size: 0.85rem;
-    }
-    .tingkat-pill-item input[type="checkbox"]:checked + .tingkat-pill-content .icon-checked {
-        display: inline-block;
-    }
-    .tingkat-pill-item input[type="checkbox"]:checked + .tingkat-pill-content .icon-unchecked {
-        display: none;
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }
     .tingkat-pill-item input[type="checkbox"]:disabled + .tingkat-pill-content {
         opacity: 0.65;
         cursor: not-allowed !important;
         pointer-events: none !important;
-        background: #f1f5f9;
-        border-color: #cbd5e1;
     }
 
     /* ===== POSISI HIRARKI & TAMPILAN BARIS: SEGMENTED SWITCHER ===== */
@@ -724,51 +768,78 @@ $catatan_val = $indikator->catatan ?? '';
         border-color: #f87171 !important;
         color: #b91c1c !important;
     }
+    .gen-back-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #475569;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        flex-shrink: 0;
+        transition: all 0.15s ease;
+    }
+    .gen-back-btn:hover {
+        background: #eef4fb;
+        border-color: #cbd5e1;
+        color: #154679;
+    }
 </style>
 
 <div class="container-fluid py-2 px-0">
     <!-- ===== COMPACT HEADER & NAVIGASI ATAS ===== -->
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <div class="d-flex align-items-center gap-2">
-            <span class="fw-bold text-dark text-sm">
-                <?= esc(!empty($tabel->no_tabel) ? 'Tabel ' . $tabel->no_tabel . ' : ' : '') . esc(format_judul_tabel($tabel->judul_ind, $tabel->periode_id ?? $tabel->periode ?? '')); ?>
-            </span>
-            <?php if ($is_dynamic): ?>
-                <span class="badge rounded-pill badge-dynamic-active px-2 py-1 text-xxs fw-bold">
-                    <i class="bi bi-boxes me-1"></i> Dinamis Aktif
-                </span>
-            <?php else: ?>
-                <span class="badge rounded-pill bg-light text-secondary border px-2 py-1 text-xxs fw-semibold">
-                    Format Spreadsheet
-                </span>
-            <?php endif; ?>
-        </div>
-
-        <div class="d-flex align-items-center gap-2 flex-wrap">
-            <a href="<?= base_url('admin/view_tabel_dinamis/' . $tabel->id); ?>" class="btn-top-action btn-top-blue shadow-xs" title="Buka Pratinjau Tampilan Resmi Publikasi DDA">
-                <i class="bi bi-eye-fill"></i> View Tabel Dinamis
-            </a>
-            <?php if (!empty($tabel->link_tabel)): ?>
-                <a href="<?= esc($tabel->link_tabel); ?>" target="_blank" class="btn-top-action btn-top-green shadow-xs" title="Buka Spreadsheet Sumber Google Drive">
-                    <i class="bi bi-file-earmark-spreadsheet-fill"></i> Spreadsheet
+    <div class="card border-0 shadow-sm mb-2" style="border: 1px solid #e2e8f0 !important; border-radius: 12px; background: #ffffff;">
+        <div class="card-body py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+                <a href="<?= base_url('admin/master_tabel'); ?>" class="gen-back-btn" title="Kembali ke Master Tabel">
+                    <i class="bi bi-arrow-left"></i>
                 </a>
-            <?php endif; ?>
-            <a href="<?= base_url('admin/master_tabel/edt/' . ($tabel->id_master_tabel ?? $tabel->id) . '/1'); ?>" class="btn-top-action btn-top-slate shadow-xs" title="Buka Form Edit Master Tabel DDA">
-                <i class="bi bi-pencil-square"></i> Edit Master
-            </a>
+                <?php if (!empty($tabel->no_tabel)): ?>
+                    <span class="fw-semibold text-xs flex-shrink-0" style="color: #154679; font-variant-numeric: tabular-nums;"><?= esc($tabel->no_tabel); ?></span>
+                <?php endif; ?>
+                <span class="text-dark" style="font-size: var(--fs-md, 0.875rem); font-weight: 500;">
+                    <?= esc(format_judul_tabel($tabel->judul_ind, $tabel->periode_id ?? $tabel->periode ?? '')); ?>
+                </span>
+                <?php if ($is_dynamic): ?>
+                    <span class="badge badge-dynamic-active px-2 py-1 text-xxs fw-semibold flex-shrink-0" style="border-radius: 6px;">
+                        Dinamis Aktif
+                    </span>
+                <?php else: ?>
+                    <span class="badge bg-light text-secondary border px-2 py-1 text-xxs fw-medium flex-shrink-0" style="border-radius: 6px;">
+                        Format Spreadsheet
+                    </span>
+                <?php endif; ?>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="<?= base_url('admin/view_tabel_dinamis/' . $tabel->id); ?>" class="btn-top-action btn-top-blue shadow-none" title="Buka Pratinjau Tampilan Resmi Publikasi DDA">
+                    <i class="bi bi-eye"></i> Lihat Tabel
+                </a>
+                <?php if (!empty($tabel->link_tabel)): ?>
+                    <a href="<?= esc($tabel->link_tabel); ?>" target="_blank" class="btn-top-action btn-top-green shadow-none" title="Buka Spreadsheet Sumber Google Drive">
+                        <i class="bi bi-file-earmark-spreadsheet"></i> Spreadsheet
+                    </a>
+                <?php endif; ?>
+                <a href="<?= base_url('admin/master_tabel/edt/' . ($tabel->id_master_tabel ?? $tabel->id) . '/1'); ?>" class="btn-top-action btn-top-slate shadow-none" title="Buka Form Edit Master Tabel DDA">
+                    <i class="bi bi-pencil-square"></i> Edit Master
+                </a>
+            </div>
         </div>
     </div>
 
-    <!-- ===== FORMULIR KONFIGURASI DIMENSI (CARD MODERN & ELEGAN DENGAN SEARCHABLE SELECT2) ===== -->
+    <!-- ===== FORMULIR KONFIGURASI DIMENSI ===== -->
     <div class="card border-0 shadow-sm generator-card mb-2" style="border: 1px solid #e2e8f0 !important; background: #ffffff;">
         <div class="card-body p-2 p-md-3">
 
             <?php if ($is_locked): ?>
-                <!-- SLIM SAFETY LOCK BAR (BEST PRACTICE: STATUS KIRI, AKSI HAPUS DROPDOWN KANAN) -->
+                <!-- SLIM SAFETY LOCK BAR -->
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 mb-3 rounded-3" 
-                     style="background: #fffbeb; border: 1px solid #fde68a;">
+                     style="background: #f8fafc; border: 1px solid #e2e8f0;">
                     <div class="d-flex align-items-center gap-2 flex-wrap text-xs">
-                        <i class="bi bi-lock-fill text-warning"></i>
+                        <i class="bi bi-lock-fill" style="color: #b45309;"></i>
                         <span class="text-dark">
                             <strong>Struktur baris &amp; kolom terkunci</strong> — sudah ada <strong><?= number_format($total_nilai, 0, ',', '.'); ?> data</strong> tersimpan
                             <?php if (!empty($available_years)): ?>
@@ -813,9 +884,6 @@ $catatan_val = $indikator->catatan ?? '';
 
                 <!-- 1. STRUKTUR TABEL (3 DIMENSI UTAMA) -->
                 <div class="mb-2">
-                    <div class="text-uppercase fw-bold text-secondary mb-1" style="font-size: 0.68rem; letter-spacing: 0.6px;">
-                        1. Struktur Tabel
-                    </div>
                     <div class="row g-2 align-items-end">
                         <!-- Baris -->
                         <div class="col-lg-4 col-md-12">
@@ -895,21 +963,48 @@ $catatan_val = $indikator->catatan ?? '';
 
                 <hr class="border-secondary border-opacity-10 my-2">
 
-                <!-- 2. FORMAT & TAMPILAN (GRID SEJAJAR RAPI) -->
+                <!-- 2. SATUAN, DESIMAL & AKSI UTAMA + OPSI STRUKTUR (COLLAPSIBLE) -->
                 <div>
-                    <div class="text-uppercase fw-bold text-secondary mb-1" style="font-size: 0.68rem; letter-spacing: 0.6px;">
-                        2. Format &amp; Tampilan
+                    <div class="d-flex flex-wrap align-items-end justify-content-between gap-2">
+                        <div class="row g-2 flex-grow-1" style="max-width: 420px;">
+                            <div class="col-6" id="box_satuan" title="Satuan ukuran data (misal: Jiwa, Ton, %, Rupiah)">
+                                <label class="form-label text-xs text-muted fw-semibold mb-1 d-block">Satuan</label>
+                                <input type="text" name="satuan" id="inputSatuan" class="form-control form-control-sm text-xs" placeholder="cth: km, %" value="<?= esc($sel_satuan); ?>">
+                            </div>
+                            <div class="col-6" id="box_desimal" title="Presisi angka desimal tabel">
+                                <label class="form-label text-xs text-muted fw-semibold mb-1 d-block">Desimal</label>
+                                <select name="desimal" id="selectDesimal" class="form-select form-select-sm text-xs">
+                                    <option value="-1" <?= ($sel_desimal === -1) ? 'selected' : ''; ?>>Otomatis</option>
+                                    <option value="0" <?= ($sel_desimal === 0) ? 'selected' : ''; ?>>0 Desimal</option>
+                                    <option value="1" <?= ($sel_desimal === 1) ? 'selected' : ''; ?>>1 Desimal</option>
+                                    <option value="2" <?= ($sel_desimal === 2) ? 'selected' : ''; ?>>2 Desimal</option>
+                                    <option value="3" <?= ($sel_desimal === 3) ? 'selected' : ''; ?>>3 Desimal</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <button type="button" class="btn btn-sm btn-outline-secondary px-3 rounded-3 text-xs fw-medium bg-white d-inline-flex align-items-center gap-1" style="border-color: #cbd5e1; color: #475569; height: 32px;" data-bs-toggle="collapse" data-bs-target="#boxOpsiStruktur" aria-expanded="false" aria-controls="boxOpsiStruktur">
+                                <span>Opsi Struktur</span>
+                                <i class="bi bi-chevron-down" style="font-size: 0.7rem;"></i>
+                            </button>
+                            <button type="submit" class="btn btn-primary btn-sm px-3 fw-semibold d-inline-flex align-items-center shadow-none rounded-3 text-xs" style="background-color: #154679; border-color: #154679; height: 32px;">
+                                <span>Simpan Matriks</span>
+                            </button>
+                        </div>
                     </div>
-                    <div class="row g-2 align-items-end">
-                        <!-- Tingkat Kolom -->
-                        <div class="col-12 col-lg-3" id="box_tingkat_kolom" title="Pilih tingkat kolom yang ingin ditampilkan pada tabel">
-                            <label class="form-label text-xs text-muted fw-semibold mb-1 d-block">
-                                Tingkat Kolom
-                                <?php if ($is_locked): ?>
-                                    <i class="bi bi-lock-fill text-warning ms-1 text-xxs" title="Pengaturan matriks terkunci"></i>
-                                <?php endif; ?>
-                            </label>
-                            <div id="container_tingkat_kolom" class="d-flex align-items-center gap-1 flex-wrap" style="min-height: 31px;">
+
+                    <div class="collapse mt-2 pt-2 border-top" id="boxOpsiStruktur" style="border-color: #f1f5f9 !important;">
+                        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+                            <!-- Tingkat Kolom -->
+                            <div id="box_tingkat_kolom" title="Pilih tingkat kolom yang ingin ditampilkan pada tabel">
+                                <label class="form-label text-xs text-muted fw-semibold mb-1 d-block">
+                                    Tingkat Kolom
+                                    <?php if ($is_locked): ?>
+                                        <i class="bi bi-lock-fill ms-1 text-xxs" style="color: #b45309;" title="Pengaturan matriks terkunci"></i>
+                                    <?php endif; ?>
+                                </label>
+                                <div id="container_tingkat_kolom">
                                 <?php 
                                     $curDepth = $init_max_depth ?? 1;
                                     $actL = [];
@@ -943,16 +1038,12 @@ $catatan_val = $indikator->catatan ?? '';
                                     }
                                 ?>
                                 <?php if ($curDepth <= 1): ?>
-                                    <span class="badge bg-light text-secondary border px-2-5 py-1 rounded-pill fw-semibold" style="font-size: 0.76rem; border-color: #cbd5e1 !important;"><i class="bi bi-dash-circle me-1 text-muted"></i>1 Tingkat (Rata)</span>
+                                    <span class="px-2 py-1 text-secondary fw-medium" style="font-size: 0.74rem;">1 Tingkat (Rata)</span>
                                 <?php else: ?>
                                     <?php for ($i = 1; $i <= $curDepth; $i++): ?>
                                         <label class="tingkat-pill-item" title="<?= $is_locked ? 'Pengaturan matriks terkunci' : 'Tampilkan atau sembunyikan Tingkat ' . $i; ?>">
                                             <input type="checkbox" class="chk-tingkat" id="chk_tingkat_<?= $i; ?>" value="<?= $i; ?>" <?= in_array((string)$i, $actL) ? 'checked' : ''; ?> <?= $is_locked ? 'disabled' : ''; ?>>
-                                            <span class="tingkat-pill-content">
-                                                <i class="bi bi-check-circle-fill icon-checked"></i>
-                                                <i class="bi bi-circle icon-unchecked"></i>
-                                                <span>Tingkat <?= $i; ?></span>
-                                            </span>
+                                            <span class="tingkat-pill-content">Tingkat <?= $i; ?></span>
                                         </label>
                                     <?php endfor; ?>
                                 <?php endif; ?>
@@ -1045,36 +1136,11 @@ $catatan_val = $indikator->catatan ?? '';
                             <input type="hidden" name="kolom_nomor" id="input_kolom_nomor" value="<?= esc($sel_kolom_nomor ?? 'sembunyikan'); ?>">
                         </div>
 
-                        <!-- 6. Input Satuan -->
-                        <div class="col-6 col-lg-2" id="box_satuan" title="Satuan ukuran data (misal: Jiwa, Ton, %, Rupiah)">
-                            <label class="form-label text-xs text-muted fw-semibold mb-1 d-block">Satuan</label>
-                            <input type="text" name="satuan" id="inputSatuan" class="form-control form-control-sm text-xs" placeholder="cth: km, %" value="<?= esc($sel_satuan); ?>">
-                        </div>
-
-                        <!-- 7. Select Desimal -->
-                        <div class="col-6 col-lg-2" id="box_desimal" title="Presisi angka desimal tabel">
-                            <label class="form-label text-xs text-muted fw-semibold mb-1 d-block">Desimal</label>
-                            <select name="desimal" id="selectDesimal" class="form-select form-select-sm text-xs">
-                                <option value="-1" <?= ($sel_desimal === -1) ? 'selected' : ''; ?>>Otomatis</option>
-                                <option value="0" <?= ($sel_desimal === 0) ? 'selected' : ''; ?>>0 Desimal</option>
-                                <option value="1" <?= ($sel_desimal === 1) ? 'selected' : ''; ?>>1 Desimal</option>
-                                <option value="2" <?= ($sel_desimal === 2) ? 'selected' : ''; ?>>2 Desimal</option>
-                                <option value="3" <?= ($sel_desimal === 3) ? 'selected' : ''; ?>>3 Desimal</option>
-                            </select>
-                        </div>
-
-                        <!-- Kanan: Tombol Aksi (Lepas, Simpan Matriks) -->
-                        <div class="col-12 col-lg-3 d-flex align-items-center justify-content-lg-end gap-2">
-                            <?php if ($is_dynamic): ?>
-                                <a href="<?= base_url('admin/unlink_generator_tabel/' . $tabel->id); ?>" class="btn btn-outline-danger btn-sm px-3 rounded-3 btn-unlink-dinamis text-xs fw-semibold d-inline-flex align-items-center gap-1" title="Lepas Status Dinamis">
-                                    <i class="bi bi-link-45deg"></i> Lepas
-                                </a>
-                            <?php endif; ?>
-
-                            <button type="submit" class="btn btn-primary btn-sm px-3 fw-semibold d-inline-flex align-items-center gap-1 shadow-sm rounded-3 text-xs" style="background: linear-gradient(135deg, #154679, #1e5c9e); border: none;">
-                                <i class="bi bi-check2-circle"></i>
-                                <span>Simpan Matriks</span>
-                            </button>
+                        <?php if ($is_dynamic): ?>
+                            <a href="<?= base_url('admin/unlink_generator_tabel/' . $tabel->id); ?>" class="btn btn-outline-danger btn-sm px-3 rounded-3 btn-unlink-dinamis text-xs fw-medium d-inline-flex align-items-center gap-1" title="Lepas Status Dinamis">
+                                Lepas Dinamis
+                            </a>
+                        <?php endif; ?>
                         </div>
                     </div>
                 </div>
@@ -1095,7 +1161,7 @@ $catatan_val = $indikator->catatan ?? '';
                 <span id="stat_total_cells" class="badge bg-light text-primary border text-xxs fw-bold px-2 py-1">
                     0 Sel
                 </span>
-                <span id="badge_satuan_preview" class="badge bg-info-subtle text-info-emphasis border border-info-subtle text-xxs fw-semibold px-2 py-1 <?= empty($sel_satuan) ? 'd-none' : ''; ?>">
+                <span id="badge_satuan_preview" class="badge text-xxs fw-semibold px-2 py-1 <?= empty($sel_satuan) ? 'd-none' : ''; ?>" style="background: #f8fafc; color: #334155; border: 1px solid #e2e8f0;">
                     <i class="bi bi-rulers me-1"></i>Satuan / Unit: <span id="text_satuan_preview"><?= esc($sel_satuan); ?></span>
                 </span>
             </div>
@@ -1190,6 +1256,7 @@ $catatan_val = $indikator->catatan ?? '';
 <script>
 $(document).ready(function() {
     let currentData = null;
+    let activeDimensiXhr = null;
     const isTableLocked = <?= $is_locked ? 'true' : 'false'; ?>;
 
     // Inisialisasi Select2 dengan tema Bootstrap 5 dan fitur pencarian
@@ -1205,6 +1272,18 @@ $(document).ready(function() {
         width: '100%',
         placeholder: 'Cari atau pilih Karakteristik Kolom...',
         allowClear: true
+    });
+
+    $('#selectPeriodeType').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: 'Cari atau pilih Periode...'
+    });
+
+    $('#selectDesimal').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        minimumResultsForSearch: Infinity
     });
 
     // Handler Jenis Periode Waktu
@@ -1247,14 +1326,26 @@ $(document).ready(function() {
     // Sinkronisasi status tombol switch hirarki saat awal dimuat
     updateHirarkiSwitchState();
 
-    // Trigger pembaruan preview saat input dimensi berubah (Select2 & native change)
-    $('#select_karakteristik').on('select2:select select2:clear change', function() {
+    // Lepas fokus Select2 setelah dropdown ditutup agar fokus tidak tertahan di atas saat scroll ke pratinjau
+    $('#select_baris, #select_karakteristik, #selectPeriodeType, #selectDesimal').on('select2:close select2:select', function() {
+        const $el = $(this);
+        setTimeout(function() {
+            const $sel = $el.next('.select2-container').find('.select2-selection');
+            if ($sel.length) $sel.trigger('blur');
+            if (document.activeElement && document.activeElement.closest && document.activeElement.closest('.select2-container')) {
+                document.activeElement.blur();
+            }
+        }, 50);
+    });
+
+    // Trigger pembaruan preview saat input dimensi berubah (cukup native change karena Select2 otomatis memicunya)
+    $('#select_karakteristik').on('change', function() {
         $('#input_tingkat_kolom').val('semua'); // Pastikan selalu reset ke semua tingkat saat ganti karakteristik!
         updateHirarkiSwitchState();
         fetchDimensiData();
     });
 
-    $('#select_baris').on('select2:select select2:clear change', function() {
+    $('#select_baris').on('change', function() {
         updateHirarkiSwitchState();
         fetchDimensiData();
     });
@@ -1459,7 +1550,7 @@ $(document).ready(function() {
         const active = parseActiveLevels(savedVal, maxDepth);
 
         if (maxDepth <= 1) {
-            $container.html('<span class="badge bg-light text-secondary border px-2-5 py-1 rounded-pill fw-semibold" style="font-size: 0.76rem; border-color: #cbd5e1 !important;"><i class="bi bi-dash-circle me-1 text-muted"></i>1 Tingkat (Rata)</span>');
+            $container.html('<span class="px-2 py-1 text-secondary fw-medium" style="font-size: 0.74rem;">1 Tingkat (Rata)</span>');
             $('#input_tingkat_kolom').val('1');
             return;
         }
@@ -1472,11 +1563,7 @@ $(document).ready(function() {
             html += `
                 <label class="tingkat-pill-item" title="${isTableLocked ? 'Pengaturan matriks terkunci' : 'Tampilkan atau sembunyikan Tingkat ' + i}">
                     <input type="checkbox" class="chk-tingkat" id="chk_tingkat_${i}" value="${i}" ${isChecked ? 'checked' : ''} ${isTableLocked ? 'disabled' : ''}>
-                    <span class="tingkat-pill-content">
-                        <i class="bi bi-check-circle-fill icon-checked"></i>
-                        <i class="bi bi-circle icon-unchecked"></i>
-                        <span>Tingkat ${i}</span>
-                    </span>
+                    <span class="tingkat-pill-content">Tingkat ${i}</span>
                 </label>
             `;
         }
@@ -1674,6 +1761,9 @@ $(document).ready(function() {
      * Mengambil struktur JSON dimensi dari backend
      */
     function fetchDimensiData() {
+        if (activeDimensiXhr && activeDimensiXhr.readyState !== 4) {
+            activeDimensiXhr.abort();
+        }
         const idKar = $('#select_karakteristik').val() || 0;
         const idBar = $('#select_baris').val() || 0;
         const tipePer = $('#selectPeriodeType').val() || 'tahunan';
@@ -1690,10 +1780,13 @@ $(document).ready(function() {
         }
 
         $('#preview_empty').addClass('d-none');
-        $('#preview_content').addClass('d-none');
-        $('#preview_loading').removeClass('d-none');
+        if ($('#preview_content').hasClass('d-none')) {
+            $('#preview_loading').removeClass('d-none');
+        } else {
+            $('#preview_content').css('opacity', '0.5');
+        }
 
-        $.ajax({
+        activeDimensiXhr = $.ajax({
             url: '<?= base_url('admin/ajax_preview_dimensi'); ?>',
             type: 'GET',
             data: {
@@ -1705,18 +1798,24 @@ $(document).ready(function() {
             dataType: 'json',
             success: function(res) {
                 $('#preview_loading').addClass('d-none');
+                $('#preview_content').css('opacity', '1');
                 if (res.status === 'success') {
                     currentData = res;
                     const maxDepth = res.kolom ? (res.kolom.max_depth || 1) : 1;
                     updateTingkatKolomUI(maxDepth);
                     renderMatrix(res);
                     $('#preview_content').removeClass('d-none');
+                    if (document.activeElement && document.activeElement.closest && document.activeElement.closest('.select2-container')) {
+                        document.activeElement.blur();
+                    }
                 } else {
                     Swal.fire('Error', res.message || 'Gagal memuat struktur dimensi.', 'error');
                 }
             },
-            error: function() {
+            error: function(xhr, statusText) {
+                if (statusText === 'abort') return;
                 $('#preview_loading').addClass('d-none');
+                $('#preview_content').css('opacity', '1');
                 $('#preview_empty').removeClass('d-none');
                 Swal.fire('Error', 'Gagal menghubungi server untuk memuat dimensi.', 'error');
             }
@@ -1920,7 +2019,7 @@ $(document).ready(function() {
             }
         }
 
-        $('#stat_total_cells').text(displayRowCount + ' Baris Ã— ' + totalLeafCols + ' Kolom (' + totalCells + ' Sel)');
+        $('#stat_total_cells').text(displayRowCount + ' Baris \u00d7 ' + totalLeafCols + ' Kolom (' + totalCells + ' Sel)');
 
         // =====================================================================
         // 1. RENDER THEAD (MULTI-LEVEL HEADER DINAMIS OPSI 2)
@@ -3216,6 +3315,7 @@ $(document).ready(function() {
 
         scrollBox.addEventListener('mousedown', function(e) {
             if (e.target.closest('button, a, input, select')) return;
+            if (e.offsetY > scrollBox.clientHeight || e.offsetX > scrollBox.clientWidth) return;
             isDown = true;
             scrollBox.style.cursor = 'grabbing';
             startX = e.pageX - scrollBox.offsetLeft;
@@ -3250,17 +3350,15 @@ $(document).ready(function() {
         const confirmKeyword = 'hapus tahun ' + tahun;
 
         Swal.fire({
-            title: 'Hapus Data Tahun ' + tahun + '?',
             html: `
-                <div class="text-center pt-1 pb-1">
-                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 52px; height: 52px; background: #fee2e2; color: #dc2626;">
-                        <i class="bi bi-calendar-x-fill" style="font-size: 1.5rem;"></i>
-                    </div>
-                    <p class="text-secondary small mb-2 px-2" style="line-height: 1.55;">
-                        Seluruh nilai sel data matriks untuk <b>tahun ${tahun}</b> akan dihapus secara permanen dari database.
+                <div class="text-center">
+                    <div class="aksara-del-icon" aria-hidden="true"><i class="bi bi-calendar-x"></i></div>
+                    <h5 class="aksara-del-title">Hapus Data Tahun ${tahun}?</h5>
+                    <p class="aksara-del-desc">
+                        Seluruh nilai sel matriks untuk <strong>tahun ${tahun}</strong> akan dihapus permanen dari database.
                     </p>
-                    <div class="p-2 mb-2 rounded border bg-light text-center small text-dark">
-                        Ketik <strong class="text-danger user-select-all">${confirmKeyword}</strong> untuk konfirmasi:
+                    <div class="aksara-del-keyword">
+                        Ketik <code>${confirmKeyword}</code> untuk konfirmasi:
                     </div>
                 </div>
             `,
@@ -3269,21 +3367,21 @@ $(document).ready(function() {
             inputAttributes: {
                 autocapitalize: 'off',
                 autocomplete: 'off',
-                spellcheck: 'false',
-                style: 'text-align: center; font-weight: bold; font-size: 0.9rem;'
+                spellcheck: 'false'
             },
             showCancelButton: true,
-            confirmButtonText: '<i class="bi bi-trash3-fill me-1"></i> Ya, Hapus Tahun ' + tahun,
+            confirmButtonText: 'Ya, Hapus',
             cancelButtonText: 'Batal',
             reverseButtons: true,
             focusCancel: true,
-            width: '420px',
+            width: '396px',
+            backdrop: 'rgba(15, 23, 42, 0.35)',
             customClass: {
-                popup: 'rounded-4 shadow-sm border-0 p-4',
-                htmlContainer: 'm-0 p-0',
-                actions: 'gap-2 mt-3 w-100 justify-content-center border-0 p-0',
-                confirmButton: 'btn btn-danger rounded-pill px-3 py-2 text-xs fw-semibold shadow-xs',
-                cancelButton: 'btn btn-light border text-secondary rounded-pill px-3 py-2 text-xs fw-semibold shadow-xs'
+                popup: 'aksara-del-popup',
+                input: 'aksara-del-input',
+                actions: 'aksara-del-actions',
+                confirmButton: 'btn-aksara-del-confirm',
+                cancelButton: 'btn-aksara-del-cancel'
             },
             buttonsStyling: false,
             inputValidator: (value) => {
@@ -3293,29 +3391,7 @@ $(document).ready(function() {
             }
         }).then((result) => {
             if (result.isConfirmed) {
-                Swal.fire({
-                    html: `
-                        <div class="py-3 px-2 text-center">
-                            <div class="mb-3 position-relative d-inline-block">
-                                <div class="spinner-border text-danger" style="width: 3.25rem; height: 3.25rem; border-width: 0.25rem;" role="status">
-                                    <span class="visually-hidden">Loading...</span>
-                                </div>
-                                <div class="position-absolute top-50 start-50 translate-middle text-danger">
-                                    <i class="bi bi-trash3-fill" style="font-size: 1.15rem;"></i>
-                                </div>
-                            </div>
-                            <h5 class="fw-bold text-dark mb-1" style="font-size: 1.05rem;">Menghapus Data Tahun ${tahun}</h5>
-                            <p class="text-secondary small mb-0" style="font-size: 0.85rem;">Mohon tunggu, proses sedang berlangsung...</p>
-                        </div>
-                    `,
-                    allowOutsideClick: false,
-                    allowEscapeKey: false,
-                    showConfirmButton: false,
-                    width: '380px',
-                    customClass: {
-                        popup: 'rounded-4 shadow-lg border-0 p-3'
-                    }
-                });
+                window.AksaraModal.loading('Menghapus Data Tahun ' + tahun + '...', 'Mohon tunggu, perubahan sedang diproses.');
 
                 $.ajax({
                     url: '<?= base_url('admin/ajax_hapus_nilai_tahun'); ?>',
@@ -3327,63 +3403,15 @@ $(document).ready(function() {
                     dataType: 'json',
                     success: function(res) {
                         if (res.status === 'success') {
-                            Swal.fire({
-                                html: `
-                                    <div class="py-3 px-2 text-center">
-                                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 56px; height: 56px; background: #ecfdf5; color: #10b981;">
-                                            <i class="bi bi-check-lg" style="font-size: 2rem;"></i>
-                                        </div>
-                                        <h5 class="fw-bold text-dark mb-1" style="font-size: 1.05rem;">Berhasil Dihapus!</h5>
-                                        <p class="text-secondary small mb-0" style="font-size: 0.85rem;">${res.message || ('Data tahun ' + tahun + ' berhasil dihapus.')}</p>
-                                    </div>
-                                `,
-                                timer: 1500,
-                                showConfirmButton: false,
-                                width: '360px',
-                                customClass: {
-                                    popup: 'rounded-4 shadow-lg border-0 p-3'
-                                }
-                            }).then(() => {
+                            window.AksaraModal.success('Berhasil Dihapus', res.message || ('Data tahun ' + tahun + ' berhasil dihapus.')).then(() => {
                                 location.reload();
                             });
                         } else {
-                            Swal.fire({
-                                html: `
-                                    <div class="py-3 px-2 text-center">
-                                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 56px; height: 56px; background: #fef2f2; color: #ef4444;">
-                                            <i class="bi bi-x-lg" style="font-size: 1.75rem;"></i>
-                                        </div>
-                                        <h5 class="fw-bold text-dark mb-1" style="font-size: 1.05rem;">Gagal!</h5>
-                                        <p class="text-secondary small mb-3" style="font-size: 0.85rem;">${res.message || 'Terjadi kesalahan saat menghapus data.'}</p>
-                                        <button type="button" class="btn btn-secondary rounded-pill px-4 py-2 text-xs fw-semibold" onclick="Swal.close()">Tutup</button>
-                                    </div>
-                                `,
-                                showConfirmButton: false,
-                                width: '360px',
-                                customClass: {
-                                    popup: 'rounded-4 shadow-lg border-0 p-3'
-                                }
-                            });
+                            window.AksaraModal.error('Gagal Menghapus', res.message || 'Terjadi kesalahan saat menghapus data.');
                         }
                     },
                     error: function() {
-                        Swal.fire({
-                            html: `
-                                <div class="py-3 px-2 text-center">
-                                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 56px; height: 56px; background: #fef2f2; color: #ef4444;">
-                                        <i class="bi bi-exclamation-triangle-fill" style="font-size: 1.75rem;"></i>
-                                    </div>
-                                    <h5 class="fw-bold text-dark mb-1" style="font-size: 1.05rem;">Koneksi Terputus</h5>
-                                    <p class="text-secondary small mb-3" style="font-size: 0.85rem;">Gagal menghubungi server. Silakan coba kembali.</p>
-                                    <button type="button" class="btn btn-secondary rounded-pill px-4 py-2 text-xs fw-semibold" onclick="Swal.close()">Tutup</button>
-                                </div>
-                            `,
-                            showConfirmButton: false,
-                            width: '360px',
-                            customClass: {
-                                popup: 'rounded-4 shadow-lg border-0 p-3'
-                            }
-                        });
+                        window.AksaraModal.error('Koneksi Terputus', 'Gagal menghubungi server. Silakan coba kembali.');
                     }
                 });
             }
@@ -3400,16 +3428,15 @@ $(document).ready(function() {
 
         Swal.fire({
             html: `
-                <div class="text-center pt-2 pb-1">
-                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 52px; height: 52px; background: #fff7ed; color: #ea580c;">
-                        <i class="bi bi-link-45deg" style="font-size: 1.6rem;"></i>
-                    </div>
-                    <h5 class="fw-bold text-dark mb-2">Lepas Status Dinamis?</h5>
-                    <p class="text-secondary small mb-2 px-2" style="line-height: 1.55;">
-                        Format tabel akan dikembalikan ke non-dinamis (manual).${hasData ? `<br><span class="text-danger fw-semibold">Peringatan: Sebanyak <b>${totalData} data nilai sel</b> juga akan ikut dihapus secara permanen.</span>` : ''}
+                <div class="text-center">
+                    <div class="aksara-del-icon is-warn" aria-hidden="true"><i class="bi bi-link-45deg"></i></div>
+                    <h5 class="aksara-del-title">Lepas Status Dinamis?</h5>
+                    <p class="aksara-del-desc">
+                        Format tabel akan dikembalikan ke non-dinamis (manual).
                     </p>
-                    <div class="p-2 mb-2 rounded border bg-light text-center small text-dark">
-                        Ketik <strong class="text-danger user-select-all">${confirmKeyword}</strong> untuk konfirmasi:
+                    ${hasData ? `<div class="aksara-del-impact"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div>Sebanyak <strong>${totalData} data nilai sel</strong> juga akan ikut dihapus permanen.</div></div>` : ''}
+                    <div class="aksara-del-keyword">
+                        Ketik <code>${confirmKeyword}</code> untuk konfirmasi:
                     </div>
                 </div>
             `,
@@ -3418,21 +3445,21 @@ $(document).ready(function() {
             inputAttributes: {
                 autocapitalize: 'off',
                 autocomplete: 'off',
-                spellcheck: 'false',
-                style: 'text-align: center; font-weight: bold; font-size: 0.9rem;'
+                spellcheck: 'false'
             },
             showCancelButton: true,
             confirmButtonText: 'Ya, Lepas Status',
             cancelButtonText: 'Batal',
             reverseButtons: true,
             focusCancel: true,
-            width: '420px',
+            width: '396px',
+            backdrop: 'rgba(15, 23, 42, 0.35)',
             customClass: {
-                popup: 'rounded-4 shadow-sm border-0 p-4',
-                htmlContainer: 'm-0 p-0',
-                actions: 'gap-2 mt-3 w-100 justify-content-center border-0 p-0',
-                confirmButton: 'btn btn-danger rounded-pill px-3 py-2 text-xs fw-semibold shadow-xs',
-                cancelButton: 'btn btn-light border text-secondary rounded-pill px-3 py-2 text-xs fw-semibold shadow-xs'
+                popup: 'aksara-del-popup',
+                input: 'aksara-del-input',
+                actions: 'aksara-del-actions',
+                confirmButton: 'btn-aksara-del-confirm',
+                cancelButton: 'btn-aksara-del-cancel'
             },
             buttonsStyling: false,
             inputValidator: (value) => {
@@ -3442,29 +3469,7 @@ $(document).ready(function() {
             }
         }).then((result) => {
             if (result.isConfirmed) {
-                Swal.fire({
-                    html: `
-                        <div class="py-3 px-2 text-center">
-                            <div class="mb-3 position-relative d-inline-block">
-                                <div class="spinner-border text-danger" style="width: 3.25rem; height: 3.25rem; border-width: 0.25rem;" role="status">
-                                    <span class="visually-hidden">Loading...</span>
-                                </div>
-                                <div class="position-absolute top-50 start-50 translate-middle text-danger">
-                                    <i class="bi bi-link-45deg" style="font-size: 1.25rem;"></i>
-                                </div>
-                            </div>
-                            <h5 class="fw-bold text-dark mb-1" style="font-size: 1.05rem;">Melepas Status Dinamis</h5>
-                            <p class="text-secondary small mb-0" style="font-size: 0.85rem;">Mohon tunggu, proses sedang berlangsung...</p>
-                        </div>
-                    `,
-                    allowOutsideClick: false,
-                    allowEscapeKey: false,
-                    showConfirmButton: false,
-                    width: '380px',
-                    customClass: {
-                        popup: 'rounded-4 shadow-lg border-0 p-3'
-                    }
-                });
+                window.AksaraModal.loading('Melepas Status Dinamis...', 'Mohon tunggu, perubahan sedang diproses.');
                 window.location.href = url;
             }
         });

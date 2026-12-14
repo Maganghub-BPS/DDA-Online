@@ -115,8 +115,8 @@
             <div class="modal-header border-0 pb-0 pt-4 px-4 d-flex justify-content-between align-items-center">
                 <div class="d-flex align-items-center gap-2 flex-wrap">
                     <h5 class="modal-title fw-bold text-dark mb-0"><i class="bi bi-sliders me-2 text-primary"></i> KONFIGURASI TABEL</h5>
-                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold shadow-xs" onclick="resetConfigToDefault()" style="font-size: 11px;" title="Reset seluruh kolom dan pengaturan pivot kembali ke kolom asli API">
-                        <i class="bi bi-arrow-counterclockwise me-1"></i> RESET KE DEFAULT API
+                    <button type="button" class="btn btn-sm bg-white border rounded-3 px-3 fw-semibold shadow-none" onclick="resetConfigToDefault()" style="font-size: 11.5px; border-color: #fecaca; color: #b91c1c;" title="Reset seluruh kolom dan pengaturan pivot kembali ke kolom asli API">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset ke Default API
                     </button>
                     <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-bold" onclick="toggleGuide()" style="font-size: 11px;">
                         <i class="bi bi-question-circle me-1"></i> PANDUAN PENGGUNA
@@ -135,24 +135,26 @@
                     </li>
                 </ul>
 
-                <div id="guide-section" class="mb-4 bg-info bg-opacity-10 p-3 rounded-4 border border-info border-opacity-25" style="display:none">
-                    <div class="d-flex justify-content-between align-items-start mb-2">
-                        <h6 class="fw-bold text-info mb-0"><i class="bi bi-lightbulb-fill me-2"></i> Panduan Singkat</h6>
-                        <button type="button" class="btn-close btn-close-sm" onclick="toggleGuide()" style="font-size:10px"></button>
+                <div id="guide-section" class="mb-3 rounded-3" style="display:none; background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid #154679; padding: 14px 16px;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0 d-flex align-items-center" style="font-size: 0.84rem; font-weight: 600; color: #154679;">
+                            <i class="bi bi-lightbulb me-2"></i>Panduan Singkat
+                        </h6>
+                        <button type="button" class="btn-close btn-close-sm" onclick="toggleGuide()" style="font-size:10px" aria-label="Tutup panduan"></button>
                     </div>
-                    <ul class="small text-dark mb-0 ps-3">
-                        <li class="mb-1"><b>Kolom & Label:</b> Gunakan ikon <i class="bi bi-grip-vertical"></i> untuk merubah urutan kolom. Gunakan <b>||</b> untuk membuat grouping header otomatis.</li>
-                        <li class="mb-1"><b>Pivot Mode:</b> Aktifkan untuk memutar data. Pilih "Baris Tetap" (misal: Wilayah) dan "Kategori Kolom" (misal: Tahun).</li>
-                        <li class="mb-1"><b>Mapping (New):</b> Sekarang Anda bisa <b>menarik & menjatuhkan (drag-drop)</b> item di area "Sesuaikan Hasil Putar" untuk mengatur urutan baris/kolom secara manual sesuai keinginan Anda.</li>
-                        <li><b>Terapkan:</b> Klik tombol "Terapkan & Simpan" untuk memperbarui tampilan tabel di halaman utama.</li>
+                    <ul class="mb-0 ps-3 d-flex flex-column gap-1" style="font-size: 0.78rem; color: #475569; line-height: 1.5;">
+                        <li><span class="fw-semibold text-dark">Kolom &amp; Label:</span> Gunakan ikon <i class="bi bi-grip-vertical"></i> untuk mengubah urutan kolom, dan gunakan <code class="text-primary">||</code> untuk membuat grouping header otomatis.</li>
+                        <li><span class="fw-semibold text-dark">Pivot Mode:</span> Aktifkan untuk memutar data dengan memilih <em>Baris Tetap</em> (misal: Wilayah) dan <em>Kategori Kolom</em> (misal: Tahun).</li>
+                        <li><span class="fw-semibold text-dark">Mapping:</span> Tarik &amp; lepaskan (<em>drag-drop</em>) item di area <em>Sesuaikan Hasil Putar</em> untuk mengatur urutan baris/kolom secara manual.</li>
+                        <li><span class="fw-semibold text-dark">Terapkan:</span> Klik tombol <span class="fw-semibold text-dark">Terapkan &amp; Simpan</span> untuk memperbarui tampilan tabel di halaman utama.</li>
                     </ul>
                 </div>
 
                 <div class="tab-content border rounded-4 bg-white p-3 shadow-sm" style="min-height: 400px;">
                     <!-- TAB 1: KOLOM & LABEL -->
                     <div class="tab-pane fade show active" id="cols-pane">
-                        <div class="alert alert-warning py-2 mb-3 border-0 rounded-3 shadow-none" style="font-size: 11px;">
-                            <i class="bi bi-info-circle-fill me-1"></i> Tarik ikon <i class="bi bi-grip-vertical"></i> untuk merubah urutan. Gunakan <b>||</b> untuk header bertingkat.
+                        <div class="py-2 px-3 mb-3 rounded-3" style="background: #eef4fb; color: #154679; border: 1px solid #c9dcf0; font-size: 11.5px;">
+                            <i class="bi bi-info-circle me-1"></i> Tarik ikon <i class="bi bi-grip-vertical"></i> untuk merubah urutan. Gunakan <b>||</b> untuk header bertingkat.
                         </div>
                         <div id="col-list-container">
                             <!-- Kolom di-inject JS -->
