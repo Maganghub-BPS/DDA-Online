@@ -70,27 +70,126 @@
     }
     .tabel-pemeriksaan-container { overflow-x: auto; }
     .tabel-judul-cell { min-width: 320px; white-space: normal !important; }
-    .tabel-judul-link { font-size: 0.92rem !important; font-weight: 600; line-height: 1.4 !important; }
-    .status-badge { font-size: 0.72rem !important; font-weight: 700; padding: 3px 10px !important; border-radius: 50rem; }
-    .btn-action-sm { padding: 4px 10px !important; font-size: 0.75rem !important; font-weight: 600; border-radius: 6px; }
-    .status-container { display: flex; flex-direction: column; gap: 4px; }
-    .note-text { font-size: 0.78rem !important; color: #64748b; line-height: 1.35 !important; }
-    .table-hover tbody tr:hover { background-color: rgba(255, 109, 31, 0.03); transition: background-color 0.2s ease; }
+    .tabel-judul-link { font-size: var(--fs-md, 0.875rem) !important; font-weight: 600; line-height: 1.45 !important; }
+    .status-badge {
+        font-size: var(--fs-xs, 0.75rem) !important;
+        font-weight: 600;
+        padding: 3px 10px !important;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        letter-spacing: 0.01em;
+    }
+    .dp-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        display: inline-block;
+        flex-shrink: 0;
+    }
+    .dp-chip {
+        background: #f1f5f9;
+        color: #475569;
+        font-size: var(--fs-xs, 0.75rem);
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 6px;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .dp-chip:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+    }
+    .dp-chip-navy {
+        background: #eef4fb;
+        color: #154679;
+    }
+    .dp-chip-navy:hover {
+        background: #dde9f8;
+        color: #0f355c;
+    }
+    .dp-kondef-link {
+        color: #64748b;
+        font-size: var(--fs-xs, 0.75rem);
+        font-weight: 500;
+        text-decoration: none;
+        transition: color 0.15s ease;
+    }
+    .dp-kondef-link:hover { color: #154679; }
+    .dp-status-ok { background: #ecfdf5; color: #065f46; }
+    .dp-status-ok .dp-dot { background: #047857; }
+    .dp-status-verified { background: #eef4fb; color: #154679; }
+    .dp-status-verified .dp-dot { background: #154679; }
+    .dp-status-wait { background: #fef3c7; color: #92400e; }
+    .dp-status-wait .dp-dot { background: #b45309; }
+    .dp-status-bad { background: #fef2f2; color: #9f1239; }
+    .dp-status-bad .dp-dot { background: #b91c3c; }
+    .dp-btn-slate {
+        background: #f1f5f9;
+        border: 0;
+        color: #334155;
+        font-size: var(--fs-xs, 0.75rem) !important;
+        font-weight: 600;
+        padding: 4px 10px !important;
+        border-radius: 6px;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .dp-btn-slate:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+    }
+    .dp-btn-navy-soft {
+        background: #eef4fb;
+        border: 0;
+        color: #154679 !important;
+        font-size: var(--fs-xs, 0.75rem) !important;
+        font-weight: 600;
+        padding: 4px 10px !important;
+        border-radius: 6px;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .dp-btn-navy-soft:hover {
+        background: #dde9f8;
+        color: #0f355c !important;
+    }
+    .dp-btn-danger-soft {
+        background: #fef2f2;
+        border: 0;
+        color: #9f1239 !important;
+        font-size: var(--fs-xs, 0.75rem) !important;
+        font-weight: 600;
+        padding: 4px 10px !important;
+        border-radius: 6px;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .dp-btn-danger-soft:hover {
+        background: #fee2e2;
+        color: #881337 !important;
+    }
+    .btn-action-sm { padding: 4px 10px !important; font-size: var(--fs-xs, 0.75rem) !important; font-weight: 600; border-radius: 6px; }
+    .status-container { display: flex; flex-direction: column; gap: 6px; }
+    .note-text { font-size: var(--fs-xs, 0.75rem) !important; color: #64748b; line-height: 1.4 !important; }
+    .table-hover tbody tr:hover { background-color: rgba(21, 70, 121, 0.025); transition: background-color 0.2s ease; }
     .tabel-periksa-row td { padding: 0.85rem 1rem !important; border-bottom: 1px solid #f1f3f5; }
-    .action-group { margin-top: 6px !important; display: flex; align-items: center; gap: 6px; }
-    .catatan-preview-box { padding: 6px 10px !important; font-size: 0.75rem !important; line-height: 1.35 !important; }
-    .hover-primary:hover { color: #FF6D1F !important; }
-    .badge { letter-spacing: 0.02em; }
+    .action-group { margin-top: 2px !important; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .catatan-preview-box { padding: 6px 10px !important; font-size: var(--fs-xs, 0.75rem) !important; line-height: 1.35 !important; }
+    .hover-primary:hover { color: #154679 !important; }
+    .badge { letter-spacing: 0.01em; }
     .form-check-input.publish-switch {
         transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
     }
     .form-check-input.publish-switch:checked {
-        background-color: #10b981 !important;
-        border-color: #10b981 !important;
+        background-color: #154679 !important;
+        border-color: #154679 !important;
     }
     .form-check-input.publish-switch:focus {
-        border-color: #10b981;
-        box-shadow: 0 0 0 0.25rem rgba(16, 185, 129, 0.2);
+        border-color: #154679;
+        box-shadow: 0 0 0 0.25rem rgba(21, 70, 121, 0.18);
     }
     .filter-publish-btn {
         transition: all 0.2s ease;
@@ -242,6 +341,25 @@
         .filter-search-container { flex-wrap: wrap !important; width: 100%; }
         .filter-search-container .input-group { width: 100% !important; }
     }
+    .dp-back-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #475569;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        flex-shrink: 0;
+        transition: all 0.15s ease;
+    }
+    .dp-back-btn:hover {
+        background: #eef4fb;
+        border-color: #cbd5e1;
+        color: #154679;
+    }
 </style>
 
 <div class="card border-0 shadow-sm border-radius-2xl mb-0" id="mainDdaPeriksaCard" style="height: auto; max-height: calc(100vh - 82px); display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;">
@@ -258,7 +376,7 @@
             ?>
             <div class="d-flex align-items-center">
                 <?php if ($is_bps_user): ?>
-                    <a href="<?= $back_url; ?>" class="btn btn-sm btn-light border-0 me-3 shadow-none bg-light-subtle d-inline-flex align-items-center justify-content-center" style="border-radius: 8px; width: 34px; height: 34px;" title="Kembali"><i class="bi bi-arrow-left"></i></a>
+                    <a href="<?= $back_url; ?>" class="dp-back-btn me-3" title="Kembali"><i class="bi bi-arrow-left"></i></a>
                 <?php endif; ?>
                 <div>
                     <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: var(--fs-lg);">
@@ -335,7 +453,7 @@
                             $has_no_tabel = !empty(trim((string)($b->no_tabel ?? '')));
                     ?>
                     <tr class="tabel-periksa-row" id="row-<?php echo $b->id; ?>" data-published="<?= $is_published ? '1' : '0' ?>" data-has-link="<?= $has_link ? '1' : '0' ?>" data-has-no="<?= $has_no_tabel ? '1' : '0' ?>">
-                        <td class="text-center text-muted fw-bold row-no" style="font-size: 0.78rem;"><?php echo $no++; ?></td>
+                        <td class="text-center text-muted fw-semibold row-no" style="font-size: var(--fs-sm, 0.8125rem);"><?php echo $no++; ?></td>
                         <td class="tabel-judul-cell">
                             <?php 
                             if ($is_dynamic) {
@@ -370,56 +488,50 @@
                             }
                             ?>
                             <div class="d-flex flex-column gap-1">
-                                <a href="<?php echo $tabel_url; ?>" class="text-decoration-none fw-bold text-dark hover-primary tabel-judul-link" title="<?php echo esc($link_title); ?>">
+                                <a href="<?php echo $tabel_url; ?>" class="text-decoration-none fw-semibold text-dark hover-primary tabel-judul-link" title="<?php echo esc($link_title); ?>">
                                     <?php echo htmlspecialchars($judul_bersih); ?>
                                 </a>
-                                <div class="d-flex align-items-center gap-1 mt-1 flex-wrap">
+                                <div class="d-flex align-items-center gap-3 mt-1.5 flex-wrap">
                                     <?php if($is_dynamic): ?>
                                         <a href="<?php echo $tabel_url; ?>" 
-                                           class="badge text-white border-0 text-decoration-none shadow-xs d-inline-flex align-items-center" 
-                                           style="background: linear-gradient(135deg, #4f46e5, #7c3aed); font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 6px; transition: all 0.2s ease;"
+                                           class="dp-chip d-inline-flex align-items-center" 
                                            title="Buka Viewer Tabel Dinamis">
-                                            <i class="bi bi-boxes me-1"></i> TABEL DINAMIS
+                                            Tabel Dinamis
                                         </a>
                                     <?php elseif($is_portal): ?>
                                         <a href="<?php echo $tabel_url; ?>" 
-                                           class="badge bg-info-subtle text-info border-0 text-decoration-none d-inline-flex align-items-center" 
-                                           style="font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 6px;"
+                                           class="dp-chip dp-chip-navy d-inline-flex align-items-center" 
                                            title="Buka Data Portal">
-                                            <i class="bi bi-cloud-check-fill me-1"></i> PORTAL DATA
+                                            Portal Data
                                         </a>
                                     <?php elseif($has_real_link): ?>
                                         <a href="<?php echo $tabel_url; ?>" 
                                            target="_blank"
-                                           class="badge bg-success-subtle text-success border-0 text-decoration-none d-inline-flex align-items-center" 
-                                           style="font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 6px;"
+                                           class="dp-chip d-inline-flex align-items-center" 
                                            title="Buka Tautan Tabel">
-                                            <i class="bi <?= $is_sheet ? 'bi-file-spreadsheet' : 'bi-link-45deg'; ?> me-1"></i> <?= $is_sheet ? 'GOOGLE SHEET' : 'LINK EKSTERNAL'; ?>
+                                            <?= $is_sheet ? 'Google Sheet' : 'Link Eksternal'; ?>
                                         </a>
                                     <?php else: ?>
                                         <?php if ($is_bps_user): ?>
                                             <a href="<?php echo $tabel_url; ?>" 
-                                               class="badge bg-secondary-subtle text-secondary border border-secondary-subtle text-decoration-none d-inline-flex align-items-center" 
-                                               style="font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 6px;"
+                                               class="dp-chip d-inline-flex align-items-center" 
                                                title="Klik untuk mengatur sumber data di Master Tabel">
-                                                <i class="bi bi-gear me-1"></i> BELUM DIKONFIGURASI
+                                                Belum Dikonfigurasi
                                             </a>
                                         <?php else: ?>
-                                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle d-inline-flex align-items-center" 
-                                                  style="font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 6px;"
+                                            <span class="dp-chip d-inline-flex align-items-center" 
                                                   title="Sumber data tabel ini belum dikonfigurasi oleh Admin BPS">
-                                                <i class="bi bi-gear me-1"></i> BELUM DIKONFIGURASI
+                                                Belum Dikonfigurasi
                                             </span>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                     <a href="#" 
-                                       class="badge bg-secondary-subtle text-secondary border border-secondary-subtle text-decoration-none shadow-xs d-inline-flex align-items-center btn-kondef-modal" 
+                                       class="dp-kondef-link d-inline-flex align-items-center btn-kondef-modal" 
                                        data-id="<?= (int)$b->id; ?>"
                                        data-judul="<?= esc($judul_bersih, 'attr'); ?>"
                                        data-kondef="<?= esc($b->kondef ?? '', 'attr'); ?>"
-                                       style="font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 6px;" 
                                        title="Lihat Konsep & Definisi">
-                                        <i class="bi bi-info-circle me-1"></i> KONDEF
+                                        <i class="bi bi-info-circle me-1"></i> Kondef
                                     </a>
                                 </div>
                             </div>
@@ -433,22 +545,19 @@
                                 $is_sudah_diisi = ((int)($b->is_periksa ?? 0) === 1);
                                 ?>
                                 <?php if($is_sudah_diisi): ?>
-                                    <span class="badge bg-success-subtle text-success border-0 align-self-start status-badge">
-                                        <i class="bi bi-check-circle-fill me-1"></i> SUDAH DIISI
+                                    <span class="badge dp-status-ok border-0 align-self-start status-badge">
+                                        <span class="dp-dot"></span> Sudah Diisi
                                     </span>
                                     <div class="note-text">
                                         <?php if($is_portal): ?>
-                                            Tersinkronisasi otomatis dengan Portal Data
+                                            Sinkron otomatis Portal Data
                                         <?php elseif($is_dynamic && $is_dynamic_uploaded): ?>
                                             <?php
                                              $uploader = trim($m[1]);
                                              $waktu    = trim($m[2]);
                                             ?>
-                                            <div class="text-dark fw-semibold" style="font-size: 0.78rem; line-height: 1.35;">
-                                                <i class="bi bi-file-earmark-excel-fill text-success me-1"></i>Diunggah oleh <?= htmlspecialchars($uploader); ?>
-                                            </div>
-                                            <div class="text-muted mt-0.5" style="font-size: 0.72rem;">
-                                                <i class="bi bi-clock me-1 text-secondary"></i>pada <?= htmlspecialchars($waktu); ?><?= (!str_ends_with($waktu, 'WIB') ? ' WIB' : ''); ?>
+                                            <div class="text-muted" style="font-size: var(--fs-xs, 0.75rem); line-height: 1.4;">
+                                                Oleh <strong class="text-dark fw-semibold"><?= htmlspecialchars($uploader); ?></strong> &middot; <?= htmlspecialchars($waktu); ?><?= (!str_ends_with($waktu, 'WIB') ? ' WIB' : ''); ?>
                                             </div>
                                         <?php else: ?>
                                             <?php echo (!empty($b->catatan_periksa) && $b->catatan_periksa != '-') ? htmlspecialchars($b->catatan_periksa) : ($is_dynamic ? 'Data telah terisi di sistem' : 'Diinput melalui sheet manual'); ?>
@@ -456,25 +565,23 @@
                                     </div>
                                     <?php if($is_dynamic): ?>
                                         <?php if ($is_bps_user): ?>
-                                            <div class="action-group d-flex align-items-center gap-1 flex-wrap mt-2">
-                                                <button type="button" class="btn btn-action-sm btn-catatan-admin shadow-none d-inline-flex align-items-center gap-1" 
-                                                        style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; border-radius: 8px; font-weight: 600;"
+                                            <div class="action-group">
+                                                <button type="button" class="btn dp-btn-slate btn-catatan-admin shadow-none d-inline-flex align-items-center gap-1" 
                                                         data-id="<?php echo $b->id; ?>" 
                                                         data-judul="<?php echo htmlspecialchars($judul_bersih, ENT_QUOTES); ?>"
                                                         data-catatan="<?php echo htmlspecialchars($b->catatan ?? '', ENT_QUOTES); ?>"
                                                         title="Tambahkan atau Ubah Catatan untuk Walidata">
-                                                    <i class="bi bi-chat-square-text me-1"></i> <?php echo (!empty($b->catatan) && $b->catatan != '-') ? 'Ubah Catatan' : 'Tambah Catatan'; ?>
+                                                    <?php echo (!empty($b->catatan) && $b->catatan != '-') ? 'Ubah Catatan' : '+ Tambah Catatan'; ?>
                                                 </button>
                                             </div>
                                         <?php else: ?>
                                             <?php if (!empty($b->catatan) && $b->catatan != '-'): ?>
-                                                <div class="action-group mt-1">
-                                                    <button type="button" class="btn btn-action-sm btn-lihat-catatan shadow-none d-inline-flex align-items-center gap-1"
-                                                            style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; border-radius: 8px; font-weight: 600;"
+                                                <div class="action-group">
+                                                    <button type="button" class="btn dp-btn-slate btn-lihat-catatan shadow-none d-inline-flex align-items-center gap-1"
                                                             data-judul="<?= esc($judul_bersih, 'attr'); ?>"
                                                             data-label="Catatan"
                                                             data-catatan="<?= esc($b->catatan, 'attr'); ?>">
-                                                        <i class="bi bi-chat-left-text"></i> Lihat Catatan
+                                                        Lihat Catatan
                                                     </button>
                                                 </div>
                                             <?php endif; ?>
@@ -482,69 +589,67 @@
                                     <?php elseif(!$is_portal && $is_bps_user): ?>
                                         <div class="action-group">
                                             <a href="<?php echo base_url(); ?>admin/batal_isi/<?php echo $b->id; ?>" 
-                                               class="btn btn-action-sm btn-outline-danger border-0 bg-danger-subtle text-danger btn-batal-isi" 
+                                               class="btn dp-btn-danger-soft btn-batal-isi" 
                                                data-judul="<?php echo htmlspecialchars($judul_bersih, ENT_QUOTES); ?>"
                                                title="Batalkan Status">
-                                                <i class="bi bi-arrow-counterclockwise me-1"></i> Batal
+                                                Batal
                                             </a>
                                         </div>
                                     <?php endif; ?>
                                 <?php else: ?>
-                                    <span class="badge bg-danger-subtle text-danger border-0 align-self-start status-badge">
-                                        <i class="bi bi-dash-circle-fill me-1"></i> BELUM DIISI
+                                    <span class="badge dp-status-bad border-0 align-self-start status-badge">
+                                        <span class="dp-dot"></span> Belum Diisi
                                     </span>
                                     <?php if($is_portal): ?>
-                                        <div class="note-text text-danger mt-1" style="font-size: 0.73rem;">
-                                            <i class="bi bi-exclamation-triangle-fill me-1"></i> Tahun data (<?= $thPeriodeDda; ?>) belum tersedia di Portal Data
+                                        <div class="note-text text-danger mt-1" style="font-size: var(--fs-xs, 0.75rem);">
+                                            Tahun data (<?= $thPeriodeDda; ?>) belum tersedia di Portal Data
                                             <?php if(!empty($b->tahun_tersedia)): ?>
-                                                <div class="text-muted" style="font-size: 0.70rem;">(Tersedia: <?= htmlspecialchars($b->tahun_tersedia); ?>)</div>
+                                                <div class="text-muted">(Tersedia: <?= htmlspecialchars($b->tahun_tersedia); ?>)</div>
                                             <?php endif; ?>
                                         </div>
                                     <?php elseif($is_dynamic): ?>
                                         <?php if ($is_bps_user): ?>
-                                            <div class="action-group d-flex align-items-center gap-1 flex-wrap mt-1">
-                                                <button type="button" class="btn btn-action-sm btn-catatan-admin shadow-none d-inline-flex align-items-center gap-1" 
-                                                        style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; border-radius: 8px; font-weight: 600;"
+                                            <div class="action-group">
+                                                <button type="button" class="btn dp-btn-slate btn-catatan-admin shadow-none d-inline-flex align-items-center gap-1" 
                                                         data-id="<?php echo $b->id; ?>" 
                                                         data-judul="<?php echo htmlspecialchars($judul_bersih, ENT_QUOTES); ?>"
                                                         data-catatan="<?php echo htmlspecialchars($b->catatan ?? '', ENT_QUOTES); ?>"
                                                         title="Tambahkan atau Ubah Catatan untuk Walidata">
-                                                    <i class="bi bi-chat-square-text me-1"></i> <?php echo (!empty($b->catatan) && $b->catatan != '-') ? 'Ubah Catatan' : 'Tambah Catatan'; ?>
+                                                    <?php echo (!empty($b->catatan) && $b->catatan != '-') ? 'Ubah Catatan' : '+ Tambah Catatan'; ?>
                                                 </button>
                                             </div>
                                         <?php endif; ?>
                                     <?php elseif(!$has_real_link): ?>
-                                        <div class="note-text text-muted mt-1" style="font-size: 0.73rem;">
-                                            <i class="bi bi-info-circle me-1"></i> Sumber data belum diatur
+                                        <div class="note-text text-muted">
+                                            Sumber data belum diatur
                                         </div>
                                         <?php if ($is_bps_user): ?>
-                                            <div class="action-group d-flex align-items-center gap-1 flex-wrap mt-1">
+                                            <div class="action-group">
                                                 <a href="<?= base_url('admin/master_tabel/edt/' . $b->id); ?>"
-                                                   class="btn btn-action-sm btn-outline-secondary border shadow-xs"
+                                                   class="btn dp-btn-slate"
                                                    title="Atur format/sumber data di Master Tabel">
-                                                    <i class="bi bi-gear me-1"></i> Konfigurasi Sumber
+                                                    Konfigurasi Sumber
                                                 </a>
                                             </div>
                                         <?php endif; ?>
                                     <?php else: ?>
-                                        <div class="action-group d-flex align-items-center gap-1 flex-wrap mt-1">
+                                        <div class="action-group">
                                             <a href="javascript:;"
-                                               class="btn btn-action-sm btn-warning text-white btn-isi-data shadow-sm"
+                                               class="btn dp-btn-navy-soft btn-isi-data shadow-none"
                                                data-id="<?php echo $b->id; ?>"
                                                data-judul="<?php echo htmlspecialchars($judul_bersih, ENT_QUOTES); ?>"
                                                data-unit="<?php echo htmlspecialchars($b->id_unitkerja, ENT_QUOTES); ?>">
-                                                <i class="bi bi-plus-circle me-1"></i> Update Status
+                                                Update Status
                                             </a>
                                         </div>
                                     <?php endif; ?>
                                     <?php if (!($is_bps_user && $is_dynamic) && !empty($b->catatan) && $b->catatan != '-'): ?>
-                                        <div class="action-group mt-1">
-                                            <button type="button" class="btn btn-action-sm btn-lihat-catatan shadow-none d-inline-flex align-items-center gap-1"
-                                                    style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; border-radius: 8px; font-weight: 600;"
+                                        <div class="action-group">
+                                            <button type="button" class="btn dp-btn-slate btn-lihat-catatan shadow-none d-inline-flex align-items-center gap-1"
                                                     data-judul="<?= esc($judul_bersih, 'attr'); ?>"
                                                     data-label="<?= $is_bps_user ? 'Catatan untuk Walidata' : 'Catatan'; ?>"
                                                     data-catatan="<?= esc($b->catatan, 'attr'); ?>">
-                                                <i class="bi bi-chat-left-text"></i> Lihat Catatan
+                                                Lihat Catatan
                                             </button>
                                         </div>
                                     <?php endif; ?>
@@ -556,46 +661,46 @@
                         <td>
                             <div class="status-container">
                                 <?php if ($b->is_confirm == '1'): ?>
-                                    <span class="badge bg-primary-subtle text-primary border-0 align-self-start status-badge">
-                                        <i class="bi bi-patch-check-fill me-1"></i> TERVERIFIKASI
+                                    <span class="badge dp-status-verified border-0 align-self-start status-badge">
+                                        <span class="dp-dot"></span> Terverifikasi
                                     </span>
                                     <?php $hasVerifCatatan = (!empty($b->catatan) && trim((string)$b->catatan) !== '-' && trim((string)$b->catatan) !== ''); ?>
-                                    <?php if ($hasVerifCatatan): ?>
-                                        <div class="action-group mt-1">
-                                            <button type="button" class="btn btn-action-sm btn-lihat-catatan shadow-none d-inline-flex align-items-center gap-1"
-                                                    style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; border-radius: 8px; font-weight: 600;"
-                                                    data-judul="<?= esc($judul_bersih, 'attr'); ?>"
-                                                    data-label="Catatan Pemeriksaan"
-                                                    data-catatan="<?= esc($b->catatan, 'attr'); ?>">
-                                                <i class="bi bi-chat-left-text"></i> Lihat Catatan
-                                            </button>
-                                        </div>
-                                    <?php else: ?>
-                                        <div class="note-text text-muted" style="font-size: 0.72rem;">Tanpa catatan</div>
+                                    <?php if (!$hasVerifCatatan): ?>
+                                        <div class="note-text text-muted">Tanpa catatan</div>
                                     <?php endif; ?>
-                                    <?php if($is_bps_user): ?>
+                                    <?php if ($hasVerifCatatan || $is_bps_user): ?>
                                         <div class="action-group">
-                                            <a href="<?php echo base_url(); ?>admin/batal_verif/<?php echo $b->id; ?><?php echo !empty($target_unitkerja) ? '?unitkerja=' . urlencode($target_unitkerja) : ''; ?>" 
-                                               class="btn btn-action-sm btn-outline-danger border-0 bg-danger-subtle text-danger btn-batal-verif" 
-                                               data-judul="<?php echo htmlspecialchars($judul_bersih, ENT_QUOTES); ?>"
-                                               title="Batalkan Verifikasi">
-                                                <i class="bi bi-arrow-counterclockwise me-1"></i> Batal Verif
-                                            </a>
+                                            <?php if ($hasVerifCatatan): ?>
+                                                <button type="button" class="btn dp-btn-slate btn-lihat-catatan shadow-none d-inline-flex align-items-center gap-1"
+                                                        data-judul="<?= esc($judul_bersih, 'attr'); ?>"
+                                                        data-label="Catatan Pemeriksaan"
+                                                        data-catatan="<?= esc($b->catatan, 'attr'); ?>">
+                                                    Lihat Catatan
+                                                </button>
+                                            <?php endif; ?>
+                                            <?php if($is_bps_user): ?>
+                                                <a href="<?php echo base_url(); ?>admin/batal_verif/<?php echo $b->id; ?><?php echo !empty($target_unitkerja) ? '?unitkerja=' . urlencode($target_unitkerja) : ''; ?>" 
+                                                   class="btn dp-btn-danger-soft btn-batal-verif" 
+                                                   data-judul="<?php echo htmlspecialchars($judul_bersih, ENT_QUOTES); ?>"
+                                                   title="Batalkan Verifikasi">
+                                                    Batal Verif
+                                                </a>
+                                            <?php endif; ?>
                                         </div>
                                     <?php endif; ?>
                                 <?php else: ?>
-                                    <span class="badge bg-warning-subtle text-warning border-0 align-self-start status-badge">
-                                        <i class="bi bi-clock-history me-1"></i> MENUNGGU CEK
+                                    <span class="badge dp-status-wait border-0 align-self-start status-badge">
+                                        <span class="dp-dot"></span> Menunggu Cek
                                     </span>
                                     <?php if($is_bps_user && !empty($is_sudah_diisi)): ?>
                                         <div class="action-group">
-                                            <button class="btn btn-action-sm btn-info text-white konfirmasi_modal shadow-sm" id="<?php echo $b->id;?>">
-                                                <i class="bi bi-shield-check me-1"></i> Verifikasi Data
+                                            <button class="btn dp-btn-navy-soft konfirmasi_modal shadow-none" id="<?php echo $b->id;?>">
+                                                Verifikasi Data
                                             </button>
                                         </div>
                                     <?php elseif($is_bps_user): ?>
-                                        <div class="note-text text-muted mt-1" style="font-size: 0.72rem;">
-                                            <i class="bi bi-info-circle me-1"></i>Menunggu data diisi
+                                        <div class="note-text text-muted">
+                                            Menunggu data diisi
                                         </div>
                                     <?php endif; ?>
                                 <?php endif; ?>
@@ -675,17 +780,11 @@
                                 <?php endif; ?>
                                 <div id="pub-status-label-<?= $b->id ?>" class="mt-1">
                                     <?php if (!$has_link): ?>
-                                        <span class="badge bg-light text-muted border px-2 py-0.5" style="font-size: 10px; font-weight: 600;">
-                                             <i class="bi bi-link-45deg me-0.5"></i> Tanpa Link
-                                        </span>
+                                        <span class="text-muted" style="font-size: var(--fs-xs, 0.75rem); font-weight: 500;">Tanpa Link</span>
                                     <?php elseif ($is_published): ?>
-                                        <span class="badge bg-success-subtle text-success border-0 px-2 py-0.5" style="font-size: 10px; font-weight: 700;">
-                                            <i class="bi bi-eye-fill me-0.5"></i> Publik
-                                        </span>
+                                        <span style="color: #154679; font-size: var(--fs-xs, 0.75rem); font-weight: 600;">Publik</span>
                                     <?php else: ?>
-                                        <span class="badge bg-secondary-subtle text-secondary border-0 px-2 py-0.5" style="font-size: 10px; font-weight: 700;">
-                                            <i class="bi <?= $is_eligible ? 'bi-eye-slash-fill' : 'bi-lock-fill' ?> me-0.5"></i> Draft
-                                        </span>
+                                        <span style="color: #64748b; font-size: var(--fs-xs, 0.75rem); font-weight: 500;">Draft</span>
                                     <?php endif; ?>
                                 </div>
                             </div>
@@ -757,8 +856,8 @@
         <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
             <div class="modal-header bg-white border-bottom py-3 px-4">
                 <div class="d-flex align-items-center gap-2">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background-color: #fff8e1; color: #b45309;">
-                        <i class="bi bi-chat-left-quote-fill"></i>
+                    <div class="rounded-3 d-flex align-items-center justify-content-center text-white" style="width: 34px; height: 34px; background-color: #154679;">
+                        <i class="bi bi-chat-left-quote"></i>
                     </div>
                     <h6 class="modal-title fw-bold text-dark mb-0" id="lihatCatatanTitle">Catatan</h6>
                 </div>
@@ -771,7 +870,7 @@
                 </div>
                 <div>
                     <label class="form-label fw-semibold text-dark text-xs mb-1">Isi Catatan</label>
-                    <div class="p-3 rounded-3 border-start border-3 border-warning text-dark text-xs" id="lihatCatatanIsi" style="background: #fff8e1; white-space: pre-wrap; max-height: 280px; overflow-y: auto;"></div>
+                    <div class="p-3 rounded-3 text-dark" id="lihatCatatanIsi" style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid #154679; font-size: var(--fs-sm, 0.8125rem); white-space: pre-wrap; max-height: 280px; overflow-y: auto;"></div>
                 </div>
             </div>
             <div class="modal-footer bg-white border-top px-4 py-2">
@@ -826,8 +925,8 @@
         <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
             <div class="modal-header bg-white border-bottom py-3 px-4">
                 <div class="d-flex align-items-center gap-2">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background-color: #fff8e1; color: #b45309;">
-                        <i class="bi bi-chat-square-text-fill"></i>
+                    <div class="rounded-3 d-flex align-items-center justify-content-center text-white" style="width: 34px; height: 34px; background-color: #154679;">
+                        <i class="bi bi-chat-square-text"></i>
                     </div>
                     <h6 class="modal-title fw-bold text-dark mb-0" id="modalCatatanLabel">Catatan untuk Walidata</h6>
                 </div>
@@ -933,9 +1032,11 @@ $(document).ready(function() {
     // Terapkan filter default (Aktif) saat halaman dimuat
     applyFilters();
 
-    // Search Input Event
+    // Search Input Event (debounce 150ms)
+    var searchPeriksaTimer = null;
     $('#searchTabelPeriksa').on('input', function() {
-        applyFilters();
+        clearTimeout(searchPeriksaTimer);
+        searchPeriksaTimer = setTimeout(applyFilters, 150);
     });
 
     // Publish Filter Pill Buttons
@@ -1018,10 +1119,10 @@ $(document).ready(function() {
                 if (res.status === 'success') {
                     $row.attr('data-published', newPublishVal);
                     if (newPublishVal === 1) {
-                        $labelContainer.html('<span class="badge bg-success-subtle text-success border-0 px-2 py-0.5" style="font-size: 10px; font-weight: 700;"><i class="bi bi-eye-fill me-0.5"></i> Publik</span>');
+                        $labelContainer.html('<span style="color: #154679; font-size: var(--fs-xs, 0.75rem); font-weight: 600;">Publik</span>');
                         showToastNotification('success', res.message);
                     } else {
-                        $labelContainer.html('<span class="badge bg-secondary-subtle text-secondary border-0 px-2 py-0.5" style="font-size: 10px; font-weight: 700;"><i class="bi bi-eye-slash-fill me-0.5"></i> Draft</span>');
+                        $labelContainer.html('<span style="color: #64748b; font-size: var(--fs-xs, 0.75rem); font-weight: 500;">Draft</span>');
                         showToastNotification('info', res.message);
                     }
                     applyFilters();

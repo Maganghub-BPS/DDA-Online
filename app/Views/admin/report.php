@@ -68,16 +68,17 @@ $jenis_rekap = $jenis_rekap ?? service('request')->getPost('jenis_rekap') ?? '0'
     }
 
     :root {
-        --primary-orange: #FF6D1F;
-        --secondary-orange: #ff8f52;
+        --aksara-navy: #154679;
+        --aksara-navy-soft: #eef4fb;
+        --aksara-navy-border: #c9dcf0;
     }
 
     .text-primary-orange {
-        color: var(--primary-orange) !important;
+        color: #154679 !important;
     }
 
     .bg-primary-orange {
-        background-color: var(--primary-orange) !important;
+        background-color: #154679 !important;
     }
 
     .card-header {
@@ -141,12 +142,12 @@ $jenis_rekap = $jenis_rekap ?? service('request')->getPost('jenis_rekap') ?? '0'
     }
 </style>
 
-<div class="card border-0 shadow-sm border-radius-2xl mb-0" id="mainReportCard" style="height: calc(100vh - 82px); min-height: 580px; display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;">
-    <div class="card-header pb-2 pt-3 px-4 bg-white border-0 flex-shrink-0">
+<div class="card border-0 shadow-sm mb-0" id="mainReportCard" style="border-radius: 14px; border: 1px solid #e2e8f0 !important; height: calc(100vh - 82px); min-height: 580px; display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;">
+    <div class="card-header py-3 px-4 bg-white border-0 flex-shrink-0">
         <div class="row align-items-center g-3">
             <div class="col-lg-5">
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <h4 class="mb-0 font-weight-bolder text-dark">Laporan Rekap</h4>
+                    <h5 class="mb-0 fw-semibold" style="font-size: 1.02rem; color: #0f172a;">Laporan Rekap</h5>
                 </div>
             </div>
 
@@ -155,7 +156,7 @@ $jenis_rekap = $jenis_rekap ?? service('request')->getPost('jenis_rekap') ?? '0'
                     <?php if (!empty($is_superadmin)): ?>
                         <form method="post" action="<?php echo base_url('admin/sync_status_tahunan'); ?>" class="m-0">
                             <?= csrf_field() ?>
-                            <button type="submit" class="btn btn-sm fw-semibold d-inline-flex align-items-center gap-1 mb-0 shadow-none" style="border-radius: 10px; background: #eef4fb; color: #154679; border: 1px solid #c9dcf0; padding: 0.5rem 0.85rem; font-size: var(--fs-sm);" title="Sinkronkan ulang status pengisian dari data aktual untuk tahun aktif">
+                            <button type="submit" class="btn btn-sm fw-medium d-inline-flex align-items-center gap-1 mb-0 shadow-none" style="border-radius: 8px; background: #eef4fb; color: #154679; border: 1px solid #c9dcf0; height: 36px; padding: 0 13px; font-size: 0.8rem;" title="Sinkronkan ulang status pengisian dari data aktual untuk tahun aktif">
                                 <i class="bi bi-arrow-repeat"></i> Sinkronkan Status
                             </button>
                         </form>
@@ -171,17 +172,17 @@ $jenis_rekap = $jenis_rekap ?? service('request')->getPost('jenis_rekap') ?? '0'
                             ?>
                             <input type="hidden" name="jenis_rekap" id="jenisRekapInput" value="<?php echo $curRekapIdx; ?>">
                             <div class="dropdown">
-                                <button class="btn btn-sm bg-white border text-dark fw-bold d-inline-flex align-items-center gap-2 mb-0 shadow-xs dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 10px; border-color: #cbd5e1 !important; color: #154679 !important; padding: 0.5rem 0.95rem; font-size: var(--fs-sm);">
-                                    <i class="bi bi-filter text-primary-orange"></i>
+                                <button class="btn btn-sm bg-white border fw-medium d-inline-flex align-items-center gap-2 mb-0 shadow-none dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 8px; border-color: #cbd5e1 !important; color: #0f172a !important; height: 36px; padding: 0 12px; font-size: 0.81rem;">
+                                    <i class="bi bi-filter" style="color: #154679;"></i>
                                     <span><?php echo esc($curRekapLabel); ?></span>
                                 </button>
-                                <ul class="dropdown-menu dropdown-menu-end p-2 border shadow-lg" style="border-radius: 0.85rem; border-color: #e2e8f0 !important; min-width: 225px;">
+                                <ul class="dropdown-menu dropdown-menu-end p-2 border shadow-lg" style="border-radius: 10px; border-color: #e2e8f0 !important; min-width: 220px;">
                                     <?php foreach ($l_jenis_rekap as $i => $label): ?>
                                         <?php $isActR = ($curRekapIdx === (int)$i); ?>
                                         <li>
-                                            <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2" style="font-size: var(--fs-sm); <?php echo $isActR ? 'background-color: #eef4fb; color: #154679; font-weight: 700;' : 'color: #334155; font-weight: 600;'; ?>" onclick="document.getElementById('jenisRekapInput').value='<?php echo (int)$i; ?>'; document.getElementById('formRekap').submit();">
+                                            <button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2" style="font-size: 0.8rem; <?php echo $isActR ? 'background-color: #eef4fb; color: #154679; font-weight: 600;' : 'color: #334155; font-weight: 500;'; ?>" onclick="document.getElementById('jenisRekapInput').value='<?php echo (int)$i; ?>'; document.getElementById('formRekap').submit();">
                                                 <span><?php echo esc($label); ?></span>
-                                                <?php if ($isActR): ?><i class="bi bi-check-lg" style="color: #154679;"></i><?php endif; ?>
+                                                <?php if ($isActR): ?><i class="bi bi-check2" style="color: #154679;"></i><?php endif; ?>
                                             </button>
                                         </li>
                                     <?php endforeach; ?>

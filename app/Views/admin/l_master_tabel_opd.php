@@ -173,32 +173,20 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
         align-items: flex-start;
         justify-content: space-between;
         gap: 12px;
-        padding: 18px 22px;
+        padding: 16px 22px;
         border-bottom: 1px solid #f1f5f9;
         background: #ffffff;
         flex-shrink: 0;
     }
-    .usulan-dialog-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        background: rgba(21, 70, 121, 0.08);
-        color: #154679;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.1rem;
-        flex-shrink: 0;
-    }
     .usulan-dialog-title {
-        font-size: 1.02rem;
-        font-weight: 700;
+        font-size: 0.98rem;
+        font-weight: 600;
         color: #0f172a;
         margin: 0;
         line-height: 1.3;
     }
     .usulan-dialog-subtitle {
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         color: #64748b;
         margin: 2px 0 0;
     }
@@ -229,18 +217,16 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
     .usulan-dialog-label {
         display: block;
         font-size: 0.75rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
+        font-weight: 600;
         color: #475569;
-        margin-bottom: 6px;
+        margin-bottom: 5px;
     }
     .usulan-dialog-input {
         width: 100%;
         border: 1px solid #cbd5e1;
-        border-radius: 10px;
-        padding: 10px 12px;
-        font-size: 0.875rem;
+        border-radius: 9px;
+        padding: 8px 11px;
+        font-size: 0.83rem;
         color: #0f172a;
         background: #ffffff;
         transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -248,14 +234,14 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
     .usulan-dialog-input:focus {
         outline: none;
         border-color: #154679;
-        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.12);
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.1);
     }
     .usulan-file-drop {
         position: relative;
         border: 1.5px dashed #cbd5e1;
-        border-radius: 12px;
+        border-radius: 10px;
         background: #f8fafc;
-        padding: 16px;
+        padding: 14px 16px;
         text-align: center;
         transition: border-color 0.15s ease, background-color 0.15s ease;
         cursor: pointer;
@@ -263,12 +249,12 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
     .usulan-file-drop:hover,
     .usulan-file-drop.is-dragover {
         border-color: #154679;
-        background: rgba(21, 70, 121, 0.03);
+        background: #f4f8fd;
     }
     .usulan-file-drop.has-file {
         border-style: solid;
-        border-color: #93c5fd;
-        background: #f0f7ff;
+        border-color: #c9dcf0;
+        background: #f8fbff;
     }
     .usulan-file-input {
         position: absolute;
@@ -366,28 +352,113 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
         background-color: #154679;
         border-color: #154679;
     }
+    .opd-dl-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #eef4fb;
+        color: #154679;
+        border: 1px solid #c9dcf0;
+        border-radius: 7px;
+        padding: 4px 10px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background-color 0.15s ease;
+    }
+    .opd-dl-btn:hover { background: #dce9f8; color: #0f355c; }
+    .opd-user-chip {
+        display: inline-block;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 0.73rem;
+        font-weight: 500;
+        padding: 3px 9px;
+        border-radius: 6px;
+    }
+    .opd-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.74rem;
+        font-weight: 500;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+    }
+    .opd-status-ok { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .opd-status-wait { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .btn-act-acc {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid #a7f3d0;
+        background: #ecfdf5;
+        color: #047857;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.15s ease;
+    }
+    .btn-act-acc:hover { background: #d1fae5; color: #047857; }
+    .btn-act-acc.is-new {
+        background: #154679;
+        border-color: #154679;
+        color: #ffffff;
+    }
+    .btn-act-acc.is-new:hover { background: #0f355c; color: #ffffff; }
+    .btn-act-del {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid #fecaca;
+        background: #fef2f2;
+        color: #b91c1c;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.15s ease;
+    }
+    .btn-act-del:hover { background: #fee2e2; color: #b91c1c; }
+    .opd-search-box {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        height: 36px;
+        width: 240px;
+        padding: 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .opd-search-box:focus-within {
+        border-color: #154679;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.1);
+    }
 </style>
 
-<div class="card border-0 shadow-sm border-radius-2xl mb-0" id="mainMasterTabelOpdCard" style="height: auto; max-height: calc(100vh - 82px); min-height: 0; display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;">
-    <div class="card-header pb-2 pt-3 px-4 bg-white border-0 flex-shrink-0">
+<div class="card border-0 shadow-sm mb-0" id="mainMasterTabelOpdCard" style="border-radius: 14px; border: 1px solid #e2e8f0 !important; height: auto; max-height: calc(100vh - 82px); min-height: 0; display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;">
+    <div class="card-header py-3 px-4 bg-white border-bottom flex-shrink-0" style="border-color: #e2e8f0 !important;">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <div class="d-flex align-items-center">
+            <div class="d-flex align-items-center gap-3">
                 <?php if ($is_bps): ?>
-                <a href="<?php echo base_url(); ?>index.php/admin/master_tabel/" class="btn btn-sm btn-light border-0 me-3 shadow-none bg-light-subtle d-inline-flex align-items-center justify-content-center" style="border-radius: 8px; width: 34px; height: 34px;" title="Kembali">
+                <a href="<?php echo base_url(); ?>index.php/admin/master_tabel/" class="btn btn-sm border shadow-none bg-white d-inline-flex align-items-center justify-content-center" style="border-color: #cbd5e1 !important; color: #334155; border-radius: 8px; width: 34px; height: 34px;" title="Kembali">
                     <i class="bi bi-arrow-left"></i>
                 </a>
-                <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: 1.05rem;">Daftar Tabel Usulan</h5>
+                <h5 class="fw-semibold mb-0" style="font-size: 1rem; color: #0f172a;">Daftar Tabel Usulan</h5>
                 <?php else: ?>
-                <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: 1.05rem;">Daftar Usulan Tabel</h5>
+                <h5 class="fw-semibold mb-0" style="font-size: 1rem; color: #0f172a;">Daftar Usulan Tabel</h5>
                 <?php endif; ?>
             </div>
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <!-- Input Pencarian Cepat Usulan (Real-time Filter) -->
                 <form method="post" action="<?php echo base_URL(); ?>index.php/admin/master_tabel_opd/cari" onsubmit="return false;" class="mb-0">
                     <?= csrf_field() ?>
-                    <div class="input-group input-group-sm flex-nowrap" style="width: 240px; height: 36px;">
-                        <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 10px 0 0 10px; font-size: 0.8rem;"><i class="bi bi-search"></i></span>
-                        <input type="text" id="inputSearchUsulan" class="form-control bg-light border-0 ps-0 pe-2" name="q" placeholder="Cari usulan..." autocomplete="off" style="border-radius: 0 10px 10px 0; font-size: 0.8rem; height: 36px;">
+                    <div class="opd-search-box">
+                        <i class="bi bi-search text-muted" style="font-size: 0.8rem;"></i>
+                        <input type="text" id="inputSearchUsulan" class="border-0 bg-transparent w-100" name="q" placeholder="Cari usulan..." autocomplete="off" style="outline: none; font-size: 0.81rem; color: #0f172a;">
                     </div>
                 </form>
                 <?php if (!$is_bps): ?>
@@ -403,26 +474,25 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
     <div class="card-body p-0 flex-grow-1 d-flex flex-column" style="min-height: 0; overflow: hidden;">
         <div class="table-responsive table-scroll-container flex-grow-1" style="height: auto; min-height: 0; overflow-y: auto; overflow-x: auto;">
             <table class="table table-hover align-middle mb-0 table-sticky-header">
-                <thead class="table-light">
+                <thead style="background: #f8fafc;">
                     <tr>
-                        <th width="45" class="text-center py-3">No</th>
-                        <th class="py-3">Judul Indonesia (Draft)</th>
-                        <th class="py-3">Judul Inggris</th>
-                        <th width="120" class="text-center py-3">Dokumen</th>
+                        <th width="45" class="text-center py-3 fw-semibold text-uppercase" style="font-size: 0.71rem; color: #64748b;">No</th>
+                        <th class="py-3 fw-semibold text-uppercase" style="font-size: 0.71rem; color: #64748b;">Judul Indonesia (Draft)</th>
+                        <th class="py-3 fw-semibold text-uppercase" style="font-size: 0.71rem; color: #64748b;">Judul Inggris</th>
+                        <th width="120" class="text-center py-3 fw-semibold text-uppercase" style="font-size: 0.71rem; color: #64748b;">Dokumen</th>
                         <?php if ($is_bps): ?>
-                        <th width="180" class="py-3">Instansi Pengusul</th>
-                        <th width="120" class="text-center py-3">Pengirim</th>
-                        <th width="100" class="text-center py-3">Aksi</th>
+                        <th width="210" class="py-3 fw-semibold text-uppercase" style="font-size: 0.71rem; color: #64748b;">Instansi Pengusul</th>
+                        <th width="105" class="text-center py-3 fw-semibold text-uppercase" style="font-size: 0.71rem; color: #64748b;">Aksi</th>
                         <?php else: ?>
-                        <th width="150" class="text-center py-3">Status Usulan</th>
-                        <th width="100" class="text-center py-3">Aksi</th>
+                        <th width="155" class="text-center py-3 fw-semibold text-uppercase" style="font-size: 0.71rem; color: #64748b;">Status Usulan</th>
+                        <th width="100" class="text-center py-3 fw-semibold text-uppercase" style="font-size: 0.71rem; color: #64748b;">Aksi</th>
                         <?php endif; ?>
                     </tr>
                 </thead>
                 <tbody id="tableUsulanBody" class="divide-y divide-gray-100 bg-white">
                     <?php 
                     if (empty($data)) {
-                        $colspan = $is_bps ? 7 : 6;
+                        $colspan = 6;
                         echo "<tr id='emptyInitialRow'><td colspan='{$colspan}' class='text-center py-5 text-secondary font-weight-bold opacity-5'><i class='bi bi-inbox fs-2 d-block mb-2'></i>Belum ada usulan baru</td></tr>";
                     } else {
                         $no = 1;
@@ -433,54 +503,51 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
                             <span class="text-secondary text-sm"><?php echo $no; ?></span>
                         </td>
                         <td class="py-3">
-                            <h6 class="mb-0 text-sm font-weight-bold text-dark text-wrap" style="max-width:320px; line-height: 1.5;"><?php echo (!empty($b->no_tabel) ? $b->no_tabel . ' ' : '') . format_judul_tabel($b->judul_ind, $b->periode_id ?? $b->periode ?? ''); ?></h6>
+                            <div class="fw-medium text-wrap" style="max-width:340px; line-height: 1.42; font-size: 0.84rem; color: #0f172a;"><?php echo (!empty($b->no_tabel) ? $b->no_tabel . ' ' : '') . format_judul_tabel($b->judul_ind, $b->periode_id ?? $b->periode ?? ''); ?></div>
                         </td>
                         <td>
-                            <p class="text-xxs text-secondary mb-0 fst-italic opacity-75 text-wrap" style="max-width:320px;"><?php echo (!empty($b->no_tabel) ? $b->no_tabel . ' ' : '') . format_judul_tabel($b->judul_en, $b->periode_en ?? $b->periode_id ?? $b->periode ?? ''); ?></p>
+                            <div class="fst-italic text-wrap" style="max-width:340px; line-height: 1.4; font-size: 0.79rem; color: #64748b;"><?php echo (!empty($b->no_tabel) ? $b->no_tabel . ' ' : '') . format_judul_tabel($b->judul_en, $b->periode_en ?? $b->periode_id ?? $b->periode ?? ''); ?></div>
                         </td>
                         <td class="text-center">
-                            <a href="<?php echo base_URL()?>upload/tabel_usulan/<?php echo $b->file_tabel; ?>" target='_blank' class="badge bg-primary-soft text-primary border-primary-soft align-self-start py-2 px-3 fw-bold border-radius-lg shadow-none text-decoration-none d-inline-block">
-                                <i class="bi bi-file-earmark-arrow-down me-1"></i> Unduh
+                            <a href="<?php echo base_URL()?>upload/tabel_usulan/<?php echo $b->file_tabel; ?>" target='_blank' class="opd-dl-btn">
+                                <i class="bi bi-file-earmark-arrow-down"></i> Unduh
                             </a>
                         </td>
                         <?php if ($is_bps): ?>
                         <td>
-                            <span class="text-xs font-weight-bold text-dark lh-sm"><?php echo $b->unitkerja_ind; ?></span>
-                        </td>
-                        <td class="text-center">
-                            <span class="badge badge-sm bg-gray-100 text-dark font-weight-bold text-uppercase"><?php echo $b->addby; ?></span>
+                            <span style="font-size: 0.81rem; font-weight: 500; color: #334155; line-height: 1.35;"><?php echo $b->unitkerja_ind; ?></span>
                         </td>
                         <td class="text-center">
                             <div class="d-flex gap-1 justify-content-center align-items-center">
-                                <button type="button" class="btn-review-usulan btn btn-icon-only <?php echo ($b->is_setujui == '1') ? 'btn-outline-success' : 'btn-success'; ?> btn-sm border-radius-lg shadow-none" data-id="<?php echo $b->id; ?>" title="<?php echo ($b->is_setujui == '1') ? 'Perbarui / Daftarkan Ulang' : 'Terima Usulan (ACC)'; ?>">
+                                <button type="button" class="btn-review-usulan btn-act-acc <?php echo ($b->is_setujui == '1') ? '' : 'is-new'; ?>" data-id="<?php echo $b->id; ?>" title="<?php echo ($b->is_setujui == '1') ? 'Perbarui / Daftarkan Ulang' : 'Terima Usulan (ACC)'; ?>">
                                     <i class="bi bi-check-lg"></i>
                                 </button>
-                                <a href="#" class="open_modal btn btn-icon-only btn-outline-danger btn-sm border-radius-lg shadow-none" id="<?php echo $b->id; ?>" title="Tolak / Hapus">
-                                    <i class="bi bi-trash"></i>
+                                <a href="#" class="open_modal btn-act-del" id="<?php echo $b->id; ?>" title="Tolak / Hapus">
+                                    <i class="bi bi-trash3"></i>
                                 </a>
                             </div>  
                         </td>
                         <?php else: ?>
                         <td class="text-center">
                             <?php if ($b->is_setujui == '1'): ?>
-                                <span class="badge bg-success-soft text-success border-success-soft px-3 py-2 border-radius-lg fw-bold" style="font-size: 0.78rem;">
-                                    <i class="bi bi-check-circle-fill me-1"></i> Disetujui
+                                <span class="opd-status-pill opd-status-ok">
+                                    <i class="bi bi-check-circle"></i> Disetujui
                                 </span>
                             <?php else: ?>
-                                <span class="badge bg-warning-soft text-warning border-warning-soft px-3 py-2 border-radius-lg fw-bold" style="font-size: 0.78rem;">
-                                    <i class="bi bi-clock-history me-1"></i> Menunggu Telaah
+                                <span class="opd-status-pill opd-status-wait">
+                                    <i class="bi bi-clock"></i> Menunggu Telaah
                                 </span>
                             <?php endif; ?>
                         </td>
                         <td class="text-center">
                             <div class="d-flex gap-1 justify-content-center align-items-center">
                                 <?php if ($b->is_setujui == '0'): ?>
-                                <a href="#" class="open_modal btn btn-icon-only btn-outline-danger btn-sm border-radius-lg shadow-none" id="<?php echo $b->id; ?>" title="Batalkan / Hapus Usulan">
-                                    <i class="bi bi-trash"></i>
+                                <a href="#" class="open_modal btn-act-del" id="<?php echo $b->id; ?>" title="Batalkan / Hapus Usulan">
+                                    <i class="bi bi-trash3"></i>
                                 </a>
                                 <?php else: ?>
-                                <span class="badge bg-light text-secondary border border-radius-lg p-2" title="Tabel telah resmi terdaftar di Master Tabel DDA">
-                                    <i class="bi bi-lock-fill"></i>
+                                <span class="opd-user-chip" title="Tabel telah resmi terdaftar di Master Tabel DDA">
+                                    <i class="bi bi-lock"></i>
                                 </span>
                                 <?php endif; ?>
                             </div>
@@ -511,14 +578,9 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
 <!-- Modal Konfirmasi & ACC Usulan Tabel Baru (Admin BPS) -->
 <dialog id="modalReviewUsulan" class="usulan-dialog usulan-dialog-lg" aria-labelledby="modalReviewTitle">
     <div class="usulan-dialog-header">
-        <div class="d-flex align-items-center gap-3">
-            <span class="usulan-dialog-icon" aria-hidden="true">
-                <i class="bi bi-patch-check"></i>
-            </span>
-            <div>
-                <h1 id="modalReviewTitle" class="usulan-dialog-title">Konfirmasi Usulan Tabel Baru</h1>
-                <p class="usulan-dialog-subtitle" id="modalReviewSubtitle">Periksa dan lengkapi rincian sebelum menyetujui usulan masuk ke Master Tabel DDA.</p>
-            </div>
+        <div>
+            <h1 id="modalReviewTitle" class="usulan-dialog-title">Konfirmasi Usulan Tabel Baru</h1>
+            <p class="usulan-dialog-subtitle" id="modalReviewSubtitle">Periksa dan lengkapi rincian sebelum menyetujui usulan masuk ke Master Tabel DDA.</p>
         </div>
         <button type="button" class="usulan-dialog-close" data-close-review command="close" commandfor="modalReviewUsulan" aria-label="Tutup modal">
             <i class="bi bi-x-lg"></i>
@@ -575,7 +637,7 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
                 </div>
                 <div class="col-md-2">
                     <label for="review_ta_display" class="usulan-dialog-label">Tahun DDA</label>
-                    <input type="text" id="review_ta_display" class="usulan-dialog-input bg-light fw-bold text-primary text-center px-2" readonly>
+                    <input type="text" id="review_ta_display" class="usulan-dialog-input bg-light fw-semibold text-center px-2" style="color: #154679;" readonly>
                 </div>
             </div>
 
@@ -598,8 +660,8 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
                 </div>
                 <div id="reviewExistingFileWrap" class="mt-2 d-none">
                     <span class="text-muted me-2" style="font-size: 0.76rem;">File Usulan OPD:</span>
-                    <a id="reviewExistingFileLink" href="#" target="_blank" class="badge bg-primary-soft text-primary border-primary-soft text-decoration-none px-2 py-1 fw-semibold">
-                        <i class="bi bi-file-earmark-text me-1"></i> <span id="reviewExistingFileName"></span>
+                    <a id="reviewExistingFileLink" href="#" target="_blank" class="opd-dl-btn">
+                        <i class="bi bi-file-earmark-text"></i> <span id="reviewExistingFileName"></span>
                     </a>
                 </div>
             </div>
@@ -618,14 +680,9 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
 <!-- Modal Resolusi Konflik Nomor Tabel (Native Top-Layer Dialog) -->
 <dialog id="modalConflictResolution" class="usulan-dialog" aria-labelledby="modalConflictTitle">
     <div class="usulan-dialog-header">
-        <div class="d-flex align-items-center gap-3">
-            <span class="usulan-dialog-icon" style="background: rgba(245, 158, 11, 0.14); color: #b45309;" aria-hidden="true">
-                <i class="bi bi-exclamation-triangle-fill"></i>
-            </span>
-            <div>
-                <h1 id="modalConflictTitle" class="usulan-dialog-title">Nomor Tabel Sudah Digunakan</h1>
-                <p class="usulan-dialog-subtitle">Pilih solusi penanganan bentrok nomor tabel untuk DDA tahun target ini.</p>
-            </div>
+        <div>
+            <h1 id="modalConflictTitle" class="usulan-dialog-title">Nomor Tabel Sudah Digunakan</h1>
+            <p class="usulan-dialog-subtitle">Pilih solusi penanganan bentrok nomor tabel untuk DDA tahun target ini.</p>
         </div>
         <button type="button" class="usulan-dialog-close" data-close-conflict command="close" commandfor="modalConflictResolution" aria-label="Tutup modal">
             <i class="bi bi-x-lg"></i>
@@ -644,7 +701,7 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
             </div>
             <div class="fw-bold text-dark mb-1" id="conflict_modal_existing_judul" style="font-size: 0.88rem; line-height: 1.4;">-</div>
             <div class="text-secondary" style="font-size: 0.78rem;">
-                <i class="bi bi-building text-primary me-1"></i>Instansi Pemilik: <span id="conflict_modal_existing_opd" class="fw-semibold text-dark">-</span>
+                <i class="bi bi-building me-1" style="color: #154679;"></i>Instansi Pemilik: <span id="conflict_modal_existing_opd" class="fw-semibold text-dark">-</span>
             </div>
         </div>
 
@@ -659,7 +716,7 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
                             <span class="badge bg-primary-soft text-primary fw-semibold" style="font-size: 0.72rem;">Sisipkan</span>
                         </div>
                         <p class="text-secondary mb-0" style="font-size: 0.78rem; line-height: 1.45;">
-                            Tabel baru memakai nomor <strong class="conflict-no-target text-primary"></strong>; tabel eksisting dan setelahnya pada bab ini digeser otomatis.
+                            Tabel baru memakai nomor <strong class="conflict-no-target" style="color: #154679;"></strong>; tabel eksisting dan setelahnya pada bab ini digeser otomatis.
                         </p>
                     </div>
                 </div>
@@ -673,7 +730,7 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
                             <span class="badge bg-primary-soft text-primary fw-semibold" style="font-size: 0.72rem;">Kolaborasi</span>
                         </div>
                         <p class="text-secondary mb-0" style="font-size: 0.78rem; line-height: 1.45;">
-                            Simpan dengan nomor <strong class="conflict-no-target text-primary"></strong> yang sama tanpa menggeser tabel lain.
+                            Simpan dengan nomor <strong class="conflict-no-target" style="color: #154679;"></strong> yang sama tanpa menggeser tabel lain.
                         </p>
                     </div>
                 </div>
@@ -695,14 +752,9 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
 <!-- Modal Usulan Tabel Baru (Native Top-Layer Dialog) -->
 <dialog id="modalUsulanTabel" class="usulan-dialog" aria-labelledby="modalUsulanTitle">
     <div class="usulan-dialog-header">
-        <div class="d-flex align-items-center gap-3">
-            <span class="usulan-dialog-icon" aria-hidden="true">
-                <i class="bi bi-file-earmark-plus"></i>
-            </span>
-            <div>
-                <h1 id="modalUsulanTitle" class="usulan-dialog-title">Usulkan Tabel Baru</h1>
-                <p class="usulan-dialog-subtitle">Ajukan draf tabel baru untuk ditelaah oleh Tim BPS.</p>
-            </div>
+        <div>
+            <h1 id="modalUsulanTitle" class="usulan-dialog-title">Usulkan Tabel Baru</h1>
+            <p class="usulan-dialog-subtitle">Ajukan draf tabel baru untuk ditelaah oleh Tim BPS.</p>
         </div>
         <button type="button" class="usulan-dialog-close" data-close-usulan command="close" commandfor="modalUsulanTabel" aria-label="Tutup modal">
             <i class="bi bi-x-lg"></i>
@@ -737,7 +789,7 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
                         <div class="text-muted mt-1" style="font-size: 0.74rem;">Format: .xls, .xlsx, .doc, .docx (Maks. 10 MB)</div>
                     </div>
                     <div id="usulanFileSelected" class="d-none">
-                        <i class="bi bi-file-earmark-check fs-4 d-block mb-1 text-primary"></i>
+                        <i class="bi bi-file-earmark-check fs-4 d-block mb-1" style="color: #154679;"></i>
                         <div id="usulanFileName" class="fw-semibold text-dark text-truncate px-2" style="font-size: 0.83rem;"></div>
                         <div id="usulanFileMeta" class="text-muted mt-1" style="font-size: 0.74rem;">Klik untuk mengganti berkas</div>
                     </div>
@@ -781,7 +833,7 @@ $(document).ready(function () {
         // Handle state jika tidak ada baris yang cocok
         if (visibleCount === 0 && value.length > 0) {
             if ($("#emptySearchState").length === 0) {
-                $("#tableUsulanBody").append('<tr id="emptySearchState"><td colspan="<?= $is_bps ? 7 : 6; ?>" class="text-center py-5 text-secondary font-weight-bold opacity-7"><i class="bi bi-search fs-2 d-block mb-2 text-muted"></i>Tidak ada usulan yang cocok dengan kata kunci</td></tr>');
+                $("#tableUsulanBody").append('<tr id="emptySearchState"><td colspan="6" class="text-center py-5 text-secondary font-weight-bold opacity-7"><i class="bi bi-search fs-2 d-block mb-2 text-muted"></i>Tidak ada usulan yang cocok dengan kata kunci</td></tr>');
             } else {
                 $("#emptySearchState").show();
             }

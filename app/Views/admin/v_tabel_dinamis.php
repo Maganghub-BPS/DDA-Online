@@ -246,21 +246,6 @@ $isConfigured  = ($indikator && $dimCount >= 2);
         text-decoration: none;
     }
 
-    .upload-btn-modern {
-        background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
-        color: #fff !important;
-        text-decoration: none;
-        border: none !important;
-    }
-
-    .upload-btn-modern:hover {
-        background: linear-gradient(135deg, #047857 0%, #059669 100%) !important;
-        color: #fff !important;
-        transform: translateY(-2px);
-        box-shadow: 0 8px 15px rgba(16, 185, 129, 0.3);
-        text-decoration: none;
-    }
-
     /* Header Table (Title Box Standar Publikasi BPS) */
     .header-table {
         width: 100%;
@@ -581,9 +566,6 @@ $isConfigured  = ($indikator && $dimCount >= 2);
                                     <input class="form-check-input year-filter-check" type="checkbox" value="<?= $yr; ?>" id="yr-<?= $yr; ?>" <?= in_array($yr, $selected_years ?? [], true) ? 'checked' : ''; ?> onchange="applyYearFilter()">
                                     <label class="form-check-label small fw-bold" for="yr-<?= $yr; ?>">
                                         Tahun <?= $yr; ?>
-                                        <?php if ($yr == ($ta - 1)): ?>
-                                            <span class="badge bg-warning text-dark ms-1" style="font-size: 9px;">Aktif</span>
-                                        <?php endif; ?>
                                     </label>
                                 </div>
                             <?php endforeach; ?>
@@ -641,15 +623,15 @@ $isConfigured  = ($indikator && $dimCount >= 2);
             <!-- Tombol Konfigurasi Tabel (Khusus Admin BPS) -->
             <?php if (!empty($is_admin_bps)): ?>
                 <button type="button" class="btn-rounded-modern btn-back-modern shadow-sm" data-bs-toggle="modal" data-bs-target="#configModalDinamis">
-                    <i class="bi bi-gear-fill text-warning"></i> KONFIGURASI
+                    <i class="bi bi-sliders text-primary"></i> KONFIGURASI
                 </button>
             <?php endif; ?>
 
             <!-- Tombol Upload Excel & Unduh Template (Super Admin, Admin, & Walidata Vertikal; tidak untuk LO & Walidata OPD) -->
             <?php if (can('input_dda_input')): ?>
                 <?php $isSumReadOnly = (!empty($is_multi_kontributor) && !empty($is_bps_admin) && (($sumber_aktif ?? 'SUM') === 'SUM')); ?>
-                <button type="button" class="btn-rounded-modern upload-btn-modern shadow-success" <?= $isSumReadOnly ? 'disabled title="Pilih kode instansi pada dropdown terlebih dahulu untuk mengunggah data" style="opacity:0.55;cursor:not-allowed;"' : 'data-bs-toggle="modal" data-bs-target="#ModalUploadExcelDinamis"'; ?>>
-                    <i class="bi bi-cloud-arrow-up-fill"></i> <span class="d-none d-sm-inline">UPLOAD EXCEL</span><span class="d-inline d-sm-none">UPLOAD</span>
+                <button type="button" class="btn-rounded-modern btn-back-modern shadow-sm" <?= $isSumReadOnly ? 'disabled title="Pilih kode instansi pada dropdown terlebih dahulu untuk mengunggah data" style="opacity:0.55;cursor:not-allowed;"' : 'data-bs-toggle="modal" data-bs-target="#ModalUploadExcelDinamis"'; ?>>
+                    <i class="bi bi-cloud-arrow-up text-primary"></i> <span class="d-none d-sm-inline">UPLOAD EXCEL</span><span class="d-inline d-sm-none">UPLOAD</span>
                 </button>
                 <?php
                 $thDataOtomatis = (int)$ta - 1;
@@ -671,60 +653,27 @@ $isConfigured  = ($indikator && $dimCount >= 2);
 
     <?php if (!$isConfigured): ?>
         <!-- ===== TAMPILAN JIKA DIMENSI BELUM DIRAKIT ===== -->
-        <div class="text-center p-5 my-4 border rounded-3 bg-light">
-            <div class="mb-3">
-                <div class="d-inline-flex p-3 rounded-circle bg-white border text-secondary shadow-xs">
-                    <i class="bi bi-grid-3x3-gap fs-1"></i>
-                </div>
+        <div class="my-3 text-center" style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 52px 24px;">
+            <div class="d-inline-flex align-items-center justify-content-center mb-3" style="width: 48px; height: 48px; border-radius: 12px; background: #eef4fb; border: 1px solid #c9dcf0; color: #154679; font-size: 1.25rem;">
+                <i class="bi bi-sliders"></i>
             </div>
-            <h5 class="fw-bold text-dark mb-2">Dimensi Tabel Belum Dikonfigurasi</h5>
-            <p class="text-secondary text-sm max-w-md mx-auto mb-4" style="max-width: 520px;">
-                Tabel dinamis ini belum dirakit struktur dimensinya (Karakteristik Kolom, Judul Baris, dan Periode Waktu) oleh Admin BPS Provinsi Jawa Tengah.
+            <h5 class="fw-semibold mb-1" style="font-size: 0.98rem; color: #0f172a;">Dimensi Tabel Belum Dikonfigurasi</h5>
+            <p class="mx-auto mb-3" style="font-size: 0.82rem; color: #64748b; line-height: 1.55; max-width: 440px;">
+                Struktur baris, kolom, dan periode waktu tabel ini belum dirakit oleh Admin BPS Provinsi Jawa Tengah.
             </p>
             <?php if (!empty($is_admin_bps)): ?>
-                <a href="<?= base_url('admin/generator_tabel/' . $tabel->id); ?>" class="btn-rounded-modern export-btn-modern shadow-primary">
-                    <i class="bi bi-gear-fill"></i> Rakit Dimensi di Konfigurasi
+                <a href="<?= base_url('admin/generator_tabel/' . $tabel->id); ?>" class="d-inline-flex align-items-center gap-2 text-decoration-none" style="height: 36px; padding: 0 16px; border-radius: 8px; background: #154679; color: #ffffff; font-size: 0.8rem; font-weight: 500;">
+                    <i class="bi bi-gear"></i>
+                    <span>Rakit Dimensi di Konfigurasi</span>
                 </a>
             <?php else: ?>
-                <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill text-xs">
-                    <i class="bi bi-info-circle me-1"></i> Menunggu konfigurasi dimensi oleh Admin BPS
+                <span class="d-inline-flex align-items-center gap-2" style="height: 34px; padding: 0 14px; border-radius: 8px; background: #ffffff; border: 1px solid #e2e8f0; color: #64748b; font-size: 0.78rem; font-weight: 500;">
+                    <i class="bi bi-clock"></i>
+                    <span>Menunggu konfigurasi dimensi oleh Admin BPS</span>
                 </span>
             <?php endif; ?>
         </div>
     <?php else: ?>
-        <?php 
-        $th_target_data = $th_target_data ?? ((int)$ta - 1);
-        $target_year_found = !empty($available_years) && in_array((int)$th_target_data, array_map('intval', $available_years), true);
-        if ($isConfigured && !empty($th_target_data) && !$target_year_found): 
-        ?>
-            <div class="alert border-0 shadow-xs d-flex align-items-center mb-3 p-3" style="background: #ffffff; border: 1px solid #fed7aa !important; border-left: 4px solid #f59e0b !important; border-radius: 10px; box-shadow: 0 2px 10px -2px rgba(245, 158, 11, 0.08) !important;">
-                <div class="d-inline-flex align-items-center justify-content-center flex-shrink-0 me-3" style="width: 40px; height: 40px; background: #fff7ed; color: #d97706; border: 1px solid #fde68a; border-radius: 10px;">
-                    <i class="bi bi-exclamation-triangle-fill" style="font-size: 1.15rem;"></i>
-                </div>
-                <div class="flex-grow-1">
-                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
-                        <span class="fw-bold text-dark" style="font-size: 0.925rem; letter-spacing: -0.01em;">
-                            Data Tahun <?= htmlspecialchars((string)$th_target_data); ?> Belum Tersedia
-                        </span>
-                        <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-0.5 fw-bold" style="font-size: 10px; letter-spacing: 0.3px;">
-                            BELUM DIISI
-                        </span>
-                    </div>
-                    <div class="text-muted" style="font-size: 0.835rem; line-height: 1.5;">
-                        Publikasi DDA <?= htmlspecialchars((string)($ta ?? ((int)$th_target_data + 1))); ?> memerlukan data tahun <strong><?= htmlspecialchars((string)$th_target_data); ?></strong>. 
-                        Tahun data tersedia saat ini: 
-                        <?php if (!empty($available_years)): ?>
-                            <?php foreach ($available_years as $yr): ?>
-                                <span class="badge bg-light text-dark border px-2 py-0.5 fw-semibold me-1" style="font-size: 11px;"><?= htmlspecialchars((string)$yr); ?></span>
-                            <?php endforeach; ?>
-                        <?php else: ?>
-                            <span class="text-secondary fst-italic">Belum ada data</span>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            </div>
-        <?php endif; ?>
-
         <!-- ===== TAMPILAN RESMI 100% PERSIS VIEW API (v_portal_tabel.php) ===== -->
         <div id="dda-container-all" style="padding: 20px;">
             <div class="table-wrapper">

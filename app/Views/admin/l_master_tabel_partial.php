@@ -17,19 +17,19 @@ if (empty($data)) {
 ?>
         <tr class="hover:bg-gray-50 transition-colors">
             <td class="text-center">
-                <span class="text-secondary text-xs"><?php echo $no; ?></span>
+                <span class="text-secondary text-xs" style="font-variant-numeric: tabular-nums;"><?php echo $no; ?></span>
             </td>
             <td style="white-space: nowrap;">
-                <span class="fw-semibold text-dark text-xs"><?php echo !empty($b->no_tabel) ? esc($b->no_tabel) : '-'; ?></span>
+                <span class="fw-semibold text-xs" style="color: #154679; font-variant-numeric: tabular-nums;"><?php echo !empty($b->no_tabel) ? esc($b->no_tabel) : '-'; ?></span>
             </td>
             <td class="py-2">
-                <div class="mb-0 fw-semibold text-dark text-wrap" style="max-width:440px; line-height: 1.4; font-size: 0.92rem;"><?php echo esc($rowJudulInd); ?></div>
-                <div class="text-xxs text-secondary mb-0 fst-italic opacity-75 text-wrap mt-1" style="max-width:440px; line-height: 1.25;"><?php echo esc($rowJudulEn); ?></div>
+                <div class="mb-0 text-wrap" style="max-width:440px; line-height: 1.4; font-size: var(--fs-md, 0.875rem); font-weight: 500; color: #0f172a;"><?php echo esc($rowJudulInd); ?></div>
+                <div class="mb-0 text-wrap mt-1" style="max-width:440px; line-height: 1.35; font-size: var(--fs-xs, 0.75rem); color: #64748b;"><?php echo esc($rowJudulEn); ?></div>
             </td>
             <td>
-                <div class="d-flex flex-column gap-1">
+                <div class="d-flex flex-column align-items-start gap-1">
                     <?php if ($is_dyn): ?>
-                        <a href="<?php echo base_url('admin/generator_tabel/' . $id_gen_url); ?>" class="badge rounded-pill border-0 align-self-start fw-semibold text-white text-decoration-none shadow-xs" style="background: linear-gradient(135deg, #4f46e5, #7c3aed); font-size: var(--fs-xs); padding: 4px 10px;" title="Klik untuk mengelola matriks dinamis">
+                        <a href="<?php echo base_url('admin/generator_tabel/' . $id_gen_url); ?>" class="text-decoration-none fw-semibold" style="background: #eef4fb; color: #154679; border-radius: 6px; font-size: var(--fs-xs, 0.75rem); padding: 3px 9px;" title="Klik untuk mengelola matriks dinamis">
                             Tabel Dinamis
                         </a>
                     <?php elseif ($is_portal): ?>
@@ -42,22 +42,22 @@ if (empty($data)) {
                             $display_api_label = str_replace('index.php/admin/', '', $api_link);
                         }
                         ?>
-                        <div class="d-inline-flex flex-column align-items-center align-self-start gap-1">
-                            <span class="badge rounded-pill bg-primary-soft text-primary border-primary-soft fw-semibold" style="font-size: var(--fs-xs); padding: 4px 10px;">
+                        <div class="d-inline-flex flex-column align-items-center gap-1">
+                            <span class="fw-semibold" style="background: #f8fafc; color: #334155; border: 1px solid #e2e8f0; border-radius: 6px; font-size: var(--fs-xs, 0.75rem); padding: 3px 9px;">
                                 API Satu Data
                             </span>
                             <code class="text-xxs text-secondary text-truncate d-block text-center" style="max-width: 165px;" title="<?php echo esc($api_link ?: $api_uuid); ?>"><?php echo esc($display_api_label); ?></code>
                         </div>
                     <?php elseif ($is_sheet): ?>
-                        <a href="<?php echo esc($api_link); ?>" target="_blank" class="badge rounded-pill align-self-start fw-semibold text-decoration-none" style="background: #dcfce7; color: #15803d; font-size: var(--fs-xs); padding: 4px 10px;" title="Buka Spreadsheet">
+                        <a href="<?php echo esc($api_link); ?>" target="_blank" class="text-decoration-none fw-semibold" style="background: #ecfdf5; color: #047857; border-radius: 6px; font-size: var(--fs-xs, 0.75rem); padding: 3px 9px;" title="Buka Spreadsheet">
                             Spreadsheet
                         </a>
                     <?php elseif (!empty($api_link)): ?>
-                        <a href="<?php echo esc($api_link); ?>" target="_blank" class="badge rounded-pill align-self-start fw-semibold text-decoration-none" style="background: #eef4fb; color: #154679; font-size: var(--fs-xs); padding: 4px 10px;" title="Buka Link">
+                        <a href="<?php echo esc($api_link); ?>" target="_blank" class="text-decoration-none fw-semibold" style="background: #eef4fb; color: #154679; border-radius: 6px; font-size: var(--fs-xs, 0.75rem); padding: 3px 9px;" title="Buka Link">
                             Link Eksternal
                         </a>
                     <?php else: ?>
-                        <span class="badge rounded-pill align-self-start fw-semibold" style="background: #f1f5f9; color: #64748b; font-size: var(--fs-xs); padding: 4px 10px;">
+                        <span class="fw-medium" style="background: #f1f5f9; color: #64748b; border-radius: 6px; font-size: var(--fs-xs, 0.75rem); padding: 3px 9px;">
                             Belum Dikonfigurasi
                         </span>
                     <?php endif; ?>
@@ -72,7 +72,7 @@ if (empty($data)) {
                     <?php else: ?>
                         <span class="text-xs fw-medium text-dark lh-sm"><?php echo esc($b->unitkerja_ind); ?></span>
                     <?php endif; ?>
-                    <span class="d-inline-block align-self-start rounded-2 fw-bold mt-1 text-uppercase" style="background: #f1f5f9; color: #475569; font-size: var(--fs-2xs); padding: 2px 7px;"><?php echo esc($b->user_wali ?: 'NASIONAL'); ?></span>
+                    <span class="d-inline-block align-self-start rounded-2 fw-semibold mt-1 text-uppercase" style="background: #f1f5f9; border: 1px solid #e2e8f0; color: #475569; font-size: var(--fs-2xs, 0.7rem); padding: 2px 7px;"><?php echo esc($b->user_wali ?: 'NASIONAL'); ?></span>
                 </div>
             </td>
             <td class="text-center">

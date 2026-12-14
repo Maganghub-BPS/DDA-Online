@@ -911,6 +911,80 @@
             padding: 0.42rem 1rem !important;
             border-radius: 8px !important;
         }
+        /* Palet kalem tanpa warna neon untuk seluruh SweetAlert2 & Alert Bootstrap */
+        .swal2-popup .btn-danger,
+        .swal2-popup .swal2-confirm[style*="dc3545"],
+        .swal2-popup .swal2-confirm[style*="ef4444"] {
+            background-color: #b91c3c !important;
+            border-color: #b91c3c !important;
+            color: #ffffff !important;
+        }
+        .swal2-popup .btn-danger:hover {
+            background-color: #9f1239 !important;
+            border-color: #9f1239 !important;
+        }
+        .swal2-popup .btn-success {
+            background-color: #047857 !important;
+            border-color: #047857 !important;
+            color: #ffffff !important;
+        }
+        .swal2-popup .btn-warning {
+            background-color: #b45309 !important;
+            border-color: #b45309 !important;
+            color: #ffffff !important;
+        }
+        .swal2-popup .btn-light,
+        .swal2-popup .swal2-cancel {
+            background-color: #f1f5f9 !important;
+            border-color: #e2e8f0 !important;
+            color: #334155 !important;
+        }
+        .swal2-popup .swal2-icon.swal2-warning {
+            border-color: #b45309 !important;
+            color: #b45309 !important;
+        }
+        .swal2-popup .swal2-icon.swal2-error {
+            border-color: #b91c3c !important;
+            color: #b91c3c !important;
+        }
+        .swal2-popup .swal2-icon.swal2-error [class^="swal2-x-mark-line"] {
+            background-color: #b91c3c !important;
+        }
+        .swal2-popup .swal2-icon.swal2-success {
+            border-color: #047857 !important;
+            color: #047857 !important;
+        }
+        .swal2-popup .swal2-icon.swal2-success [class^="swal2-success-line"] {
+            background-color: #047857 !important;
+        }
+        .swal2-popup .swal2-icon.swal2-info {
+            border-color: #154679 !important;
+            color: #154679 !important;
+        }
+        .swal2-popup .swal2-icon.swal2-question {
+            border-color: #475569 !important;
+            color: #475569 !important;
+        }
+        .content-body .alert-success {
+            background-color: #ecfdf5 !important;
+            border-color: #a7f3d0 !important;
+            color: #065f46 !important;
+        }
+        .content-body .alert-danger {
+            background-color: #fef2f2 !important;
+            border-color: #fecaca !important;
+            color: #9f1239 !important;
+        }
+        .content-body .alert-warning {
+            background-color: #fef3c7 !important;
+            border-color: #fde68a !important;
+            color: #92400e !important;
+        }
+        .content-body .alert-info {
+            background-color: #eef4fb !important;
+            border-color: #bfdbfe !important;
+            color: #154679 !important;
+        }
         .aksara-toast.swal2-popup {
             background: #ffffff !important;
             border: 1px solid #e2e8f0 !important;
@@ -961,25 +1035,19 @@
             display: none !important;
         }
 
-        /* Aksen blur backdrop seragam untuk seluruh modal (Bootstrap, Native Dialog, SweetAlert2) */
+        /* Backdrop gelap bersih seragam untuk seluruh modal (ringan tanpa blur GPU) */
         .modal-backdrop {
             --bs-backdrop-bg: rgba(15, 23, 42, 0.45);
             background-color: rgba(15, 23, 42, 0.45) !important;
-            backdrop-filter: blur(2px);
-            -webkit-backdrop-filter: blur(2px);
         }
         .modal-backdrop.show {
             opacity: 1 !important;
         }
         dialog::backdrop {
             background: rgba(15, 23, 42, 0.45);
-            backdrop-filter: blur(2px);
-            -webkit-backdrop-filter: blur(2px);
         }
         .swal2-container.swal2-center.swal2-backdrop-show {
             background: rgba(15, 23, 42, 0.45) !important;
-            backdrop-filter: blur(2px);
-            -webkit-backdrop-filter: blur(2px);
         }
 
         /* Header Judul & Breadcrumb Top Navbar (Tema AKSARA) */
@@ -991,12 +1059,19 @@
         }
         .top-page-title {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 1.12rem;
+            font-size: var(--fs-xl, 1.25rem);
             font-weight: 700;
             color: #0f172a;
             letter-spacing: -0.02em;
             line-height: 1.2;
             margin: 0;
+        }
+        .content-body .card-header h4,
+        .content-body .card-header h5 {
+            font-size: var(--fs-lg, 1.05rem) !important;
+            font-weight: 700 !important;
+            letter-spacing: -0.015em;
+            line-height: 1.3;
         }
         .top-breadcrumb {
             margin-top: 3px;
@@ -1005,7 +1080,7 @@
             background: none;
             padding: 0;
             margin: 0;
-            font-size: 0.74rem;
+            font-size: var(--fs-xs, 0.75rem);
             display: flex;
             align-items: center;
             flex-wrap: nowrap;
@@ -1035,11 +1110,188 @@
         }
         .top-breadcrumb .breadcrumb-item.active {
             color: #154679;
-            background: rgba(21, 70, 121, 0.08);
-            padding: 1px 8px;
-            border-radius: 6px;
+            opacity: 0.75;
             font-weight: 600;
-            font-size: 0.72rem;
+            font-size: var(--fs-xs, 0.75rem);
+        }
+
+        /* ===== UNIFIED AKSARA DELETE & REVERT MODALS ===== */
+        .aksara-del-popup {
+            border-radius: 14px !important;
+            border: 1px solid #e2e8f0 !important;
+            padding: 24px !important;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16) !important;
+        }
+        .aksara-del-popup .swal2-html-container {
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: visible !important;
+        }
+        .aksara-del-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.18rem;
+            margin: 0 auto 14px;
+        }
+        .aksara-del-icon.is-warn {
+            background: #fffbeb;
+            border-color: #fde68a;
+            color: #b45309;
+        }
+        .aksara-del-icon.is-success {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #047857;
+        }
+        .aksara-del-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin: 0 0 8px;
+            letter-spacing: -0.01em;
+            line-height: 1.3;
+        }
+        .aksara-del-desc {
+            font-size: 0.825rem;
+            color: #64748b;
+            line-height: 1.55;
+            margin: 0;
+        }
+        .aksara-del-desc strong {
+            font-weight: 600;
+            color: #0f172a;
+        }
+        .aksara-del-note {
+            margin-top: 8px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #94a3b8;
+        }
+        .aksara-del-impact {
+            margin-top: 14px;
+            padding: 10px 12px;
+            border-radius: 9px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+            font-size: 0.76rem;
+            line-height: 1.45;
+            text-align: left;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .aksara-del-impact i {
+            color: #b45309;
+            font-size: 0.9rem;
+            margin-top: 1px;
+            flex-shrink: 0;
+        }
+        .aksara-del-keyword {
+            margin-top: 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.76rem;
+            color: #64748b;
+            text-align: center;
+        }
+        .aksara-del-keyword code {
+            background: #ffffff;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            padding: 1px 6px;
+            border-radius: 5px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            user-select: all;
+        }
+        .aksara-del-input {
+            width: 100% !important;
+            height: 36px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px !important;
+            padding: 0 12px !important;
+            margin: 10px 0 0 !important;
+            text-align: center !important;
+            font-size: 0.825rem !important;
+            font-weight: 600 !important;
+            color: #0f172a !important;
+            box-shadow: none !important;
+        }
+        .aksara-del-input:focus {
+            border-color: #b91c1c !important;
+            box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12) !important;
+        }
+        .aksara-del-actions {
+            margin-top: 20px !important;
+            display: grid !important;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px !important;
+            width: 100% !important;
+            padding: 0 !important;
+        }
+        .btn-aksara-del-cancel {
+            height: 36px;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            transition: all 0.15s ease;
+        }
+        .btn-aksara-del-cancel:hover {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+        .btn-aksara-del-confirm {
+            height: 36px;
+            border-radius: 8px;
+            background: #b91c1c;
+            border: 1px solid #b91c1c;
+            color: #ffffff;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+        .btn-aksara-del-confirm:hover {
+            background: #991b1b;
+            border-color: #991b1b;
+        }
+        .btn-aksara-del-warn {
+            height: 36px;
+            border-radius: 8px;
+            background: #b45309;
+            border: 1px solid #b45309;
+            color: #ffffff;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+        .btn-aksara-del-warn:hover {
+            background: #92400e;
+            border-color: #92400e;
+        }
+        .aksara-del-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #fecaca;
+            border-top-color: #b91c1c;
+            border-radius: 50%;
+            animation: aksaraDelSpin 0.7s linear infinite;
+            display: inline-block;
+        }
+        @keyframes aksaraDelSpin {
+            to { transform: rotate(360deg); }
         }
     </style>
     <script>
@@ -1585,6 +1837,8 @@
                         title: msg,
                         showConfirmButton: false,
                         timer: 1800,
+                        returnFocus: false,
+                        heightAuto: false,
                         width: '380px',
                         backdrop: 'rgba(15, 23, 42, 0.22)',
                         customClass: {
@@ -1595,32 +1849,131 @@
                 });
             })();
 
+            // Global Helper AksaraModal: Konfirmasi Hapus, Batalkan Status, Loading, Success, Error
+            window.AksaraModal = {
+                confirmDelete: function (opts) {
+                    opts = opts || {};
+                    var iconCls = opts.iconClass || 'bi-trash3';
+                    var title = opts.title || 'Konfirmasi Hapus?';
+                    var bodyHtml = opts.bodyHtml || '';
+                    var noteText = (opts.note !== undefined) ? opts.note : 'Tindakan ini permanen dan tidak dapat dibatalkan.';
+                    var html = '' +
+                        '<div class="text-center">' +
+                            '<div class="aksara-del-icon" aria-hidden="true"><i class="bi ' + iconCls + '"></i></div>' +
+                            '<h5 class="aksara-del-title">' + title + '</h5>' +
+                            '<div class="aksara-del-desc">' + bodyHtml + '</div>' +
+                            (noteText ? '<div class="aksara-del-note">' + noteText + '</div>' : '') +
+                        '</div>';
+                    return Swal.fire({
+                        html: html,
+                        showCancelButton: true,
+                        confirmButtonText: opts.confirmText || 'Ya, Hapus',
+                        cancelButtonText: opts.cancelText || 'Batal',
+                        reverseButtons: true,
+                        focusCancel: true,
+                        width: '396px',
+                        backdrop: 'rgba(15, 23, 42, 0.35)',
+                        customClass: {
+                            popup: 'aksara-del-popup',
+                            actions: 'aksara-del-actions',
+                            confirmButton: 'btn-aksara-del-confirm',
+                            cancelButton: 'btn-aksara-del-cancel'
+                        },
+                        buttonsStyling: false
+                    });
+                },
+                confirmRevert: function (opts) {
+                    opts = opts || {};
+                    var iconCls = opts.iconClass || 'bi-arrow-counterclockwise';
+                    var title = opts.title || 'Batalkan Status?';
+                    var bodyHtml = opts.bodyHtml || '';
+                    var html = '' +
+                        '<div class="text-center">' +
+                            '<div class="aksara-del-icon is-warn" aria-hidden="true"><i class="bi ' + iconCls + '"></i></div>' +
+                            '<h5 class="aksara-del-title">' + title + '</h5>' +
+                            '<div class="aksara-del-desc">' + bodyHtml + '</div>' +
+                        '</div>';
+                    return Swal.fire({
+                        html: html,
+                        showCancelButton: true,
+                        confirmButtonText: opts.confirmText || 'Ya, Batalkan',
+                        cancelButtonText: opts.cancelText || 'Kembali',
+                        reverseButtons: true,
+                        focusCancel: true,
+                        width: '396px',
+                        backdrop: 'rgba(15, 23, 42, 0.35)',
+                        customClass: {
+                            popup: 'aksara-del-popup',
+                            actions: 'aksara-del-actions',
+                            confirmButton: 'btn-aksara-del-warn',
+                            cancelButton: 'btn-aksara-del-cancel'
+                        },
+                        buttonsStyling: false
+                    });
+                },
+                loading: function (title, desc) {
+                    return Swal.fire({
+                        html: '' +
+                            '<div class="text-center">' +
+                                '<div class="aksara-del-icon" aria-hidden="true"><span class="aksara-del-spinner"></span></div>' +
+                                '<h5 class="aksara-del-title">' + (title || 'Menghapus Data...') + '</h5>' +
+                                '<p class="aksara-del-desc">' + (desc || 'Mohon tunggu, perubahan sedang diproses.') + '</p>' +
+                            '</div>',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        showConfirmButton: false,
+                        width: '396px',
+                        backdrop: 'rgba(15, 23, 42, 0.35)',
+                        customClass: { popup: 'aksara-del-popup' }
+                    });
+                },
+                success: function (title, desc, timerMs) {
+                    return Swal.fire({
+                        html: '' +
+                            '<div class="text-center">' +
+                                '<div class="aksara-del-icon is-success" aria-hidden="true"><i class="bi bi-check-lg"></i></div>' +
+                                '<h5 class="aksara-del-title">' + (title || 'Berhasil Dihapus') + '</h5>' +
+                                '<p class="aksara-del-desc">' + (desc || 'Data telah dihapus secara permanen.') + '</p>' +
+                            '</div>',
+                        timer: timerMs || 1500,
+                        showConfirmButton: false,
+                        width: '396px',
+                        backdrop: 'rgba(15, 23, 42, 0.35)',
+                        customClass: { popup: 'aksara-del-popup' }
+                    });
+                },
+                error: function (title, desc) {
+                    return Swal.fire({
+                        html: '' +
+                            '<div class="text-center">' +
+                                '<div class="aksara-del-icon" aria-hidden="true"><i class="bi bi-x-lg"></i></div>' +
+                                '<h5 class="aksara-del-title">' + (title || 'Gagal Menghapus') + '</h5>' +
+                                '<p class="aksara-del-desc">' + (desc || 'Terjadi kesalahan saat menghubungi server. Silakan coba kembali.') + '</p>' +
+                            '</div>',
+                        confirmButtonText: 'Tutup',
+                        width: '396px',
+                        backdrop: 'rgba(15, 23, 42, 0.35)',
+                        customClass: {
+                            popup: 'aksara-del-popup',
+                            actions: 'mt-3 w-100',
+                            confirmButton: 'btn-aksara-del-cancel w-100'
+                        },
+                        buttonsStyling: false
+                    });
+                }
+            };
+
             // Global Handler: SweetAlert2 Konfirmasi Batal Verifikasi
             $(document).on('click', '.btn-batal-verif', function(e) {
                 e.preventDefault();
                 var url = $(this).attr('href');
 
-                Swal.fire({
+                window.AksaraModal.confirmRevert({
                     title: 'Batalkan Verifikasi?',
-                    text: 'Status data akan kembali ke Menunggu Cek dan publikasi tabel otomatis kembali ke Draft.',
-                    icon: 'warning',
-                    iconColor: '#154679',
-                    showCancelButton: true,
-                    confirmButtonText: 'Ya, Batalkan',
-                    cancelButtonText: 'Batal',
-                    reverseButtons: true,
-                    focusCancel: true,
-                    width: '360px',
-                    customClass: {
-                        popup: 'swal2-aksara rounded-4 shadow-lg border-0 p-4',
-                        title: 'mb-1',
-                        htmlContainer: 'm-0',
-                        actions: 'w-100 justify-content-center',
-                        confirmButton: 'btn btn-danger fw-semibold shadow-none',
-                        cancelButton: 'btn btn-light border text-secondary fw-semibold shadow-none'
-                    },
-                    buttonsStyling: false
-                }).then((result) => {
+                    bodyHtml: 'Status data akan kembali ke <strong>Menunggu Cek</strong> dan publikasi tabel otomatis kembali ke <strong>Draft</strong>.',
+                    confirmText: 'Ya, Batalkan',
+                    cancelText: 'Kembali'
+                }).then(function (result) {
                     if (result.isConfirmed) {
                         window.location.href = url;
                     }
@@ -1632,27 +1985,12 @@
                 e.preventDefault();
                 var url = $(this).attr('href');
 
-                Swal.fire({
+                window.AksaraModal.confirmRevert({
                     title: 'Batalkan Pengisian?',
-                    text: 'Status pengisian OPD untuk tabel ini akan dikembalikan ke Belum Diisi.',
-                    icon: 'question',
-                    iconColor: '#154679',
-                    showCancelButton: true,
-                    confirmButtonText: 'Ya, Batalkan',
-                    cancelButtonText: 'Batal',
-                    reverseButtons: true,
-                    focusCancel: true,
-                    width: '360px',
-                    customClass: {
-                        popup: 'swal2-aksara rounded-4 shadow-lg border-0 p-4',
-                        title: 'mb-1',
-                        htmlContainer: 'm-0',
-                        actions: 'w-100 justify-content-center',
-                        confirmButton: 'btn btn-danger fw-semibold shadow-none',
-                        cancelButton: 'btn btn-light border text-secondary fw-semibold shadow-none'
-                    },
-                    buttonsStyling: false
-                }).then((result) => {
+                    bodyHtml: 'Status pengisian OPD untuk tabel ini akan dikembalikan ke <strong>Belum Diisi</strong>.',
+                    confirmText: 'Ya, Batalkan',
+                    cancelText: 'Kembali'
+                }).then(function (result) {
                     if (result.isConfirmed) {
                         window.location.href = url;
                     }

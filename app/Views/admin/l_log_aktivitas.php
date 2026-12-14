@@ -34,11 +34,6 @@ $buildUrl = static function (array $overrides = []) use ($filters, $cleanParams)
 
 $exportUrl = base_url('admin/log_aktivitas/export') . (!empty($activeFilterParams) ? ('?' . http_build_query($activeFilterParams)) : '');
 
-$kpiActiveToday  = ($filters['modul'] === 'all' && $filters['status'] === 'all');
-$kpiActiveAuth   = ($filters['modul'] === 'auth' && $filters['status'] === 'all');
-$kpiActiveDda    = ($filters['modul'] === 'dda' && $filters['status'] === 'all');
-$kpiActiveFailed = ($filters['status'] === 'failed');
-
 $curPage    = (int)$pagination['page'];
 $perPage    = (int)$pagination['per_page'];
 $totalRows  = (int)$pagination['total'];
@@ -49,53 +44,15 @@ $endRow     = min($totalRows, $curPage * $perPage);
 
 <style>
     .log-border { border-color: #e2e8f0 !important; }
-    .log-kpi-card {
-        border: 1px solid #e2e8f0;
-        border-radius: 0.9rem;
-        background: #ffffff;
-        padding: 0.85rem 1.05rem;
-        transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
-        text-decoration: none;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-    }
-    .log-kpi-card:hover {
-        border-color: rgba(21, 70, 121, 0.45);
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-    }
-    .log-kpi-card.is-active {
-        border-color: #154679;
-        background: #f8fbff;
-        box-shadow: 0 0 0 2px rgba(21, 70, 121, 0.08);
-    }
-    .log-kpi-card.is-active-danger {
-        border-color: #be123c;
-        background: #fff8f8;
-        box-shadow: 0 0 0 2px rgba(190, 18, 60, 0.08);
-    }
-    .log-kpi-label { font-size: var(--fs-xs); color: #64748b; font-weight: 600; }
-    .log-kpi-value { font-size: 1.45rem; font-weight: 800; line-height: 1.15; margin-top: 0.2rem; font-variant-numeric: tabular-nums; }
-    .log-kpi-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 0.7rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.1rem;
-        flex-shrink: 0;
-    }
 
     .log-modul-meta {
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
-        font-size: var(--fs-2xs);
-        font-weight: 500;
+        font-size: 0.72rem;
+        font-weight: 400;
         color: #64748b;
-        margin-top: 0.12rem;
+        margin-top: 0.14rem;
     }
     .log-modul-dot {
         width: 6px;
@@ -103,55 +60,58 @@ $endRow     = min($totalRows, $curPage * $perPage);
         border-radius: 50%;
         flex-shrink: 0;
     }
-    .log-badge-auth     .log-modul-dot { background: #0284c7; }
-    .log-badge-dda      .log-modul-dot { background: #059669; }
-    .log-badge-user     .log-modul-dot { background: #154679; }
-    .log-badge-master   .log-modul-dot { background: #475569; }
-    .log-badge-matching .log-modul-dot { background: #d97706; }
+    .log-badge-auth     .log-modul-dot { background: #154679; }
+    .log-badge-dda      .log-modul-dot { background: #047857; }
+    .log-badge-user     .log-modul-dot { background: #475569; }
+    .log-badge-master   .log-modul-dot { background: #64748b; }
+    .log-badge-matching .log-modul-dot { background: #b45309; }
 
     .log-status-pill {
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
-        padding: 0.2rem 0.6rem;
+        padding: 0.2rem 0.65rem;
         border-radius: 999px;
-        font-size: 0.7rem;
-        font-weight: 700;
+        font-size: 0.72rem;
+        font-weight: 500;
         border: 1px solid transparent;
         white-space: nowrap;
     }
-    .log-status-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .log-status-dot { width: 5px; height: 5px; border-radius: 50%; }
     .log-status-success { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
-    .log-status-success .log-status-dot { background: #10b981; }
+    .log-status-success .log-status-dot { background: #047857; }
     .log-status-warning { background: #fffbeb; color: #b45309; border-color: #fde68a; }
-    .log-status-warning .log-status-dot { background: #f59e0b; }
-    .log-status-failed  { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
-    .log-status-failed  .log-status-dot { background: #f43f5e; }
+    .log-status-warning .log-status-dot { background: #b45309; }
+    .log-status-failed  { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .log-status-failed  .log-status-dot { background: #b91c1c; }
 
     .log-btn-export {
         border-radius: 8px;
         font-size: 0.78rem;
-        background: #eef4fb;
-        color: #154679;
-        border: 1px solid #c9dcf0;
+        font-weight: 500;
+        background: #ffffff;
+        color: #334155;
+        border: 1px solid #e2e8f0;
     }
-    .log-btn-export:hover { background: #e1ecf9; color: #154679; }
+    .log-btn-export:hover { background: #eef4fb; border-color: #c9dcf0; color: #154679; }
     .log-btn-cleanup {
         border-radius: 8px;
         font-size: 0.78rem;
-        background: #fff1f2;
-        color: #be123c;
-        border: 1px solid #fecdd3;
+        font-weight: 500;
+        background: #ffffff;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
     }
-    .log-btn-cleanup:hover { background: #ffe4e6; color: #9f1239; }
+    .log-btn-cleanup:hover { background: #fef2f2; color: #991b1b; border-color: #fca5a5; }
     .log-btn-detail {
-        font-size: 0.72rem;
+        font-size: 0.74rem;
+        font-weight: 500;
         border-radius: 7px;
-        background: #f8fafc;
-        color: #154679;
-        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        border: 1px solid #e2e8f0;
     }
-    .log-btn-detail:hover { background: #eef4fb; border-color: #93b7db; color: #154679; }
+    .log-btn-detail:hover { background: #eef4fb; border-color: #c9dcf0; color: #154679; }
 
     .log-filter-control {
         height: 36px;
@@ -169,9 +129,9 @@ $endRow     = min($totalRows, $curPage * $perPage);
         border-radius: 0.55rem !important;
         border: 1px solid #cbd5e1 !important;
         background: #ffffff;
-        color: #1e293b;
+        color: #334155;
         font-size: 0.8rem;
-        font-weight: 600;
+        font-weight: 500;
         padding: 0 0.75rem;
         transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -184,9 +144,9 @@ $endRow     = min($totalRows, $curPage * $perPage);
     }
     .log-dropdown-btn.is-filtered {
         background: #eef4fb;
-        border-color: #93b7db !important;
+        border-color: #c9dcf0 !important;
         color: #154679;
-        font-weight: 700;
+        font-weight: 600;
     }
     .log-dropdown-menu {
         border-radius: 0.85rem !important;
@@ -198,7 +158,7 @@ $endRow     = min($totalRows, $curPage * $perPage);
         border-radius: 0.5rem !important;
         font-size: 0.8rem !important;
         padding: 0.48rem 0.7rem !important;
-        font-weight: 600 !important;
+        font-weight: 500 !important;
         color: #334155 !important;
         display: flex !important;
         align-items: center;
@@ -212,7 +172,7 @@ $endRow     = min($totalRows, $curPage * $perPage);
     .log-dropdown-item.is-active {
         background-color: #eef4fb !important;
         color: #154679 !important;
-        font-weight: 700 !important;
+        font-weight: 600 !important;
     }
     .log-date-range {
         height: 36px;
@@ -255,8 +215,12 @@ $endRow     = min($totalRows, $curPage * $perPage);
         opacity: 1;
     }
     .log-table thead th {
-        font-size: 0.68rem;
-        letter-spacing: 0.05em;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
         text-transform: uppercase;
         color: #64748b;
         background: #f8fafc;
@@ -268,71 +232,28 @@ $endRow     = min($totalRows, $curPage * $perPage);
         padding: 0.72rem 0.9rem;
         vertical-align: middle;
         border-bottom: 1px solid #f1f5f9;
-        font-size: 0.8rem;
+        font-size: 0.82rem;
     }
     .log-table tbody tr:hover { background-color: #f8fafc; }
+    .log-pagination .page-link {
+        padding: 0.2rem 0.52rem;
+        font-size: 0.73rem;
+        line-height: 1.35;
+    }
 </style>
 
-<!-- 4 Kartu Ringkasan KPI (Hari Ini) -->
-<div class="row g-3 mb-3">
-    <div class="col-6 col-lg-3">
-        <a href="<?php echo esc($buildUrl(['modul' => 'all', 'status' => 'all', 'page' => 1]), 'attr'); ?>" class="log-kpi-card shadow-xs <?php echo $kpiActiveToday ? 'is-active' : ''; ?>">
-            <div>
-                <div class="log-kpi-label">Aktivitas Hari Ini</div>
-                <div class="log-kpi-value text-dark"><?php echo number_format((int)$kpi['today']); ?></div>
-            </div>
-            <div class="log-kpi-icon" style="background: #eef4fb; color: #154679; border: 1px solid #c9dcf0;">
-                <i class="bi bi-list-ul"></i>
-            </div>
-        </a>
-    </div>
-    <div class="col-6 col-lg-3">
-        <a href="<?php echo esc($buildUrl(['modul' => 'auth', 'status' => 'all', 'page' => 1]), 'attr'); ?>" class="log-kpi-card shadow-xs <?php echo $kpiActiveAuth ? 'is-active' : ''; ?>">
-            <div>
-                <div class="log-kpi-label">Login &amp; Autentikasi</div>
-                <div class="log-kpi-value" style="color: #154679;"><?php echo number_format((int)$kpi['auth']); ?></div>
-            </div>
-            <div class="log-kpi-icon" style="background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd;">
-                <i class="bi bi-box-arrow-in-right"></i>
-            </div>
-        </a>
-    </div>
-    <div class="col-6 col-lg-3">
-        <a href="<?php echo esc($buildUrl(['modul' => 'dda', 'status' => 'all', 'page' => 1]), 'attr'); ?>" class="log-kpi-card shadow-xs <?php echo $kpiActiveDda ? 'is-active' : ''; ?>">
-            <div>
-                <div class="log-kpi-label">Aktivitas Data DDA</div>
-                <div class="log-kpi-value" style="color: #047857;"><?php echo number_format((int)$kpi['dda']); ?></div>
-            </div>
-            <div class="log-kpi-icon" style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
-                <i class="bi bi-check2-circle"></i>
-            </div>
-        </a>
-    </div>
-    <div class="col-6 col-lg-3">
-        <a href="<?php echo esc($buildUrl(['modul' => 'all', 'status' => 'failed', 'page' => 1]), 'attr'); ?>" class="log-kpi-card shadow-xs <?php echo $kpiActiveFailed ? 'is-active-danger' : ''; ?>">
-            <div>
-                <div class="log-kpi-label">Gagal / Ditolak</div>
-                <div class="log-kpi-value" style="color: #be123c;"><?php echo number_format((int)$kpi['failed']); ?></div>
-            </div>
-            <div class="log-kpi-icon" style="background: #fff1f2; color: #be123c; border: 1px solid #fecdd3;">
-                <i class="bi bi-exclamation-circle"></i>
-            </div>
-        </a>
-    </div>
-</div>
-
 <!-- Main Card: Riwayat Aktivitas -->
-<div class="card border-0 shadow-sm bg-white" id="mainLogAktivitasCard" style="border-radius: 1rem; height: auto; min-height: 0; overflow: visible; flex-shrink: 0;">
-    <div class="card-header bg-white border-bottom log-border py-3 px-4">
+<div class="card border-0 shadow-sm bg-white" id="mainLogAktivitasCard" style="border-radius: 1rem; height: calc(100vh - 94px); min-height: 440px; display: flex; flex-direction: column; overflow: hidden;">
+    <div class="card-header bg-white border-bottom log-border py-2 px-3 flex-shrink-0">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <h5 class="mb-0 fw-bold text-dark" style="font-size: 1rem;">Riwayat Aktivitas</h5>
+            <h5 class="mb-0 fw-semibold text-dark" style="font-size: 0.95rem;">Riwayat Aktivitas</h5>
 
             <div class="d-flex flex-wrap align-items-center gap-2">
-                <a href="<?php echo esc($exportUrl, 'attr'); ?>" class="btn btn-sm px-3 py-2 mb-0 fw-bold d-inline-flex align-items-center gap-2 shadow-none log-btn-export">
+                <a href="<?php echo esc($exportUrl, 'attr'); ?>" class="btn btn-sm px-3 py-2 mb-0 d-inline-flex align-items-center gap-2 shadow-none log-btn-export">
                     <i class="bi bi-download"></i> Export CSV
                 </a>
                 <?php if ($isSuperAdmin): ?>
-                    <button type="button" class="btn btn-sm px-3 py-2 mb-0 fw-bold d-inline-flex align-items-center gap-2 shadow-none log-btn-cleanup" data-bs-toggle="modal" data-bs-target="#modalCleanupLog">
+                    <button type="button" class="btn btn-sm px-3 py-2 mb-0 d-inline-flex align-items-center gap-2 shadow-none log-btn-cleanup" data-bs-toggle="modal" data-bs-target="#modalCleanupLog">
                         <i class="bi bi-trash3"></i> Bersihkan Log Lama
                     </button>
                 <?php endif; ?>
@@ -341,7 +262,7 @@ $endRow     = min($totalRows, $curPage * $perPage);
     </div>
 
     <!-- Filter Bar -->
-    <div class="px-4 py-3 border-bottom log-border" style="background: #f8fafc;">
+    <div class="px-3 py-2 border-bottom log-border flex-shrink-0" style="background: #f8fafc;">
         <?php
         $curModulLabel  = $filters['modul'] === 'all' ? 'Semua Modul' : ($modulLabels[$filters['modul']] ?? 'Semua Modul');
         $statusMap      = ['all' => 'Semua Status', 'success' => 'Berhasil', 'warning' => 'Peringatan', 'failed' => 'Gagal / Ditolak'];
@@ -360,10 +281,10 @@ $endRow     = min($totalRows, $curPage * $perPage);
             <div class="col-6 col-md-2">
                 <input type="hidden" name="modul" id="filterModulInput" value="<?php echo esc($filters['modul'], 'attr'); ?>">
                 <div class="dropdown">
-                    <button class="btn btn-sm log-dropdown-btn w-100 d-inline-flex align-items-center justify-content-between gap-1 mb-0 shadow-none dropdown-toggle <?php echo ($filters['modul'] !== 'all') ? 'is-filtered' : ''; ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <span class="text-truncate"><i class="bi bi-layers me-1" style="color: #154679;"></i><?php echo esc($curModulLabel); ?></span>
+                    <button class="btn btn-sm log-dropdown-btn w-100 d-inline-flex align-items-center justify-content-between gap-1 mb-0 shadow-none dropdown-toggle <?php echo ($filters['modul'] !== 'all') ? 'is-filtered' : ''; ?>" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">
+                        <span class="text-truncate"><i class="bi bi-layers me-1 <?php echo ($filters['modul'] !== 'all') ? '' : 'text-muted'; ?>"></i><?php echo esc($curModulLabel); ?></span>
                     </button>
-                    <ul class="dropdown-menu log-dropdown-menu w-100" style="min-width: 190px;">
+                    <ul class="dropdown-menu log-dropdown-menu" style="min-width: 210px;">
                         <li>
                             <button type="button" class="dropdown-item log-dropdown-item <?php echo ($filters['modul'] === 'all') ? 'is-active' : ''; ?>" onclick="document.getElementById('filterModulInput').value='all'; document.getElementById('formFilterLog').submit();">
                                 <span>Semua Modul</span>
@@ -384,10 +305,10 @@ $endRow     = min($totalRows, $curPage * $perPage);
             <div class="col-6 col-md-2">
                 <input type="hidden" name="status" id="filterStatusInput" value="<?php echo esc($filters['status'], 'attr'); ?>">
                 <div class="dropdown">
-                    <button class="btn btn-sm log-dropdown-btn w-100 d-inline-flex align-items-center justify-content-between gap-1 mb-0 shadow-none dropdown-toggle <?php echo ($filters['status'] !== 'all') ? 'is-filtered' : ''; ?>" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <span class="text-truncate"><i class="bi bi-funnel me-1" style="color: #154679;"></i><?php echo esc($curStatusLabel); ?></span>
+                    <button class="btn btn-sm log-dropdown-btn w-100 d-inline-flex align-items-center justify-content-between gap-1 mb-0 shadow-none dropdown-toggle <?php echo ($filters['status'] !== 'all') ? 'is-filtered' : ''; ?>" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">
+                        <span class="text-truncate"><i class="bi bi-funnel me-1 <?php echo ($filters['status'] !== 'all') ? '' : 'text-muted'; ?>"></i><?php echo esc($curStatusLabel); ?></span>
                     </button>
-                    <ul class="dropdown-menu log-dropdown-menu w-100" style="min-width: 185px;">
+                    <ul class="dropdown-menu log-dropdown-menu" style="min-width: 195px;">
                         <?php foreach ($statusMap as $sKey => $sLabel): $isActS = ($filters['status'] === $sKey); ?>
                             <li>
                                 <button type="button" class="dropdown-item log-dropdown-item <?php echo $isActS ? 'is-active' : ''; ?>" onclick="document.getElementById('filterStatusInput').value='<?php echo esc($sKey, 'js'); ?>'; document.getElementById('formFilterLog').submit();">
@@ -421,7 +342,7 @@ $endRow     = min($totalRows, $curPage * $perPage);
     </div>
 
     <!-- Table -->
-    <div class="table-responsive table-scroll-container" style="height: auto; max-height: calc(100vh - 260px); min-height: 0; overflow-y: auto; overflow-x: auto;">
+    <div class="table-responsive table-scroll-container flex-grow-1" style="min-height: 0; overflow-y: auto; overflow-x: auto;">
         <table class="table log-table table-sticky-header mb-0">
             <thead>
                 <tr>
@@ -484,24 +405,24 @@ $endRow     = min($totalRows, $curPage * $perPage);
                             <?php endif; ?>
                         </td>
                         <td>
-                            <div class="text-dark text-truncate" style="max-width: 195px;" title="<?php echo esc($displayNama, 'attr'); ?>">
+                            <div class="text-dark fw-medium text-truncate" style="max-width: 195px;" title="<?php echo esc($displayNama, 'attr'); ?>">
                                 <?php echo esc($displayNama); ?>
                             </div>
-                            <div class="text-secondary" style="font-size: 0.71rem;">
+                            <div class="text-secondary" style="font-size: 0.72rem;">
                                 <?php echo $rowUser !== '' ? ('@' . esc($rowUser)) : ''; ?>
                                 <?php if (!empty($row->role)): ?>
-                                    <span class="ms-1 text-uppercase fw-semibold" style="color: #475569; font-size: 0.65rem;">· <?php echo esc((string)$row->role); ?></span>
+                                    <span class="ms-1 text-uppercase fw-medium" style="color: #64748b; font-size: 0.67rem;">· <?php echo esc((string)$row->role); ?></span>
                                 <?php endif; ?>
                             </div>
                         </td>
                         <td>
-                            <div class="text-dark fw-semibold"><?php echo esc((string)($row->aksi ?? '-')); ?></div>
+                            <div class="text-dark fw-medium"><?php echo esc((string)($row->aksi ?? '-')); ?></div>
                             <div class="log-modul-meta <?php echo esc($modClass, 'attr'); ?>">
                                 <span class="log-modul-dot"></span>
                                 <span><?php echo esc($modLabel); ?></span>
                             </div>
                         </td>
-                        <td class="text-dark" style="line-height: 1.45;">
+                        <td style="color: #334155; line-height: 1.45;">
                             <?php echo esc((string)($row->deskripsi ?? '-')); ?>
                         </td>
                         <td class="text-center">
@@ -511,7 +432,7 @@ $endRow     = min($totalRows, $curPage * $perPage);
                         </td>
                         <td class="text-center">
                             <button type="button"
-                                    class="btn btn-sm px-2 py-1 mb-0 fw-semibold shadow-none log-btn-detail btn-log-detail"
+                                    class="btn btn-sm px-2 py-1 mb-0 shadow-none log-btn-detail btn-log-detail"
                                     data-log="<?php echo esc(json_encode($detailPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'attr'); ?>">
                                 Detail
                             </button>
@@ -524,13 +445,13 @@ $endRow     = min($totalRows, $curPage * $perPage);
     </div>
 
     <!-- Pagination Footer -->
-    <div class="card-footer bg-white border-top log-border px-4 py-3 d-flex flex-wrap align-items-center justify-content-between gap-2" style="font-size: 0.78rem;">
+    <div class="card-footer bg-white border-top log-border px-3 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2 flex-shrink-0" style="font-size: 0.74rem;">
         <div class="text-secondary">
             Menampilkan <strong><?php echo number_format($startRow); ?>–<?php echo number_format($endRow); ?></strong> dari <strong><?php echo number_format($totalRows); ?></strong> aktivitas
         </div>
         <?php if ($totalPages > 1): ?>
             <nav aria-label="Pagination Log Aktivitas">
-                <ul class="pagination pagination-sm mb-0 gap-1">
+                <ul class="pagination pagination-sm log-pagination mb-0 gap-1">
                     <li class="page-item <?php echo ($curPage <= 1) ? 'disabled' : ''; ?>">
                         <a class="page-link rounded-2 shadow-none" href="<?php echo esc($buildUrl(['page' => max(1, $curPage - 1)]), 'attr'); ?>">Sebelumnya</a>
                     </li>
@@ -558,48 +479,48 @@ $endRow     = min($totalRows, $curPage * $perPage);
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             <div class="modal-header bg-white border-bottom log-border py-3 px-4">
                 <div>
-                    <h5 class="modal-title mb-0 fw-bold text-dark" style="font-size: 1rem;">Detail Log Aktivitas</h5>
+                    <h5 class="modal-title mb-0 fw-semibold text-dark" style="font-size: 0.95rem;">Detail Log Aktivitas</h5>
                     <div id="dlTime" class="text-secondary" style="font-size: 0.74rem;"></div>
                 </div>
                 <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
-            <div class="modal-body p-4 bg-white" style="font-size: 0.8rem;">
+            <div class="modal-body p-4 bg-white" style="font-size: 0.82rem;">
                 <div class="row g-3 rounded-3 p-3 border log-border mb-3" style="background: #f8fafc;">
                     <div class="col-6">
-                        <div class="text-secondary" style="font-size: 0.7rem;">Pengguna</div>
-                        <div id="dlUser" class="fw-bold text-dark mt-1"></div>
+                        <div class="text-secondary" style="font-size: 0.72rem;">Pengguna</div>
+                        <div id="dlUser" class="fw-medium text-dark mt-1"></div>
                     </div>
                     <div class="col-6">
-                        <div class="text-secondary" style="font-size: 0.7rem;">Role &amp; Instansi</div>
-                        <div id="dlRole" class="fw-semibold text-dark mt-1"></div>
+                        <div class="text-secondary" style="font-size: 0.72rem;">Role &amp; Instansi</div>
+                        <div id="dlRole" class="fw-medium text-dark mt-1"></div>
                     </div>
                     <div class="col-6">
-                        <div class="text-secondary" style="font-size: 0.7rem;">Modul / Aksi</div>
-                        <div id="dlModul" class="fw-semibold text-dark mt-1"></div>
+                        <div class="text-secondary" style="font-size: 0.72rem;">Modul / Aksi</div>
+                        <div id="dlModul" class="fw-medium text-dark mt-1"></div>
                     </div>
                     <div class="col-6">
-                        <div class="text-secondary" style="font-size: 0.7rem;">Alamat IP</div>
-                        <div id="dlIp" class="fw-semibold text-dark font-monospace mt-1"></div>
+                        <div class="text-secondary" style="font-size: 0.72rem;">Alamat IP</div>
+                        <div id="dlIp" class="fw-medium text-dark font-monospace mt-1"></div>
                     </div>
                 </div>
 
                 <div class="mb-3">
-                    <div class="text-uppercase fw-bold text-secondary mb-1" style="font-size: 0.68rem; letter-spacing: 0.05em;">Deskripsi</div>
-                    <div id="dlDesc" class="text-dark" style="line-height: 1.5;"></div>
+                    <div class="text-uppercase fw-semibold text-secondary mb-1" style="font-size: 0.7rem; letter-spacing: 0.04em;">Deskripsi</div>
+                    <div id="dlDesc" style="color: #334155; line-height: 1.5;"></div>
                 </div>
 
                 <div id="dlMetaWrap" class="mb-3 d-none">
-                    <div class="text-uppercase fw-bold text-secondary mb-1" style="font-size: 0.68rem; letter-spacing: 0.05em;">Metadata / Perubahan</div>
+                    <div class="text-uppercase fw-semibold text-secondary mb-1" style="font-size: 0.7rem; letter-spacing: 0.04em;">Metadata / Perubahan</div>
                     <div id="dlMeta" class="rounded-3 border log-border overflow-hidden"></div>
                 </div>
 
                 <div class="d-flex align-items-center justify-content-between text-secondary pt-2 border-top" style="border-color: #f1f5f9 !important; font-size: 0.74rem;">
                     <span>Perangkat</span>
-                    <span id="dlUa" class="fw-semibold text-dark text-truncate ms-2" style="max-width: 340px;"></span>
+                    <span id="dlUa" class="fw-medium text-dark text-truncate ms-2" style="max-width: 340px;"></span>
                 </div>
             </div>
             <div class="modal-footer bg-white border-top log-border px-4 py-2">
-                <button type="button" class="btn btn-sm text-white fw-semibold px-4 rounded-3 shadow-none" style="background: #154679;" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="btn btn-sm bg-white border px-3 rounded-3 fw-medium shadow-none" style="border-color: #e2e8f0 !important; color: #334155;" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>
@@ -612,12 +533,12 @@ $endRow     = min($totalRows, $curPage * $perPage);
         <form action="<?php echo base_url('admin/log_aktivitas/cleanup'); ?>" method="post" class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             <?= csrf_field() ?>
             <div class="modal-header bg-white border-bottom log-border py-3 px-4">
-                <h5 class="modal-title mb-0 fw-bold text-dark" style="font-size: 1rem;">Bersihkan Log Lama</h5>
+                <h5 class="modal-title mb-0 fw-semibold text-dark" style="font-size: 0.95rem;">Bersihkan Log Lama</h5>
                 <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <div class="modal-body p-4 bg-white" style="font-size: 0.82rem;">
                 <div class="mb-3">
-                    <label class="form-label fw-bold text-dark mb-1" style="font-size: 0.78rem;">Hapus log yang lebih lama dari:</label>
+                    <label class="form-label fw-semibold mb-1" style="font-size: 0.78rem; color: #475569;">Hapus log yang lebih lama dari:</label>
                     <input type="hidden" name="retention_days" id="cleanupRetentionInput" value="90">
                     <div class="dropdown">
                         <button class="btn btn-sm log-dropdown-btn w-100 d-inline-flex align-items-center justify-content-between mb-0 shadow-none dropdown-toggle" type="button" id="cleanupRetentionBtn" data-bs-toggle="dropdown" aria-expanded="false">
@@ -650,7 +571,7 @@ $endRow     = min($totalRows, $curPage * $perPage);
             </div>
             <div class="modal-footer bg-white border-top log-border px-4 py-3 justify-content-between">
                 <button type="button" class="btn btn-light btn-sm border text-secondary px-3 rounded-3 mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-danger btn-sm px-4 py-2 rounded-3 mb-0 fw-semibold shadow-none">
+                <button type="submit" class="btn btn-sm px-4 py-2 rounded-3 mb-0 fw-medium text-white shadow-none" style="background: #b91c1c; border-color: #b91c1c;">
                     <i class="bi bi-trash3 me-1"></i> Hapus Log Lama
                 </button>
             </div>

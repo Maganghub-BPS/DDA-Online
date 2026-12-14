@@ -32,133 +32,105 @@
     }
 
     .bg-primary-soft {
-        background-color: rgba(255, 109, 31, 0.08) !important;
-        color: #FF6D1F !important;
+        background-color: #eef4fb !important;
+        color: #154679 !important;
     }
 
     .bg-danger-soft {
-        background-color: rgba(234, 6, 6, 0.08) !important;
-        color: #ea0606 !important;
+        background-color: #fef2f2 !important;
+        color: #b91c1c !important;
     }
 
     .bg-success-soft {
-        background-color: rgba(45, 206, 137, 0.08) !important;
-        color: #2dce89 !important;
+        background-color: #ecfdf5 !important;
+        color: #047857 !important;
     }
 
     .bg-info-soft {
-        background-color: rgba(17, 205, 239, 0.08) !important;
-        color: #11cdef !important;
+        background-color: #eef4fb !important;
+        color: #154679 !important;
     }
 
-    .border-primary-soft {
-        border: 1px solid rgba(255, 109, 31, 0.15) !important;
-    }
-
-    .border-danger-soft {
-        border: 1px solid rgba(234, 6, 6, 0.15) !important;
-    }
-
-    .border-success-soft {
-        border: 1px solid rgba(45, 206, 137, 0.15) !important;
-    }
-
-    .border-info-soft {
-        border: 1px solid rgba(17, 205, 239, 0.15) !important;
-    }
+    .border-primary-soft { border: 1px solid #c9dcf0 !important; }
+    .border-danger-soft { border: 1px solid #fecaca !important; }
+    .border-success-soft { border: 1px solid #a7f3d0 !important; }
+    .border-info-soft { border: 1px solid #c9dcf0 !important; }
 
     .table td,
     .table th {
-        border-color: #f1f1f1 !important;
+        border-color: #f1f5f9 !important;
         vertical-align: middle !important;
-        font-size: 0.95rem !important;
     }
 
     .table thead th {
-        border-bottom: 0 !important;
-        font-size: 0.75rem !important;
-    }
-
-    .table th {
-        font-weight: 700;
+        border-bottom: 1px solid #e2e8f0 !important;
+        font-size: 0.71rem !important;
+        font-weight: 600 !important;
         text-transform: uppercase;
-        letter-spacing: 0.8px;
-        font-size: 0.85rem !important;
-        color: #344767 !important;
-        background-color: #f8f9fa !important;
+        letter-spacing: 0.5px;
+        color: #64748b !important;
+        background-color: #f8fafc !important;
+        padding: 10px 12px !important;
     }
 
     .table td {
         vertical-align: middle !important;
-        padding-top: 1.25rem !important;
-        padding-bottom: 1.25rem !important;
-        font-size: 1rem !important;
-        color: #444 !important;
+        padding: 11px 12px !important;
+        font-size: 0.83rem !important;
+        color: #0f172a !important;
     }
 
-    .progress-wrapper {
-        min-width: 130px;
-    }
-
-    .badge {
-        font-size: 0.85rem !important;
-        font-weight: 700 !important;
-        padding: 0.55em 1em !important;
-        border-radius: 6px !important;
-    }
-
-    .bg-gray-100 {
-        background-color: #f8f9fa !important;
-    }
-
-    .divide-y>*+* {
-        border-top-width: 1px;
-    }
-
-    .divide-gray-100>*+* {
-        border-color: #f1f1f1;
-    }
-
-    .hover\:bg-gray-50:hover {
-        background-color: #fafafa;
-    }
-
-    .transition-colors {
-        transition: background-color 0.2s ease;
-    }
-
-    .bg-danger-soft {
-        background-color: rgba(234, 6, 6, 0.05) !important;
-    }
-
-    .bg-warning-soft {
-        background-color: rgba(251, 207, 51, 0.1) !important;
-    }
-
-    .bg-success-soft {
-        background-color: rgba(45, 206, 137, 0.1) !important;
-    }
-
-    .progress-bar.bg-info {
-        background-color: #11cdef !important;
-    }
-
-    .progress-bar.bg-danger {
-        background: linear-gradient(310deg, #ea0606 0%, #ff667c 100%) !important;
-    }
-
-    .progress-bar.bg-warning {
-        background: linear-gradient(310deg, #fbcf33 0%, #fbe07d 100%) !important;
-    }
-
-    .progress-bar.bg-success {
-        background: linear-gradient(310deg, #2dce89 0%, #2dcecc 100%) !important;
-    }
-
-    .badge {
+    .btn-export-aksara {
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 8px !important;
+        background: #ffffff;
+        color: #047857 !important;
+        border: 1px solid #a7f3d0 !important;
+        font-size: 0.78rem;
         font-weight: 500;
-        letter-spacing: 0.02em;
-        padding: 0.35em 0.65em;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        transition: background-color 0.15s ease;
+    }
+    .btn-export-aksara:hover {
+        background: #ecfdf5;
+        color: #065f46 !important;
+    }
+    .rep-num-pill {
+        display: inline-block;
+        min-width: 30px;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 0.76rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        border: 1px solid transparent;
+    }
+    .pill-total { background: #f1f5f9; color: #334155; border-color: #e2e8f0; }
+    .pill-belum { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .pill-isi { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .pill-valid { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .pill-data { background: #eef4fb; color: #154679; border-color: #c9dcf0; }
+    .rep-prog-track {
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+        display: flex;
+        flex: 1 1 auto;
+    }
+    .rep-prog-valid { background: #059669; }
+    .rep-prog-isi { background: #d97706; }
+    .rep-prog-meta {
+        min-width: 108px;
+        text-align: right;
+        font-size: 0.71rem;
+        line-height: 1.3;
+        font-variant-numeric: tabular-nums;
     }
 
     .border-radius-lg {
@@ -190,33 +162,33 @@ if ($jenis_rekap == '0') {
 ?>
     <div class="row align-items-center mb-3 flex-shrink-0">
         <div class="col">
-            <h6 class="text-uppercase text-secondary font-weight-bold mb-0" style="letter-spacing: 1px; font-size: 0.85rem;">
+            <h6 class="fw-semibold mb-0" style="font-size: 0.86rem; color: #334155;">
                 Daftar Progres Berdasarkan Instansi
             </h6>
         </div>
         <div class="col-auto">
-            <a href="<?php echo base_url(); ?>index.php/admin/export_excel_instansi" target="_blank" class="btn btn-sm btn-outline-success border-radius-lg px-3 py-2 mb-0 fw-bold">
-                <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+            <a href="<?php echo base_url(); ?>index.php/admin/export_excel_instansi" target="_blank" class="btn-export-aksara">
+                <i class="bi bi-file-earmark-excel"></i> Export Excel
             </a>
         </div>
     </div>
 
-    <div class="table-responsive table-scroll-container flex-grow-1 bg-white rounded-3 shadow-sm border border-light p-0" style="height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden !important;">
+    <div class="table-responsive table-scroll-container flex-grow-1 bg-white rounded-3 border p-0" style="border-color: #e2e8f0 !important; height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden !important;">
         <table class="table align-items-center mb-0 table-sticky-header w-100" id="tblInstansi" style="table-layout: fixed; width: 100%;">
-            <thead class="bg-gray-100">
+            <thead>
                 <tr>
-                    <th class="valign-middle py-3 ps-3 text-start" style="width: 36%;">Nama Instansi</th>
-                    <th class="valign-middle text-center py-3 px-1" style="width: 8%;">Total</th>
-                    <th class="valign-middle text-center text-danger py-3 px-1" style="width: 9%;">Belum Diisi</th>
-                    <th class="valign-middle text-center text-warning py-3 px-1" style="width: 9%;">Sudah Diisi</th>
-                    <th class="valign-middle text-center text-success py-3 px-1" style="width: 9%;">Validasi</th>
-                    <th class="valign-middle text-center py-3 px-2" style="width: 29%;">Progress</th>
+                    <th class="valign-middle ps-3 text-start" style="width: 36%;">Nama Instansi</th>
+                    <th class="valign-middle text-center px-1" style="width: 8%;">Total</th>
+                    <th class="valign-middle text-center px-1" style="width: 10%; color: #b91c1c !important;">Belum Diisi</th>
+                    <th class="valign-middle text-center px-1" style="width: 10%; color: #92400e !important;">Sudah Diisi</th>
+                    <th class="valign-middle text-center px-1" style="width: 10%; color: #047857 !important;">Validasi</th>
+                    <th class="valign-middle text-center px-2" style="width: 26%;">Progress</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
                 <?php
                 if (empty($data)) {
-                    echo "<tr><td colspan='6' class='text-center py-5 text-secondary font-weight-bold opacity-5'>-- Belum Ada Data --</td></tr>";
+                    echo "<tr><td colspan='6' class='text-center py-5 text-secondary fw-medium opacity-75'>-- Belum Ada Data --</td></tr>";
                 } else {
                     foreach ($data as $b) {
                         $persen_v = 0; // % Validasi
@@ -225,43 +197,42 @@ if ($jenis_rekap == '0') {
                             $persen_v = ($b->sudah_validasi / $b->jumlah_tabel) * 100;
                             $persen_i = ($b->menunggu_validasi / $b->jumlah_tabel) * 100;
                         }
-                        $persen_total = $persen_v + $persen_i;
                 ?>
                         <tr class="hover:bg-gray-50 transition-colors">
-                            <td class="font-weight-bold ps-3 text-wrap" style="line-height: 1.5; word-break: break-word;"><?php echo $b->unitkerja_ind; ?></td>
-                            <td class="text-center font-weight-bold">
-                                <span class="badge bg-light text-dark"><?php echo $b->jumlah_tabel; ?></span>
+                            <td class="ps-3 text-wrap" style="font-weight: 500; color: #0f172a; line-height: 1.45; word-break: break-word;"><?php echo $b->unitkerja_ind; ?></td>
+                            <td class="text-center">
+                                <span class="rep-num-pill pill-total"><?php echo $b->jumlah_tabel; ?></span>
                             </td>
                             <td class="text-center">
                                 <?php if ($b->belum_isi > 0): ?>
-                                    <span class="badge border border-danger text-danger bg-danger-soft px-2 py-1" style="min-width: 25px;"><?php echo $b->belum_isi; ?></span>
+                                    <span class="rep-num-pill pill-belum"><?php echo $b->belum_isi; ?></span>
                                 <?php else: ?>
-                                    <span class="text-light opacity-5">-</span>
-                                <?php endif; ?>
-                            </td>
-                            <td class="text-center text-xs">
-                                <?php if ($b->menunggu_validasi > 0): ?>
-                                    <span class="badge border border-warning text-warning bg-warning-soft px-2 py-1" style="min-width: 25px;"><?php echo $b->menunggu_validasi; ?></span>
-                                <?php else: ?>
-                                    <span class="text-light opacity-5">-</span>
-                                <?php endif; ?>
-                            </td>
-                            <td class="text-center text-xs">
-                                <?php if ($b->sudah_validasi > 0): ?>
-                                    <span class="badge border border-success text-success bg-success-soft px-2 py-1 font-weight-bolder" style="min-width: 25px;"><?php echo $b->sudah_validasi; ?></span>
-                                <?php else: ?>
-                                    <span class="text-light opacity-5">-</span>
+                                    <span class="text-muted">-</span>
                                 <?php endif; ?>
                             </td>
                             <td class="text-center">
-                                <div class="d-flex align-items-center px-2">
-                                    <div class="me-2 text-end" style="min-width: 100px; line-height: 1.2;">
-                                        <div class="text-success font-weight-bolder" style="font-size: 10px;">Sudah Validasi: <?php echo number_format($persen_v, 0); ?>%</div>
-                                        <div class="text-warning font-weight-bolder" style="font-size: 10px;">Sudah Diisi: <?php echo number_format($persen_i, 0); ?>%</div>
+                                <?php if ($b->menunggu_validasi > 0): ?>
+                                    <span class="rep-num-pill pill-isi"><?php echo $b->menunggu_validasi; ?></span>
+                                <?php else: ?>
+                                    <span class="text-muted">-</span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php if ($b->sudah_validasi > 0): ?>
+                                    <span class="rep-num-pill pill-valid"><?php echo $b->sudah_validasi; ?></span>
+                                <?php else: ?>
+                                    <span class="text-muted">-</span>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2 px-1">
+                                    <div class="rep-prog-meta">
+                                        <div style="color: #047857; font-weight: 600;">Validasi: <?php echo number_format($persen_v, 0); ?>%</div>
+                                        <div style="color: #92400e; font-weight: 500;">Diisi: <?php echo number_format($persen_i, 0); ?>%</div>
                                     </div>
-                                    <div class="progress w-100 shadow-none border-0 rounded-pill" style="height: 10px; background-color: #ededed;">
-                                        <div class="progress-bar bg-success shadow-none" role="progressbar" style="width: <?php echo $persen_v; ?>%" title="Validasi: <?php echo number_format($persen_v, 1); ?>%"></div>
-                                        <div class="progress-bar bg-warning shadow-none" role="progressbar" style="width: <?php echo $persen_i; ?>%" title="Sudah Diisi: <?php echo number_format($persen_i, 1); ?>%"></div>
+                                    <div class="rep-prog-track">
+                                        <div class="rep-prog-valid" style="width: <?php echo $persen_v; ?>%" title="Validasi: <?php echo number_format($persen_v, 1); ?>%"></div>
+                                        <div class="rep-prog-isi" style="width: <?php echo $persen_i; ?>%" title="Sudah Diisi: <?php echo number_format($persen_i, 1); ?>%"></div>
                                     </div>
                                 </div>
                             </td>
@@ -288,33 +259,33 @@ if ($jenis_rekap == '1') {
 ?>
     <div class="row align-items-center mb-3 flex-shrink-0">
         <div class="col">
-            <h6 class="text-uppercase text-secondary font-weight-bold mb-0" style="letter-spacing: 1px; font-size: 0.85rem;">
+            <h6 class="fw-semibold mb-0" style="font-size: 0.86rem; color: #334155;">
                 Daftar Progres Berdasarkan Tim
             </h6>
         </div>
         <div class="col-auto">
-            <a href="<?php echo base_url(); ?>index.php/admin/export_excel_tim" target="_blank" class="btn btn-sm btn-outline-success border-radius-lg px-3 py-2 mb-0 fw-bold">
-                <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+            <a href="<?php echo base_url(); ?>index.php/admin/export_excel_tim" target="_blank" class="btn-export-aksara">
+                <i class="bi bi-file-earmark-excel"></i> Export Excel
             </a>
         </div>
     </div>
 
-    <div class="table-responsive table-scroll-container flex-grow-1 bg-white rounded-3 shadow-sm border border-light p-0" style="height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden !important;">
+    <div class="table-responsive table-scroll-container flex-grow-1 bg-white rounded-3 border p-0" style="border-color: #e2e8f0 !important; height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden !important;">
         <table class="table align-items-center mb-0 table-sticky-header w-100" style="table-layout: fixed; width: 100%;">
-            <thead class="bg-gray-100">
+            <thead>
                 <tr>
-                    <th class="valign-middle py-3 ps-3 text-start" style="width: 36%;">Nama Tim</th>
-                    <th class="valign-middle text-center py-3 px-1" style="width: 8%;">Total</th>
-                    <th class="valign-middle text-center text-danger py-3 px-1" style="width: 9%;">Belum Diisi</th>
-                    <th class="valign-middle text-center text-warning py-3 px-1" style="width: 9%;">Sudah Diisi</th>
-                    <th class="valign-middle text-center text-success py-3 px-1" style="width: 9%;">Validasi</th>
-                    <th class="valign-middle text-center py-3 px-2" style="width: 29%;">Progress</th>
+                    <th class="valign-middle ps-3 text-start" style="width: 36%;">Nama Tim</th>
+                    <th class="valign-middle text-center px-1" style="width: 8%;">Total</th>
+                    <th class="valign-middle text-center px-1" style="width: 10%; color: #b91c1c !important;">Belum Diisi</th>
+                    <th class="valign-middle text-center px-1" style="width: 10%; color: #92400e !important;">Sudah Diisi</th>
+                    <th class="valign-middle text-center px-1" style="width: 10%; color: #047857 !important;">Validasi</th>
+                    <th class="valign-middle text-center px-2" style="width: 26%;">Progress</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
                 <?php
                 if (empty($data)) {
-                    echo "<tr><td colspan='6' class='text-center py-5 text-secondary font-weight-bold opacity-5'>-- Belum Ada Data --</td></tr>";
+                    echo "<tr><td colspan='6' class='text-center py-5 text-secondary fw-medium opacity-75'>-- Belum Ada Data --</td></tr>";
                 } else {
                     foreach ($data as $b) {
                         $persen_v = 0; // % Validasi
@@ -323,43 +294,42 @@ if ($jenis_rekap == '1') {
                             $persen_v = ($b->sudah_validasi / $b->jumlah_tabel) * 100;
                             $persen_i = ($b->menunggu_validasi / $b->jumlah_tabel) * 100;
                         }
-                        $persen_total = $persen_v + $persen_i;
                 ?>
                         <tr class="hover:bg-gray-50 transition-colors">
-                            <td class="font-weight-bold text-uppercase ps-3 text-dark text-wrap" style="line-height: 1.5; word-break: break-word;"><?php echo $b->user_wali; ?></td>
-                            <td class="text-center font-weight-bold">
-                                <span class="badge bg-light text-dark"><?php echo $b->jumlah_tabel; ?></span>
+                            <td class="ps-3 text-wrap" style="font-weight: 500; color: #0f172a; line-height: 1.45; word-break: break-word;"><?php echo $b->user_wali; ?></td>
+                            <td class="text-center">
+                                <span class="rep-num-pill pill-total"><?php echo $b->jumlah_tabel; ?></span>
                             </td>
                             <td class="text-center">
                                 <?php if ($b->belum_isi > 0): ?>
-                                    <span class="badge border border-danger text-danger bg-danger-soft px-2 py-1" style="min-width: 25px;"><?php echo $b->belum_isi; ?></span>
+                                    <span class="rep-num-pill pill-belum"><?php echo $b->belum_isi; ?></span>
                                 <?php else: ?>
-                                    <span class="text-light opacity-5">-</span>
-                                <?php endif; ?>
-                            </td>
-                            <td class="text-center text-xs">
-                                <?php if ($b->menunggu_validasi > 0): ?>
-                                    <span class="badge border border-warning text-warning bg-warning-soft px-2 py-1" style="min-width: 25px;"><?php echo $b->menunggu_validasi; ?></span>
-                                <?php else: ?>
-                                    <span class="text-light opacity-5">-</span>
-                                <?php endif; ?>
-                            </td>
-                            <td class="text-center text-xs">
-                                <?php if ($b->sudah_validasi > 0): ?>
-                                    <span class="badge border border-success text-success bg-success-soft px-2 py-1 font-weight-bolder" style="min-width: 25px;"><?php echo $b->sudah_validasi; ?></span>
-                                <?php else: ?>
-                                    <span class="text-light opacity-5">-</span>
+                                    <span class="text-muted">-</span>
                                 <?php endif; ?>
                             </td>
                             <td class="text-center">
-                                <div class="d-flex align-items-center px-2">
-                                    <div class="me-2 text-end" style="min-width: 100px; line-height: 1.2;">
-                                        <div class="text-success font-weight-bolder" style="font-size: 10px;">Sudah Validasi: <?php echo number_format($persen_v, 0); ?>%</div>
-                                        <div class="text-warning font-weight-bolder" style="font-size: 10px;">Sudah Diisi: <?php echo number_format($persen_i, 0); ?>%</div>
+                                <?php if ($b->menunggu_validasi > 0): ?>
+                                    <span class="rep-num-pill pill-isi"><?php echo $b->menunggu_validasi; ?></span>
+                                <?php else: ?>
+                                    <span class="text-muted">-</span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php if ($b->sudah_validasi > 0): ?>
+                                    <span class="rep-num-pill pill-valid"><?php echo $b->sudah_validasi; ?></span>
+                                <?php else: ?>
+                                    <span class="text-muted">-</span>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2 px-1">
+                                    <div class="rep-prog-meta">
+                                        <div style="color: #047857; font-weight: 600;">Validasi: <?php echo number_format($persen_v, 0); ?>%</div>
+                                        <div style="color: #92400e; font-weight: 500;">Diisi: <?php echo number_format($persen_i, 0); ?>%</div>
                                     </div>
-                                    <div class="progress w-100 shadow-none border-0 rounded-pill" style="height: 10px; background-color: #ededed;">
-                                        <div class="progress-bar bg-success shadow-none" role="progressbar" style="width: <?php echo $persen_v; ?>%" title="Validasi: <?php echo number_format($persen_v, 1); ?>%"></div>
-                                        <div class="progress-bar bg-warning shadow-none" role="progressbar" style="width: <?php echo $persen_i; ?>%" title="Sudah Diisi: <?php echo number_format($persen_i, 1); ?>%"></div>
+                                    <div class="rep-prog-track">
+                                        <div class="rep-prog-valid" style="width: <?php echo $persen_v; ?>%" title="Validasi: <?php echo number_format($persen_v, 1); ?>%"></div>
+                                        <div class="rep-prog-isi" style="width: <?php echo $persen_i; ?>%" title="Sudah Diisi: <?php echo number_format($persen_i, 1); ?>%"></div>
                                     </div>
                                 </div>
                             </td>
@@ -440,19 +410,19 @@ if ($jenis_rekap == '2') {
             $statusKey = 'terkonfigurasi';
             $statusLabel = 'Terkonfigurasi';
             $statusStyle = '';
-            $statusClass = 'bg-success-soft text-success border-success';
+            $statusClass = 'rep-num-pill pill-valid';
             $cntTerkonfig++;
         } elseif ($hasDataYear) {
             $statusKey = 'ada_data';
             $statusLabel = 'Ada Data';
-            $statusClass = '';
-            $statusStyle = 'background-color: #eef4fb; color: #154679; border-color: #93c5fd !important;';
+            $statusClass = 'rep-num-pill pill-data';
+            $statusStyle = '';
             $cntAdaData++;
         } else {
             $statusKey = 'belum_ada';
             $statusLabel = 'Tidak Ada Data';
             $statusStyle = '';
-            $statusClass = 'bg-danger-soft text-danger border-danger';
+            $statusClass = 'rep-num-pill pill-belum';
             $cntBelumAda++;
         }
 
@@ -468,13 +438,13 @@ if ($jenis_rekap == '2') {
 ?>
     <div class="row align-items-center mb-3 g-2 flex-shrink-0">
         <div class="col-lg-4">
-            <h6 class="text-uppercase text-secondary font-weight-bold mb-0" style="letter-spacing: 1px; font-size: 0.85rem;">
+            <h6 class="fw-semibold mb-0" style="font-size: 0.86rem; color: #334155;">
                 Daftar Sinkronisasi Portal Data
             </h6>
-            <div class="text-xxs text-secondary mt-1">
-                <span id="cntPortalTerkonfig" class="fw-bold text-success"><?= $cntTerkonfig; ?></span> Terkonfigurasi &middot;
-                <span id="cntPortalAdaData" class="fw-bold" style="color: #154679;"><?= $cntAdaData; ?></span> Ada Data &middot;
-                <span id="cntPortalBelumAda" class="fw-bold text-danger"><?= $cntBelumAda; ?></span> Tidak Ada Data
+            <div class="mt-1" style="font-size: 0.74rem; color: #64748b;">
+                <span id="cntPortalTerkonfig" class="fw-semibold" style="color: #047857;"><?= $cntTerkonfig; ?></span> Terkonfigurasi &middot;
+                <span id="cntPortalAdaData" class="fw-semibold" style="color: #154679;"><?= $cntAdaData; ?></span> Ada Data &middot;
+                <span id="cntPortalBelumAda" class="fw-semibold" style="color: #b91c1c;"><?= $cntBelumAda; ?></span> Tidak Ada Data
             </div>
         </div>
         <div class="col-lg-8">
@@ -543,59 +513,59 @@ if ($jenis_rekap == '2') {
                     </ul>
                 </div>
 
-                <a id="btnExportPortal" href="<?php echo base_url(); ?>index.php/admin/export_excel_portal" target="_blank" class="btn btn-sm btn-outline-success border-radius-lg px-3 py-1.5 mb-0 fw-bold d-inline-flex align-items-center gap-1" style="height: 34px; border-radius: 10px !important;">
+                <a id="btnExportPortal" href="<?php echo base_url(); ?>index.php/admin/export_excel_portal" target="_blank" class="btn-export-aksara">
                     <i class="bi bi-file-earmark-excel"></i> Export Excel
                 </a>
             </div>
         </div>
     </div>
 
-    <div class="table-responsive table-scroll-container flex-grow-1 bg-white rounded-3 shadow-sm border border-light p-0" style="height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden !important;">
+    <div class="table-responsive table-scroll-container flex-grow-1 bg-white rounded-3 border p-0" style="border-color: #e2e8f0 !important; height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden !important;">
         <table class="table table-hover align-items-center mb-0 table-sticky-header w-100" id="tblPortalSync" style="table-layout: fixed; width: 100%;">
-            <thead class="bg-gray-100">
+            <thead>
                 <tr>
-                    <th class="valign-middle py-3 ps-3 text-start" style="width: 19%; font-size: 0.78rem;">Satker</th>
-                    <th class="valign-middle py-3 px-2 text-start" style="width: 31%; font-size: 0.78rem;">Judul DDA</th>
-                    <th class="valign-middle py-3 px-2 text-start" style="width: 28%; font-size: 0.78rem;">Judul Portal</th>
-                    <th class="valign-middle text-center py-3 px-1" style="width: 8%; font-size: 0.78rem;">Tahun <?= esc($thDataStr); ?></th>
-                    <th class="valign-middle text-center py-3 px-1" style="width: 14%; font-size: 0.78rem;">Status</th>
+                    <th class="valign-middle ps-3 text-start" style="width: 19%;">Satker</th>
+                    <th class="valign-middle px-2 text-start" style="width: 31%;">Judul DDA</th>
+                    <th class="valign-middle px-2 text-start" style="width: 28%;">Judul Portal</th>
+                    <th class="valign-middle text-center px-1" style="width: 8%;">Tahun <?= esc($thDataStr); ?></th>
+                    <th class="valign-middle text-center px-1" style="width: 14%;">Status</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
                 <?php
                 if (empty($portalRows)) {
-                    echo "<tr><td colspan='5' class='text-center py-5 text-secondary font-weight-bold opacity-5'>-- Belum Ada Data --</td></tr>";
+                    echo "<tr><td colspan='5' class='text-center py-5 text-secondary fw-medium opacity-75'>-- Belum Ada Data --</td></tr>";
                 } else {
                     foreach ($portalRows as $b) {
                 ?>
                         <tr class="hover:bg-gray-50 transition-colors portal-sync-row" data-opd="<?= esc($b->_uk_key, 'attr'); ?>" data-status="<?= esc($b->_status_key, 'attr'); ?>">
-                            <td class="ps-3 pe-2 py-2.5" style="word-break: break-word; line-height: 1.4;">
-                                <span class="text-dark text-xs"><?php echo esc($b->satker); ?></span>
+                            <td class="ps-3 pe-2" style="word-break: break-word; line-height: 1.4; font-weight: 500; color: #334155;">
+                                <?php echo esc($b->satker); ?>
                             </td>
-                            <td class="px-2 py-2.5" style="word-break: break-word; line-height: 1.4;">
+                            <td class="px-2" style="word-break: break-word; line-height: 1.4;">
                                 <?php if (!empty($b->no_tabel)): ?>
-                                    <span class="badge bg-light text-secondary border text-xxs me-1"><?php echo esc($b->no_tabel); ?></span>
+                                    <span class="rep-num-pill pill-total me-1" style="font-size: 0.71rem; padding: 1px 6px;"><?php echo esc($b->no_tabel); ?></span>
                                 <?php endif; ?>
-                                <span class="text-dark text-xs"><?php echo esc($b->judul_dda); ?></span>
+                                <span style="font-weight: 500; color: #0f172a;"><?php echo esc($b->judul_dda); ?></span>
                             </td>
-                            <td class="px-2 py-2.5" style="word-break: break-word; line-height: 1.4;">
+                            <td class="px-2" style="word-break: break-word; line-height: 1.4; color: #475569;">
                                 <div class="d-flex align-items-start gap-1">
-                                    <i class="bi bi-link-45deg me-1 text-primary opacity-6 small flex-shrink-0 mt-0.5"></i>
-                                    <span class="text-dark text-xs" style="word-break: break-word;"><?php echo esc($b->judul_portal); ?></span>
+                                    <i class="bi bi-link-45deg flex-shrink-0" style="color: #154679;"></i>
+                                    <span style="word-break: break-word;"><?php echo esc($b->judul_portal); ?></span>
                                 </div>
                             </td>
-                            <td class="text-center px-1 py-2.5">
+                            <td class="text-center px-1">
                                 <?php if ($b->_has_data_year): ?>
-                                    <span class="badge bg-success-soft text-success font-weight-bold text-xxs px-2 py-1"><?php echo esc($thDataStr); ?></span>
+                                    <span class="rep-num-pill pill-valid"><?php echo esc($thDataStr); ?></span>
                                 <?php else: ?>
-                                    <span class="badge bg-light text-secondary font-weight-bold text-xxs px-2 py-1">-</span>
+                                    <span class="rep-num-pill pill-total">-</span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-center px-1 py-2.5">
-                                <span class="badge border <?php echo $b->_status_class; ?> text-uppercase fw-bold badge-portal-status" <?php echo $b->_status_style ? 'style="' . $b->_status_style . '"' : ''; ?>>
+                            <td class="text-center px-1">
+                                <span class="<?php echo $b->_status_class; ?>" <?php echo $b->_status_style ? 'style="' . $b->_status_style . '"' : ''; ?>>
                                     <?php echo esc($b->_status_label); ?>
                                 </span>
-                                <div class="text-secondary" style="font-size: 9px; margin-top: 2px;">(<?php echo esc($thDataStr); ?>)</div>
+                                <div class="text-muted" style="font-size: 0.68rem; margin-top: 2px;">(<?php echo esc($thDataStr); ?>)</div>
                             </td>
                         </tr>
                 <?php

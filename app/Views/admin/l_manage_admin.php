@@ -7,15 +7,15 @@
     .border-radius-md { border-radius: 0.4rem !important; }
     
     .bg-gray-100 { background-color: #f8fafc !important; }
-    .bg-primary-soft { background-color: rgba(21, 70, 121, 0.08) !important; color: #154679 !important; }
-    .bg-danger-soft { background-color: rgba(234, 6, 6, 0.08) !important; color: #ea0606 !important; }
-    .bg-success-soft { background-color: rgba(45, 206, 137, 0.08) !important; color: #2dce89 !important; }
-    .bg-info-soft { background-color: rgba(17, 205, 239, 0.08) !important; color: #11cdef !important; }
+    .bg-primary-soft { background-color: #eef4fb !important; color: #154679 !important; }
+    .bg-danger-soft { background-color: #fef2f2 !important; color: #b91c1c !important; }
+    .bg-success-soft { background-color: #ecfdf5 !important; color: #047857 !important; }
+    .bg-info-soft { background-color: #f1f5f9 !important; color: #475569 !important; }
     
-    .border-primary-soft { border: 1px solid rgba(21, 70, 121, 0.15) !important; }
-    .border-danger-soft { border: 1px solid rgba(234, 6, 6, 0.15) !important; }
-    .border-success-soft { border: 1px solid rgba(45, 206, 137, 0.15) !important; }
-    .border-info-soft { border: 1px solid rgba(17, 205, 239, 0.15) !important; }
+    .border-primary-soft { border: 1px solid #c9dcf0 !important; }
+    .border-danger-soft { border: 1px solid #fecaca !important; }
+    .border-success-soft { border: 1px solid #a7f3d0 !important; }
+    .border-info-soft { border: 1px solid #cbd5e1 !important; }
 
     .table td, .table th { border-color: #f1f1f1 !important; vertical-align: middle !important; font-size: var(--fs-md) !important; }
     .table thead th { border-bottom: 0 !important; font-size: var(--fs-xs) !important; }
@@ -92,9 +92,10 @@
     .login-method-pill {
         display: inline-flex;
         align-items: center;
-        gap: 10px;
-        padding: 7px 12px;
-        border-radius: 10px;
+        gap: 8px;
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 8px;
         border: 1px solid #e2e8f0;
         background: #f8fafc;
         cursor: pointer;
@@ -106,12 +107,12 @@
         background: #ffffff;
     }
     .login-method-pill.is-active {
-        background: rgba(21, 70, 121, 0.06);
-        border-color: rgba(21, 70, 121, 0.25);
+        background: #eef4fb;
+        border-color: #c9dcf0;
     }
     .login-method-pill .form-check-input {
-        width: 2rem;
-        height: 1.05rem;
+        width: 1.85rem;
+        height: 1rem;
         margin: 0;
         cursor: pointer;
         box-shadow: none !important;
@@ -121,19 +122,214 @@
         border-color: #154679;
     }
     .login-method-title {
-        font-size: 0.8rem;
-        font-weight: 700;
-        color: #475569;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #334155;
         line-height: 1.2;
     }
     .login-method-pill.is-active .login-method-title {
         color: #154679;
     }
     .login-method-sub {
-        font-size: 0.7rem;
-        font-weight: 500;
+        font-size: 0.71rem;
+        font-weight: 400;
+        color: #64748b;
+        margin-left: 3px;
+    }
+
+    /* Toolbar & Tabel Daftar User (AKSARA) */
+    .users-search-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 35px;
+        width: 240px;
+        padding: 0 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: #f8fafc;
+        transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .users-search-box:focus-within {
+        border-color: #154679;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.08);
+    }
+    .users-search-box input {
+        border: none;
+        outline: none;
+        background: transparent;
+        width: 100%;
+        font-size: 0.8rem;
+        color: #0f172a;
+    }
+    .users-search-box input::placeholder {
         color: #94a3b8;
-        margin-left: 2px;
+    }
+    .btn-role-filter {
+        height: 35px;
+        padding: 0 11px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-size: 0.78rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+    }
+    .btn-role-filter:hover {
+        background: #f8fafc;
+        border-color: #94a3b8;
+    }
+    .role-dd-menu {
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+        padding: 6px;
+        min-width: 185px;
+    }
+    .role-dd-menu .dropdown-item {
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: #334155;
+        border-radius: 6px;
+        padding: 6px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .role-dd-menu .dropdown-item:hover {
+        background: #f8fafc;
+    }
+    .role-dd-menu .dropdown-item.active {
+        background: #eef4fb;
+        color: #154679;
+        font-weight: 600;
+    }
+    .btn-aksara-soft {
+        height: 35px;
+        padding: 0 13px;
+        border-radius: 8px;
+        border: 1px solid #c9dcf0;
+        background: #eef4fb;
+        color: #154679;
+        font-size: 0.78rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: background-color 0.15s ease;
+    }
+    .btn-aksara-soft:hover {
+        background: #e2ecf8;
+        color: #154679;
+    }
+    .btn-aksara-solid {
+        height: 35px;
+        padding: 0 14px;
+        border-radius: 8px;
+        border: 1px solid #154679;
+        background: #154679;
+        color: #ffffff;
+        font-size: 0.78rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: background-color 0.15s ease;
+    }
+    .btn-aksara-solid:hover {
+        background: #0f355c;
+        color: #ffffff;
+    }
+    .user-avatar-cell {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #eef4fb;
+        color: #154679;
+        border: 1px solid #c9dcf0;
+        font-size: 0.76rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+    .user-avatar-cell img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .user-primary {
+        font-size: 0.84rem;
+        font-weight: 500;
+        color: #0f172a;
+        line-height: 1.3;
+    }
+    .user-secondary {
+        font-size: 0.73rem;
+        color: #64748b;
+        line-height: 1.3;
+        margin-top: 2px;
+    }
+    .user-nip {
+        font-size: 0.73rem;
+        color: #64748b;
+        font-variant-numeric: tabular-nums;
+        margin-top: 2px;
+    }
+    .user-role-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        border: 1px solid transparent;
+        white-space: nowrap;
+    }
+    .user-role-pill.is-superadmin { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .user-role-pill.is-admin { background: #eef4fb; color: #154679; border-color: #c9dcf0; }
+    .user-role-pill.is-lo { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .user-role-pill.is-spv { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .user-role-pill.is-walidata { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .btn-user-act {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border-radius: 7px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #475569;
+        font-size: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s ease;
+    }
+    .btn-user-act.is-edit:hover {
+        background: #eef4fb;
+        border-color: #c9dcf0;
+        color: #154679;
+    }
+    .btn-user-act.is-del:hover {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #b91c1c;
+    }
+    .btn-user-act.is-locked {
+        background: #f8fafc;
+        border-color: #e2e8f0;
+        color: #cbd5e1;
+        cursor: not-allowed;
     }
 
     /* Pastikan flexbox container luar tidak mengompres kartu Manajemen Admin */
@@ -190,7 +386,19 @@
         top: 0;
         z-index: 10;
         background-color: #f8fafc !important;
-        box-shadow: inset 0 -2px 0 #e2e8f0;
+        border-bottom: 1px solid #e2e8f0 !important;
+        font-size: 0.71rem !important;
+        font-weight: 600 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #64748b !important;
+        padding: 11px 14px !important;
+        vertical-align: middle !important;
+    }
+    #mainManageAdminCard .table tbody td {
+        padding: 11px 14px !important;
+        border-color: #f1f5f9 !important;
+        font-size: 0.83rem !important;
         vertical-align: middle !important;
     }
 </style>
@@ -208,16 +416,13 @@
     $isGoogleActive  = !empty($login_methods['google']);
     $isLocalActive   = !empty($login_methods['local']);
 ?>
-<div class="card border-0 shadow-sm border-radius-2xl mb-3 flex-shrink-0">
+<div class="card border-0 shadow-sm mb-3 flex-shrink-0" style="border-radius: 14px; border: 1px solid #e2e8f0 !important;">
     <div class="card-body py-2 px-4">
         <form id="formSsoMethods" action="<?= base_url('admin/save_login_methods'); ?>" method="post" class="d-flex align-items-center justify-content-between gap-3 flex-wrap py-1" onsubmit="return false;">
             <?= csrf_field(); ?>
             <div class="d-flex align-items-center gap-2">
-                <span class="d-inline-flex align-items-center justify-content-center" style="width: 30px; height: 30px; border-radius: 8px; background: rgba(21, 70, 121, 0.08); color: #154679;">
-                    <i class="bi bi-shield-lock"></i>
-                </span>
-                <h6 class="mb-0 font-weight-bolder text-dark" style="font-size: 0.88rem;">Metode Login</h6>
-                <span id="ssoSaveStatus" class="text-xs fw-semibold text-secondary ms-2"></span>
+                <h6 class="mb-0 fw-semibold" style="font-size: 0.86rem; color: #0f172a;">Metode Login</h6>
+                <span id="ssoSaveStatus" class="text-xs fw-medium text-secondary ms-1"></span>
             </div>
 
             <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -378,110 +583,127 @@ document.addEventListener('DOMContentLoaded', function () {
 <?php endif; ?>
 
 <!-- Consolidated Control Card -->
-<div class="card border-0 shadow-sm border-radius-2xl mb-0" id="mainManageAdminCard" style="height: auto; max-height: calc(100vh - 90px); min-height: 0; display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;">
-    <div class="card-header pb-3 pt-3 px-4 bg-white border-0 flex-shrink-0">
-        <div class="row align-items-center g-3">
-            <div class="col-lg-6">
-                <div class="d-flex align-items-center gap-3">
-                    <h4 class="mb-0 font-weight-bolder text-dark">Daftar User</h4>
-                </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="d-flex align-items-center gap-2">
-                    <form method="post" action="<?php echo base_URL(); ?>index.php/admin/manage_admin/cari" onsubmit="return false;" class="flex-grow-1">
-                        <?= csrf_field() ?>
-                        <div class="input-group input-group-sm flex-nowrap" style="height: 38px;">
-                            <span class="input-group-text bg-light border-0 text-muted px-3" style="border-radius: 8px 0 0 8px; font-size: 0.82rem;"><i class="bi bi-search"></i></span>
-                            <input type="text" id="inputSearchAdmin" class="form-control bg-light border-0 ps-0 pe-2" name="q" placeholder="Cari user..." style="border-radius: 0 8px 8px 0; font-size: 0.82rem; height: 38px; box-shadow: none;" autocomplete="off">
-                        </div>
-                    </form>
-                    <button type="button" class="btn btn-sm px-3 mb-0 shadow-none d-inline-flex align-items-center justify-content-center gap-2 fw-bold" data-bs-toggle="modal" data-bs-target="#modalBulkUser" style="height: 38px; min-width: 132px; border-radius: 8px; font-size: 0.8rem; white-space: nowrap; background: #eef4fb; color: #154679; border: 1px solid #c9dcf0;">
-                        <i class="bi bi-cloud-upload"></i> Bulk User
+<div class="card border-0 shadow-sm mb-0" id="mainManageAdminCard" style="border-radius: 14px; border: 1px solid #e2e8f0 !important; height: auto; max-height: calc(100vh - 90px); min-height: 0; display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;">
+    <div class="card-header py-3 px-4 bg-white border-bottom flex-shrink-0" style="border-color: #e2e8f0 !important;">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h5 class="mb-0 fw-semibold" style="font-size: 1rem; color: #0f172a;">Daftar User</h5>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <form method="post" action="<?php echo base_URL(); ?>index.php/admin/manage_admin/cari" onsubmit="return false;" class="m-0">
+                    <?= csrf_field() ?>
+                    <div class="users-search-box">
+                        <i class="bi bi-search text-muted" style="font-size: 0.78rem;"></i>
+                        <input type="text" id="inputSearchAdmin" name="q" placeholder="Cari user..." autocomplete="off">
+                    </div>
+                </form>
+
+                <div class="dropdown">
+                    <button type="button" class="btn-role-filter" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-funnel" style="color: #154679; font-size: 0.78rem;"></i>
+                        <span id="roleFilterLabel">Semua Level</span>
+                        <i class="bi bi-chevron-down text-muted" style="font-size: 0.68rem;"></i>
                     </button>
-                    <button type="button" class="btn btn-primary btn-sm px-3 mb-0 shadow-none d-inline-flex align-items-center justify-content-center gap-2 fw-bold" data-bs-toggle="modal" data-bs-target="#modalTambahPengguna" data-mode="add" style="height: 38px; min-width: 132px; border-radius: 8px; font-size: 0.8rem; white-space: nowrap; background-color: #154679; border: 1px solid #154679;">
-                        <i class="bi bi-person-plus"></i> Tambah User
-                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end role-dd-menu" id="roleFilterMenu">
+                        <li><button type="button" class="dropdown-item active" data-role=""><span>Semua Level</span><i class="bi bi-check2"></i></button></li>
+                        <li><button type="button" class="dropdown-item" data-role="super admin"><span>Super Admin</span></button></li>
+                        <li><button type="button" class="dropdown-item" data-role="admin"><span>Admin</span></button></li>
+                        <li><button type="button" class="dropdown-item" data-role="lo"><span>LO</span></button></li>
+                        <li><button type="button" class="dropdown-item" data-role="spv"><span>SPV</span></button></li>
+                        <li><button type="button" class="dropdown-item" data-role="walidata"><span>Walidata</span></button></li>
+                    </ul>
                 </div>
+
+                <button type="button" class="btn-aksara-soft" data-bs-toggle="modal" data-bs-target="#modalBulkUser">
+                    <i class="bi bi-cloud-upload"></i><span>Bulk User</span>
+                </button>
+                <button type="button" class="btn-aksara-solid" data-bs-toggle="modal" data-bs-target="#modalTambahPengguna" data-mode="add">
+                    <i class="bi bi-person-plus"></i><span>Tambah User</span>
+                </button>
             </div>
         </div>
     </div>
     
-    <div class="card-body px-4 pt-0 pb-2 flex-grow-1 d-flex flex-column" style="min-height: 0; overflow: hidden;">
-        <div class="table-responsive table-scroll-container flex-grow-1 rounded-3 border border-light" style="height: auto; min-height: 0; overflow-y: auto; overflow-x: auto;">
+    <div class="card-body p-0 flex-grow-1 d-flex flex-column" style="min-height: 0; overflow: hidden;">
+        <div class="table-responsive table-scroll-container flex-grow-1" style="height: auto; min-height: 0; overflow-y: auto; overflow-x: auto;">
             <table class="table table-hover align-middle mb-0 table-sticky-header">
-                <thead class="bg-gray-100">
+                <thead>
                     <tr>
-                        <th width="45" class="text-center py-3 text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">No</th>
-                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Informasi Akun</th>
-                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Nama & Identitas</th>
-                        <th width="150" class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Level Akses</th>
-                        <th width="100" class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Aksi</th>
+                        <th width="55" class="text-center">No</th>
+                        <th>Informasi Akun</th>
+                        <th>Nama &amp; Identitas</th>
+                        <th width="145" class="text-center">Level Akses</th>
+                        <th width="105" class="text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="tableAdminBody" class="divide-y divide-gray-100 bg-white">
                     <?php 
                     if (empty($data)) {
-                        echo "<tr><td colspan='5' class='text-center py-5 text-secondary font-weight-bold opacity-5'><i class='bi bi-inbox fs-2 d-block mb-2'></i>Data admin tidak ditemukan</td></tr>";
+                        echo "<tr><td colspan='5' class='text-center py-5 text-secondary fw-medium opacity-75'><i class='bi bi-inbox fs-2 d-block mb-2'></i>Data user tidak ditemukan</td></tr>";
                     } else {
                         $no = 1;
                         foreach ($data as $b) {
+                            $levelNorm = strtolower(trim((string) ($b->level ?? '')));
+                            $displayNameForInit = trim((string) ($b->nama ?: $b->username ?: 'U'));
+                            $initParts = preg_split('/\s+/', $displayNameForInit) ?: [];
+                            $userInit = count($initParts) >= 2
+                                ? strtoupper(substr($initParts[0], 0, 1) . substr($initParts[1], 0, 1))
+                                : strtoupper(substr($displayNameForInit, 0, 2));
                     ?>
-                    <tr class="hover:bg-gray-50 transition-colors admin-row">
+                    <tr class="hover:bg-gray-50 transition-colors admin-row" data-role="<?= esc($levelNorm, 'attr') ?>">
                         <td class="text-center">
-                            <span class="text-secondary text-sm admin-no"><?php echo $no; ?></span>
+                            <span class="admin-no" style="font-size: 0.78rem; color: #64748b; font-variant-numeric: tabular-nums;"><?php echo $no; ?></span>
                         </td>
-                        <td class="py-3">
-                            <div class="d-flex align-items-center">
-                                <div class="avatar avatar-sm bg-gray-100 rounded-circle overflow-hidden me-3 d-flex align-items-center justify-content-center flex-shrink-0">
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="user-avatar-cell">
                                     <?php if (!empty($b->foto)): ?>
-                                        <img src="<?= esc($b->foto, 'attr'); ?>" alt="" class="w-100 h-100" style="object-fit: cover;" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';">
-                                        <i class="bi bi-person text-secondary" style="display: none;"></i>
+                                        <img src="<?= esc($b->foto, 'attr'); ?>" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';">
+                                        <span style="display: none;"><?= esc($userInit); ?></span>
                                     <?php else: ?>
-                                        <i class="bi bi-person text-secondary"></i>
+                                        <span><?= esc($userInit); ?></span>
                                     <?php endif; ?>
                                 </div>
                                 <div class="d-flex flex-column">
-                                    <h6 class="mb-0 text-sm font-weight-bold text-dark"><?php echo esc($b->username); ?></h6>
-                                    <p class="text-xxs text-secondary mb-0"><?php echo esc($b->email ?: '-'); ?></p>
+                                    <div class="user-primary"><?php echo esc($b->username); ?></div>
+                                    <div class="user-secondary"><?php echo esc($b->email ?: '-'); ?></div>
                                 </div>
                             </div>
                         </td>
                         <td>
                             <div class="d-flex flex-column">
-                                <span class="text-sm font-weight-bold text-dark lh-sm"><?php echo esc($b->nama); ?></span>
-                                <span class="text-xxs text-secondary mt-1 font-italic">NIP: <?php echo esc($b->nip ?: '-'); ?></span>
+                                <div class="user-primary"><?php echo esc($b->nama); ?></div>
+                                <div class="user-nip">NIP <?php echo esc($b->nip ?: '-'); ?></div>
                             </div>
                         </td>
                         <td class="text-center">
                             <?php 
-                                if($b->level == 'Super Admin') {
-                                    $badge = 'bg-danger-soft text-danger border-danger-soft';
-                                } else if($b->level == 'Admin') {
-                                    $badge = 'bg-primary-soft text-primary border-primary-soft';
-                                } else if($b->level == 'lo') {
-                                    $badge = 'bg-success-soft text-success border-success-soft';
-                                } else if($b->level == 'spv') {
-                                    $badge = 'bg-info-soft text-info border-info-soft';
+                                if ($levelNorm === 'super admin' || $levelNorm === 'superadmin') {
+                                    $roleClass = 'is-superadmin';
+                                } elseif ($levelNorm === 'admin') {
+                                    $roleClass = 'is-admin';
+                                } elseif ($levelNorm === 'lo') {
+                                    $roleClass = 'is-lo';
+                                } elseif ($levelNorm === 'spv') {
+                                    $roleClass = 'is-spv';
                                 } else {
-                                    $badge = 'bg-gray-100 text-secondary border-light';
+                                    $roleClass = 'is-walidata';
                                 }
                             ?>
-                            <span class="badge badge-sm <?php echo $badge; ?> font-weight-bold px-3 py-2 border-radius-md border">
-                                <?php echo strtoupper($b->level); ?>
+                            <span class="user-role-pill <?php echo $roleClass; ?>">
+                                <?php echo esc(strtoupper((string) $b->level)); ?>
                             </span>
                         </td>
                         <td class="text-center">
                             <?php
                                 $currentAdminId = (int) session()->get('admin_id');
                                 $isSelf = ((int) $b->id === $currentAdminId);
-                                $isTargetSuperAdmin = in_array(strtolower(trim((string) $b->level)), ['super admin', 'superadmin'], true);
+                                $isTargetSuperAdmin = in_array($levelNorm, ['super admin', 'superadmin'], true);
                                 $canEditTarget = !$isTargetSuperAdmin || $isSelf;
                                 $canDeleteTarget = !$isTargetSuperAdmin && !$isSelf;
                             ?>
-                            <div class="d-flex gap-1 justify-content-center">
+                            <div class="d-inline-flex gap-1 justify-content-center">
                                 <?php if ($canEditTarget): ?>
                                     <button type="button"
-                                        class="btn btn-icon-only btn-outline-primary btn-sm border-radius-lg shadow-none btn-edit-admin"
+                                        class="btn-user-act is-edit btn-edit-admin"
                                         data-bs-toggle="modal"
                                         data-bs-target="#modalTambahPengguna"
                                         data-mode="edit"
@@ -494,11 +716,11 @@ document.addEventListener('DOMContentLoaded', function () {
                                         data-unitkerja="<?= esc($b->id_unitkerja ?? '', 'attr') ?>"
                                         data-level="<?= esc($b->level ?? '', 'attr') ?>"
                                         data-self="<?= $isSelf ? '1' : '0' ?>"
-                                        title="Edit Admin">
+                                        title="Edit User">
                                         <i class="bi bi-pencil"></i>
                                     </button>
                                 <?php else: ?>
-                                    <button type="button" class="btn btn-icon-only btn-outline-secondary btn-sm border-radius-lg shadow-none" disabled title="Akun sesama Super Admin dilindungi">
+                                    <button type="button" class="btn-user-act is-locked" disabled title="Akun sesama Super Admin dilindungi">
                                         <i class="bi bi-pencil"></i>
                                     </button>
                                 <?php endif; ?>
@@ -507,12 +729,12 @@ document.addEventListener('DOMContentLoaded', function () {
                                     <form method="post" action="<?= base_URL('index.php/admin/manage_admin/del/' . (int) $b->id) ?>" class="d-inline form-del-admin" data-name="<?= esc(($b->nama ?? '') !== '' ? $b->nama . ' (' . $b->username . ')' : ($b->username ?? 'user ini'), 'attr') ?>">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="id" value="<?= (int) $b->id ?>">
-                                        <button type="submit" class="btn btn-icon-only btn-outline-danger btn-sm border-radius-lg shadow-none" title="Hapus Admin">
+                                        <button type="submit" class="btn-user-act is-del" title="Hapus User">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </form>
                                 <?php else: ?>
-                                    <button type="button" class="btn btn-icon-only btn-outline-secondary btn-sm border-radius-lg shadow-none" disabled title="<?= $isSelf ? 'Akun sendiri tidak dapat dihapus' : 'Akun Super Admin tidak dapat dihapus' ?>">
+                                    <button type="button" class="btn-user-act is-locked" disabled title="<?= $isSelf ? 'Akun sendiri tidak dapat dihapus' : 'Akun Super Admin tidak dapat dihapus' ?>">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 <?php endif; ?>
@@ -532,34 +754,49 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <script type="text/javascript">
 $(document).ready(function () {
-    // Instant Client-side Live Search across all loaded admin rows
-    $("#inputSearchAdmin").on("input", function() {
-        var value = $(this).val().toLowerCase().trim();
+    var currentRoleFilter = '';
+
+    function applyAdminFilters() {
+        var value = ($("#inputSearchAdmin").val() || '').toLowerCase().trim();
         var $rows = $("#tableAdminBody tr.admin-row");
         var visibleCount = 0;
         var num = 1;
 
         $rows.each(function() {
-            var text = $(this).text().toLowerCase();
-            if (text.indexOf(value) > -1) {
-                $(this).show();
-                $(this).find('.admin-no').text(num++);
+            var $tr = $(this);
+            var roleVal = String($tr.attr('data-role') || '').toLowerCase();
+            var text = $tr.text().toLowerCase();
+            var okRole = !currentRoleFilter || roleVal === currentRoleFilter || (currentRoleFilter === 'super admin' && roleVal === 'superadmin');
+            var okSearch = !value || text.indexOf(value) > -1;
+            if (okRole && okSearch) {
+                $tr.show();
+                $tr.find('.admin-no').text(num++);
                 visibleCount++;
             } else {
-                $(this).hide();
+                $tr.hide();
             }
         });
         
-        // Show empty state if no matches
-        if (visibleCount === 0 && value.length > 0) {
+        if (visibleCount === 0 && (value.length > 0 || currentRoleFilter !== '')) {
             if ($("#emptySearchState").length === 0) {
-                $("#tableAdminBody").append('<tr id="emptySearchState"><td colspan="5" class="text-center py-5 text-secondary font-weight-bold opacity-7"><i class="bi bi-search fs-2 d-block mb-2 text-muted"></i>Tidak ada admin yang cocok dengan kata kunci</td></tr>');
+                $("#tableAdminBody").append('<tr id="emptySearchState"><td colspan="5" class="text-center py-5 text-secondary fw-medium opacity-75"><i class="bi bi-search fs-2 d-block mb-2 text-muted"></i>Tidak ada user yang sesuai dengan filter</td></tr>');
             } else {
                 $("#emptySearchState").show();
             }
         } else {
             $("#emptySearchState").hide();
         }
+    }
+
+    $("#inputSearchAdmin").on("input", applyAdminFilters);
+
+    $("#roleFilterMenu").on("click", ".dropdown-item", function() {
+        var $btn = $(this);
+        currentRoleFilter = String($btn.attr("data-role") || "").toLowerCase();
+        $("#roleFilterLabel").text($btn.find("span").text());
+        $("#roleFilterMenu .dropdown-item").removeClass("active").find(".bi-check2").remove();
+        $btn.addClass("active").append('<i class="bi bi-check2"></i>');
+        applyAdminFilters();
     });
 });
 </script>
@@ -589,13 +826,13 @@ $(document).ready(function () {
         color: #154679;
     }
     .modal-aksara .account-type-tab.active {
-        background: linear-gradient(135deg, #154679 0%, #1e5b99 100%) !important;
+        background: #154679 !important;
         color: #ffffff !important;
-        box-shadow: 0 3px 10px rgba(21, 70, 121, 0.22) !important;
+        box-shadow: none !important;
     }
     .modal-aksara .sso-search-panel {
-        background: linear-gradient(135deg, #f4f8fd 0%, #eef5fc 100%);
-        border: 1px solid #d6e4f5;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
         border-radius: 0.9rem;
     }
     .modal-aksara .sso-unified-bar {
@@ -735,6 +972,275 @@ $(document).ready(function () {
         padding: 0.3rem 0.55rem !important;
         border-radius: 6px !important;
     }
+    .bulk-modal-dialog {
+        max-width: min(600px, calc(100vw - 2rem)) !important;
+        transition: max-width 0.25s ease;
+    }
+    .bulk-modal-dialog.is-step2 {
+        max-width: min(1040px, calc(100vw - 2rem)) !important;
+    }
+    .bulk-seg-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: #f1f5f9;
+        border-radius: 10px;
+        padding: 4px;
+        gap: 4px;
+        margin-bottom: 16px;
+    }
+    .bulk-seg-btn {
+        border: none;
+        background: transparent;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: #475569;
+        transition: all 0.15s ease;
+    }
+    .bulk-seg-btn.active {
+        background: #ffffff;
+        color: #154679;
+        font-weight: 600;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .bulk-tpl-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 14px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+    .btn-bulk-outline {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #334155;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        padding: 6px 12px;
+        white-space: nowrap;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .btn-bulk-outline:hover {
+        background: #f8fafc;
+        border-color: #154679;
+        color: #154679;
+    }
+    .bulk-dropzone {
+        border: 1.5px dashed #cbd5e1;
+        border-radius: 12px;
+        background: #f8fafc;
+        padding: 24px 16px;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .bulk-dropzone:hover,
+    .bulk-dropzone.is-dragover {
+        border-color: #154679;
+        background: #f4f8fd;
+    }
+    .bulk-dropzone.has-file {
+        border-style: solid;
+        border-color: #c9dcf0;
+        background: #f8fbff;
+        padding: 14px 16px;
+        text-align: left;
+    }
+    .bulk-drop-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: #eef4fb;
+        color: #154679;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        margin-bottom: 8px;
+    }
+    .bulk-toolbar {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 10px 14px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+    .bulk-summary-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.73rem;
+        font-weight: 500;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+    }
+    .bulk-summary-pill.is-new { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .bulk-summary-pill.is-same { background: #eef4fb; color: #154679; border-color: #c9dcf0; }
+    .bulk-summary-pill.is-warn { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .bulk-summary-pill.is-err { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .bulk-summary-pill.is-prot { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+    .bulk-table-wrap {
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        max-height: 360px;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+    .bulk-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #f8fafc;
+        font-size: 0.71rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #64748b;
+        border-bottom: 1px solid #e2e8f0 !important;
+        padding: 10px 12px;
+    }
+    .bulk-table tbody td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #f1f5f9 !important;
+        vertical-align: middle;
+        font-size: 0.82rem;
+    }
+    .bulk-table tbody tr:hover { background: #fafcff; }
+    .bulk-table tbody tr.is-disabled { background: #fafafa; opacity: 0.78; }
+    .bulk-check {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        border: 1.5px solid #cbd5e1;
+        cursor: pointer;
+    }
+    .bulk-check:checked {
+        background-color: #154679 !important;
+        border-color: #154679 !important;
+    }
+    .bulk-avatar-wrap {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #eef4fb;
+        color: #154679;
+        border: 1px solid #c9dcf0;
+        font-size: 0.76rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+    .bulk-avatar-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .bulk-avatar-wrap.is-error {
+        background: #fef2f2;
+        color: #b91c1c;
+        border-color: #fecaca;
+    }
+    .bulk-dd-btn {
+        height: 33px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 0.79rem;
+        font-weight: 500;
+        padding: 0 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .bulk-dd-btn::after { display: none !important; }
+    .bulk-dd-btn:hover { border-color: #94a3b8 !important; background: #f8fafc !important; }
+    .bulk-dd-btn[aria-expanded="true"],
+    .bulk-dd-btn:focus {
+        border-color: #154679 !important;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.1) !important;
+    }
+    .bulk-dd-chevron {
+        font-size: 0.7rem;
+        color: #94a3b8;
+        transition: transform 0.18s ease, color 0.15s ease;
+        flex-shrink: 0;
+    }
+    .bulk-dd-btn[aria-expanded="true"] .bulk-dd-chevron {
+        transform: rotate(180deg);
+        color: #154679;
+    }
+    .bulk-dd-menu {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 10px !important;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12) !important;
+        padding: 6px !important;
+        min-width: 165px;
+        z-index: 1090;
+    }
+    .bulk-dd-search-wrap {
+        padding: 2px 2px 6px;
+        border-bottom: 1px solid #f1f5f9;
+        margin-bottom: 4px;
+        position: relative;
+    }
+    .bulk-dd-search-wrap i {
+        position: absolute;
+        left: 11px;
+        top: 10px;
+        font-size: 0.74rem;
+        color: #94a3b8;
+        pointer-events: none;
+    }
+    .bulk-dd-search {
+        width: 100%;
+        height: 30px;
+        padding: 4px 10px 4px 28px;
+        font-size: 0.78rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        background: #f8fafc;
+        outline: none;
+    }
+    .bulk-dd-search:focus { border-color: #154679; background: #ffffff; }
+    .bulk-dd-list { max-height: 200px; overflow-y: auto; }
+    .bulk-dd-menu .dropdown-item {
+        font-size: 0.79rem;
+        font-weight: 500;
+        color: #334155;
+        border-radius: 7px;
+        padding: 6px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        white-space: normal;
+    }
+    .bulk-dd-menu .dropdown-item:hover:not(.active) { background: #f8fafc; color: #0f172a; }
+    .bulk-dd-menu .dropdown-item.active { background: #eef4fb; color: #154679; font-weight: 600; }
+    .bulk-dd-check { font-size: 0.82rem; color: #154679; opacity: 0; flex-shrink: 0; }
+    .bulk-dd-menu .dropdown-item.active .bulk-dd-check { opacity: 1; }
     .aksara-select,
     .aksara-select::picker(select) {
         appearance: base-select;
@@ -823,14 +1329,7 @@ $(document).ready(function () {
             <input type="hidden" name="foto" id="modalFoto" value="">
 
             <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
-                <div class="d-flex align-items-center">
-                    <div class="d-flex align-items-center justify-content-center border-radius-lg me-3 text-white flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); box-shadow: 0 4px 12px rgba(21, 70, 121, 0.18);">
-                        <i class="bi bi-person-plus-fill fs-5" id="modalHeaderIcon"></i>
-                    </div>
-                    <div>
-                        <h5 class="modal-title mb-0 font-weight-bolder text-dark" id="modalTambahPenggunaLabel">Tambah User</h5>
-                    </div>
-                </div>
+                <h5 class="modal-title mb-0 fw-semibold text-dark" id="modalTambahPenggunaLabel" style="font-size: 0.95rem;">Tambah User</h5>
                 <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
 
@@ -860,7 +1359,7 @@ $(document).ready(function () {
                                 </select>
                                 <div class="sso-bar-divider"></div>
                                 <input type="text" id="modalSsoSearchInput" class="form-control border-0 bg-transparent shadow-none px-3 text-sm" placeholder="Masukkan username...">
-                                <button type="button" id="modalBtnCariSso" class="btn btn-sm text-white px-3 fw-semibold border-radius-lg flex-shrink-0" style="background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); height: 34px; font-size: 0.8rem;">
+                                <button type="button" id="modalBtnCariSso" class="btn btn-sm text-white px-3 fw-semibold border-radius-lg flex-shrink-0 shadow-none" style="background: #154679; border-color: #154679; height: 34px; font-size: 0.8rem;">
                                     <i class="bi bi-search me-1"></i> Tarik Data
                                 </button>
                             </div>
@@ -1011,8 +1510,8 @@ $(document).ready(function () {
                     <button type="button" class="btn btn-light btn-sm border text-secondary px-3 mb-0 shadow-none" data-bs-dismiss="modal">
                         Batal
                     </button>
-                    <button type="submit" id="modalSubmitBtn" class="btn text-white btn-sm border-radius-lg px-4 py-2 mb-0" style="background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); box-shadow: 0 4px 12px rgba(21, 70, 121, 0.2);">
-                        <i class="bi bi-check2-circle me-1"></i> Simpan User
+                    <button type="submit" id="modalSubmitBtn" class="btn text-white btn-sm border-radius-lg px-4 py-2 mb-0 fw-semibold shadow-none" style="background: #154679; border-color: #154679;">
+                        Simpan User
                     </button>
                 </div>
         </form>
@@ -1463,52 +1962,53 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
-<!-- Modal Bulk Tambah User SSO -->
+<!-- Modal Bulk Tambah User -->
 <div class="modal fade modal-aksara" id="modalBulkUser" tabindex="-1" aria-labelledby="modalBulkUserLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" style="max-width: min(1140px, calc(100vw - 2rem));">
-        <form id="modalBulkUserForm" class="modal-content shadow-lg" onsubmit="return false;">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable bulk-modal-dialog" id="bulkModalDialog">
+        <form id="modalBulkUserForm" class="modal-content shadow-lg" style="border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden;" onsubmit="return false;">
             <?= csrf_field() ?>
-            <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
-                <div class="d-flex align-items-center">
-                    <div class="d-flex align-items-center justify-content-center border-radius-lg me-3 text-white flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); box-shadow: 0 4px 12px rgba(21, 70, 121, 0.18);">
-                        <i class="bi bi-file-earmark-spreadsheet fs-5"></i>
-                    </div>
-                    <div>
-                        <h5 class="modal-title mb-0 font-weight-bolder text-dark" id="modalBulkUserLabel">Bulk Tambah User</h5>
-                    </div>
-                </div>
-                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #f1f5f9 !important;">
+                <h5 class="modal-title mb-0 fw-semibold text-dark" id="modalBulkUserLabel" style="font-size: 0.96rem;">Bulk Tambah User</h5>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup" style="font-size: 0.78rem;"></button>
             </div>
 
-            <div class="modal-body px-4 py-3">
+            <div class="modal-body p-4">
                 <!-- Step 1: Upload Excel -->
                 <div id="bulkStep1">
-                    <div class="account-mode-pill p-1 d-flex align-items-center gap-1 w-100 mb-3" role="tablist" aria-label="Tipe Bulk User">
-                        <button type="button" id="bulkTabSso" class="btn btn-sm fw-semibold account-type-tab flex-fill py-2 active">
-                            SSO BPS
-                        </button>
-                        <button type="button" id="bulkTabGoogle" class="btn btn-sm fw-semibold account-type-tab flex-fill py-2">
-                            Google
-                        </button>
+                    <div class="bulk-seg-tabs" role="tablist" aria-label="Tipe Bulk User">
+                        <button type="button" id="bulkTabSso" class="bulk-seg-btn active">SSO BPS</button>
+                        <button type="button" id="bulkTabGoogle" class="bulk-seg-btn">Google</button>
                     </div>
 
-                    <div class="p-3 rounded-3 border bg-light mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="bulk-tpl-box">
                         <div>
-                            <div class="text-xs fw-bold text-dark" id="bulkTemplateTitle">Template Excel Daftar NIP</div>
-                            <div class="text-xxs text-secondary" id="bulkTemplateDesc">Kolom A berisi NIP pegawai (9 atau 18 digit), maksimal 50 baris per proses.</div>
+                            <div class="fw-semibold text-dark" style="font-size: 0.82rem;" id="bulkTemplateTitle">Template Excel Daftar NIP</div>
+                            <div class="text-muted" style="font-size: 0.75rem;" id="bulkTemplateDesc">Kolom A berisi NIP pegawai (9 atau 18 digit), maksimal 50 baris per proses.</div>
                         </div>
-                        <a id="bulkTemplateLink" href="<?= base_url('admin/template_bulk_user'); ?>" class="btn btn-sm btn-outline-primary border-radius-lg mb-0">
-                            <i class="bi bi-download me-1"></i> Download Template (.xlsx)
+                        <a id="bulkTemplateLink" href="<?= base_url('admin/template_bulk_user'); ?>" class="btn-bulk-outline d-inline-flex align-items-center gap-1 mb-0">
+                            <i class="bi bi-download"></i><span>Download Template</span>
                         </a>
                     </div>
 
-                    <div class="mb-2">
-                        <label class="form-label text-xs fw-bold text-dark mb-1" for="bulkExcelFile">Pilih File Excel (.xlsx)</label>
-                        <input type="file" id="bulkExcelFile" name="file_excel" accept=".xlsx" class="form-control form-control-sm">
-                    </div>
-
-                    <div class="text-xxs text-secondary" id="bulkStep1Hint">
-                        Hanya pegawai BPS Prov. Jawa Tengah yang terdaftar di direktori SSO yang akan diproses pada tahap preview.
+                    <input type="file" id="bulkExcelFile" name="file_excel" accept=".xlsx" class="d-none">
+                    <div class="bulk-dropzone" id="bulkDropzone">
+                        <div id="bulkDropzoneEmpty">
+                            <div class="bulk-drop-icon"><i class="bi bi-file-earmark-spreadsheet"></i></div>
+                            <div class="fw-medium text-dark" style="font-size: 0.84rem;">Klik untuk memilih file Excel (.xlsx) atau seret ke sini</div>
+                            <div class="text-muted mt-1" style="font-size: 0.74rem;" id="bulkStep1Hint">
+                                Hanya pegawai BPS Prov. Jawa Tengah yang terdaftar di direktori SSO yang akan diproses pada tahap preview.
+                            </div>
+                        </div>
+                        <div id="bulkDropzoneFilled" class="d-none align-items-center justify-content-between gap-2">
+                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                <div class="bulk-drop-icon mb-0" style="width: 36px; height: 36px; font-size: 1rem;"><i class="bi bi-file-earmark-check"></i></div>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold text-dark text-truncate" style="font-size: 0.83rem;" id="bulkFileNameLabel">-</div>
+                                    <div class="text-muted" style="font-size: 0.73rem;" id="bulkFileSizeLabel">Siap diproses</div>
+                                </div>
+                            </div>
+                            <span class="btn-bulk-outline" style="padding: 4px 10px; font-size: 0.74rem;">Ganti File</span>
+                        </div>
                     </div>
 
                     <div id="bulkUploadError" class="alert alert-danger py-2 px-3 text-xs mt-3 mb-0 d-none"></div>
@@ -1523,32 +2023,38 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     <div id="bulkSaveError" class="alert alert-danger py-2 px-3 text-xs d-none mb-3"></div>
 
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <div class="bulk-toolbar">
                         <div class="d-flex flex-wrap align-items-center gap-2" id="bulkSummaryBadges"></div>
                         <div class="d-flex align-items-center gap-2">
-                            <label class="text-xs fw-bold text-dark mb-0 text-nowrap" for="bulkApplyAllRole">Terapkan Role ke Semua:</label>
-                            <select id="bulkApplyAllRole" class="aksara-select" style="width: 170px;">
-                                <button type="button"><selectedcontent></selectedcontent></button>
-                                <option value="">- Pilih Role -</option>
-                                <option value="Super Admin">SUPER ADMIN</option>
-                                <option value="Admin">ADMIN</option>
-                                <option value="lo">LO</option>
-                                <option value="walidata">WALIDATA</option>
-                            </select>
+                            <span style="font-size: 0.77rem; font-weight: 500; color: #475569;">Terapkan Role ke Semua:</span>
+                            <input type="hidden" id="bulkApplyAllRole" value="">
+                            <div class="dropdown" style="width: 165px;">
+                                <button type="button" id="bulkApplyAllBtn" class="btn btn-sm bulk-dd-btn js-bulk-dd-toggle" aria-expanded="false">
+                                    <span class="text-truncate js-dd-label" id="bulkApplyAllLabel">- Pilih Role -</span>
+                                    <i class="bi bi-chevron-down bulk-dd-chevron"></i>
+                                </button>
+                                <div class="dropdown-menu bulk-dd-menu" id="bulkApplyAllMenu" style="min-width: 165px;">
+                                    <button type="button" class="dropdown-item active" data-apply-role="" data-label="- Pilih Role -"><span>- Pilih Role -</span><i class="bi bi-check2 bulk-dd-check"></i></button>
+                                    <button type="button" class="dropdown-item" data-apply-role="Super Admin" data-label="Super Admin"><span>Super Admin</span><i class="bi bi-check2 bulk-dd-check"></i></button>
+                                    <button type="button" class="dropdown-item" data-apply-role="Admin" data-label="Admin"><span>Admin</span><i class="bi bi-check2 bulk-dd-check"></i></button>
+                                    <button type="button" class="dropdown-item" data-apply-role="lo" data-label="LO"><span>LO</span><i class="bi bi-check2 bulk-dd-check"></i></button>
+                                    <button type="button" class="dropdown-item" data-apply-role="walidata" data-label="Walidata"><span>Walidata</span><i class="bi bi-check2 bulk-dd-check"></i></button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="table-responsive rounded-3 border" style="max-height: 360px; overflow-y: auto; overflow-x: hidden;">
-                        <table class="table table-sm table-hover align-middle mb-0" style="table-layout: fixed; width: 100%;">
-                            <thead class="bg-light sticky-top">
+                    <div class="bulk-table-wrap">
+                        <table class="table bulk-table align-middle mb-0" style="table-layout: fixed; width: 100%;">
+                            <thead>
                                 <tr>
-                                    <th class="text-center py-2" style="width: 44px;">
-                                        <input type="checkbox" class="form-check-input" id="bulkCheckAll" title="Pilih semua baris yang dapat disimpan">
+                                    <th class="text-center" style="width: 44px;">
+                                        <input type="checkbox" class="form-check-input bulk-check" id="bulkCheckAll" title="Pilih semua baris yang dapat disimpan">
                                     </th>
-                                    <th class="text-xxs text-uppercase text-secondary fw-bold py-2" id="bulkColUserTh" style="width: auto;">Pegawai</th>
-                                    <th class="text-xxs text-uppercase text-secondary fw-bold py-2 d-none" id="bulkColInstansiTh" style="width: auto;">Asal Instansi</th>
-                                    <th class="text-xxs text-uppercase text-secondary fw-bold py-2" style="width: 175px;">Status</th>
-                                    <th class="text-xxs text-uppercase text-secondary fw-bold py-2" style="width: 175px;">Level Akses</th>
+                                    <th id="bulkColUserTh" style="width: auto;">Pegawai</th>
+                                    <th class="d-none" id="bulkColInstansiTh" style="width: 245px;">Asal Instansi</th>
+                                    <th style="width: 175px;">Status</th>
+                                    <th style="width: 165px;">Level Akses</th>
                                 </tr>
                             </thead>
                             <tbody id="bulkPreviewBody"></tbody>
@@ -1557,21 +2063,21 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
             </div>
 
-            <div class="modal-footer bg-white border-top px-4 py-2 justify-content-between" style="border-color: #e2e8f0 !important;">
+            <div class="modal-footer bg-white border-top px-4 py-2 justify-content-between" style="border-color: #f1f5f9 !important;">
                 <div>
-                    <button type="button" id="btnBulkCancel" class="btn btn-light btn-sm border text-secondary px-3 mb-0 shadow-none" data-bs-dismiss="modal">
+                    <button type="button" id="btnBulkCancel" class="btn-bulk-outline" data-bs-dismiss="modal">
                         Batal
                     </button>
-                    <button type="button" id="btnBulkBack" class="btn btn-light btn-sm border text-secondary px-3 mb-0 shadow-none d-none">
+                    <button type="button" id="btnBulkBack" class="btn-bulk-outline d-none">
                         <i class="bi bi-arrow-left me-1"></i> Kembali
                     </button>
                 </div>
                 <div>
-                    <button type="button" id="btnBulkPreview" class="btn text-white btn-sm border-radius-lg px-4 py-2 mb-0" style="background: linear-gradient(135deg, #154679 0%, #1e5b99 100%);">
+                    <button type="button" id="btnBulkPreview" class="btn text-white btn-sm border-radius-lg px-4 py-2 mb-0 fw-semibold shadow-none" style="background: #154679; border-color: #154679; border-radius: 8px;">
                         <i class="bi bi-search me-1"></i> Tarik Data &amp; Preview
                     </button>
-                    <button type="button" id="btnBulkSave" class="btn text-white btn-sm border-radius-lg px-4 py-2 mb-0 d-none" style="background: linear-gradient(135deg, #154679 0%, #1e5b99 100%);">
-                        <i class="bi bi-check2-circle me-1"></i> Simpan Terpilih
+                    <button type="button" id="btnBulkSave" class="btn text-white btn-sm border-radius-lg px-4 py-2 mb-0 fw-semibold shadow-none d-none" style="background: #154679; border-color: #154679; border-radius: 8px;">
+                        Simpan Terpilih
                     </button>
                 </div>
             </div>
@@ -1664,12 +2170,59 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function showBulkStep(step) {
         var isStep2 = (step === 2);
+        var dlg = document.getElementById('bulkModalDialog');
+        if (dlg) dlg.classList.toggle('is-step2', isStep2);
         step1El.classList.toggle('d-none', isStep2);
         step2El.classList.toggle('d-none', !isStep2);
         btnCancel.classList.toggle('d-none', isStep2);
         btnBack.classList.toggle('d-none', !isStep2);
         btnPreview.classList.toggle('d-none', isStep2);
         btnSave.classList.toggle('d-none', !isStep2);
+    }
+
+    var dropzoneEl = document.getElementById('bulkDropzone');
+    var dropEmptyEl = document.getElementById('bulkDropzoneEmpty');
+    var dropFilledEl = document.getElementById('bulkDropzoneFilled');
+    var fileNameLabelEl = document.getElementById('bulkFileNameLabel');
+    var fileSizeLabelEl = document.getElementById('bulkFileSizeLabel');
+
+    function updateDropzoneDisplay() {
+        var hasFile = !!(fileIn && fileIn.files && fileIn.files.length > 0);
+        if (!dropzoneEl) return;
+        dropzoneEl.classList.toggle('has-file', hasFile);
+        if (dropEmptyEl) dropEmptyEl.classList.toggle('d-none', hasFile);
+        if (dropFilledEl) {
+            dropFilledEl.classList.toggle('d-none', !hasFile);
+            dropFilledEl.classList.toggle('d-flex', hasFile);
+        }
+        if (hasFile) {
+            var f = fileIn.files[0];
+            if (fileNameLabelEl) fileNameLabelEl.textContent = f.name || 'file.xlsx';
+            if (fileSizeLabelEl) {
+                var kb = Math.max(1, Math.round((f.size || 0) / 1024));
+                fileSizeLabelEl.textContent = kb + ' KB · Siap diproses';
+            }
+        }
+    }
+
+    if (dropzoneEl && fileIn) {
+        dropzoneEl.addEventListener('click', function () { fileIn.click(); });
+        fileIn.addEventListener('change', updateDropzoneDisplay);
+        dropzoneEl.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            dropzoneEl.classList.add('is-dragover');
+        });
+        dropzoneEl.addEventListener('dragleave', function () {
+            dropzoneEl.classList.remove('is-dragover');
+        });
+        dropzoneEl.addEventListener('drop', function (e) {
+            e.preventDefault();
+            dropzoneEl.classList.remove('is-dragover');
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+                fileIn.files = e.dataTransfer.files;
+                updateDropzoneDisplay();
+            }
+        });
     }
 
     function formatRoleLabel(val) {
@@ -1715,17 +2268,25 @@ document.addEventListener('DOMContentLoaded', function () {
 
         summaryBadges.innerHTML = '';
         var badges = [
-            { cls: 'bg-success-soft text-success border-success-soft', text: 'Baru: ' + countNew },
-            { cls: 'bg-primary-soft text-primary border-primary-soft', text: 'Timpa / Sama: ' + countSame },
-            { cls: 'bg-warning-subtle text-warning-emphasis border-warning-subtle', text: 'Ubah Role: ' + countChanged },
-            { cls: 'bg-danger-soft text-danger border-danger-soft', text: 'Gagal/Dilindungi: ' + countError }
+            { cls: 'is-new', text: 'Baru: ', count: countNew },
+            { cls: 'is-same', text: 'Terdaftar: ', count: countSame },
+            { cls: 'is-warn', text: 'Perubahan Role: ', count: countChanged },
+            { cls: 'is-err', text: 'Gagal/Dilindungi: ', count: countError }
         ];
         badges.forEach(function (b) {
             var sp = document.createElement('span');
-            sp.className = 'badge border px-2 py-1 text-xxs fw-semibold ' + b.cls;
-            sp.textContent = b.text;
+            sp.className = 'bulk-summary-pill ' + b.cls;
+            sp.appendChild(document.createTextNode(b.text));
+            var st = document.createElement('strong');
+            st.textContent = String(b.count);
+            sp.appendChild(st);
             summaryBadges.appendChild(sp);
         });
+
+        if (btnSave) {
+            btnSave.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Simpan Terpilih (' + countChecked + ')';
+            btnSave.disabled = (countChecked === 0);
+        }
 
         if (countChanged > 0) {
             roleChangeAlert.classList.remove('d-none');
@@ -1744,48 +2305,179 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function buildStatusBadge(row) {
         var span = document.createElement('span');
-        span.className = 'badge border text-xxs fw-semibold px-2 py-1 text-wrap text-start lh-sm ';
+        span.className = 'bulk-summary-pill ';
         if (row.row_status === 'error') {
-            span.className += 'bg-danger-soft text-danger border-danger-soft';
+            span.className += 'is-err';
             span.textContent = 'Gagal';
             var errNote = document.createElement('div');
-            errNote.className = 'text-xxs text-danger mt-1';
+            errNote.className = 'mt-1';
+            errNote.style.cssText = 'font-size: 0.72rem; color: #b91c1c;';
             errNote.textContent = row.message || '';
             return [span, errNote];
         }
         if (row.row_status === 'protected') {
-            span.className += 'bg-gray-100 text-secondary border-light';
+            span.className += 'is-prot';
             span.textContent = 'Dilindungi';
             var pNote = document.createElement('div');
-            pNote.className = 'text-xxs text-secondary mt-1';
+            pNote.className = 'text-muted mt-1';
+            pNote.style.fontSize = '0.72rem';
             pNote.textContent = row.message || '';
             return [span, pNote];
         }
         if (row.row_status === 'new') {
-            span.className += 'bg-success-soft text-success border-success-soft';
+            span.className += 'is-new';
             span.textContent = 'Baru';
             return [span];
         }
         if (!row.selected_level) {
-            span.className += 'bg-info-soft text-info border-info-soft';
-            span.textContent = 'Sudah Ada (' + formatRoleLabel(row.existing_level) + ')';
-            return [span];
+            span.className += 'is-same';
+            span.textContent = 'Terdaftar';
+            var curRoleNote = document.createElement('div');
+            curRoleNote.className = 'text-muted mt-1';
+            curRoleNote.style.fontSize = '0.72rem';
+            curRoleNote.textContent = 'Role saat ini: ' + formatRoleLabel(row.existing_level);
+            return [span, curRoleNote];
         }
         if (isRoleChanged(row)) {
-            span.className += 'bg-warning-subtle text-warning-emphasis border-warning-subtle';
-            span.textContent = 'Ubah Role: ' + formatRoleLabel(row.existing_level) + ' → ' + formatRoleLabel(row.selected_level);
-            return [span];
+            span.className += 'is-warn';
+            span.textContent = 'Perubahan Role';
+            var chgNote = document.createElement('div');
+            chgNote.className = 'text-muted mt-1';
+            chgNote.style.fontSize = '0.72rem';
+            chgNote.textContent = formatRoleLabel(row.existing_level) + ' → ' + formatRoleLabel(row.selected_level);
+            return [span, chgNote];
         }
-        span.className += 'bg-primary-soft text-primary border-primary-soft';
-        span.textContent = 'Timpa (Role Sama)';
-        return [span];
+        span.className += 'is-same';
+        span.textContent = 'Terdaftar';
+        var sameNote = document.createElement('div');
+        sameNote.className = 'text-muted mt-1';
+        sameNote.style.fontSize = '0.72rem';
+        sameNote.textContent = 'Role saat ini: ' + formatRoleLabel(row.existing_level);
+        return [span, sameNote];
+    }
+
+    function closeAllBulkDropdowns() {
+        document.querySelectorAll('#modalBulkUser .bulk-dd-menu.show').forEach(function (m) {
+            m.classList.remove('show');
+            m.style.position = '';
+            m.style.top = '';
+            m.style.left = '';
+        });
+        document.querySelectorAll('#modalBulkUser .js-bulk-dd-toggle[aria-expanded="true"]').forEach(function (b) {
+            b.setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        var toggleBtn = e.target.closest('#modalBulkUser .js-bulk-dd-toggle');
+        if (toggleBtn) {
+            e.stopPropagation();
+            var dd = toggleBtn.closest('.dropdown');
+            var menu = dd ? dd.querySelector('.bulk-dd-menu') : null;
+            if (!menu) return;
+            var isOpen = menu.classList.contains('show');
+            closeAllBulkDropdowns();
+            if (!isOpen) {
+                var rect = toggleBtn.getBoundingClientRect();
+                menu.style.position = 'fixed';
+                menu.style.top = (rect.bottom + 4) + 'px';
+                menu.style.left = rect.left + 'px';
+                menu.classList.add('show');
+                toggleBtn.setAttribute('aria-expanded', 'true');
+                var inp = menu.querySelector('.bulk-dd-search');
+                if (inp) {
+                    inp.value = '';
+                    menu.querySelectorAll('.dropdown-item').forEach(function (it) { it.classList.remove('d-none'); });
+                    setTimeout(function () { inp.focus(); }, 10);
+                }
+            }
+            return;
+        }
+        if (!e.target.closest('#modalBulkUser .bulk-dd-menu')) {
+            closeAllBulkDropdowns();
+        }
+    });
+
+    function buildBulkDropdown(options, selectedVal, searchPlaceholder, menuMinWidth, onPick) {
+        var dd = document.createElement('div');
+        dd.className = 'dropdown';
+
+        var activeOpt = options.find(function (o) { return String(o.v) === String(selectedVal); }) || options[0];
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm bulk-dd-btn js-bulk-dd-toggle';
+        btn.setAttribute('aria-expanded', 'false');
+
+        var lbl = document.createElement('span');
+        lbl.className = 'text-truncate js-dd-label';
+        lbl.textContent = activeOpt ? activeOpt.t : '-';
+
+        var chev = document.createElement('i');
+        chev.className = 'bi bi-chevron-down bulk-dd-chevron';
+
+        btn.appendChild(lbl);
+        btn.appendChild(chev);
+
+        var menu = document.createElement('div');
+        menu.className = 'dropdown-menu bulk-dd-menu';
+        menu.style.minWidth = menuMinWidth || '165px';
+
+        if (searchPlaceholder) {
+            var sw = document.createElement('div');
+            sw.className = 'bulk-dd-search-wrap';
+            var si = document.createElement('i');
+            si.className = 'bi bi-search';
+            var sinp = document.createElement('input');
+            sinp.type = 'text';
+            sinp.className = 'bulk-dd-search';
+            sinp.placeholder = searchPlaceholder;
+            sinp.addEventListener('click', function (e) { e.stopPropagation(); });
+            sinp.addEventListener('input', function () {
+                var q = sinp.value.trim().toLowerCase();
+                menu.querySelectorAll('.dropdown-item').forEach(function (item) {
+                    item.classList.toggle('d-none', q !== '' && item.textContent.toLowerCase().indexOf(q) === -1);
+                });
+            });
+            sw.appendChild(si);
+            sw.appendChild(sinp);
+            menu.appendChild(sw);
+        }
+
+        var listWrap = document.createElement('div');
+        listWrap.className = 'bulk-dd-list';
+
+        options.forEach(function (o) {
+            var item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'dropdown-item' + (String(o.v) === String(selectedVal) ? ' active' : '');
+            var sp = document.createElement('span');
+            sp.className = 'text-truncate';
+            sp.textContent = o.t;
+            var chk = document.createElement('i');
+            chk.className = 'bi bi-check2 bulk-dd-check';
+            item.appendChild(sp);
+            item.appendChild(chk);
+            item.addEventListener('click', function () {
+                closeAllBulkDropdowns();
+                onPick(o.v, o.t);
+            });
+            listWrap.appendChild(item);
+        });
+
+        menu.appendChild(listWrap);
+        dd.appendChild(btn);
+        dd.appendChild(menu);
+        return dd;
     }
 
     function renderBulkTable() {
         tbodyEl.innerHTML = '';
         bulkRows.forEach(function (row, idx) {
             var tr = document.createElement('tr');
-            if (isRoleChanged(row)) {
+            if (!isRowEligible(row)) {
+                tr.classList.add('is-disabled');
+            } else if (isRoleChanged(row)) {
                 tr.style.backgroundColor = '#fffdf5';
             }
 
@@ -1794,36 +2486,12 @@ document.addEventListener('DOMContentLoaded', function () {
             tdChk.className = 'text-center';
             var chk = document.createElement('input');
             chk.type = 'checkbox';
-            chk.className = 'form-check-input';
+            chk.className = 'form-check-input bulk-check';
             chk.disabled = !isRowEligible(row);
             chk.checked = !!row.checked;
             chk.addEventListener('change', function () {
                 row.checked = chk.checked;
-                if (window.jQuery && $.fn.select2) {
-            $(tbodyEl).find('.bulk-instansi-select').each(function () {
-                var el = this;
-                var rowRef = el._rowRef;
-                $(el).select2({
-                    theme: 'bootstrap-5',
-                    dropdownParent: $(bulkModalEl),
-                    width: '100%',
-                    placeholder: '- Pilih Instansi -'
-                }).on('change', function () {
-                    if (!rowRef) return;
-                    rowRef.id_unitkerja = $(el).val() || '';
-                    if (rowRef.id_unitkerja === '') {
-                        rowRef.checked = false;
-                    } else if (rowRef.selected_level !== '') {
-                        rowRef.checked = true;
-                    }
-                    refreshSummaryAndAlerts();
-                    var tr = el.closest('tr');
-                    var chk = tr ? tr.querySelector('input[type="checkbox"]') : null;
-                    if (chk) chk.checked = !!rowRef.checked;
-                });
-            });
-        }
-        refreshSummaryAndAlerts();
+                refreshSummaryAndAlerts();
             });
             tdChk.appendChild(chk);
             tr.appendChild(tdChk);
@@ -1834,33 +2502,35 @@ document.addEventListener('DOMContentLoaded', function () {
             wrap.className = 'd-flex align-items-center gap-2';
 
             var avWrap = document.createElement('div');
-            avWrap.className = 'rounded-circle bg-light border d-flex align-items-center justify-content-center overflow-hidden flex-shrink-0';
-            avWrap.style.width = '34px';
-            avWrap.style.height = '34px';
+            avWrap.className = 'bulk-avatar-wrap' + (!isRowEligible(row) ? ' is-error' : '');
+            var dispName = bulkMode === 'google' ? (row.email || '-') : (row.nama || ('NIP: ' + (row.input_nip || '')));
+            var initChar = dispName.trim().charAt(0).toUpperCase() || '?';
             if (row.foto) {
                 var img = document.createElement('img');
                 img.src = row.foto;
                 img.alt = '';
-                img.className = 'w-100 h-100';
-                img.style.objectFit = 'cover';
                 img.onerror = function () {
-                    avWrap.innerHTML = '<i class="bi bi-person text-secondary"></i>';
+                    avWrap.textContent = !isRowEligible(row) ? '!' : initChar;
                 };
                 avWrap.appendChild(img);
             } else {
-                avWrap.innerHTML = '<i class="bi bi-person text-secondary"></i>';
+                avWrap.innerHTML = !isRowEligible(row)
+                    ? '<i class="bi bi-exclamation-triangle"></i>'
+                    : (bulkMode === 'google' ? '<i class="bi bi-google"></i>' : initChar);
             }
 
             var txtBox = document.createElement('div');
             txtBox.className = 'overflow-hidden';
             var nm = document.createElement('div');
-            nm.className = 'text-xs fw-bold text-dark text-truncate';
-            nm.textContent = bulkMode === 'google' ? (row.email || '-') : (row.nama || ('NIP: ' + (row.input_nip || '')));
+            nm.className = 'fw-medium text-dark text-truncate';
+            nm.style.fontSize = '0.82rem';
+            nm.textContent = dispName;
             var sub = document.createElement('div');
-            sub.className = 'text-xxs text-secondary text-truncate';
+            sub.className = 'text-muted text-truncate';
+            sub.style.fontSize = '0.73rem';
             sub.textContent = bulkMode === 'google'
                 ? (row.username ? ('Username: ' + row.username) : '')
-                : [row.username, row.nip, row.email].filter(Boolean).join(' · ');
+                : [row.username ? ('@' + row.username) : '', row.nip, row.email].filter(Boolean).join(' · ');
             txtBox.appendChild(nm);
             txtBox.appendChild(sub);
 
@@ -1873,23 +2543,21 @@ document.addEventListener('DOMContentLoaded', function () {
             if (bulkMode === 'google') {
                 var tdInst = document.createElement('td');
                 if (isRowEligible(row)) {
-                    var selInst = document.createElement('select');
-                    selInst.className = 'form-select form-select-sm text-xs bulk-instansi-select';
-                    var defOpt = document.createElement('option');
-                    defOpt.value = '';
-                    defOpt.textContent = '- Pilih Instansi -';
-                    selInst.appendChild(defOpt);
-                    bulkUnitOptions.forEach(function (u) {
-                        var uo = document.createElement('option');
-                        uo.value = u.id;
-                        uo.textContent = u.name;
-                        if (u.id === row.id_unitkerja) uo.selected = true;
-                        selInst.appendChild(uo);
+                    var instOpts = [{ v: '', t: '- Pilih Instansi -' }].concat(
+                        bulkUnitOptions.map(function (u) { return { v: u.id, t: u.name }; })
+                    );
+                    var instDd = buildBulkDropdown(instOpts, row.id_unitkerja || '', 'Cari instansi...', '275px', function (val) {
+                        row.id_unitkerja = val || '';
+                        if (row.id_unitkerja === '') {
+                            row.checked = false;
+                        } else if (row.selected_level !== '') {
+                            row.checked = true;
+                        }
+                        renderBulkTable();
                     });
-                    selInst._rowRef = row;
-                    tdInst.appendChild(selInst);
+                    tdInst.appendChild(instDd);
                 } else {
-                    tdInst.innerHTML = '<span class="text-xxs text-muted">-</span>';
+                    tdInst.innerHTML = '<span class="text-muted">-</span>';
                 }
                 tr.appendChild(tdInst);
             }
@@ -1904,27 +2572,15 @@ document.addEventListener('DOMContentLoaded', function () {
             // Col 4: Role dropdown
             var tdRole = document.createElement('td');
             if (isRowEligible(row)) {
-                var sel = document.createElement('select');
-                sel.className = 'aksara-select w-100';
-                var selBtn = document.createElement('button');
-                selBtn.type = 'button';
-                selBtn.appendChild(document.createElement('selectedcontent'));
-                sel.appendChild(selBtn);
-                [
+                var roleOpts = [
                     { v: '', t: '- Pilih Role -' },
-                    { v: 'Super Admin', t: 'SUPER ADMIN' },
-                    { v: 'Admin', t: 'ADMIN' },
+                    { v: 'Super Admin', t: 'Super Admin' },
+                    { v: 'Admin', t: 'Admin' },
                     { v: 'lo', t: 'LO' },
-                    { v: 'walidata', t: 'WALIDATA' }
-                ].forEach(function (o) {
-                    var opt = document.createElement('option');
-                    opt.value = o.v;
-                    opt.textContent = o.t;
-                    if (o.v === row.selected_level) opt.selected = true;
-                    sel.appendChild(opt);
-                });
-                sel.addEventListener('change', function () {
-                    row.selected_level = sel.value;
+                    { v: 'walidata', t: 'Walidata' }
+                ];
+                var roleDd = buildBulkDropdown(roleOpts, row.selected_level || '', '', '155px', function (val) {
+                    row.selected_level = val;
                     if (row.selected_level === '') {
                         row.checked = false;
                     } else if (row.row_status === 'new' || !isRoleChanged(row)) {
@@ -1934,56 +2590,43 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                     renderBulkTable();
                 });
-                tdRole.appendChild(sel);
+                tdRole.appendChild(roleDd);
             } else {
-                tdRole.innerHTML = '<span class="text-xxs text-muted">-</span>';
+                tdRole.innerHTML = '<span class="text-muted">-</span>';
             }
             tr.appendChild(tdRole);
 
             tbodyEl.appendChild(tr);
         });
-        if (window.jQuery && $.fn.select2) {
-            $(tbodyEl).find('.bulk-instansi-select').each(function () {
-                var el = this;
-                var rowRef = el._rowRef;
-                $(el).select2({
-                    theme: 'bootstrap-5',
-                    dropdownParent: $(bulkModalEl),
-                    width: '100%',
-                    placeholder: '- Pilih Instansi -'
-                }).on('change', function () {
-                    if (!rowRef) return;
-                    rowRef.id_unitkerja = $(el).val() || '';
-                    if (rowRef.id_unitkerja === '') {
-                        rowRef.checked = false;
-                    } else if (rowRef.selected_level !== '') {
-                        rowRef.checked = true;
-                    }
-                    refreshSummaryAndAlerts();
-                    var tr = el.closest('tr');
-                    var chk = tr ? tr.querySelector('input[type="checkbox"]') : null;
-                    if (chk) chk.checked = !!rowRef.checked;
-                });
-            });
-        }
         refreshSummaryAndAlerts();
     }
 
-    if (applyAllSel) {
-        applyAllSel.addEventListener('change', function () {
-            var val = applyAllSel.value;
-            bulkRows.forEach(function (row) {
-                if (!isRowEligible(row)) return;
-                row.selected_level = val;
-                if (val === '') {
-                    row.checked = false;
-                } else if (row.row_status === 'new' || !isRoleChanged(row)) {
-                    row.checked = true;
-                } else {
-                    row.checked = false;
-                }
+    var applyAllMenu = document.getElementById('bulkApplyAllMenu');
+    var applyAllLabel = document.getElementById('bulkApplyAllLabel');
+    if (applyAllMenu) {
+        applyAllMenu.querySelectorAll('[data-apply-role]').forEach(function (item) {
+            item.addEventListener('click', function () {
+                var val = item.getAttribute('data-apply-role') || '';
+                var lbl = item.getAttribute('data-label') || '- Pilih Role -';
+                applyAllMenu.querySelectorAll('.dropdown-item').forEach(function (el) { el.classList.remove('active'); });
+                item.classList.add('active');
+                if (applyAllSel) applyAllSel.value = val;
+                if (applyAllLabel) applyAllLabel.textContent = lbl;
+                closeAllBulkDropdowns();
+
+                bulkRows.forEach(function (row) {
+                    if (!isRowEligible(row)) return;
+                    row.selected_level = val;
+                    if (val === '') {
+                        row.checked = false;
+                    } else if (row.row_status === 'new' || !isRoleChanged(row)) {
+                        row.checked = true;
+                    } else {
+                        row.checked = false;
+                    }
+                });
+                renderBulkTable();
             });
-            renderBulkTable();
         });
     }
 
@@ -2142,6 +2785,13 @@ document.addEventListener('DOMContentLoaded', function () {
         bulkRows = [];
         if (tbodyEl) tbodyEl.innerHTML = '';
         if (applyAllSel) applyAllSel.value = '';
+        if (applyAllLabel) applyAllLabel.textContent = '- Pilih Role -';
+        if (applyAllMenu) {
+            applyAllMenu.querySelectorAll('.dropdown-item').forEach(function (el, i) {
+                el.classList.toggle('active', i === 0);
+            });
+        }
+        updateDropzoneDisplay();
         uploadErr.classList.add('d-none');
         saveErr.classList.add('d-none');
         setBulkMode('sso');
@@ -2161,26 +2811,10 @@ document.addEventListener('submit', function (e) {
     var safeDiv = document.createElement('div');
     safeDiv.textContent = userName;
 
-    Swal.fire({
+    window.AksaraModal.confirmDelete({
         title: 'Hapus User?',
-        html: 'Apakah Anda yakin ingin menghapus akun <strong class="text-dark">' + safeDiv.innerHTML + '</strong>?<br><span class="text-danger d-inline-block mt-2">Tindakan ini tidak dapat dibatalkan.</span>',
-        icon: 'warning',
-        iconColor: '#e11d48',
-        showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus',
-        cancelButtonText: 'Batal',
-        reverseButtons: true,
-        focusCancel: true,
-        width: '400px',
-        customClass: {
-            popup: 'swal2-aksara rounded-4 shadow-lg border-0 p-4',
-            title: 'fs-5 fw-bold text-dark mb-1',
-            htmlContainer: 'text-muted small m-0 mb-3',
-            actions: 'gap-2 mt-2 w-100 justify-content-center',
-            confirmButton: 'btn btn-danger px-4 py-2 rounded-3 fw-semibold mb-0',
-            cancelButton: 'btn btn-light border px-4 py-2 rounded-3 text-secondary fw-semibold mb-0'
-        },
-        buttonsStyling: false
+        bodyHtml: 'Apakah Anda yakin ingin menghapus akun <strong>' + safeDiv.innerHTML + '</strong>?',
+        confirmText: 'Ya, Hapus'
     }).then(function (result) {
         if (result.isConfirmed) {
             form.submit();

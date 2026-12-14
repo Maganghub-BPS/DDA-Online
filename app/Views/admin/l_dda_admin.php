@@ -59,6 +59,11 @@ $unitkerjalogin = session()->get('admin_unitkerja');
     background-color: #f8fafc !important;
     box-shadow: inset 0 -2px 0 #e2e8f0;
     vertical-align: middle;
+    font-size: var(--fs-xs, 0.75rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
 }
 </style>
 
@@ -202,6 +207,10 @@ $(document).ready(function() {
         }
     }
 
-    $('#searchOPD').on('input', applyDdaFilter);
+    var searchOpdTimer = null;
+    $('#searchOPD').on('input', function() {
+        clearTimeout(searchOpdTimer);
+        searchOpdTimer = setTimeout(applyDdaFilter, 150);
+    });
 });
 </script>

@@ -303,6 +303,21 @@
         ]);
 
         // --- 3. TABEL: Progres Tim Kerja ---
+        function renderStatBadge(type, val) {
+            var num = Number(val) || 0;
+            if (num === 0 && type !== 'total') {
+                return '<span style="color: #94a3b8; font-size: var(--fs-xs, 0.75rem); font-weight: 500; font-variant-numeric: tabular-nums;">0</span>';
+            }
+            var tintMap = {
+                belum: { bg: 'rgba(185, 28, 60, 0.08)', fg: '#9f1239' },
+                wait:  { bg: 'rgba(194, 106, 10, 0.09)', fg: '#9a3412' },
+                acc:   { bg: 'rgba(4, 120, 87, 0.08)', fg: '#065f46' },
+                total: { bg: 'rgba(21, 70, 121, 0.08)', fg: '#154679' }
+            };
+            var t = tintMap[type] || tintMap.total;
+            return '<span style="display: inline-block; min-width: 32px; padding: 2px 8px; border-radius: 6px; background: ' + t.bg + '; color: ' + t.fg + '; font-size: var(--fs-xs, 0.75rem); font-weight: 600; font-variant-numeric: tabular-nums;">' + num + '</span>';
+        }
+
         function renderTimTable() {
             var tbody = document.getElementById('timTableBody');
             if (!tbody) return;
@@ -332,10 +347,10 @@
                     html += '</div>';
                     html += '<small class="text-muted">' + progress + '% terisi</small>';
                     html += '</td>';
-                    html += '<td class="text-center"><span class="badge bg-danger-subtle text-danger">' + belum + '</span></td>';
-                    html += '<td class="text-center"><span class="badge bg-warning-subtle text-warning" style="color: #856404 !important;">' + wait + '</span></td>';
-                    html += '<td class="text-center"><span class="badge bg-success-subtle text-success">' + acc + '</span></td>';
-                    html += '<td class="text-center"><span class="badge bg-primary-subtle text-primary">' + total + '</span></td>';
+                    html += '<td class="text-center">' + renderStatBadge('belum', belum) + '</td>';
+                    html += '<td class="text-center">' + renderStatBadge('wait', wait) + '</td>';
+                    html += '<td class="text-center">' + renderStatBadge('acc', acc) + '</td>';
+                    html += '<td class="text-center">' + renderStatBadge('total', total) + '</td>';
                     html += '</tr>';
                 }
             }
@@ -386,10 +401,10 @@
                     html += '</div>';
                     html += '<small class="text-muted">' + item.progress + '% terisi</small>';
                     html += '</td>';
-                    html += '<td class="text-center"><span class="badge bg-danger-subtle text-danger">' + item.belum + '</span></td>';
-                    html += '<td class="text-center"><span class="badge bg-warning-subtle text-warning" style="color: #856404 !important;">' + item.wait + '</span></td>';
-                    html += '<td class="text-center"><span class="badge bg-success-subtle text-success">' + item.acc + '</span></td>';
-                    html += '<td class="text-center"><span class="badge bg-primary-subtle text-primary">' + item.total + '</span></td>';
+                    html += '<td class="text-center">' + renderStatBadge('belum', item.belum) + '</td>';
+                    html += '<td class="text-center">' + renderStatBadge('wait', item.wait) + '</td>';
+                    html += '<td class="text-center">' + renderStatBadge('acc', item.acc) + '</td>';
+                    html += '<td class="text-center">' + renderStatBadge('total', item.total) + '</td>';
                     html += '</tr>';
                 });
             }

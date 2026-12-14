@@ -15,10 +15,7 @@
     </div>
 </div>
 
-<!-- Load Local Libraries for native .xlsx and OpenXML error suppression -->
-<script src="<?= base_url('aset/js/exceljs.min.js') ?>"></script>
-<script src="<?= base_url('aset/js/jszip.min.js') ?>"></script>
-<script src="<?= base_url('aset/js/xlsx.full.min.js') ?>"></script>
+<!-- Pustaka ExcelJS/JSZip/SheetJS dimuat on-demand via ensureExcelLibraries() saat tombol Ekspor diklik -->
 
 <script>
     /**
@@ -45,6 +42,9 @@
         }
         if (typeof JSZip === 'undefined') {
             await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+        }
+        if (typeof ExcelJS === 'undefined' && typeof XLSX === 'undefined') {
+            await loadScript('<?= base_url('aset/js/xlsx.full.min.js') ?>');
         }
 
         if (typeof ExcelJS !== 'undefined') return 'exceljs';

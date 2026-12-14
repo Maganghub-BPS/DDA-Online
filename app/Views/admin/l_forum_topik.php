@@ -1,196 +1,479 @@
 <?php
-$unitkerjalogin = session()->get('admin_unitkerja');
+$unitkerjalogin    = session()->get('admin_unitkerja');
 $isForumPrivileged = ($unitkerjalogin === 'bps' || session()->get('admin_level') === 'kominfo');
-$id_unitkerja = $isForumPrivileged ? (string)service('request')->getGet('id') : (string)$unitkerjalogin;
-$hariini = tgl_jam_sql(date('Y-m-d'));
+$id_unitkerja      = $isForumPrivileged ? (string) service('request')->getGet('id') : (string) $unitkerjalogin;
 
-$db = \Config\Database::connect();
-$query_unitkerja = $db->query("SELECT * FROM m_unitkerja WHERE id_unitkerja = ? LIMIT 1", [$id_unitkerja])->getRow();
-$nama_opd = $query_unitkerja ? $query_unitkerja->unitkerja_ind : 'Forum OPD';
+$db              = \Config\Database::connect();
+$query_unitkerja = $db->query('SELECT * FROM m_unitkerja WHERE id_unitkerja = ? LIMIT 1', [$id_unitkerja])->getRow();
+$nama_opd        = $query_unitkerja ? $query_unitkerja->unitkerja_ind : 'Forum OPD';
+
+$topikList  = is_array($data ?? null) ? $data : [];
+$topikCount = count($topikList);
 
 $commentCounts = [];
-if (!empty($data)) {
-    $topikIds = array_values(array_filter(array_map(fn($r) => (int)$r->id_topik, $data)));
+if (!empty($topikList)) {
+    $topikIds = array_values(array_filter(array_map(static fn($r) => (int) $r->id_topik, $topikList)));
     if (!empty($topikIds)) {
         $placeholders = implode(',', array_fill(0, count($topikIds), '?'));
-        $rowsCount = $db->query("SELECT id_topik, COUNT(*) AS jml FROM forumcomment WHERE id_topik IN ($placeholders) GROUP BY id_topik", $topikIds)->getResult();
+        $rowsCount    = $db->query("SELECT id_topik, COUNT(*) AS jml FROM forumcomment WHERE id_topik IN ($placeholders) GROUP BY id_topik", $topikIds)->getResult();
         foreach ($rowsCount as $rc) {
-            $commentCounts[(int)$rc->id_topik] = (int)$rc->jml;
+            $commentCounts[(int) $rc->id_topik] = (int) $rc->jml;
         }
     }
 }
+
+$formatIndoDate = static function (?string $rawDate): string {
+    $rawDate = trim((string) $rawDate);
+    if ($rawDate === '' || $rawDate === '0000-00-00') {
+        return '-';
+    }
+    $ts = strtotime($rawDate);
+    if ($ts === false) {
+        return $rawDate;
+    }
+    $bulan = [
+        1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
+        5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu',
+        9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
+    ];
+    return date('j', $ts) . ' ' . ($bulan[(int) date('n', $ts)] ?? date('M', $ts)) . ' ' . date('Y', $ts);
+};
 ?>
 
 <style>
-    #tableTopik thead th { 
-        font-size: 0.75rem; 
-        text-transform: uppercase; 
-        letter-spacing: 0.05em;
-        background-color: #f8fafc !important; 
-        color: #6c757d; 
-        font-weight: 700; 
-        border-top: none;
-        padding: 12px 15px;
-        position: sticky;
-        top: 0;
-        z-index: 10;
-        box-shadow: inset 0 -2px 0 #e2e8f0;
-        vertical-align: middle;
+    .ft-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        max-height: calc(100vh - 112px);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
     }
-    .topik-judul-cell { min-width: 350px; white-space: normal !important; }
-    .table-hover tbody tr:hover { background-color: rgba(21, 70, 121, 0.03); transition: background-color 0.2s ease; }
-    .topik-row td { padding: 0.85rem 1rem; border-bottom: 1px solid #f1f3f5; }
-    .btn-theme { 
-        background-color: #154679; 
-        border: none; 
-        color: white; 
+    .ft-header {
+        background: #ffffff;
+        border-bottom: 1px solid #f1f5f9;
+        padding: 16px 22px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-shrink: 0;
+    }
+    .ft-back-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #475569;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        flex-shrink: 0;
+        transition: all 0.15s ease;
+    }
+    .ft-back-btn:hover {
+        background: #eef4fb;
+        border-color: #c9dcf0;
+        color: #154679;
+    }
+    .ft-title {
+        font-size: 1rem;
         font-weight: 600;
-        border-radius: 10px;
+        color: #0f172a;
+        margin: 0;
+        letter-spacing: -0.01em;
+        line-height: 1.25;
     }
-    .btn-theme:hover {
-        background-color: #0d2e53;
-        color: white;
-        box-shadow: 0 4px 12px rgba(21, 70, 121, 0.2);
+    .ft-subtitle {
+        font-size: 0.76rem;
+        font-weight: 500;
+        color: #64748b;
+        margin-top: 2px;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
     }
-    .search-container .input-group-text { border-radius: 10px 0 0 10px; }
-    .search-container .form-control { border-radius: 0 10px 10px 0; }
-
-    /* Kontainer scroll internal agar scrollbar ada di dalam dan header tetap terlihat */
-    .table-scroll-container {
-        max-height: calc(100vh - 235px);
-        min-height: 350px;
-        height: 100%;
+    .ft-count-dot {
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: #cbd5e1;
+        display: inline-block;
+    }
+    .ft-search-box {
+        width: 230px;
+        height: 35px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+        gap: 7px;
+        transition: all 0.15s ease;
+    }
+    .ft-search-box:focus-within {
+        background: #ffffff;
+        border-color: #154679;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.1);
+    }
+    .ft-search-box i {
+        color: #94a3b8;
+        font-size: 0.82rem;
+        flex-shrink: 0;
+    }
+    .ft-search-box input {
+        border: none;
+        background: transparent;
+        outline: none;
+        width: 100%;
+        font-size: var(--fs-sm, 0.8125rem);
+        color: #0f172a;
+    }
+    .ft-search-box input::placeholder {
+        color: #94a3b8;
+    }
+    .btn-ft-solid {
+        height: 35px;
+        padding: 0 14px;
+        border-radius: 9px;
+        background: #154679;
+        border: 1px solid #154679;
+        color: #ffffff;
+        font-size: var(--fs-sm, 0.8125rem);
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.15s ease;
+    }
+    .btn-ft-solid:hover,
+    .btn-ft-solid:focus {
+        background: #0f355c;
+        border-color: #0f355c;
+        color: #ffffff;
+    }
+    .ft-list-scroll {
         flex: 1 1 auto;
+        min-height: 0;
         overflow-y: auto;
-        overflow-x: auto;
-        position: relative;
         scrollbar-width: thin;
         scrollbar-color: #cbd5e1 #f1f5f9;
     }
-    .table-scroll-container::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
+    .ft-list-scroll::-webkit-scrollbar { width: 6px; }
+    .ft-list-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+    .ft-list-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .ft-empty-wrap {
+        padding: 22px;
     }
-    .table-scroll-container::-webkit-scrollbar-track {
+    .ft-empty-box {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 52px 24px;
+        text-align: center;
+    }
+    .ft-empty-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: #eef4fb;
+        color: #154679;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+        margin-bottom: 14px;
+    }
+    .ft-empty-title {
+        font-size: 0.96rem;
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+    .ft-empty-desc {
+        font-size: var(--fs-sm, 0.8125rem);
+        color: #64748b;
+        max-width: 400px;
+        margin: 0 auto 18px;
+        line-height: 1.5;
+    }
+    .ft-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 22px;
+        border-bottom: 1px solid #f1f5f9;
+        text-decoration: none;
+        color: inherit;
+        transition: background-color 0.15s ease;
+    }
+    .ft-item:last-child {
+        border-bottom: none;
+    }
+    .ft-item:hover {
+        background-color: #f8fafc;
+    }
+    .ft-item:hover .ft-item-chevron {
+        color: #154679;
+        transform: translateX(2px);
+    }
+    .ft-icon-box {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #eef4fb;
+        color: #154679;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 0.95rem;
+    }
+    .ft-item-title {
+        font-size: var(--fs-md, 0.875rem);
+        font-weight: 600;
+        color: #0f172a;
+        line-height: 1.4;
+    }
+    .ft-item-meta {
+        font-size: var(--fs-xs, 0.75rem);
+        color: #64748b;
+        margin-top: 2px;
+    }
+    .ft-item-meta strong {
+        font-weight: 500;
+        color: #334155;
+    }
+    .ft-count-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-size: var(--fs-xs, 0.75rem);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .ft-count-active {
+        background: #eef4fb;
+        border: 1px solid #c9dcf0;
+        color: #154679;
+        font-weight: 600;
+    }
+    .ft-count-zero {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #64748b;
+        font-weight: 500;
+    }
+    .ft-item-chevron {
+        color: #94a3b8;
+        font-size: 0.78rem;
+        transition: all 0.15s ease;
+    }
+    .ft-modal-content {
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+    .ft-modal-header {
+        background: #ffffff;
+        border-bottom: 1px solid #f1f5f9;
+        padding: 16px 20px;
+    }
+    .ft-modal-title {
+        font-size: 0.96rem;
+        font-weight: 600;
+        color: #0f172a;
+        margin: 0;
+    }
+    .ft-modal-label {
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 6px;
+        display: block;
+    }
+    .ft-readonly-chip {
+        padding: 8px 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: var(--fs-sm, 0.8125rem);
+        font-weight: 500;
+        color: #334155;
+    }
+    .ft-textarea {
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        padding: 10px 12px;
+        font-size: 0.83rem;
+        color: #0f172a;
+        transition: all 0.15s ease;
+    }
+    .ft-textarea:focus {
+        border-color: #154679;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.12);
+    }
+    .ft-textarea::placeholder {
+        color: #94a3b8;
+    }
+    .ft-modal-footer {
+        background: #f8fafc;
+        border-top: 1px solid #f1f5f9;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+    .btn-ft-cancel {
+        height: 34px;
+        padding: 0 14px;
+        border-radius: 8px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #475569;
+        font-size: var(--fs-sm, 0.8125rem);
+        font-weight: 500;
+    }
+    .btn-ft-cancel:hover {
         background: #f1f5f9;
-        border-radius: 4px;
-    }
-    .table-scroll-container::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 4px;
-    }
-    .table-scroll-container::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
+        color: #0f172a;
     }
 </style>
 
-<div class="card border-0 shadow-sm border-radius-2xl mb-0" style="height: auto; max-height: calc(100vh - 82px); display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;">
-    <div class="card-header pb-2 pt-3 px-4 bg-white border-0 flex-shrink-0">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <div class="d-flex align-items-center">
-                <?php if (session()->get('admin_unitkerja') === 'bps' || session()->get('admin_level') === 'kominfo'): ?>
-                    <a href="<?php echo base_url(); ?>index.php/admin/forum_diskusi" class="btn btn-sm btn-light border-0 me-3 shadow-none bg-light-subtle d-inline-flex align-items-center justify-content-center" style="border-radius: 8px; width: 34px; height: 34px;" title="Kembali"><i class="bi bi-arrow-left"></i></a>
-                <?php endif; ?>
-                <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <h5 class="fw-bold mb-0 text-dark" style="letter-spacing: -0.02em; font-size: var(--fs-lg);">Daftar Topik</h5>
+<div class="ft-card mb-0">
+    <!-- Header -->
+    <div class="ft-header">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+            <?php if ($isForumPrivileged): ?>
+                <a href="<?= base_url('index.php/admin/forum_diskusi'); ?>" class="ft-back-btn" title="Kembali ke Forum Diskusi">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+            <?php endif; ?>
+            <div class="min-w-0">
+                <h5 class="ft-title">Daftar Topik</h5>
+                <div class="ft-subtitle">
+                    <span class="text-truncate"><?= esc($nama_opd); ?></span>
+                    <span class="ft-count-dot" aria-hidden="true"></span>
+                    <span><?= $topikCount; ?> topik</span>
                 </div>
             </div>
-            <div class="d-flex align-items-center gap-2">
-                <div class="input-group input-group-sm flex-nowrap" style="width: 240px; height: 34px;">
-                    <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px; font-size: var(--fs-sm);"><i class="bi bi-search"></i></span>
-                    <input type="text" class="form-control bg-light border-0 ps-0 pe-2" id="searchTopik" placeholder="Cari topik diskusi..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: var(--fs-sm); height: 34px;">
-                </div>
-                <button type="button" class="btn btn-primary btn-sm px-3 mb-0 shadow-none fw-semibold d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#ModalTambahTopik" style="height: 34px; border-radius: 8px; font-size: var(--fs-sm); background-color: #154679; border-color: #154679; white-space: nowrap;">
-                    <i class="bi bi-plus-circle"></i> Tambah Topik
-                </button>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="ft-search-box">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="text" id="searchTopik" placeholder="Cari topik diskusi..." autocomplete="off">
             </div>
+            <button type="button" class="btn-ft-solid" data-bs-toggle="modal" data-bs-target="#ModalTambahTopik">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                <span>Tambah Topik</span>
+            </button>
         </div>
     </div>
 
-    <div class="card-body p-0 flex-grow-1 d-flex flex-column" style="min-height: 0; overflow: hidden;">
-        <div class="table-responsive table-scroll-container flex-grow-1" style="height: auto; min-height: 0; overflow-y: auto; overflow-x: hidden;">
-            <table class="table table-hover align-middle mb-0" id="tableTopik">
-                <thead class="table-light">
-                    <tr>
-                        <th width="8%" class="text-center py-2.5">#</th>
-                        <th width="72%" class="py-2.5">TOPIK DISKUSI</th>
-                        <th width="20%" class="text-center py-2.5">KOMENTAR</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php 
-                    if (empty($data)) {
-                        echo "<tr><td colspan='3' class='text-center py-5 text-muted'><i class='bi bi-chat-dots me-2 display-6 d-block mb-3 opacity-25'></i>Belum ada topik diskusi di OPD ini.</td></tr>";
-                    } else {
-                        $no = 1;
-                        foreach ($data as $b) {
-                            $jmlhcomment = $commentCounts[(int)$b->id_topik] ?? 0;
-                            $topikUrl = base_URL() . 'index.php/admin/forum_diskusi/view_comment?id_unitkerja=' . urlencode((string)$id_unitkerja) . '&id_topik=' . (int)$b->id_topik;
-                    ?>
-                    <tr class="topik-row" style="cursor: pointer;" onclick="window.location.href='<?php echo esc($topikUrl, 'js'); ?>'">
-                        <td class="text-center text-muted fw-bold topik-no" style="font-size: var(--fs-sm);"><?php echo $no;?></td>
-                        <td>
-                            <div class="d-flex align-items-center py-1">
-                                <div class="icon-box me-3 bg-primary-subtle text-primary rounded-4 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; flex-shrink: 0;">
-                                    <i class="bi bi-chat-left-text-fill" style="font-size: var(--fs-lg);"></i>
+    <!-- Daftar Topik -->
+    <div class="ft-list-scroll">
+        <?php if (empty($topikList)): ?>
+            <div class="ft-empty-wrap">
+                <div class="ft-empty-box">
+                    <div class="ft-empty-icon" aria-hidden="true">
+                        <i class="bi bi-chat-dots"></i>
+                    </div>
+                    <div class="ft-empty-title">Belum Ada Topik Diskusi</div>
+                    <div class="ft-empty-desc">
+                        Mulai diskusi baru untuk koordinasi pengisian tabel, verifikasi data, atau konfirmasi catatan dengan instansi terkait.
+                    </div>
+                    <button type="button" class="btn-ft-solid" data-bs-toggle="modal" data-bs-target="#ModalTambahTopik">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                        <span>Buat Topik Pertama</span>
+                    </button>
+                </div>
+            </div>
+        <?php else: ?>
+            <div id="topikListContainer">
+                <?php foreach ($topikList as $b):
+                    $jmlhcomment = $commentCounts[(int) $b->id_topik] ?? 0;
+                    $topikUrl    = base_URL() . 'index.php/admin/forum_diskusi/view_comment?id_unitkerja=' . urlencode((string) $id_unitkerja) . '&id_topik=' . (int) $b->id_topik;
+                    $authorUser  = trim((string) ($b->user_id ?? ''));
+                    $tglTopik    = $formatIndoDate($b->tgl_buat ?? '');
+                ?>
+                    <a href="<?= esc($topikUrl, 'attr'); ?>" class="ft-item topik-item" data-search="<?= esc(mb_strtolower(($b->nama_topik ?? '') . ' ' . $authorUser, 'UTF-8'), 'attr'); ?>">
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                            <div class="ft-icon-box" aria-hidden="true">
+                                <i class="bi bi-chat-left-text"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="ft-item-title">
+                                    <?= esc($b->nama_topik); ?>
                                 </div>
-                                <div>
-                                    <h6 class="mb-0 fw-bold text-dark" style="font-size: var(--fs-md); line-height: 1.4;"><?php echo esc($b->nama_topik);?></h6>
-                                    <span class="text-muted" style="font-size: var(--fs-xs);">Diskusi internal di instansi terkait</span>
+                                <div class="ft-item-meta">
+                                    Oleh <strong><?= esc($authorUser !== '' ? $authorUser : '-'); ?></strong> &middot; <?= esc($tglTopik); ?>
                                 </div>
                             </div>
-                        </td>
-                        <td class="text-center">
-                            <a href="<?php echo esc($topikUrl, 'attr'); ?>" 
-                               onclick="event.stopPropagation();"
-                               class="btn btn-sm btn-light border-0 px-3 py-2 text-decoration-none shadow-none bg-light-subtle rounded-pill" 
-                               style="font-size: 0.75rem; font-weight: 600;">
-                                <i class="bi bi-chat-dots me-1 text-primary"></i> <span class="text-dark"><?php echo $jmlhcomment;?> Komentar</span>
-                            </a>
-                        </td>
-                    </tr>
-                    <?php 
-                        $no++;
-                        }
-                    }
-                    ?>
-                </tbody>
-            </table>
-        </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3 flex-shrink-0">
+                            <span class="ft-count-chip <?= $jmlhcomment > 0 ? 'ft-count-active' : 'ft-count-zero'; ?>">
+                                <?= $jmlhcomment; ?> komentar
+                            </span>
+                            <i class="bi bi-chevron-right ft-item-chevron" aria-hidden="true"></i>
+                        </div>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+            <div id="topikNoResult" class="ft-empty-wrap d-none">
+                <div class="ft-empty-box" style="padding: 36px 20px;">
+                    <div class="ft-empty-icon" style="width: 42px; height: 42px; font-size: 1.1rem; margin-bottom: 10px;" aria-hidden="true">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <div class="ft-empty-title" style="font-size: 0.9rem;">Topik tidak ditemukan</div>
+                    <div class="ft-empty-desc mb-0">Coba kata kunci pencarian lain.</div>
+                </div>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
 
 <!-- Modal Tambah Topik Diskusi -->
 <div class="modal fade" id="ModalTambahTopik" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
-            <div class="modal-header bg-white border-bottom py-3 px-4">
+        <div class="modal-content shadow-lg ft-modal-content">
+            <div class="modal-header ft-modal-header">
                 <div class="d-flex align-items-center gap-2">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center text-white" style="width: 34px; height: 34px; background-color: #154679;">
+                    <span class="ft-icon-box" style="width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem;" aria-hidden="true">
                         <i class="bi bi-chat-square-text"></i>
-                    </div>
-                    <h6 class="modal-title fw-bold text-dark mb-0">Tambah Topik Diskusi</h6>
+                    </span>
+                    <h6 class="ft-modal-title">Tambah Topik Diskusi</h6>
                 </div>
-                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close" style="font-size: 0.75rem;"></button>
             </div>
-            <form action="<?php echo base_URL(); ?>index.php/admin/forum_diskusi/act_add_topik" method="post">
+            <form action="<?= base_URL(); ?>index.php/admin/forum_diskusi/act_add_topik" method="post">
                 <?= csrf_field(); ?>
-                <input type="hidden" name="id_unitkerja" value="<?php echo esc($id_unitkerja, 'attr'); ?>">
+                <input type="hidden" name="id_unitkerja" value="<?= esc($id_unitkerja, 'attr'); ?>">
                 <div class="modal-body p-4">
                     <div class="mb-3">
-                        <label class="form-label fw-semibold text-dark text-xs mb-1">Instansi</label>
-                        <div class="p-2 px-3 bg-light rounded-3 text-dark fw-semibold text-xs"><?php echo esc($nama_opd); ?></div>
+                        <label class="ft-modal-label">Instansi</label>
+                        <div class="ft-readonly-chip"><?= esc($nama_opd); ?></div>
                     </div>
                     <div>
-                        <label for="inputNamaTopik" class="form-label fw-semibold text-dark text-xs mb-1">Judul / Topik Diskusi</label>
-                        <style>#inputNamaTopik::placeholder { color: #64748b; opacity: 0.5; }</style>
-                        <textarea id="inputNamaTopik" name="nama_topik" class="form-control form-control-sm" rows="3" required placeholder="Contoh: Konfirmasi data tabel 2.1.3 tahun 2025..." style="border-radius: 10px; font-size: 0.84rem;"></textarea>
+                        <label for="inputNamaTopik" class="ft-modal-label">Judul / Topik Diskusi</label>
+                        <textarea id="inputNamaTopik" name="nama_topik" class="form-control ft-textarea" rows="3" required placeholder="Contoh: Konfirmasi data tabel 2.1.3 tahun 2025..."></textarea>
                     </div>
                 </div>
-                <div class="modal-footer bg-white border-top px-4 py-2 justify-content-between">
-                    <button type="button" class="btn btn-light btn-sm border text-secondary px-3 mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary btn-sm px-4 mb-0 shadow-none fw-semibold" style="background-color: #154679; border-color: #154679; border-radius: 8px;">
-                        <i class="bi bi-check-lg me-1"></i> Simpan Topik
+                <div class="modal-footer ft-modal-footer">
+                    <button type="button" class="btn btn-ft-cancel shadow-none" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn-ft-solid" style="height: 34px;">
+                        <span>Simpan Topik</span>
                     </button>
                 </div>
             </form>
@@ -198,22 +481,25 @@ if (!empty($data)) {
     </div>
 </div>
 
-<script type="text/javascript">
-$(document).ready(function() {
-    $('#searchTopik').on('input', function() {
-        var keyword = $(this).val().toLowerCase().trim();
-        var $rows = $('.topik-row');
-        var num = 1;
-        
-        $rows.each(function() {
-            var topikName = $(this).find('td:nth-child(2)').text().toLowerCase();
-            if (topikName.indexOf(keyword) > -1) {
-                $(this).show();
-                $(this).find('.topik-no').text(num++);
-            } else {
-                $(this).hide();
-            }
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var searchInput = document.getElementById('searchTopik');
+    var items = document.querySelectorAll('.topik-item');
+    var noResult = document.getElementById('topikNoResult');
+    if (!searchInput) return;
+
+    searchInput.addEventListener('input', function () {
+        var keyword = this.value.toLowerCase().trim();
+        var visible = 0;
+        items.forEach(function (item) {
+            var text = item.getAttribute('data-search') || '';
+            var match = (keyword === '' || text.indexOf(keyword) !== -1);
+            item.style.display = match ? 'flex' : 'none';
+            if (match) visible++;
         });
+        if (noResult) {
+            noResult.classList.toggle('d-none', visible > 0 || items.length === 0);
+        }
     });
 });
 </script>

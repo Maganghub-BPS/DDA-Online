@@ -11,7 +11,7 @@
         flex-direction: column;
     }
     .aksara-search-group {
-        background: #f8f9fa;
+        background: #ffffff;
         height: 35px;
         border-radius: 8px;
         border: 1px solid #cbd5e1 !important;
@@ -19,7 +19,7 @@
     }
     .aksara-search-group:focus-within {
         border-color: #154679 !important;
-        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.08);
     }
     .btn-aksara-primary {
         background-color: #154679 !important;
@@ -28,21 +28,21 @@
         height: 35px;
         border-radius: 8px !important;
         font-size: var(--fs-sm) !important;
-        font-weight: 600 !important;
+        font-weight: 500 !important;
         white-space: nowrap;
     }
     .btn-aksara-primary:hover {
-        background-color: #10365e !important;
+        background-color: #0f355c !important;
         color: #ffffff !important;
     }
     .btn-aksara-outline {
         background: #ffffff !important;
-        border: 1px solid #cbd5e1 !important;
-        color: #1e293b !important;
+        border: 1px solid #e2e8f0 !important;
+        color: #334155 !important;
         height: 35px;
         border-radius: 8px !important;
         font-size: var(--fs-sm) !important;
-        font-weight: 600 !important;
+        font-weight: 500 !important;
         white-space: nowrap;
     }
     .btn-aksara-outline:hover {
@@ -76,58 +76,100 @@
     .bab-item:last-child { border-bottom: none; }
     .bab-item:hover { background: #f8fafc; }
     .bab-item.active {
-        background: rgba(21, 70, 121, 0.08);
-        border-left: 3px solid #154679;
-        padding-left: 11px;
+        background: #eef4fb;
     }
     .kode-pill {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-width: 30px;
-        height: 26px;
-        padding: 0 8px;
+        min-width: 28px;
+        height: 25px;
+        padding: 0 7px;
         border-radius: 7px;
-        background: #eef2f7;
-        color: #154679;
-        font-weight: 700;
-        font-size: var(--fs-sm);
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+        font-weight: 600;
+        font-size: 0.76rem;
         flex-shrink: 0;
     }
     .bab-item.active .kode-pill {
         background: #154679;
+        border-color: #154679;
         color: #ffffff;
     }
     .btn-icon-aksara {
-        width: 30px;
-        height: 30px;
+        width: 28px;
+        height: 28px;
         padding: 0;
         border: none;
-        border-radius: 8px;
+        border-radius: 7px;
         background: transparent;
         color: #64748b;
         display: inline-flex;
         align-items: center;
         justify-content: center;
     }
-    .btn-icon-aksara:hover { background: #e2e8f0; color: #154679; }
-    .btn-icon-aksara.danger:hover { background: #fee2e2; color: #dc2626; }
+    .btn-icon-aksara:hover { background: #eef4fb; color: #154679; }
+    .btn-icon-aksara.danger:hover { background: #fef2f2; color: #b91c1c; }
     .sub-table th {
-        font-size: var(--fs-xs);
+        font-size: 0.7rem;
+        font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.6px;
+        letter-spacing: 0.04em;
         color: #64748b;
-        background: #f8f9fa;
+        background: #f8fafc;
         border-bottom: 1px solid #e2e8f0 !important;
         padding: 10px 14px;
     }
     .sub-table td {
         padding: 11px 14px;
         border-bottom: 1px solid #f1f5f9 !important;
-        font-size: var(--fs-md);
+        font-size: 0.84rem;
         vertical-align: middle;
     }
+    .sub-status-ok {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 500;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+    }
+    .sub-status-off {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 500;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: #f8fafc;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+    }
     .sub-table tr:last-child td { border-bottom: none !important; }
+    #modalBab .modal-title,
+    #modalSubBab .modal-title {
+        font-size: var(--fs-md, 0.875rem);
+    }
+    #modalBab .form-label,
+    #modalSubBab .form-label {
+        font-size: var(--fs-xs, 0.75rem);
+        margin-bottom: 4px;
+    }
+    #modalBab .form-control,
+    #modalBab .form-select,
+    #modalSubBab .form-control,
+    #modalSubBab .form-select {
+        font-size: var(--fs-sm, 0.8125rem);
+        padding: 0.42rem 0.68rem;
+        border-radius: 8px;
+    }
+    #modalBab .form-check-label,
+    #modalSubBab .form-check-label {
+        font-size: var(--fs-xs, 0.75rem);
+    }
 </style>
 
 <div class="container-fluid p-0">
@@ -148,7 +190,7 @@
                         <input type="text" id="searchBabInput" class="form-control bg-transparent border-0 ps-0 py-1" placeholder="Ketik untuk mencari Bab atau Sub-bab..." style="box-shadow: none; font-size: var(--fs-sm);">
                     </div>
                     <button type="button" class="btn btn-sm btn-aksara-primary px-3 d-inline-flex align-items-center gap-1" id="btnAddBab">
-                        <i class="bi bi-plus-circle"></i><span>Tambah Bab</span>
+                        <i class="bi bi-plus-lg"></i><span>Tambah Bab</span>
                     </button>
                 </div>
                 <div class="bab-list-scroll" id="babListContainer"></div>
@@ -160,15 +202,15 @@
             <div class="aksara-card">
                 <div class="p-2 px-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2 flex-shrink-0">
                     <div class="d-flex align-items-center gap-2 min-w-0">
-                        <span class="kode-pill" id="detailKode">-</span>
+                        <span class="kode-pill" id="detailKode" style="background: #eef4fb; color: #154679; border-color: #c9dcf0;">-</span>
                         <div class="min-w-0">
-                            <div class="fw-bold text-dark text-truncate" style="font-size: var(--fs-lg);" id="detailNama">Pilih Bab</div>
-                            <div class="text-muted" style="font-size: var(--fs-xs);" id="detailMeta">-</div>
+                            <div class="fw-semibold text-dark text-truncate" style="font-size: 0.92rem;" id="detailNama">Pilih Bab</div>
+                            <div class="text-muted" style="font-size: 0.74rem;" id="detailMeta">-</div>
                         </div>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <button type="button" class="btn btn-sm btn-aksara-primary px-3 d-inline-flex align-items-center gap-1" id="btnDetailAddSub">
-                            <i class="bi bi-plus-circle"></i><span>Tambah Sub-bab</span>
+                            <i class="bi bi-plus-lg"></i><span>Tambah Sub-bab</span>
                         </button>
                     </div>
                 </div>
@@ -184,7 +226,7 @@
         <div class="modal-content border-0 shadow rounded-4 overflow-hidden">
             <form id="formBab">
                 <div class="modal-header border-bottom">
-                    <h6 class="modal-title fw-bold" id="modalBabTitle">Tambah Bab</h6>
+                    <h6 class="modal-title fw-semibold" id="modalBabTitle">Tambah Bab</h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
                 <div class="modal-body">
@@ -234,7 +276,7 @@
         <div class="modal-content border-0 shadow rounded-4 overflow-hidden">
             <form id="formSubBab">
                 <div class="modal-header border-bottom">
-                    <h6 class="modal-title fw-bold" id="modalSubBabTitle">Tambah Sub-Bab</h6>
+                    <h6 class="modal-title fw-semibold" id="modalSubBabTitle">Tambah Sub-Bab</h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
                 <div class="modal-body">
@@ -424,8 +466,9 @@ document.addEventListener('DOMContentLoaded', function () {
             pill.textContent = bab.kode_bab;
 
             var title = document.createElement('div');
-            title.className = 'fw-semibold text-dark text-truncate';
-            title.style.fontSize = '0.88rem';
+            title.className = (isAct ? 'fw-semibold' : 'fw-medium') + ' text-truncate';
+            title.style.fontSize = '0.84rem';
+            title.style.color = isAct ? '#154679' : '#0f172a';
             title.style.minWidth = '0';
             title.title = bab.nama_bab;
             title.textContent = bab.nama_bab;
@@ -525,20 +568,21 @@ document.addEventListener('DOMContentLoaded', function () {
             var tr = document.createElement('tr');
 
             var tdKode = document.createElement('td');
-            tdKode.className = 'fw-bold';
+            tdKode.className = 'fw-semibold';
             tdKode.style.color = '#154679';
             tdKode.textContent = sub.kode_sub_bab;
 
             var tdNama = document.createElement('td');
+            tdNama.style.color = '#0f172a';
             tdNama.textContent = sub.nama_sub_bab;
 
             var tdStatus = document.createElement('td');
             var badge = document.createElement('span');
             if (Number(sub.is_active) === 1) {
-                badge.className = 'badge bg-success-subtle text-success';
+                badge.className = 'sub-status-ok';
                 badge.textContent = 'Aktif';
             } else {
-                badge.className = 'badge bg-secondary-subtle text-secondary';
+                badge.className = 'sub-status-off';
                 badge.textContent = 'Nonaktif';
             }
             tdStatus.appendChild(badge);

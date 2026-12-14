@@ -10,7 +10,7 @@
     }
     #mainMasterTabelCard {
         height: auto !important;
-        max-height: calc(100vh - 82px) !important;
+        max-height: calc(100vh - 112px) !important;
         min-height: 0 !important;
         display: flex;
         flex-direction: column;
@@ -20,7 +20,7 @@
     /* Kontainer scroll internal Master Tabel */
     .table-scroll-container {
         height: auto !important;
-        max-height: calc(100vh - 82px - 65px) !important;
+        max-height: calc(100vh - 182px) !important;
         min-height: 0 !important;
         flex: 1 1 auto;
         overflow-y: auto;
@@ -117,7 +117,10 @@
 
     .table thead th {
         border-bottom: 0 !important;
-        font-size: var(--fs-xs) !important;
+        font-size: var(--fs-xs, 0.75rem) !important;
+        font-weight: 700 !important;
+        color: #64748b !important;
+        letter-spacing: 0.04em;
     }
 
     .input-group-alternative {
@@ -148,13 +151,13 @@
     /* ========================================================================= */
     .custom-filter-dropdown .filter-trigger-btn {
         background-color: #ffffff !important;
-        border: 1px solid #d2d6da !important;
-        color: #344767 !important;
-        font-size: 0.85rem !important;
-        border-radius: 0.5rem !important;
-        padding: 0.45rem 0.75rem !important;
-        min-height: 42px;
-        height: auto;
+        border: 1px solid #cbd5e1 !important;
+        color: #334155 !important;
+        font-size: var(--fs-xs, 0.75rem) !important;
+        border-radius: 8px !important;
+        padding: 0.35rem 0.65rem !important;
+        min-height: 35px;
+        height: 35px;
         transition: all 0.2s ease;
     }
 
@@ -370,7 +373,7 @@ if ($isBidangAll || count($selBidangArr) === 0) {
 ?>
 
 <!-- Kartu Kontrol & Aksi Utama (Toolbar Atas Ringkas 1 Baris) -->
-<div class="card border-0 shadow-sm border-radius-2xl mb-0" id="mainMasterTabelCard" style="height: auto; max-height: calc(100vh - 82px); min-height: 0; display: flex; flex-direction: column; overflow: visible; flex-shrink: 0;">
+<div class="card border-0 shadow-sm border-radius-2xl mb-0" id="mainMasterTabelCard" style="height: auto; max-height: calc(100vh - 112px); min-height: 0; display: flex; flex-direction: column; overflow: visible; flex-shrink: 0;">
     <div class="card-header py-2 px-3 bg-white border-0 flex-shrink-0">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
             <!-- Sisi Kiri: Tombol Aksi + Form Filter (Menyatu 1 Baris) -->
@@ -382,7 +385,7 @@ if ($isBidangAll || count($selBidangArr) === 0) {
                 </button>
 
                 <?php if (can('master_bab')): ?>
-                    <a href="<?php echo base_url('admin/master_bab'); ?>" class="btn btn-sm px-3 mb-0 shadow-none d-inline-flex align-items-center gap-1 fw-semibold" style="background: #eef4fb; color: #154679; border: 1px solid #c9dcf0; height: 35px; border-radius: 8px; font-size: var(--fs-sm);">
+                    <a href="<?php echo base_url('admin/master_bab'); ?>" class="btn btn-sm px-3 mb-0 shadow-none d-inline-flex align-items-center gap-1 fw-semibold bg-white" style="color: #154679; border: 1px solid #cbd5e1; height: 35px; border-radius: 8px; font-size: var(--fs-sm);">
                         <i class="bi bi-list-nested"></i>
                         <span>Bab &amp; Sub-Bab</span>
                     </a>
@@ -523,7 +526,7 @@ if ($isBidangAll || count($selBidangArr) === 0) {
 
                     <!-- Tombol Reset (Jika Filter Aktif) -->
                     <?php if ((isset($selected_opd) && $selected_opd != 'all') || (isset($selected_bidang) && $selected_bidang != 'all') || !empty($cari)): ?>
-                        <a href="<?php echo base_url(); ?>index.php/admin/master_tabel?action=reset" class="btn btn-link text-secondary text-xs mb-0 px-1 fw-bold text-decoration-none" title="Reset filter">
+                        <a href="<?php echo base_url(); ?>index.php/admin/master_tabel?action=reset" class="btn btn-link text-secondary text-xs mb-0 px-1 fw-semibold text-decoration-none" title="Reset filter">
                             <i class="bi bi-x-circle me-1 text-danger"></i> Reset
                         </a>
                     <?php endif; ?>
@@ -549,12 +552,12 @@ if ($isBidangAll || count($selBidangArr) === 0) {
             <table class="table table-hover align-items-center mb-0 table-sticky-header">
                 <thead class="bg-gray-100">
                     <tr>
-                        <th width="45" class="text-center py-2 text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">No</th>
-                        <th width="95" class="valign-middle py-2 text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1" style="white-space: nowrap;">No. Tabel</th>
-                        <th class="valign-middle py-2 text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Judul Tabel</th>
-                        <th width="175" class="valign-middle py-2 text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Sumber / Link</th>
-                        <th width="220" class="valign-middle py-2 text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Instansi / Tim</th>
-                        <th width="65" class="valign-middle text-center py-2 text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Aksi</th>
+                        <th width="45" class="text-center py-2 text-uppercase">No</th>
+                        <th width="95" class="valign-middle py-2 text-uppercase" style="white-space: nowrap;">No. Tabel</th>
+                        <th class="valign-middle py-2 text-uppercase">Judul Tabel</th>
+                        <th width="175" class="valign-middle py-2 text-uppercase">Sumber / Link</th>
+                        <th width="220" class="valign-middle py-2 text-uppercase">Instansi / Tim</th>
+                        <th width="65" class="valign-middle text-center py-2 text-uppercase">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="tableMasterBody" class="divide-y divide-gray-100 bg-white">
@@ -666,43 +669,190 @@ if ($isBidangAll || count($selBidangArr) === 0) {
         background-color: #154679 !important;
         color: #fff !important;
     }
+    .bp-tpl-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 14px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+    .btn-bp-outline {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #334155;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        padding: 6px 12px;
+        white-space: nowrap;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .btn-bp-outline:hover {
+        background: #f8fafc;
+        border-color: #154679;
+        color: #154679;
+    }
+    .bp-dropzone {
+        border: 1.5px dashed #cbd5e1;
+        border-radius: 12px;
+        background: #f8fafc;
+        padding: 24px 16px;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .bp-dropzone:hover,
+    .bp-dropzone.is-dragover {
+        border-color: #154679;
+        background: #f4f8fd;
+    }
+    .bp-dropzone.has-file {
+        border-style: solid;
+        border-color: #c9dcf0;
+        background: #f8fbff;
+        padding: 14px 16px;
+        text-align: left;
+    }
+    .bp-drop-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: #eef4fb;
+        color: #154679;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        margin-bottom: 8px;
+    }
+    .bp-toolbar {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 10px 14px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+    .bp-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.73rem;
+        font-weight: 500;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+    }
+    .bp-pill.is-total { background: #ffffff; color: #334155; border-color: #cbd5e1; }
+    .bp-pill.is-ok { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .bp-pill.is-manual { background: #eef4fb; color: #154679; border-color: #c9dcf0; }
+    .bp-pill.is-err { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .bp-pill.is-sel { background: #eef4fb; color: #154679; border-color: #c9dcf0; }
+    .bp-table-wrap {
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        max-height: 360px;
+        overflow-y: auto;
+    }
+    .bp-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #f8fafc;
+        font-size: 0.71rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #64748b;
+        border-bottom: 1px solid #e2e8f0 !important;
+        padding: 10px 12px;
+    }
+    .bp-table tbody td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #f1f5f9 !important;
+        vertical-align: middle;
+        font-size: 0.82rem;
+    }
+    .bp-table tbody tr:hover { background: #fafcff; }
+    .bp-table tbody tr.is-missing { background: #fffafa; }
+    .bp-check {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        border: 1.5px solid #cbd5e1;
+        cursor: pointer;
+    }
+    .bp-check:checked {
+        background-color: #154679 !important;
+        border-color: #154679 !important;
+    }
+    .bp-meta-chip {
+        display: inline-block;
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 1px 7px;
+        border-radius: 5px;
+        font-variant-numeric: tabular-nums;
+    }
+    .bp-meta-id { background: #f1f5f9; color: #334155; }
+    .bp-meta-no { background: #eef4fb; color: #154679; }
 </style>
 
 <!-- Modal Bulk Update Portal (2-Step: Upload CSV -> Preview & Simpan) -->
 <div id="ModalBulkPortal" class="modal fade" tabindex="-1" aria-hidden="true">
-    <div id="modalBulkPortalDialog" class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 560px; transition: max-width 0.2s ease;">
-        <form id="formBulkPortal" action="<?php echo base_url(); ?>index.php/admin/bulk_portal_save" method="post" class="modal-content rounded-4 shadow-lg border-0 overflow-hidden">
+    <div id="modalBulkPortalDialog" class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: min(580px, calc(100vw - 2rem)); transition: max-width 0.25s ease;">
+        <form id="formBulkPortal" action="<?php echo base_url(); ?>index.php/admin/bulk_portal_save" method="post" class="modal-content shadow-lg" style="border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden;">
             <input type="hidden" name="tahun" id="bulkPortalTahun" value="<?= esc($ta ?? session()->get('admin_ta') ?? date('Y')) ?>">
             <?php echo csrf_field(); ?>
 
-            <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
-                <div class="d-flex align-items-center">
-                    <div class="d-flex align-items-center justify-content-center border-radius-lg me-3 text-white flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); box-shadow: 0 4px 12px rgba(21, 70, 121, 0.18);">
-                        <i class="bi bi-cloud-upload fs-5"></i>
-                    </div>
-                    <div>
-                        <h5 class="modal-title mb-0 fw-bold text-dark">Bulk Update Portal</h5>
-                    </div>
+            <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #f1f5f9 !important;">
+                <div>
+                    <h5 class="modal-title mb-0 fw-semibold text-dark" style="font-size: 0.96rem;">Bulk Update Portal</h5>
+                    <div class="text-muted" style="font-size: 0.75rem;">Sinkronisasi tautan Portal Data Jawa Tengah — DDA Tahun <?= esc($ta ?? session()->get('admin_ta') ?? date('Y')) ?></div>
                 </div>
-                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close" style="font-size: 0.78rem;"></button>
             </div>
 
-            <div class="modal-body px-4 py-3">
+            <div class="modal-body p-4">
                 <!-- Step 1: Upload CSV -->
                 <div id="bulkPortalStep1">
-                    <div class="p-3 rounded-3 border bg-light mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="bp-tpl-box">
                         <div>
-                            <div class="text-xs fw-bold text-dark">Template CSV Mapping Portal</div>
-                            <div class="text-xxs text-secondary">DDA Tahun <b><?= esc($ta ?? session()->get('admin_ta') ?? date('Y')) ?></b> — kolom 1: ID/No/Judul Tabel, kolom 2: UUID/Link Portal.</div>
+                            <div class="fw-semibold text-dark" style="font-size: 0.82rem;">Template CSV Mapping Portal</div>
+                            <div class="text-muted" style="font-size: 0.74rem;">Kolom 1: ID/No/Judul Tabel, Kolom 2: UUID/Link Portal.</div>
                         </div>
-                        <a href="<?php echo base_url(); ?>index.php/admin/download_xlsx_template" class="btn btn-sm btn-outline-primary border-radius-lg mb-0">
-                            <i class="bi bi-download me-1"></i> Download Template CSV
+                        <a href="<?php echo base_url(); ?>index.php/admin/download_xlsx_template" class="btn-bp-outline d-inline-flex align-items-center gap-1 mb-0">
+                            <i class="bi bi-download"></i><span>Download Template</span>
                         </a>
                     </div>
 
-                    <div class="mb-2">
-                        <label class="form-label text-xs fw-bold text-dark mb-1" for="bulkPortalFile">Pilih File Mapping (.csv)</label>
-                        <input type="file" id="bulkPortalFile" name="file_mapping" class="form-control form-control-sm" accept=".csv,.txt">
+                    <input type="file" id="bulkPortalFile" name="file_mapping" class="d-none" accept=".csv,.txt">
+                    <div class="bp-dropzone" id="bpDropzone">
+                        <div id="bpDropzoneEmpty">
+                            <div class="bp-drop-icon"><i class="bi bi-filetype-csv"></i></div>
+                            <div class="fw-medium text-dark" style="font-size: 0.84rem;">Klik untuk memilih file mapping (.csv) atau seret ke sini</div>
+                            <div class="text-muted mt-1" style="font-size: 0.74rem;">Format yang didukung: .csv atau .txt</div>
+                        </div>
+                        <div id="bpDropzoneFilled" class="d-none align-items-center justify-content-between gap-2">
+                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                <div class="bp-drop-icon mb-0" style="width: 36px; height: 36px; font-size: 1rem;"><i class="bi bi-file-earmark-check"></i></div>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold text-dark text-truncate" style="font-size: 0.83rem;" id="bpFileNameLabel">-</div>
+                                    <div class="text-muted" style="font-size: 0.73rem;" id="bpFileSizeLabel">Siap diproses</div>
+                                </div>
+                            </div>
+                            <span class="btn-bp-outline" style="padding: 4px 10px; font-size: 0.74rem;">Ganti File</span>
+                        </div>
                     </div>
 
                     <div id="bulkPortalUploadError" class="alert alert-danger py-2 px-3 text-xs mt-3 mb-0 d-none"></div>
@@ -712,25 +862,25 @@ if ($isBidangAll || count($selBidangArr) === 0) {
                 <div id="bulkPortalStep2" class="d-none">
                     <div id="bulkPortalSaveError" class="alert alert-danger py-2 px-3 text-xs d-none mb-3"></div>
 
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <div class="bp-toolbar">
                         <div class="d-flex flex-wrap align-items-center gap-2" id="bulkPortalSummaryBadges"></div>
                         <div class="d-flex align-items-center gap-1">
-                            <button type="button" id="btnBulkPortalSelectAll" class="btn btn-light btn-sm border text-xs px-2 py-1 mb-0">Semua</button>
-                            <button type="button" id="btnBulkPortalSelectNone" class="btn btn-light btn-sm border text-xs px-2 py-1 mb-0">Batal Pilih</button>
-                            <button type="button" id="btnBulkPortalSelectValid" class="btn btn-light btn-sm border text-xs px-2 py-1 mb-0">Hanya Sesuai</button>
+                            <button type="button" id="btnBulkPortalSelectAll" class="btn-bp-outline" style="padding: 4px 10px; font-size: 0.74rem;">Semua</button>
+                            <button type="button" id="btnBulkPortalSelectNone" class="btn-bp-outline" style="padding: 4px 10px; font-size: 0.74rem;">Batal Pilih</button>
+                            <button type="button" id="btnBulkPortalSelectValid" class="btn-bp-outline" style="padding: 4px 10px; font-size: 0.74rem;">Hanya Sesuai</button>
                         </div>
                     </div>
 
-                    <div class="table-responsive rounded-3 border" style="max-height: 360px; overflow-y: auto;">
-                        <table class="table table-sm table-hover align-middle mb-0">
-                            <thead class="bg-light sticky-top">
+                    <div class="bp-table-wrap">
+                        <table class="table bp-table align-middle mb-0">
+                            <thead>
                                 <tr>
-                                    <th width="40" class="text-center py-2">
-                                        <input type="checkbox" class="form-check-input" id="bulkPortalCheckAll" title="Pilih semua">
+                                    <th width="44" class="text-center">
+                                        <input type="checkbox" class="form-check-input bp-check" id="bulkPortalCheckAll" title="Pilih semua">
                                     </th>
-                                    <th class="text-xxs text-uppercase text-secondary fw-bold py-2">Judul Tabel (DDA)</th>
-                                    <th width="260" class="text-xxs text-uppercase text-secondary fw-bold py-2">ID Portal Data Jateng</th>
-                                    <th width="130" class="text-xxs text-uppercase text-secondary fw-bold py-2 text-center">Status</th>
+                                    <th>Judul Tabel (DDA)</th>
+                                    <th width="265">ID Portal Data Jateng</th>
+                                    <th width="130" class="text-center">Status</th>
                                 </tr>
                             </thead>
                             <tbody id="bulkPortalPreviewBody"></tbody>
@@ -739,18 +889,18 @@ if ($isBidangAll || count($selBidangArr) === 0) {
                 </div>
             </div>
 
-            <div class="modal-footer bg-white border-top px-4 py-2 justify-content-between" style="border-color: #e2e8f0 !important;">
+            <div class="modal-footer bg-white border-top px-4 py-2 justify-content-between" style="border-color: #f1f5f9 !important;">
                 <div>
-                    <button type="button" id="btnBulkPortalCancel" class="btn btn-light btn-sm border text-secondary px-3 mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
-                    <button type="button" id="btnBulkPortalBack" class="btn btn-light btn-sm border text-secondary px-3 mb-0 shadow-none d-none">
+                    <button type="button" id="btnBulkPortalCancel" class="btn-bp-outline" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" id="btnBulkPortalBack" class="btn-bp-outline d-none">
                         <i class="bi bi-arrow-left me-1"></i> Kembali
                     </button>
                 </div>
                 <div>
-                    <button type="button" id="btnBulkPortalPreview" class="btn text-white btn-sm border-radius-lg px-4 py-2 mb-0" style="background: linear-gradient(135deg, #154679 0%, #1e5b9e 100%);">
+                    <button type="button" id="btnBulkPortalPreview" class="btn text-white btn-sm px-4 py-2 mb-0 fw-semibold shadow-none" style="background: #154679; border-color: #154679; border-radius: 8px;">
                         <i class="bi bi-search me-1"></i> Tarik Data &amp; Preview
                     </button>
-                    <button type="submit" id="btnBulkPortalSave" class="btn text-white btn-sm border-radius-lg px-4 py-2 mb-0 d-none" style="background: linear-gradient(135deg, #154679 0%, #1e5b9e 100%);">
+                    <button type="submit" id="btnBulkPortalSave" class="btn text-white btn-sm px-4 py-2 mb-0 fw-semibold shadow-none d-none" style="background: #154679; border-color: #154679; border-radius: 8px;">
                         <i class="bi bi-check2-circle me-1"></i> Konfirmasi &amp; Update
                     </button>
                 </div>
@@ -806,8 +956,53 @@ document.addEventListener('DOMContentLoaded', function () {
         btnPreview.classList.toggle('d-none', isStep2);
         btnSave.classList.toggle('d-none', !isStep2);
         if (dialogEl) {
-            dialogEl.style.maxWidth = isStep2 ? '960px' : '560px';
+            dialogEl.style.maxWidth = isStep2 ? 'min(980px, calc(100vw - 2rem))' : 'min(580px, calc(100vw - 2rem))';
         }
+    }
+
+    var bpDropzoneEl = document.getElementById('bpDropzone');
+    var bpDropEmptyEl = document.getElementById('bpDropzoneEmpty');
+    var bpDropFilledEl = document.getElementById('bpDropzoneFilled');
+    var bpFileNameLabelEl = document.getElementById('bpFileNameLabel');
+    var bpFileSizeLabelEl = document.getElementById('bpFileSizeLabel');
+
+    function updateBpDropzone() {
+        var hasFile = !!(fileIn && fileIn.files && fileIn.files.length > 0);
+        if (!bpDropzoneEl) return;
+        bpDropzoneEl.classList.toggle('has-file', hasFile);
+        if (bpDropEmptyEl) bpDropEmptyEl.classList.toggle('d-none', hasFile);
+        if (bpDropFilledEl) {
+            bpDropFilledEl.classList.toggle('d-none', !hasFile);
+            bpDropFilledEl.classList.toggle('d-flex', hasFile);
+        }
+        if (hasFile) {
+            var f = fileIn.files[0];
+            if (bpFileNameLabelEl) bpFileNameLabelEl.textContent = f.name || 'mapping.csv';
+            if (bpFileSizeLabelEl) {
+                var kb = Math.max(1, Math.round((f.size || 0) / 1024));
+                bpFileSizeLabelEl.textContent = kb + ' KB · Siap diproses';
+            }
+        }
+    }
+
+    if (bpDropzoneEl && fileIn) {
+        bpDropzoneEl.addEventListener('click', function () { fileIn.click(); });
+        fileIn.addEventListener('change', updateBpDropzone);
+        bpDropzoneEl.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            bpDropzoneEl.classList.add('is-dragover');
+        });
+        bpDropzoneEl.addEventListener('dragleave', function () {
+            bpDropzoneEl.classList.remove('is-dragover');
+        });
+        bpDropzoneEl.addEventListener('drop', function (e) {
+            e.preventDefault();
+            bpDropzoneEl.classList.remove('is-dragover');
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+                fileIn.files = e.dataTransfer.files;
+                updateBpDropzone();
+            }
+        });
     }
 
     function refreshSummary() {
@@ -822,16 +1017,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
         summaryBadges.innerHTML = '';
         [
-            { cls: 'bg-light text-dark border-light', text: 'Total: ' + total },
-            { cls: 'bg-success-subtle text-success border-success-subtle', text: 'Sesuai: ' + matched },
-            { cls: 'bg-danger-subtle text-danger border-danger-subtle', text: 'Perlu Dicek: ' + missing },
-            { cls: 'bg-primary text-white border-primary', text: 'Terpilih: ' + selected }
+            { cls: 'is-total', text: 'Total: ', count: total },
+            { cls: 'is-ok', text: 'Sesuai: ', count: matched },
+            { cls: 'is-err', text: 'Perlu Dicek: ', count: missing },
+            { cls: 'is-sel', text: 'Terpilih: ', count: selected }
         ].forEach(function (b) {
             var sp = document.createElement('span');
-            sp.className = 'badge border px-2 py-1 text-xxs fw-semibold ' + b.cls;
-            sp.textContent = b.text;
+            sp.className = 'bp-pill ' + b.cls;
+            sp.appendChild(document.createTextNode(b.text));
+            var st = document.createElement('strong');
+            st.textContent = String(b.count);
+            sp.appendChild(st);
             summaryBadges.appendChild(sp);
         });
+
+        if (btnSave) {
+            btnSave.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Konfirmasi &amp; Update (' + selected + ')';
+            btnSave.disabled = (selected === 0);
+        }
 
         if (checkAllBox) {
             checkAllBox.checked = (total > 0 && selected === total);
@@ -850,7 +1053,7 @@ document.addEventListener('DOMContentLoaded', function () {
         bulkRows.forEach(function (row, idx) {
             var tr = document.createElement('tr');
             if (!row.exists && !row.manual_id) {
-                tr.className = 'table-danger';
+                tr.className = 'is-missing';
             }
 
             // Checkbox
@@ -860,7 +1063,7 @@ document.addEventListener('DOMContentLoaded', function () {
             chk.type = 'checkbox';
             chk.name = 'id_selected[]';
             chk.value = String(idx);
-            chk.className = 'form-check-input';
+            chk.className = 'form-check-input bp-check';
             chk.checked = !!row.checked;
             chk.addEventListener('change', function () {
                 row.checked = chk.checked;
@@ -875,17 +1078,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 var meta = document.createElement('div');
                 meta.className = 'd-flex align-items-center gap-1 mb-1';
                 var bId = document.createElement('span');
-                bId.className = 'badge bg-light text-dark border text-xxs';
+                bId.className = 'bp-meta-chip bp-meta-id';
                 bId.textContent = 'ID: ' + row.id_tabel;
                 meta.appendChild(bId);
                 if (row.no_tabel) {
                     var bNo = document.createElement('span');
-                    bNo.className = 'badge bg-primary-soft text-primary text-xxs';
+                    bNo.className = 'bp-meta-chip bp-meta-no';
                     bNo.textContent = 'No. ' + row.no_tabel;
                     meta.appendChild(bNo);
                 }
                 var ttl = document.createElement('div');
-                ttl.className = 'text-xs fw-semibold text-dark';
+                ttl.className = 'fw-medium text-dark';
+                ttl.style.fontSize = '0.82rem';
                 ttl.textContent = row.judul;
                 var hid = document.createElement('input');
                 hid.type = 'hidden';
@@ -896,7 +1100,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 tdJudul.appendChild(hid);
             } else {
                 var warn = document.createElement('div');
-                warn.className = 'text-xs fw-bold text-danger mb-1';
+                warn.className = 'fw-semibold mb-1';
+                warn.style.cssText = 'font-size: 0.74rem; color: #b91c1c;';
                 warn.textContent = 'Tidak Ditemukan: "' + row.input_key + '"';
                 var sel = document.createElement('select');
                 sel.name = 'id_tabel_final[' + idx + ']';
@@ -946,14 +1151,14 @@ document.addEventListener('DOMContentLoaded', function () {
             tdStatus.className = 'text-center';
             var st = document.createElement('span');
             if (row.exists) {
-                st.className = 'badge bg-success-subtle text-success border border-success-subtle text-xxs px-2 py-1';
+                st.className = 'bp-pill is-ok';
                 st.textContent = 'Ditemukan';
             } else if (row.manual_id) {
-                st.className = 'badge bg-info-subtle text-info border border-info-subtle text-xxs px-2 py-1';
+                st.className = 'bp-pill is-manual';
                 st.textContent = 'Dipilih Manual';
             } else {
-                st.className = 'badge bg-danger-subtle text-danger border border-danger-subtle text-xxs px-2 py-1';
-                st.textContent = 'Tidak Sesuai';
+                st.className = 'bp-pill is-err';
+                st.textContent = 'Perlu Dicek';
             }
             tdStatus.appendChild(st);
             tr.appendChild(tdStatus);
@@ -1087,6 +1292,7 @@ document.addEventListener('DOMContentLoaded', function () {
     modalEl.addEventListener('show.bs.modal', function () {
         if (formEl) formEl.reset();
         if (fileIn) fileIn.disabled = false;
+        updateBpDropzone();
         bulkRows = [];
         allTables = [];
         if (tbodyEl) tbodyEl.innerHTML = '';
@@ -1432,71 +1638,55 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <!-- MODAL TAMBAH / EDIT MASTER TABEL -->
 <div id="ModalMasterTabel" class="modal fade" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 820px;">
-        <form id="formMasterTabel" action="<?php echo base_url('index.php/admin/master_tabel/act_add'); ?>" method="post" class="modal-content rounded-4 shadow-lg border-0 overflow-hidden">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 600px;">
+        <form id="formMasterTabel" action="<?php echo base_url('index.php/admin/master_tabel/act_add'); ?>" method="post" class="modal-content shadow-lg overflow-hidden" style="border: 1px solid #e2e8f0; border-radius: 14px;">
             <?php echo csrf_field(); ?>
             <input type="hidden" name="idp" id="mt_idp" value="">
             <input type="hidden" name="simpan_lanjut_generator" id="mt_simpan_lanjut_generator" value="0">
             <input type="hidden" name="conflict_resolution" id="mt_conflict_resolution" value="keep">
 
-            <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="d-flex align-items-center justify-content-center border-radius-lg text-white flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); box-shadow: 0 4px 12px rgba(21, 70, 121, 0.18);">
-                        <i class="bi bi-table fs-5"></i>
+            <div class="modal-header bg-white" style="border-bottom: 1px solid #f1f5f9; padding: 14px 20px;">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px; border-radius: 9px; background: #eef4fb; color: #154679; font-size: 0.95rem;">
+                        <i class="bi bi-table"></i>
                     </div>
-                    <div class="d-flex align-items-center gap-2">
-                        <h5 class="modal-title mb-0 font-weight-bolder text-dark" id="mtModalTitle" style="font-size: 1.05rem;">Tambah Master Tabel</h5>
-                        <span class="badge bg-light text-secondary border text-xxs d-none" id="mtModalIdBadge">#0</span>
-                    </div>
+                    <h5 class="modal-title mb-0" id="mtModalTitle" style="font-size: 0.95rem; font-weight: 600; color: #0f172a; letter-spacing: -0.01em;">Tambah Master Tabel</h5>
                 </div>
-                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close" style="font-size: 0.72rem;"></button>
             </div>
 
-            <div class="modal-body bg-white px-4 py-3">
+            <div class="modal-body bg-white" style="padding: 16px 20px;">
                 <div id="mtLoadError" class="alert alert-danger py-2 text-xs d-none"></div>
 
                 <input type="hidden" name="no_tabel" id="mt_no_tabel" value="">
-                <style>
-                    #ModalMasterTabel .select2-container--bootstrap-5 .select2-selection--single {
-                        height: 38px !important;
-                        min-height: 38px !important;
-                        display: flex !important;
-                        align-items: center !important;
-                        border-radius: 0.6rem !important;
-                        border: 1px solid #f1f1f1 !important;
-                        font-size: 0.92rem !important;
-                    }
-                    #ModalMasterTabel .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
-                        line-height: 1.4 !important;
-                        padding-left: 0.25rem !important;
-                    }
-</style>
-                <div class="row g-2 mb-2">
-                    <div class="col-md-5">
-                        <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Bab</label>
-                        <select id="mt_bab_select" class="form-select border-radius-lg">
-                            <option value="">- Kosong -</option>
-                            <?php foreach (($list_bab ?? []) as $babItem): ?>
-                                <option value="<?= esc($babItem['kode_bab'], 'attr'); ?>">
-                                    <?= $babItem['kode_bab'] === '-' ? '-' : esc($babItem['kode_bab'] . '. ' . $babItem['nama_bab']); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="col-md-5">
-                        <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Sub-bab</label>
-                        <select id="mt_sub_bab_select" class="form-select border-radius-lg" disabled>
-                            <option value="">Tidak ada sub-bab</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">No. Urut</label>
-                        <input type="text" id="mt_no_urut" class="form-control border-radius-lg border border-gray-100 py-2 px-3 text-sm bg-white shadow-none" style="height: 38px;" placeholder="1">
-                    </div>
-                </div>
-                <div id="mt_no_tabel_suggestion" class="mb-3 d-none"></div>
                 <div class="mb-3">
-                    <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Instansi Penanggung Jawab</label>
+                    <div class="row g-2">
+                        <div class="col-5">
+                            <label class="mt-aksara-label">Bab</label>
+                            <select id="mt_bab_select" class="form-select">
+                                <option value="">- Kosong -</option>
+                                <?php foreach (($list_bab ?? []) as $babItem): ?>
+                                    <option value="<?= esc($babItem['kode_bab'], 'attr'); ?>">
+                                        <?= $babItem['kode_bab'] === '-' ? '-' : esc($babItem['kode_bab'] . '. ' . $babItem['nama_bab']); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-5">
+                            <label class="mt-aksara-label">Sub-bab</label>
+                            <select id="mt_sub_bab_select" class="form-select" disabled>
+                                <option value="">Tidak ada sub-bab</option>
+                            </select>
+                        </div>
+                        <div class="col-2">
+                            <label class="mt-aksara-label">No. Urut</label>
+                            <input type="text" id="mt_no_urut" class="form-control mt-aksara-input text-center" style="font-variant-numeric: tabular-nums;" placeholder="1">
+                        </div>
+                    </div>
+                    <div id="mt_no_tabel_suggestion" class="mt-sug-row d-none"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="mt-aksara-label">Instansi Penanggung Jawab</label>
                     <select name="id_unitkerja[]" id="mt_id_unitkerja" class="form-select form-select-sm" multiple="multiple" required>
                         <?php foreach (($list_opd ?? []) as $opdItem): ?>
                             <?php $ukCode = trim((string)($opdItem->id_unitkerja ?? '')); ?>
@@ -1505,25 +1695,25 @@ document.addEventListener('DOMContentLoaded', function () {
                     </select>
                 </div>
 
-                <div class="row g-3 mb-3">
+                <div class="row g-2 mb-3">
                     <div class="col-md-6">
-                        <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Judul Tabel (Indonesia)</label>
-                        <textarea name="judul_ind" id="mt_judul_ind" required class="form-control border-radius-lg border border-gray-100 py-2 px-3 text-sm bg-white shadow-none" rows="2" placeholder="Masukkan judul tabel (Indonesia)..."></textarea>
+                        <label class="mt-aksara-label">Judul Tabel (Indonesia)</label>
+                        <textarea name="judul_ind" id="mt_judul_ind" required class="form-control mt-aksara-textarea" rows="2" placeholder="Masukkan judul tabel (Indonesia)..."></textarea>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Judul Tabel (English)</label>
-                        <textarea name="judul_en" id="mt_judul_en" required class="form-control border-radius-lg border border-gray-100 py-2 px-3 text-sm bg-white shadow-none" rows="2" placeholder="Enter table title (English)..."></textarea>
+                        <label class="mt-aksara-label">Judul Tabel (English)</label>
+                        <textarea name="judul_en" id="mt_judul_en" required class="form-control mt-aksara-textarea" rows="2" placeholder="Enter table title (English)..."></textarea>
                     </div>
                 </div>
 
-                <div class="mb-2">
-                    <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Sumber Data</label>
-                    <div class="mt-mode-pill p-1 d-flex align-items-center gap-1 w-100">
-                        <label class="btn btn-sm fw-semibold mt-sumber-pill flex-fill py-2 mb-0 d-flex align-items-center justify-content-center gap-1" data-val="api_kominfo" style="cursor: pointer;">
+                <div class="mb-3">
+                    <label class="mt-aksara-label">Sumber Data</label>
+                    <div class="mt-mode-pill">
+                        <label class="mt-sumber-pill mb-0" data-val="api_kominfo">
                             <input class="d-none" type="radio" name="jenis_sumber" id="mt_sumber_api" value="api_kominfo" checked>
                             <i class="bi bi-link-45deg"></i> API Satu Data
                         </label>
-                        <label class="btn btn-sm fw-semibold mt-sumber-pill flex-fill py-2 mb-0 d-flex align-items-center justify-content-center gap-1" data-val="dinamis" style="cursor: pointer;">
+                        <label class="mt-sumber-pill mb-0" data-val="dinamis">
                             <input class="d-none" type="radio" name="jenis_sumber" id="mt_sumber_dinamis" value="dinamis">
                             <i class="bi bi-boxes"></i> Tabel Dinamis
                         </label>
@@ -1531,58 +1721,60 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
 
                 <!-- Konten API Satu Data -->
-                <div id="mt_section_api" class="mt-3">
-                    <label class="form-label text-xs fw-bold text-dark ps-1 d-flex align-items-center justify-content-between mb-1">
+                <div id="mt_section_api">
+                    <label class="mt-aksara-label d-flex align-items-center justify-content-between">
                         <span>ID / Link API Portal Satu Data Jateng</span>
-                        <span id="mt_badge_uuid" class="badge bg-light text-primary border d-none" style="font-size: 11px;">
+                        <span id="mt_badge_uuid" class="d-none" style="padding: 2px 7px; border-radius: 6px; background: #eef4fb; border: 1px solid #c9dcf0; color: #154679; font-size: 0.7rem; font-weight: 600;">
                             UUID: <span id="mt_text_uuid"></span>
                         </span>
                     </label>
-                    <input type="text" name="link_api" id="mt_link_api" class="form-control border-radius-lg border border-gray-100 py-2 px-3 text-sm bg-white shadow-none" style="height: 38px;" placeholder="Tempel UUID dataset atau URL API Satu Data Jateng...">
+                    <input type="text" name="link_api" id="mt_link_api" class="form-control mt-aksara-input" placeholder="Tempel UUID dataset atau URL API Satu Data Jateng...">
                 </div>
 
                 <!-- Konten Tabel Dinamis -->
-                <div id="mt_section_dinamis" class="mt-3 d-none">
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                        <span class="text-xs text-dark fw-bold ps-1">Struktur Dimensi Matriks</span>
-                        <a href="#" id="mt_generator_link" class="text-decoration-none fw-semibold text-xs d-none align-items-center gap-1" style="color: #154679;">
-                            Buka Generator <i class="bi bi-arrow-right"></i>
-                        </a>
-                    </div>
-                    <div id="mt_dimensi_summary" class="row g-2 d-none">
-                        <div class="col-md-4">
-                            <div class="p-2 px-3 rounded-3 border bg-white h-100">
-                                <div class="text-muted text-xxs fw-bold text-uppercase">Kolom</div>
-                                <div class="fw-semibold text-dark text-xs text-truncate mt-1" id="mt_dim_kolom">-</div>
+                <div id="mt_section_dinamis" class="d-none">
+                    <div class="mt-dim-box">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                            <span style="font-size: 0.75rem; font-weight: 600; color: #334155;">Struktur Dimensi Matriks</span>
+                            <a href="#" id="mt_generator_link" class="text-decoration-none fw-semibold d-none align-items-center gap-1" style="font-size: 0.75rem; color: #154679;">
+                                Buka Generator <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                        <div id="mt_dimensi_summary" class="row g-2 d-none">
+                            <div class="col-md-4">
+                                <div class="mt-dim-item">
+                                    <div class="mt-dim-label">Kolom</div>
+                                    <div class="mt-dim-val" id="mt_dim_kolom">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mt-dim-item">
+                                    <div class="mt-dim-label">Baris</div>
+                                    <div class="mt-dim-val" id="mt_dim_baris">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mt-dim-item">
+                                    <div class="mt-dim-label">Periode</div>
+                                    <div class="mt-dim-val" id="mt_dim_periode">-</div>
+                                </div>
                             </div>
                         </div>
-                        <div class="col-md-4">
-                            <div class="p-2 px-3 rounded-3 border bg-white h-100">
-                                <div class="text-muted text-xxs fw-bold text-uppercase">Baris</div>
-                                <div class="fw-semibold text-dark text-xs text-truncate mt-1" id="mt_dim_baris">-</div>
-                            </div>
+                        <div id="mt_dimensi_hint" style="font-size: 0.76rem; color: #64748b;">
+                            Dimensi kolom, baris, dan periode dapat dirakit melalui <strong>Generator Matriks</strong> setelah tabel disimpan.
                         </div>
-                        <div class="col-md-4">
-                            <div class="p-2 px-3 rounded-3 border bg-white h-100">
-                                <div class="text-muted text-xxs fw-bold text-uppercase">Periode</div>
-                                <div class="fw-semibold text-dark text-xs text-truncate mt-1" id="mt_dim_periode">-</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="mt_dimensi_hint" class="text-muted text-xs ps-1">
-                        Dimensi kolom, baris, dan periode dapat dirakit melalui <b>Generator Matriks</b> setelah tabel disimpan.
                     </div>
                 </div>
             </div>
 
-            <div class="modal-footer bg-white border-top px-4 py-2 justify-content-between" style="border-color: #e2e8f0 !important;">
-                <button type="button" class="btn btn-light btn-sm border text-secondary px-3 mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
+            <div class="modal-footer justify-content-between" style="background: #f8fafc; border-top: 1px solid #f1f5f9; padding: 12px 20px;">
+                <button type="button" class="btn mt-btn-cancel mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
                 <div class="d-flex align-items-center gap-2">
-                    <button type="button" id="btnMtSaveGenerator" class="btn btn-outline-primary btn-sm border-radius-lg px-3 py-2 mb-0 d-none fw-semibold">
-                        <i class="bi bi-boxes me-1"></i> Simpan &amp; Buka Generator
+                    <button type="button" id="btnMtSaveGenerator" class="btn mt-btn-soft mb-0 d-none">
+                        Simpan &amp; Buka Generator
                     </button>
-                    <button type="submit" id="btnMtSave" class="btn text-white btn-sm border-radius-lg px-4 py-2 mb-0" style="background: linear-gradient(135deg, #154679 0%, #1e5b9e 100%);">
-                        <i class="bi bi-check2-circle me-1"></i> Simpan
+                    <button type="submit" id="btnMtSave" class="btn mt-btn-solid mb-0">
+                        Simpan
                     </button>
                 </div>
             </div>
@@ -1591,16 +1783,120 @@ document.addEventListener('DOMContentLoaded', function () {
 </div>
 
 <style>
+    #ModalMasterTabel .mt-aksara-label {
+        display: block;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 5px;
+    }
+    #ModalMasterTabel .mt-aksara-input {
+        height: 35px !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        padding: 0 10px !important;
+        font-size: 0.8125rem !important;
+        color: #0f172a !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+    }
+    #ModalMasterTabel .mt-aksara-input:focus {
+        border-color: #154679 !important;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.1) !important;
+    }
+    #ModalMasterTabel .mt-aksara-input:disabled {
+        background: #f8fafc !important;
+        color: #94a3b8 !important;
+    }
+    #ModalMasterTabel .mt-aksara-textarea {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        padding: 7px 10px !important;
+        font-size: 0.8125rem !important;
+        line-height: 1.4 !important;
+        color: #0f172a !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+    }
+    #ModalMasterTabel .mt-aksara-textarea:focus {
+        border-color: #154679 !important;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.1) !important;
+    }
+    #ModalMasterTabel .mt-sug-row {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 6px;
+        font-size: 0.73rem;
+        color: #64748b;
+        font-variant-numeric: tabular-nums;
+    }
+    #ModalMasterTabel .mt-sug-last strong {
+        color: #334155;
+        font-weight: 600;
+    }
+    #ModalMasterTabel .btn-mt-apply-no {
+        border: 1px solid #d5e4f3;
+        background: #eef4fb;
+        padding: 2px 9px;
+        border-radius: 6px;
+        color: #154679;
+        font-size: 0.72rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    #ModalMasterTabel .btn-mt-apply-no:hover {
+        background: #e1ecf8;
+        border-color: #b7d0ea;
+    }
+    #ModalMasterTabel .mt-sug-ready {
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #047857;
+        font-size: 0.72rem;
+        font-weight: 600;
+    }
     #ModalMasterTabel .select2-container--bootstrap-5 {
         width: 100% !important;
     }
-    #ModalMasterTabel .select2-container--bootstrap-5 .select2-selection--multiple {
-        min-height: 38px !important;
-        height: auto !important;
-        font-size: 0.85rem !important;
-        border-color: #e2e8f0 !important;
+    #ModalMasterTabel .select2-container--bootstrap-5 .select2-selection--single {
+        height: 35px !important;
+        min-height: 35px !important;
+        display: flex !important;
+        align-items: center !important;
+        border-radius: 8px !important;
+        border: 1px solid #cbd5e1 !important;
+        font-size: 0.8125rem !important;
+        padding: 0 28px 0 10px !important;
         background-color: #ffffff !important;
-        border-radius: 0.5rem !important;
+    }
+    #ModalMasterTabel .select2-container--bootstrap-5.select2-container--disabled .select2-selection--single {
+        background-color: #f8fafc !important;
+        color: #94a3b8 !important;
+    }
+    #ModalMasterTabel .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+        line-height: 1.35 !important;
+        padding-left: 0 !important;
+        color: #0f172a !important;
+        font-weight: 500 !important;
+    }
+    #ModalMasterTabel .select2-container--bootstrap-5.select2-container--focus .select2-selection,
+    #ModalMasterTabel .select2-container--bootstrap-5.select2-container--open .select2-selection {
+        border-color: #154679 !important;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.1) !important;
+    }
+    #ModalMasterTabel .select2-container--bootstrap-5 .select2-selection--multiple {
+        min-height: 35px !important;
+        height: auto !important;
+        font-size: 0.8125rem !important;
+        border: 1px solid #cbd5e1 !important;
+        background-color: #ffffff !important;
+        border-radius: 8px !important;
         padding: 3px 26px 3px 6px !important;
         display: flex !important;
         flex-wrap: wrap !important;
@@ -1616,9 +1912,9 @@ document.addEventListener('DOMContentLoaded', function () {
         margin: 0 !important;
     }
     #ModalMasterTabel .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice {
-        font-size: 0.75rem !important;
+        font-size: 0.74rem !important;
         font-weight: 600 !important;
-        padding: 2px 8px !important;
+        padding: 2px 7px !important;
         margin: 0 !important;
         background-color: #eef4fb !important;
         border: 1px solid #c9dcf0 !important;
@@ -1638,28 +1934,39 @@ document.addEventListener('DOMContentLoaded', function () {
     #ModalMasterTabel .select2-container--bootstrap-5 .select2-search--inline .select2-search__field {
         margin: 0 !important;
         padding: 0 4px !important;
-        height: 24px !important;
-        min-height: 24px !important;
+        height: 22px !important;
+        min-height: 22px !important;
         font-size: 0.8rem !important;
     }
     #ModalMasterTabel .select2-container--bootstrap-5 .select2-dropdown {
         z-index: 1065 !important;
         border: 1px solid #cbd5e1 !important;
-        border-radius: 0.65rem !important;
-        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14) !important;
-        padding: 4px 0 !important;
+        border-radius: 10px !important;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14) !important;
+        padding: 0 !important;
         overflow: hidden !important;
     }
+    #ModalMasterTabel .select2-container--bootstrap-5 .select2-search--dropdown {
+        padding: 7px !important;
+        background: #f8fafc !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+    }
+    #ModalMasterTabel .select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field {
+        border-radius: 6px !important;
+        border: 1px solid #cbd5e1 !important;
+        font-size: 0.78rem !important;
+        padding: 5px 9px !important;
+    }
     #ModalMasterTabel .select2-container--bootstrap-5 .select2-results__options {
-        max-height: 220px !important;
-        padding: 2px 6px !important;
+        max-height: 200px !important;
+        padding: 5px !important;
     }
     #ModalMasterTabel .select2-container--bootstrap-5 .select2-results__option {
         font-size: 0.8rem !important;
         line-height: 1.35 !important;
-        padding: 0.42rem 0.75rem !important;
+        padding: 7px 10px !important;
         border-radius: 6px !important;
-        margin: 2px 0 !important;
+        margin: 1px 0 !important;
         color: #334155 !important;
     }
     #ModalMasterTabel .select2-container--bootstrap-5 .select2-dropdown .select2-results__options .select2-results__option.select2-results__option--selected,
@@ -1672,6 +1979,48 @@ document.addEventListener('DOMContentLoaded', function () {
         background-color: #154679 !important;
         color: #ffffff !important;
     }
+    #ModalMasterTabel .mt-dd-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+    #ModalMasterTabel .mt-dd-code {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 24px;
+        padding: 1px 6px;
+        border-radius: 5px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 0.72rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+        line-height: 1.35;
+    }
+    #ModalMasterTabel .mt-dd-label {
+        min-width: 0;
+        line-height: 1.35;
+    }
+    #ModalMasterTabel .select2-selection__rendered .mt-dd-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    #ModalMasterTabel .select2-results__option--selected .mt-dd-code,
+    #ModalMasterTabel .select2-results__option[aria-selected="true"] .mt-dd-code {
+        background: #ffffff;
+        border-color: #c9dcf0;
+        color: #154679;
+    }
+    #ModalMasterTabel .select2-results__option--highlighted .mt-dd-code {
+        background: rgba(255, 255, 255, 0.16) !important;
+        border-color: rgba(255, 255, 255, 0.28) !important;
+        color: #ffffff !important;
+    }
     #ModalMasterTabel .form-control::placeholder,
     #ModalMasterTabel .select2-search__field::placeholder {
         color: #94a3b8;
@@ -1679,25 +2028,105 @@ document.addEventListener('DOMContentLoaded', function () {
         opacity: 1;
     }
     #ModalMasterTabel .mt-mode-pill {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
         background-color: #f1f5f9;
         border: 1px solid #e2e8f0;
-        border-radius: 12px;
+        border-radius: 9px;
+        padding: 3px;
+        gap: 3px;
     }
     #ModalMasterTabel .mt-sumber-pill {
-        color: #475569;
-        background: transparent;
+        height: 31px;
         border: none;
-        border-radius: 9px !important;
-        box-shadow: none !important;
-        transition: all 0.2s ease;
+        background: transparent;
+        border-radius: 7px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #64748b;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: all 0.15s ease;
     }
-    #ModalMasterTabel .mt-sumber-pill:hover {
-        color: #154679;
+    #ModalMasterTabel .mt-sumber-pill:hover:not(.active) {
+        color: #0f172a;
     }
     #ModalMasterTabel .mt-sumber-pill.active {
-        background: linear-gradient(135deg, #154679 0%, #1e5b99 100%) !important;
-        color: #ffffff !important;
-        box-shadow: 0 3px 10px rgba(21, 70, 121, 0.22) !important;
+        background: #ffffff !important;
+        color: #154679 !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+    }
+    #ModalMasterTabel .mt-dim-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        padding: 10px 12px;
+    }
+    #ModalMasterTabel .mt-dim-item {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 7px;
+        padding: 6px 9px;
+    }
+    #ModalMasterTabel .mt-dim-label {
+        font-size: 0.67rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: #64748b;
+    }
+    #ModalMasterTabel .mt-dim-val {
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: #0f172a;
+        margin-top: 1px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    #ModalMasterTabel .mt-btn-cancel {
+        height: 34px;
+        padding: 0 14px;
+        border-radius: 8px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #475569;
+        font-size: 0.8125rem;
+        font-weight: 500;
+    }
+    #ModalMasterTabel .mt-btn-cancel:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+    #ModalMasterTabel .mt-btn-soft {
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 8px;
+        background: #eef4fb;
+        border: 1px solid #c9dcf0;
+        color: #154679;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    #ModalMasterTabel .mt-btn-soft:hover {
+        background: #e1ecf8;
+    }
+    #ModalMasterTabel .mt-btn-solid {
+        height: 34px;
+        padding: 0 16px;
+        border-radius: 8px;
+        background: #154679;
+        border: 1px solid #154679;
+        color: #ffffff;
+        font-size: 0.8125rem;
+        font-weight: 600;
+    }
+    #ModalMasterTabel .mt-btn-solid:hover {
+        background: #0f355c;
+        border-color: #0f355c;
     }
 </style>
 
@@ -1751,15 +2180,38 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (sf) sf.focus();
             }, 10);
         });
+        function formatBabSubOption(state) {
+            if (!state || !state.text) return state ? state.text : '';
+            var text = String(state.text).trim();
+            var m = text.match(/^([0-9]+(?:\.[0-9]+)*)\.\s+(.+)$/);
+            if (!m) return text;
+            var wrap = document.createElement('span');
+            wrap.className = 'mt-dd-item';
+            var codeEl = document.createElement('span');
+            codeEl.className = 'mt-dd-code';
+            codeEl.textContent = m[1];
+            var labelEl = document.createElement('span');
+            labelEl.className = 'mt-dd-label';
+            labelEl.textContent = m[2];
+            wrap.appendChild(codeEl);
+            wrap.appendChild(labelEl);
+            return wrap;
+        }
         $('#mt_bab_select').select2({
             theme: 'bootstrap-5',
             dropdownParent: $(modalEl),
-            width: '100%'
+            width: '100%',
+            minimumResultsForSearch: Infinity,
+            templateResult: formatBabSubOption,
+            templateSelection: formatBabSubOption
         });
         $('#mt_sub_bab_select').select2({
             theme: 'bootstrap-5',
             dropdownParent: $(modalEl),
-            width: '100%'
+            width: '100%',
+            minimumResultsForSearch: Infinity,
+            templateResult: formatBabSubOption,
+            templateSelection: formatBabSubOption
         });
     }
 
@@ -1930,27 +2382,24 @@ document.addEventListener('DOMContentLoaded', function () {
             $.getJSON(lastNoUrl, { prefix: prefix, tahun: currentTA }, function (res) {
                 noSugEl.textContent = '';
                 if (res && res.status && res.has_tables) {
-                    var lastBadge = document.createElement('span');
-                    lastBadge.className = 'badge bg-light text-secondary border px-2 py-1 me-1';
-                    lastBadge.style.fontSize = '11px';
-                    lastBadge.appendChild(document.createTextNode('Terakhir: '));
-                    var boldLast = document.createElement('b');
+                    var lastSpan = document.createElement('span');
+                    lastSpan.className = 'mt-sug-last';
+                    lastSpan.appendChild(document.createTextNode('Terakhir '));
+                    var boldLast = document.createElement('strong');
                     boldLast.textContent = String(res.last_no || '');
-                    lastBadge.appendChild(boldLast);
-                    noSugEl.appendChild(lastBadge);
+                    lastSpan.appendChild(boldLast);
+                    noSugEl.appendChild(lastSpan);
 
                     if (currentVal !== res.next_no) {
                         var applyBtn = document.createElement('button');
                         applyBtn.type = 'button';
-                        applyBtn.className = 'btn btn-xs btn-outline-primary py-0 px-2 rounded-pill btn-mt-apply-no';
-                        applyBtn.style.fontSize = '11px';
+                        applyBtn.className = 'btn-mt-apply-no';
                         applyBtn.setAttribute('data-next', String(res.next_no || ''));
                         applyBtn.textContent = 'Pakai ' + String(res.next_no || '');
                         noSugEl.appendChild(applyBtn);
                     } else {
                         var readyBadge = document.createElement('span');
-                        readyBadge.className = 'badge bg-success-subtle text-success border border-success-subtle px-2 py-1';
-                        readyBadge.style.fontSize = '11px';
+                        readyBadge.className = 'mt-sug-ready';
                         readyBadge.textContent = 'Siap dipakai';
                         noSugEl.appendChild(readyBadge);
                     }
@@ -1970,7 +2419,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (mode === 'add') {
             formEl.action = addAction;
             titleEl.textContent = 'Tambah Master Tabel';
-            idBadgeEl.classList.add('d-none');
+            if (idBadgeEl) idBadgeEl.classList.add('d-none');
             idpIn.value = '';
             noTabelIn.value = '';
             babSelectEl.value = '';
@@ -2045,8 +2494,10 @@ document.addEventListener('DOMContentLoaded', function () {
         resetModal('add');
         formEl.action = editAction;
         titleEl.textContent = 'Edit Master Tabel';
-        idBadgeEl.textContent = '#' + id;
-        idBadgeEl.classList.remove('d-none');
+        if (idBadgeEl) {
+            idBadgeEl.textContent = '#' + id;
+            idBadgeEl.classList.remove('d-none');
+        }
 
         fetch(detailBaseUrl + encodeURIComponent(id), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(function (r) { return r.json(); })

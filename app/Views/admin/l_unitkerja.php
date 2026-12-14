@@ -9,18 +9,18 @@
     .bg-gray-50 { background-color: #fcfcfc !important; }
     .bg-gray-100 { background-color: #f8fafc !important; }
     
-    .bg-primary-soft { background-color: rgba(21, 70, 121, 0.08) !important; color: #154679 !important; }
-    .bg-info-soft { background-color: rgba(17, 205, 239, 0.08) !important; color: #11cdef !important; }
-    .border-primary-soft { border: 1px solid rgba(21, 70, 121, 0.15) !important; }
-    .border-info-soft { border: 1px solid rgba(17, 205, 239, 0.15) !important; }
+    .bg-primary-soft { background-color: #f8fafc !important; color: #334155 !important; }
+    .bg-info-soft { background-color: #eef4fb !important; color: #154679 !important; }
+    .border-primary-soft { border: 1px solid #e2e8f0 !important; }
+    .border-info-soft { border: 1px solid #c9dcf0 !important; }
 
-    .bg-success-subtle { background-color: #d1fae5 !important; }
-    .text-success { color: #059669 !important; }
+    .bg-success-subtle { background-color: #ecfdf5 !important; }
+    .text-success { color: #047857 !important; }
     .border-success-subtle { border-color: #a7f3d0 !important; }
 
-    .bg-info-subtle { background-color: #e0f2fe !important; }
-    .text-info { color: #0284c7 !important; }
-    .border-info-subtle { border-color: #bae6fd !important; }
+    .bg-info-subtle { background-color: #eef4fb !important; }
+    .text-info { color: #154679 !important; }
+    .border-info-subtle { border-color: #c9dcf0 !important; }
 
     .table td, .table th { border-color: #f1f1f1 !important; vertical-align: middle !important; font-size: var(--fs-md) !important; }
     .table thead th { border-bottom: 0 !important; font-size: var(--fs-xs) !important; }
@@ -114,8 +114,193 @@
         top: 0;
         z-index: 10;
         background-color: #f8fafc !important;
-        box-shadow: inset 0 -2px 0 #e2e8f0;
+        border-bottom: 1px solid #e2e8f0 !important;
+        font-size: 0.71rem !important;
+        font-weight: 600 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #64748b !important;
+        padding: 11px 14px !important;
         vertical-align: middle !important;
+    }
+    #mainMasterOpdCard .table tbody td {
+        padding: 12px 14px !important;
+        border-color: #f1f5f9 !important;
+        font-size: 0.83rem !important;
+        vertical-align: middle !important;
+    }
+
+    /* Toolbar & Komponen Tabel Master Instansi (AKSARA) */
+    .opd-search-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 35px;
+        width: 240px;
+        padding: 0 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        background: #f8fafc;
+        transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .opd-search-box:focus-within {
+        border-color: #154679;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.08);
+    }
+    .opd-search-box input {
+        border: none;
+        outline: none;
+        background: transparent;
+        width: 100%;
+        font-size: 0.8rem;
+        color: #0f172a;
+    }
+    .opd-search-box input::placeholder {
+        color: #94a3b8;
+    }
+    .btn-klas-filter {
+        height: 35px;
+        padding: 0 11px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-size: 0.78rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+    }
+    .btn-klas-filter:hover {
+        background: #f8fafc;
+        border-color: #94a3b8;
+    }
+    .klas-dd-menu {
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+        padding: 6px;
+        min-width: 175px;
+    }
+    .klas-dd-menu .dropdown-item {
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: #334155;
+        border-radius: 6px;
+        padding: 6px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .klas-dd-menu .dropdown-item:hover { background: #f8fafc; }
+    .klas-dd-menu .dropdown-item.active {
+        background: #eef4fb;
+        color: #154679;
+        font-weight: 600;
+    }
+    .btn-aksara-solid {
+        height: 35px;
+        padding: 0 14px;
+        border-radius: 8px;
+        border: 1px solid #154679;
+        background: #154679;
+        color: #ffffff;
+        font-size: 0.78rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: background-color 0.15s ease;
+    }
+    .btn-aksara-solid:hover {
+        background: #0f355c;
+        color: #ffffff;
+    }
+    .instansi-code-chip {
+        display: inline-block;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.73rem;
+        font-weight: 500;
+        color: #334155;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 3px 9px;
+        white-space: nowrap;
+    }
+    .instansi-name-id {
+        font-size: 0.84rem;
+        font-weight: 500;
+        color: #0f172a;
+        line-height: 1.45;
+    }
+    .instansi-name-en {
+        font-size: 0.78rem;
+        font-weight: 400;
+        color: #64748b;
+        line-height: 1.4;
+    }
+    .instansi-klas-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-size: 0.72rem;
+        font-weight: 500;
+        border: 1px solid transparent;
+        white-space: nowrap;
+    }
+    .instansi-klas-pill.is-opd {
+        background: #ecfdf5;
+        color: #047857;
+        border-color: #a7f3d0;
+    }
+    .instansi-klas-pill.is-vertikal {
+        background: #eef4fb;
+        color: #154679;
+        border-color: #c9dcf0;
+    }
+    .instansi-wali-chip {
+        display: inline-block;
+        background: #f8fafc;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 3px 9px;
+        font-size: 0.72rem;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+    .instansi-wali-chip.is-empty {
+        color: #94a3b8;
+        border-color: #f1f5f9;
+    }
+    .btn-instansi-act {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border-radius: 7px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #475569;
+        font-size: 0.8rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s ease;
+    }
+    .btn-instansi-act.is-edit:hover {
+        background: #eef4fb;
+        border-color: #c9dcf0;
+        color: #154679;
+    }
+    .btn-instansi-act.is-del:hover {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #b91c1c;
     }
 </style>
 
@@ -126,82 +311,88 @@
 <?php endif; ?>
 
 <!-- Consolidated Control Card -->
-<div class="card border-0 shadow-sm border-radius-2xl mb-0" id="mainMasterOpdCard" style="height: auto; max-height: calc(100vh - 82px); min-height: 0; display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;">
-    <div class="card-header pb-3 pt-3 px-4 bg-white border-0 flex-shrink-0">
-        <div class="row align-items-center g-3">
-            <div class="col-lg-6">
-                <div class="d-flex align-items-center gap-3">
-                    <h4 class="mb-0 font-weight-bolder text-dark">Daftar Instansi</h4>
-                </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="d-flex align-items-center gap-2">
-                    <form method="post" action="<?php echo base_URL(); ?>index.php/admin/master_opd/cari" class="flex-grow-1" onsubmit="return false;">
-                        <?= csrf_field() ?>
-                        <div class="input-group input-group-sm flex-nowrap" style="height: 38px;">
-                            <span class="input-group-text bg-light border-0 text-muted px-3" style="border-radius: 8px 0 0 8px; font-size: var(--fs-sm);"><i class="bi bi-search"></i></span>
-                            <input type="text" id="inputSearchOPD" class="form-control bg-light border-0 ps-0 pe-2" name="q" placeholder="Cari instansi..." style="border-radius: 0 8px 8px 0; font-size: var(--fs-sm); height: 38px; box-shadow: none;" autocomplete="off">
-                        </div>
-                    </form>
-                    <button type="button" class="btn btn-primary btn-sm px-3 border-radius-lg mb-0 shadow-none d-inline-flex align-items-center gap-1 fw-semibold" data-bs-toggle="modal" data-bs-target="#modalMasterInstansi" data-mode="add" style="height: 38px; border-radius: 8px; font-size: var(--fs-sm); white-space: nowrap; background-color: #154679; border-color: #154679;">
-                        <i class="bi bi-plus-circle"></i> Tambah Instansi
+<div class="card border-0 shadow-sm mb-0" id="mainMasterOpdCard" style="border-radius: 14px; border: 1px solid #e2e8f0 !important; height: auto; max-height: calc(100vh - 82px); min-height: 0; display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;">
+    <div class="card-header py-3 px-4 bg-white border-bottom flex-shrink-0" style="border-color: #e2e8f0 !important;">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h5 class="mb-0 fw-semibold" style="font-size: 1rem; color: #0f172a;">Daftar Instansi</h5>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <form method="post" action="<?php echo base_URL(); ?>index.php/admin/master_opd/cari" class="m-0" onsubmit="return false;">
+                    <?= csrf_field() ?>
+                    <div class="opd-search-box">
+                        <i class="bi bi-search text-muted" style="font-size: 0.78rem;"></i>
+                        <input type="text" id="inputSearchOPD" name="q" placeholder="Cari instansi..." autocomplete="off">
+                    </div>
+                </form>
+
+                <div class="dropdown">
+                    <button type="button" class="btn-klas-filter" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-funnel" style="color: #154679; font-size: 0.78rem;"></i>
+                        <span id="klasFilterLabel">Semua Klasifikasi</span>
+                        <i class="bi bi-chevron-down text-muted" style="font-size: 0.68rem;"></i>
                     </button>
+                    <ul class="dropdown-menu dropdown-menu-end klas-dd-menu" id="klasFilterMenu">
+                        <li><button type="button" class="dropdown-item active" data-klas=""><span>Semua Klasifikasi</span><i class="bi bi-check2"></i></button></li>
+                        <li><button type="button" class="dropdown-item" data-klas="opd"><span>OPD</span></button></li>
+                        <li><button type="button" class="dropdown-item" data-klas="vertikal"><span>Vertikal</span></button></li>
+                    </ul>
                 </div>
+
+                <button type="button" class="btn-aksara-solid" data-bs-toggle="modal" data-bs-target="#modalMasterInstansi" data-mode="add">
+                    <i class="bi bi-plus-circle"></i><span>Tambah Instansi</span>
+                </button>
             </div>
         </div>
     </div>
     
-    <div class="card-body px-4 pt-0 pb-3 flex-grow-1 d-flex flex-column" style="min-height: 0; overflow: hidden;">
-        <div class="table-responsive table-scroll-container flex-grow-1 rounded-3 border border-light" style="height: auto; min-height: 0; overflow-y: auto; overflow-x: auto;">
+    <div class="card-body p-0 flex-grow-1 d-flex flex-column" style="min-height: 0; overflow: hidden;">
+        <div class="table-responsive table-scroll-container flex-grow-1" style="height: auto; min-height: 0; overflow-y: auto; overflow-x: auto;">
             <table class="table table-hover align-middle mb-0 table-sticky-header">
-                <thead class="bg-gray-100">
+                <thead>
                     <tr>
-                        <th width="120" class="text-center py-3 text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Kode Instansi</th>
-                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Nama Instansi (ID)</th>
-                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Institution Name (EN)</th>
-                        <th width="140" class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Klasifikasi</th>
-                        <th width="140" class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Walidata</th>
-                        <th width="100" class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ls-1">Aksi</th>
+                        <th width="145" class="text-center">Kode Instansi</th>
+                        <th>Nama Instansi (ID)</th>
+                        <th>Institution Name (EN)</th>
+                        <th width="125" class="text-center">Klasifikasi</th>
+                        <th width="130" class="text-center">Walidata</th>
+                        <th width="100" class="text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="tableOPDBody" class="divide-y divide-gray-100 bg-white">
                     <?php 
                     if (empty($data)) {
-                        echo "<tr><td colspan='6' class='text-center py-5 text-secondary font-weight-bold opacity-5'><i class='bi bi-inbox fs-2 d-block mb-2'></i>Data tidak ditemukan</td></tr>";
+                        echo "<tr><td colspan='6' class='text-center py-5 text-secondary fw-medium opacity-75'><i class='bi bi-inbox fs-2 d-block mb-2'></i>Data tidak ditemukan</td></tr>";
                     } else {
                         foreach ($data as $b) {
                             $isOpd = (($b->jenis_instansi ?? 'vertikal') === 'opd');
+                            $waliUpper = strtoupper(trim((string) ($b->user_wali ?? '')));
+                            $isWaliEmpty = ($waliUpper === '' || $waliUpper === 'KOSONG');
                     ?>
-                    <tr class="hover:bg-gray-50 transition-colors opd-row">
+                    <tr class="hover:bg-gray-50 transition-colors opd-row" data-klas="<?= $isOpd ? 'opd' : 'vertikal' ?>">
                         <td class="text-center">
-                            <span class="badge badge-sm bg-gray-100 text-dark font-weight-bold px-3 py-2 border-radius-md border border-light"><?php echo esc($b->id_unitkerja); ?></span>
-                        </td>
-                        <td class="py-3">
-                            <h6 class="mb-0 text-sm font-weight-bold text-dark text-wrap" style="line-height: 1.5;"><?php echo esc($b->unitkerja_ind); ?></h6>
+                            <span class="instansi-code-chip"><?php echo esc($b->id_unitkerja); ?></span>
                         </td>
                         <td>
-                            <p class="text-xs text-secondary mb-0 font-italic text-wrap" style="line-height: 1.4;"><?php echo esc($b->unitkerja_en); ?></p>
+                            <div class="instansi-name-id text-wrap"><?php echo esc($b->unitkerja_ind); ?></div>
+                        </td>
+                        <td>
+                            <div class="instansi-name-en text-wrap"><?php echo esc($b->unitkerja_en); ?></div>
                         </td>
                         <td class="text-center">
                             <?php if ($isOpd): ?>
-                                <span class="badge badge-sm bg-success-subtle text-success border border-success-subtle font-weight-bold px-2 py-1 border-radius-md" title="Organisasi Perangkat Daerah">
-                                    <i class="bi bi-bank me-1"></i> OPD
-                                </span>
+                                <span class="instansi-klas-pill is-opd" title="Organisasi Perangkat Daerah">OPD</span>
                             <?php else: ?>
-                                <span class="badge badge-sm bg-info-subtle text-info border border-info-subtle font-weight-bold px-2 py-1 border-radius-md" title="Organisasi Vertikal (Upload Excel Mandiri)">
-                                    <i class="bi bi-building me-1"></i> Vertikal
-                                </span>
+                                <span class="instansi-klas-pill is-vertikal" title="Organisasi Vertikal (Upload Excel Mandiri)">Vertikal</span>
                             <?php endif; ?>
                         </td>
                         <td class="text-center">
-                            <span class="badge badge-sm bg-primary-soft text-primary font-weight-bold px-3 py-2 border-radius-md border-primary-soft">
-                                <i class="bi bi-person-badge me-1"></i><?php echo esc(strtoupper((string)$b->user_wali)); ?>
+                            <span class="instansi-wali-chip <?= $isWaliEmpty ? 'is-empty' : '' ?>">
+                                <?php echo esc($waliUpper ?: 'KOSONG'); ?>
                             </span>
                         </td>
                         <td class="text-center">
-                            <div class="d-flex gap-1 justify-content-center">
+                            <div class="d-inline-flex gap-1 justify-content-center">
                                 <button type="button"
-                                    class="btn btn-icon-only btn-outline-primary btn-sm border-radius-lg shadow-none btn-edit-instansi"
+                                    class="btn-instansi-act is-edit btn-edit-instansi"
                                     data-bs-toggle="modal"
                                     data-bs-target="#modalMasterInstansi"
                                     data-mode="edit"
@@ -213,10 +404,10 @@
                                     title="Edit Instansi">
                                     <i class="bi bi-pencil"></i>
                                 </button>
-                                <a href="<?php echo base_URL()?>index.php/admin/master_opd/del/<?php echo esc($b->id_unitkerja, 'url');?>" class="btn btn-icon-only btn-outline-danger btn-sm border-radius-lg shadow-none btn-del-instansi" title="Hapus Instansi" data-name="<?php echo esc($b->unitkerja_ind, 'attr'); ?>" data-kode="<?php echo esc($b->id_unitkerja, 'attr'); ?>">
+                                <a href="<?php echo base_URL()?>index.php/admin/master_opd/del/<?php echo esc($b->id_unitkerja, 'url');?>" class="btn-instansi-act is-del btn-del-instansi" title="Hapus Instansi" data-name="<?php echo esc($b->unitkerja_ind, 'attr'); ?>" data-kode="<?php echo esc($b->id_unitkerja, 'attr'); ?>">
                                     <i class="bi bi-trash"></i>
                                 </a>
-                            </div>                  
+                            </div>
                         </td>
                     </tr>
                     <?php 
@@ -231,49 +422,191 @@
 
 <script type="text/javascript">
 $(document).ready(function () {
-    // Instant Client-Side Live Search across all loaded OPD rows
-    $("#inputSearchOPD").on("input", function() {
-        var value = $(this).val().toLowerCase().trim();
+    var currentKlasFilter = '';
+
+    function applyOpdFilters() {
+        var value = ($("#inputSearchOPD").val() || '').toLowerCase().trim();
         var $rows = $("#tableOPDBody tr.opd-row");
         var visibleCount = 0;
 
         $rows.each(function() {
-            var text = $(this).text().toLowerCase();
-            if (text.indexOf(value) > -1) {
-                $(this).show();
+            var $tr = $(this);
+            var klasVal = String($tr.attr('data-klas') || '');
+            var text = $tr.text().toLowerCase();
+            var okKlas = !currentKlasFilter || klasVal === currentKlasFilter;
+            var okSearch = !value || text.indexOf(value) > -1;
+            if (okKlas && okSearch) {
+                $tr.show();
                 visibleCount++;
             } else {
-                $(this).hide();
+                $tr.hide();
             }
         });
 
-        if (visibleCount === 0 && value.length > 0) {
+        if (visibleCount === 0 && (value.length > 0 || currentKlasFilter !== '')) {
             if ($("#noDataRow").length === 0) {
-                $("#tableOPDBody").append('<tr id="noDataRow"><td colspan="6" class="text-center py-5 text-secondary font-weight-bold opacity-7"><i class="bi bi-search fs-2 d-block mb-2 text-muted"></i>Tidak ada instansi yang sesuai dengan kata kunci</td></tr>');
+                $("#tableOPDBody").append('<tr id="noDataRow"><td colspan="6" class="text-center py-5 text-secondary fw-medium opacity-75"><i class="bi bi-search fs-2 d-block mb-2 text-muted"></i>Tidak ada instansi yang sesuai dengan filter</td></tr>');
             } else {
                 $("#noDataRow").show();
             }
         } else {
             $("#noDataRow").hide();
         }
+    }
+
+    $("#inputSearchOPD").on("input", applyOpdFilters);
+
+    $("#klasFilterMenu").on("click", ".dropdown-item", function() {
+        var $btn = $(this);
+        currentKlasFilter = String($btn.attr("data-klas") || "");
+        $("#klasFilterLabel").text($btn.find("span").text());
+        $("#klasFilterMenu .dropdown-item").removeClass("active").find(".bi-check2").remove();
+        $btn.addClass("active").append('<i class="bi bi-check2"></i>');
+        applyOpdFilters();
     });
 });
 </script>
 
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" integrity="sha384-OXVF05DQEe311p6ohU11NwlnX08FzMCsyoXzGOaL+83dKAb3qS17yZJxESl8YrJQ" crossorigin="anonymous" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" integrity="sha384-IrMr0LFnIMa9H6HhC5VVqVuWNEIwspnRLKQc0SUyPj4Cy4s02DiWDZEoJOo5WNK6" crossorigin="anonymous" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js" integrity="sha384-d3UHjPdzJkZuk5H3qKYMLRyWLAQBJbby2yr2Q58hXXtAGF8RSNO9jpLDlKKPv5v3" crossorigin="anonymous"></script>
+
 <style>
     .modal-aksara-instansi .modal-content {
-        border: 1px solid #eef2f6;
-        border-radius: 1rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
         overflow: hidden;
     }
+    .modal-aksara-instansi .aksara-label {
+        display: block;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 5px;
+    }
+    .modal-aksara-instansi .aksara-input {
+        width: 100%;
+        height: 36px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 0 11px;
+        font-size: 0.83rem;
+        color: #0f172a;
+        background: #ffffff;
+        box-shadow: none !important;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .modal-aksara-instansi .aksara-input:focus {
+        border-color: #154679 !important;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.08) !important;
+    }
     .modal-aksara-instansi .rbac-card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
         border: 1px solid #e2e8f0;
-        transition: all 0.2s ease;
+        border-radius: 9px;
+        background: #ffffff;
+        cursor: pointer;
+        position: relative;
+        transition: all 0.15s ease;
+    }
+    .modal-aksara-instansi .rbac-card:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
     }
     .modal-aksara-instansi .rbac-card.active-rbac {
         border-color: #154679 !important;
-        background-color: #f0f6fc !important;
-        box-shadow: 0 2px 8px rgba(21, 70, 121, 0.08);
+        background-color: #eef4fb !important;
+        box-shadow: none !important;
+    }
+    .modal-aksara-instansi .rbac-card input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+    .modal-aksara-instansi .jenis-dot {
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        border: 1.5px solid #cbd5e1;
+        background: #ffffff;
+        flex-shrink: 0;
+        transition: all 0.15s ease;
+    }
+    .modal-aksara-instansi .rbac-card.active-rbac .jenis-dot {
+        border: 4.5px solid #154679;
+        background: #ffffff;
+    }
+    .modal-aksara-instansi .jenis-card-title {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: #334155;
+    }
+    .modal-aksara-instansi .rbac-card.active-rbac .jenis-card-title {
+        font-weight: 600;
+        color: #154679;
+    }
+    .modal-aksara-instansi .btn-aksara-cancel {
+        height: 34px;
+        padding: 0 14px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-size: 0.78rem;
+        font-weight: 500;
+    }
+    .modal-aksara-instansi .btn-aksara-cancel:hover {
+        background: #f8fafc;
+    }
+    .modal-aksara-instansi .select2-container--bootstrap-5 {
+        width: 100% !important;
+    }
+    .modal-aksara-instansi .select2-container--bootstrap-5 .select2-selection--single {
+        height: 36px !important;
+        min-height: 36px !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        background-color: #ffffff !important;
+        display: flex !important;
+        align-items: center !important;
+        padding: 0 2rem 0 11px !important;
+        font-size: 0.83rem !important;
+        box-shadow: none !important;
+    }
+    .modal-aksara-instansi .select2-container--bootstrap-5.select2-container--focus .select2-selection--single,
+    .modal-aksara-instansi .select2-container--bootstrap-5.select2-container--open .select2-selection--single {
+        border-color: #154679 !important;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.08) !important;
+    }
+    .modal-aksara-instansi .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+        color: #0f172a !important;
+        padding-left: 0 !important;
+    }
+    .modal-aksara-instansi .select2-container--bootstrap-5 .select2-dropdown {
+        z-index: 1065 !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12) !important;
+        overflow: hidden !important;
+        padding: 4px !important;
+    }
+    .modal-aksara-instansi .select2-container--bootstrap-5 .select2-results__option {
+        font-size: 0.83rem !important;
+        padding: 7px 10px !important;
+        border-radius: 7px !important;
+        margin: 1px 0 !important;
+    }
+    .modal-aksara-instansi .select2-container--bootstrap-5 .select2-results__option--selected {
+        background-color: #eef4fb !important;
+        color: #154679 !important;
+        font-weight: 600 !important;
+    }
+    .modal-aksara-instansi .select2-container--bootstrap-5 .select2-results__option--highlighted.select2-results__option--selectable {
+        background-color: #eef4fb !important;
+        color: #154679 !important;
     }
 </style>
 
@@ -284,12 +617,7 @@ $(document).ready(function () {
             <input type="hidden" name="idp" id="modalInstansiIdp" value="">
 
             <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="d-flex align-items-center justify-content-center border-radius-lg text-white flex-shrink-0" style="width: 38px; height: 38px; background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); box-shadow: 0 4px 12px rgba(21, 70, 121, 0.18);">
-                        <i class="bi bi-building fs-5" id="modalInstansiHeaderIcon"></i>
-                    </div>
-                    <h5 class="modal-title mb-0 font-weight-bolder text-dark" id="modalMasterInstansiLabel">Tambah Instansi</h5>
-                </div>
+                <h5 class="modal-title mb-0 fw-semibold text-dark" id="modalMasterInstansiLabel" style="font-size: 0.95rem;">Tambah Instansi</h5>
                 <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
 
@@ -297,29 +625,25 @@ $(document).ready(function () {
                 <div class="row g-4">
                     <div class="col-md-6 border-end border-light pe-lg-4">
                         <div class="mb-3">
-                            <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Kode Instansi / Unit Kerja</label>
-                            <input type="text" name="id_unitkerja" id="modalKodeInstansi" required class="form-control border-radius-lg border border-gray-100 py-2 px-3 text-sm bg-white shadow-none" placeholder="Contoh: bkd_jateng">
-                            <div class="text-xxs text-secondary mt-1 ps-1">Minimal 4 karakter</div>
+                            <label class="aksara-label">Kode Instansi / Unit Kerja</label>
+                            <input type="text" name="id_unitkerja" id="modalKodeInstansi" required class="form-control aksara-input" placeholder="Contoh: bkd_jateng">
+                            <div style="font-size: 0.71rem; color: #94a3b8; margin-top: 4px;">Minimal 4 karakter</div>
                         </div>
 
                         <div class="mb-0">
-                            <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Jenis Instansi</label>
+                            <label class="aksara-label">Jenis Instansi</label>
                             <div class="d-flex flex-column gap-2">
-                                <label class="rounded-3 p-3 bg-white d-block position-relative rbac-card" id="modalCardOpd" style="cursor: pointer;">
-                                    <div class="form-check ps-0 mb-0">
-                                        <div class="d-flex align-items-center mb-0">
-                                            <input class="form-check-input me-2 mt-0" type="radio" name="jenis_instansi" id="modalJenisOpd" value="opd">
-                                            <span class="fw-bold text-dark text-sm"><i class="bi bi-bank me-1" style="color: #154679 !important;"></i> Organisasi Perangkat Daerah</span>
-                                        </div>
-                                    </div>
+                                <label class="rbac-card" id="modalCardOpd">
+                                    <input type="radio" name="jenis_instansi" id="modalJenisOpd" value="opd">
+                                    <span class="jenis-dot"></span>
+                                    <i class="bi bi-bank" style="color: #154679; font-size: 0.88rem;"></i>
+                                    <span class="jenis-card-title">Organisasi Perangkat Daerah</span>
                                 </label>
-                                <label class="rounded-3 p-3 bg-white d-block position-relative rbac-card active-rbac" id="modalCardVertikal" style="cursor: pointer;">
-                                    <div class="form-check ps-0 mb-0">
-                                        <div class="d-flex align-items-center mb-0">
-                                            <input class="form-check-input me-2 mt-0" type="radio" name="jenis_instansi" id="modalJenisVertikal" value="vertikal" checked>
-                                            <span class="fw-bold text-dark text-sm"><i class="bi bi-building me-1" style="color: #154679 !important;"></i> Organisasi Vertikal</span>
-                                        </div>
-                                    </div>
+                                <label class="rbac-card active-rbac" id="modalCardVertikal">
+                                    <input type="radio" name="jenis_instansi" id="modalJenisVertikal" value="vertikal" checked>
+                                    <span class="jenis-dot"></span>
+                                    <i class="bi bi-building" style="color: #154679; font-size: 0.88rem;"></i>
+                                    <span class="jenis-card-title">Organisasi Vertikal</span>
                                 </label>
                             </div>
                         </div>
@@ -327,18 +651,18 @@ $(document).ready(function () {
 
                     <div class="col-md-6 ps-lg-4">
                         <div class="mb-3">
-                            <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Nama Instansi (Indonesia)</label>
-                            <input type="text" name="unitkerja_ind" id="modalNamaInd" required class="form-control border-radius-lg border border-gray-100 py-2 px-3 text-sm bg-white shadow-none" placeholder="Contoh: Badan Kepegawaian Daerah Prov. Jateng">
+                            <label class="aksara-label">Nama Instansi (Indonesia)</label>
+                            <input type="text" name="unitkerja_ind" id="modalNamaInd" required class="form-control aksara-input" placeholder="Contoh: Badan Kepegawaian Daerah Prov. Jateng">
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Nama Instansi (English)</label>
-                            <input type="text" name="unitkerja_en" id="modalNamaEn" required class="form-control border-radius-lg border border-gray-100 py-2 px-3 text-sm bg-white shadow-none" placeholder="e.g. Regional Civil Service Agency">
+                            <label class="aksara-label">Nama Instansi (English)</label>
+                            <input type="text" name="unitkerja_en" id="modalNamaEn" required class="form-control aksara-input" placeholder="e.g. Regional Civil Service Agency">
                         </div>
 
                         <div class="mb-0">
-                            <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Tim Pembina / Wali Data</label>
-                            <select name="user_wali" id="modalUserWali" class="form-select border-radius-lg border border-gray-100 py-2 px-3 text-sm bg-white shadow-none">
+                            <label class="aksara-label">Tim Pembina / Wali Data</label>
+                            <select name="user_wali" id="modalUserWali" class="form-select aksara-input">
                                 <option value="Kosong">- Pilih Tim Pembina / Walidata -</option>
                                 <?php
                                 $dbModalInstansi = \Config\Database::connect();
@@ -358,9 +682,9 @@ $(document).ready(function () {
             </div>
 
             <div class="modal-footer bg-white border-top px-4 py-3 justify-content-between" style="border-color: #e2e8f0 !important;">
-                <button type="button" class="btn btn-light btn-sm border text-secondary px-3 rounded-3 mb-0 shadow-none" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" id="modalInstansiSubmitBtn" class="btn text-white btn-sm border-radius-lg px-4 py-2 mb-0" style="background: linear-gradient(135deg, #154679 0%, #1e5b99 100%); box-shadow: 0 4px 12px rgba(21, 70, 121, 0.2);">
-                    <i class="bi bi-check-circle me-1"></i> Simpan Data
+                <button type="button" class="btn-aksara-cancel" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" id="modalInstansiSubmitBtn" class="btn-aksara-solid">
+                    Simpan Data
                 </button>
             </div>
         </form>
@@ -388,6 +712,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var addActionUrl = '<?= base_URL('index.php/admin/master_opd/act_add'); ?>';
     var editActionUrl = '<?= base_URL('index.php/admin/master_opd/act_edt'); ?>';
+
+    if (window.jQuery && $.fn.select2 && waliSel) {
+        $(waliSel).select2({
+            theme: 'bootstrap-5',
+            dropdownParent: $(modalEl),
+            width: '100%',
+            minimumResultsForSearch: Infinity
+        });
+    }
 
     function syncRbacCards() {
         var isOpd = radioOpd && radioOpd.checked;
@@ -432,6 +765,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     waliSel.appendChild(tempOpt);
                     waliSel.value = waliVal;
                 }
+                if (window.jQuery && $.fn.select2) {
+                    $(waliSel).trigger('change.select2');
+                }
             }
 
             if (titleEl) titleEl.textContent = 'Edit Instansi';
@@ -443,7 +779,12 @@ document.addEventListener('DOMContentLoaded', function () {
             if (radioVertikal) radioVertikal.checked = true;
             if (radioOpd) radioOpd.checked = false;
             syncRbacCards();
-            if (waliSel) waliSel.value = 'Kosong';
+            if (waliSel) {
+                waliSel.value = 'Kosong';
+                if (window.jQuery && $.fn.select2) {
+                    $(waliSel).trigger('change.select2');
+                }
+            }
             if (titleEl) titleEl.textContent = 'Tambah Instansi';
             if (iconEl) iconEl.className = 'bi bi-building fs-5';
             if (submitBtn) submitBtn.innerHTML = '<i class="bi bi-check-circle me-1"></i> Simpan Data';
@@ -472,26 +813,10 @@ document.addEventListener('DOMContentLoaded', function () {
         var safeName = document.createElement('div');
         safeName.textContent = name + (kode ? ' (' + kode + ')' : '');
 
-        Swal.fire({
+        window.AksaraModal.confirmDelete({
             title: 'Hapus Instansi?',
-            html: 'Apakah Anda yakin ingin menghapus instansi <strong class="text-dark">' + safeName.innerHTML + '</strong>?<br><span class="text-danger d-inline-block mt-2">Tindakan ini tidak dapat dibatalkan.</span>',
-            icon: 'warning',
-            iconColor: '#e11d48',
-            showCancelButton: true,
-            confirmButtonText: 'Ya, Hapus',
-            cancelButtonText: 'Batal',
-            reverseButtons: true,
-            focusCancel: true,
-            width: '400px',
-            customClass: {
-                popup: 'swal2-aksara rounded-4 shadow-lg border-0 p-4',
-                title: 'fs-5 fw-bold text-dark mb-1',
-                htmlContainer: 'text-muted small m-0 mb-3',
-                actions: 'gap-2 mt-2 w-100 justify-content-center',
-                confirmButton: 'btn btn-danger px-4 py-2 rounded-3 fw-semibold mb-0',
-                cancelButton: 'btn btn-light border px-4 py-2 rounded-3 text-secondary fw-semibold mb-0'
-            },
-            buttonsStyling: false
+            bodyHtml: 'Apakah Anda yakin ingin menghapus instansi <strong>' + safeName.innerHTML + '</strong>?',
+            confirmText: 'Ya, Hapus'
         }).then(function (result) {
             if (result.isConfirmed && url) {
                 window.location.href = url;

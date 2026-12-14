@@ -696,7 +696,12 @@
             if (showTotal) html += `<td style="${rowTotalTdStyle}">${formatVal(rowSum, 'number')}</td>`;
             html += '</tr>';
         });
-        if (config.pivot.total_col) {
+        if (rawData.length === 0) {
+            const visibleColCount = finalCols.filter(c => !c.hidden).length + 1 + (showTotal ? 1 : 0);
+            const safeYrs = (Array.isArray(currentSelectedYears) ? currentSelectedYears : []).map(y => String(y).replace(/[<>&"']/g, '')).join(', ');
+            html += `<tr><td colspan="${Math.max(1, visibleColCount)}" class="text-center text-muted py-4">Tidak ada data untuk tahun ${safeYrs || '-'}.</td></tr>`;
+        }
+        if (config.pivot.total_col && rawData.length > 0) {
             const jtMapping = (config.pivot.total_col_label && config.pivot.total_col_label.label_id)
                 ? config.pivot.total_col_label
                 : (config.pivot.mappings?.['Jawa Tengah'] || { label_id: 'Jawa Tengah', label_en: '' });

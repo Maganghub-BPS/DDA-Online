@@ -792,22 +792,27 @@ function get_dda_label_nested($col)
 
         <div class="col-12 col-md d-flex flex-wrap gap-2 align-items-center justify-content-md-end">
             <?php
-            // Ambil semua tahun unik dari koleksi data untuk dropdown filter
+            // Ambil semua tahun unik dari koleksi data untuk dropdown filter, serta pastikan tahun target aktif ikut tersedia
             $unique_years = [];
             foreach ($api_results as $res) {
                 $rows_data = $res['data'] ?? [];
                 foreach ($rows_data as $rd) {
                     $y = $rd['tahun_data'] ?? $rd['tahun'] ?? null;
-                    if ($y) $unique_years[] = $y;
+                    if ($y) $unique_years[] = (string)$y;
                 }
             }
-            $unique_years = array_unique($unique_years);
+            $targetYearStr = !empty($th_target_data) ? (string)$th_target_data : '';
+            if ($targetYearStr !== '' && !in_array($targetYearStr, $unique_years, true)) {
+                $unique_years[] = $targetYearStr;
+            }
+            $unique_years = array_values(array_unique($unique_years));
             rsort($unique_years);
+            $defaultSelectedYears = ($targetYearStr !== '') ? [$targetYearStr] : $unique_years;
             ?>
             <?php if (!empty($unique_years)): ?>
                 <div class="dropdown">
                     <button class="btn-rounded-modern btn-back-modern shadow-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside">
-                        <i class="bi bi-calendar-event me-1"></i> <span id="year-filter-label">Tahun (<?php echo count($unique_years); ?>)</span>
+                        <i class="bi bi-calendar-event me-1"></i> <span id="year-filter-label"><?= count($defaultSelectedYears) === 1 ? 'Tahun ' . esc($defaultSelectedYears[0]) : 'Tahun (' . count($defaultSelectedYears) . ')'; ?></span>
                     </button>
                     <div class="dropdown-menu p-3 shadow-lg border-0" style="border-radius: 1rem; min-width: 220px;">
                         <div class="d-flex justify-content-between align-items-center mb-2">
@@ -816,8 +821,9 @@ function get_dda_label_nested($col)
                         </div>
                         <div id="year-checklist-container" style="max-height: 220px; overflow-y: auto;">
                             <?php foreach ($unique_years as $yr): ?>
+                                <?php $isYrChecked = in_array((string)$yr, $defaultSelectedYears, true); ?>
                                 <div class="form-check mb-2">
-                                    <input class="form-check-input year-filter-check" type="checkbox" value="<?php echo $yr; ?>" id="yr-<?php echo $yr; ?>" checked onchange="filterByYear()">
+                                    <input class="form-check-input year-filter-check" type="checkbox" value="<?php echo $yr; ?>" id="yr-<?php echo $yr; ?>" <?= $isYrChecked ? 'checked' : ''; ?> onchange="filterByYear()">
                                     <label class="form-check-label small fw-bold" for="yr-<?php echo $yr; ?>">Tahun <?php echo $yr; ?></label>
                                 </div>
                             <?php endforeach; ?>
@@ -991,6 +997,10 @@ function get_dda_label_nested($col)
                     }
                     renderCustomTable(idx, config);
                 } else {
+                    const tbody = wrapper.querySelector('.main-table tbody');
+                    if (tbody) {
+                        tbody.querySelectorAll('tr.empty-year-row').forEach(el => el.remove());
+                    }
                     const rows = wrapper.querySelectorAll('.main-table tbody tr');
                     let hasVisibleRow = false;
                     rows.forEach(row => {
@@ -1002,7 +1012,14 @@ function get_dda_label_nested($col)
                             row.style.display = "none";
                         }
                     });
-                    wrapper.style.display = hasVisibleRow ? "" : "none";
+                    if (!hasVisibleRow && tbody) {
+                        const emptyTr = document.createElement('tr');
+                        emptyTr.className = 'empty-year-row';
+                        const safeYrs = checkedYears.map(y => String(y).replace(/[<>&"']/g, '')).join(', ');
+                        emptyTr.innerHTML = `<td colspan="100%" class="text-center text-muted py-4">Tidak ada data untuk tahun ${safeYrs || '-'}.</td>`;
+                        tbody.appendChild(emptyTr);
+                    }
+                    wrapper.style.display = "";
                 }
             });
         }
@@ -1021,38 +1038,6 @@ function get_dda_label_nested($col)
     </script>
 
     <?php echo view('admin/parts/js_export_excel'); ?>
-
-    <?php 
-    $target_year_found = !empty($th_target_data) && in_array((string)$th_target_data, array_map('strval', $unique_years));
-    if (!$hasError && !empty($th_target_data) && !$target_year_found): 
-    ?>
-        <div class="alert border-0 shadow-xs d-flex align-items-center mb-3 p-3" style="background: #ffffff; border: 1px solid #fed7aa !important; border-left: 4px solid #f59e0b !important; border-radius: 10px; box-shadow: 0 2px 10px -2px rgba(245, 158, 11, 0.08) !important;">
-            <div class="d-inline-flex align-items-center justify-content-center flex-shrink-0 me-3" style="width: 40px; height: 40px; background: #fff7ed; color: #d97706; border: 1px solid #fde68a; border-radius: 10px;">
-                <i class="bi bi-exclamation-triangle-fill" style="font-size: 1.15rem;"></i>
-            </div>
-            <div class="flex-grow-1">
-                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
-                    <span class="fw-bold text-dark" style="font-size: 0.925rem; letter-spacing: -0.01em;">
-                        Data Tahun <?= htmlspecialchars((string)$th_target_data); ?> Belum Tersedia
-                    </span>
-                    <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-0.5 fw-bold" style="font-size: 10px; letter-spacing: 0.3px;">
-                        BELUM DIISI
-                    </span>
-                </div>
-                <div class="text-muted" style="font-size: 0.835rem; line-height: 1.5;">
-                    Publikasi DDA <?= htmlspecialchars((string)($ta ?? ((int)$th_target_data + 1))); ?> memerlukan data tahun <strong><?= htmlspecialchars((string)$th_target_data); ?></strong>. 
-                    Tahun data tersedia saat ini: 
-                    <?php if (!empty($unique_years)): ?>
-                        <?php foreach ($unique_years as $yr): ?>
-                            <span class="badge bg-light text-dark border px-2 py-0.5 fw-semibold me-1" style="font-size: 11px;"><?= htmlspecialchars((string)$yr); ?></span>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <span class="text-secondary fst-italic">Belum ada data</span>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
-    <?php endif; ?>
 
     <?php if ($hasError): ?>
         <div class="card border-0 shadow-xs rounded-4 mb-4" style="background: #ffffff; border-left: 5px solid #ef4444 !important; border: 1px solid #fee2e2;">
@@ -1442,7 +1427,7 @@ function get_dda_label_nested($col)
     <script>
         // Store raw data from PHP
         let rawApiResults = <?php echo json_encode($api_results); ?>;
-        let currentSelectedYears = <?php echo json_encode(array_values(array_map('strval', $unique_years ?? []))); ?>; // Global state multi-tahun default all
+        let currentSelectedYears = <?php echo json_encode(array_values(array_map('strval', $defaultSelectedYears ?? ($unique_years ?? [])))); ?>; // Default ikuti tahun target aktif bila tersedia
         let currentTableConfig = null;
 
         // --- 1. AUTO-LOAD DARI DATABASE SAAT HALAMAN DIBUKA ---
@@ -1470,6 +1455,9 @@ function get_dda_label_nested($col)
                     renderCustomTable(idx, smartCfg);
                 }
             });
+            if (typeof filterByYear === 'function' && document.querySelectorAll('.year-filter-check:checked').length > 0) {
+                filterByYear();
+            }
         });
     </script>
     <div style="display:none;"><?= csrf_field() ?></div>

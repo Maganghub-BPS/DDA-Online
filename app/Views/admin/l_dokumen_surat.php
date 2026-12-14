@@ -174,29 +174,6 @@ $renderStatusFilterDropdown = static function (): string {
     color: #64748b;
     opacity: 0.45;
 }
-.ds-progress-strip {
-    padding: 10px 20px;
-    background: #fafcff;
-    border-bottom: 1px solid #f1f5f9;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    font-size: var(--fs-sm, 0.8125rem);
-    color: #64748b;
-}
-.ds-progress-track {
-    flex: 1;
-    max-width: 260px;
-    height: 6px;
-    background: #e2e8f0;
-    border-radius: 999px;
-    overflow: hidden;
-}
-.ds-progress-fill {
-    height: 100%;
-    background: #154679;
-    border-radius: 999px;
-}
 .ds-table thead th {
     font-size: var(--fs-xs, 0.75rem);
     font-weight: 700;
@@ -283,6 +260,14 @@ $renderStatusFilterDropdown = static function (): string {
     background-color: #f8fafc !important;
     box-shadow: inset 0 -2px 0 #e2e8f0;
     vertical-align: middle;
+    font-size: var(--fs-xs, 0.75rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+}
+#tableMonitoringSuratOpd {
+    --bs-table-hover-bg: rgba(21, 70, 121, 0.025);
 }
 <?php endif; ?>
 </style>
@@ -300,7 +285,12 @@ $renderStatusFilterDropdown = static function (): string {
         <div class="card border-0 shadow-sm border-radius-2xl mb-0" id="mainSuratCard" style="height: auto; max-height: calc(100vh - 106px); min-height: 0; display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;">
             <div class="card-header pb-2 pt-3 px-4 bg-white border-0 flex-shrink-0">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                    <h4 class="mb-0 font-weight-bolder text-dark">Monitoring Surat Pengantar</h4>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h4 class="mb-0 font-weight-bolder text-dark">Monitoring Surat Pengantar</h4>
+                        <span class="px-2 py-0.5 rounded-pill fw-semibold" style="font-size: var(--fs-xs, 0.75rem); background: #eef4fb; color: #154679;">
+                            <?= $total_sudah_unggah ?> / <?= $total_opd_scope ?> (<?= number_format($progressPct, 1, ',', '.') ?>%)
+                        </span>
+                    </div>
 
                     <div class="d-flex flex-wrap align-items-center gap-2" id="dsToolbarMon">
                         <div class="input-group input-group-sm flex-nowrap" style="width: 220px; height: 34px;">
@@ -309,12 +299,17 @@ $renderStatusFilterDropdown = static function (): string {
                         </div>
                         <?= $renderStatusFilterDropdown() ?>
                         <?php if ($scope_role === 'admin'): ?>
+                            <?php $rujukanBelumLengkap = empty($template_doc->teks_rujukan_opd) || empty($template_doc->teks_rujukan_vertikal); ?>
                             <button type="button"
-                                    class="ds-btn-navy"
+                                    class="ds-btn-navy position-relative"
                                     style="height: 34px; padding: 0 14px;"
                                     data-bs-toggle="modal"
-                                    data-bs-target="#modalPengaturanTemplate">
+                                    data-bs-target="#modalPengaturanTemplate"
+                                    title="<?= $rujukanBelumLengkap ? 'Kalimat rujukan belum lengkap' : 'Pengaturan Template' ?>">
                                 <i class="bi bi-sliders"></i> Pengaturan Template
+                                <?php if ($rujukanBelumLengkap): ?>
+                                    <span class="position-absolute top-0 start-100 translate-middle p-1 bg-warning border border-light rounded-circle" aria-label="Kalimat rujukan belum lengkap"></span>
+                                <?php endif; ?>
                             </button>
                         <?php endif; ?>
                     </div>
@@ -322,13 +317,6 @@ $renderStatusFilterDropdown = static function (): string {
             </div>
 
             <hr class="horizontal dark my-0 flex-shrink-0">
-
-            <div class="ds-progress-strip px-4 flex-shrink-0">
-                <span>Progres unggah: <strong class="text-dark"><?= $total_sudah_unggah ?> / <?= $total_opd_scope ?> instansi</strong> (<?= number_format($progressPct, 1, ',', '.') ?>%)</span>
-                <div class="ds-progress-track">
-                    <div class="ds-progress-fill" style="width: <?= $progressPct ?>%;"></div>
-                </div>
-            </div>
 
             <div class="card-body p-0 flex-grow-1 d-flex flex-column" style="min-height: 0; overflow: hidden;">
                 <div class="table-responsive table-scroll-container flex-grow-1" style="height: auto; min-height: 0; overflow-y: auto; overflow-x: hidden;">
@@ -358,7 +346,7 @@ $renderStatusFilterDropdown = static function (): string {
                                         <td class="fw-medium text-dark"><?= esc($opd->unitkerja_ind) ?></td>
                                         <td>
                                             <?php if ($isUploaded): ?>
-                                                <span class="ds-status-pill ok"><i class="bi bi-check-circle-fill"></i> Sudah Unggah</span>
+                                                <span class="ds-status-pill ok">Sudah Unggah</span>
                                             <?php else: ?>
                                                 <span class="ds-status-pill wait">Belum Unggah</span>
                                             <?php endif; ?>
@@ -413,7 +401,8 @@ $renderStatusFilterDropdown = static function (): string {
                 <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
                     <form action="<?= base_url('admin/dokumen_surat/simpan_pengaturan') ?>"
                           method="post"
-                          enctype="multipart/form-data">
+                          enctype="multipart/form-data"
+                          id="formPengaturanTemplate">
                         <?= csrf_field() ?>
                         <div class="modal-header border-bottom px-4 py-3">
                             <div>
@@ -451,6 +440,7 @@ $renderStatusFilterDropdown = static function (): string {
                                            id="fileTemplateDocx"
                                            name="file_template"
                                            accept=".docx">
+                                    <div id="fileTemplateDocxError" class="text-danger mt-1 d-none" style="font-size: var(--fs-xs, 0.75rem);"></div>
                                     <div class="mt-3 p-3 rounded-3 border bg-light" style="font-size: var(--fs-xs, 0.75rem); color: #475569;">
                                         <div class="fw-semibold text-dark mb-1">Penanda otomatis di dalam file template:</div>
                                         <div><code>[Kop Instansi Dinamis]</code> &amp; <code>[Nama Satuan Kerja Dinamis]</code> &rarr; otomatis nama instansi</div>
@@ -463,23 +453,21 @@ $renderStatusFilterDropdown = static function (): string {
                                     <div class="fw-bold mb-2" style="font-size: var(--fs-md, 0.875rem);">Kalimat Rujukan Surat</div>
                                     <div class="mb-3">
                                         <label for="teksRujukanOpd" class="form-label fw-semibold mb-1" style="font-size: var(--fs-sm, 0.8125rem);">OPD</label>
-                                        <input type="text"
-                                               class="form-control ds-input"
-                                               id="teksRujukanOpd"
-                                               name="teks_rujukan_opd"
-                                               maxlength="255"
-                                               value="<?= esc((string) ($template_doc->teks_rujukan_opd ?? ''), 'attr') ?>"
-                                               placeholder="Kepala Diskominfo Prov. Jateng No. ...">
+                                        <textarea class="form-control ds-input"
+                                                  id="teksRujukanOpd"
+                                                  name="teks_rujukan_opd"
+                                                  rows="2"
+                                                  maxlength="255"
+                                                  placeholder="Kepala Diskominfo Prov. Jateng No. ..."><?= esc((string) ($template_doc->teks_rujukan_opd ?? '')) ?></textarea>
                                     </div>
                                     <div class="mb-3">
                                         <label for="teksRujukanVertikal" class="form-label fw-semibold mb-1" style="font-size: var(--fs-sm, 0.8125rem);">Instansi Vertikal</label>
-                                        <input type="text"
-                                               class="form-control ds-input"
-                                               id="teksRujukanVertikal"
-                                               name="teks_rujukan_vertikal"
-                                               maxlength="255"
-                                               value="<?= esc((string) ($template_doc->teks_rujukan_vertikal ?? ''), 'attr') ?>"
-                                               placeholder="Kepala BPS Prov. Jateng No. ...">
+                                        <textarea class="form-control ds-input"
+                                                  id="teksRujukanVertikal"
+                                                  name="teks_rujukan_vertikal"
+                                                  rows="2"
+                                                  maxlength="255"
+                                                  placeholder="Kepala BPS Prov. Jateng No. ..."><?= esc((string) ($template_doc->teks_rujukan_vertikal ?? '')) ?></textarea>
                                     </div>
                                 </div>
                             </div>
@@ -487,7 +475,7 @@ $renderStatusFilterDropdown = static function (): string {
 
                         <div class="modal-footer border-top px-4 py-3">
                             <button type="button" class="ds-btn-ghost" data-bs-dismiss="modal">Tutup</button>
-                            <button type="submit" class="ds-btn-navy">
+                            <button type="submit" class="ds-btn-navy" id="btnSimpanPengaturanTemplate">
                                 <i class="bi bi-check2-circle"></i> Simpan Pengaturan
                             </button>
                         </div>
@@ -498,40 +486,30 @@ $renderStatusFilterDropdown = static function (): string {
     <?php endif; ?>
 
     <?php if ($scope_role === 'walidata'): ?>
-        <!-- ================= WALIDATA: KIRI-KANAN + TABEL BAWAH ================= -->
-        <div class="row g-3 mb-3">
-            <!-- Kiri: Unduh Surat (.docx) -->
-            <div class="col-lg-3">
-                <div class="ds-card h-100 d-flex flex-column">
-                    <div class="ds-card-top">
-                        <h6 class="mb-0 fw-bold text-dark">Unduh Surat (.docx)</h6>
-                    </div>
-                    <div class="ds-card-body flex-grow-1 d-flex align-items-center justify-content-center">
-                        <?php if ($template_doc): ?>
-                            <button type="button"
-                                    class="ds-btn-navy w-100 justify-content-center btn-preview-surat"
-                                    data-doc-id="<?= (int) $template_doc->id ?>">
-                                <i class="bi bi-file-earmark-word"></i> Pratinjau &amp; Unduh (.docx)
-                            </button>
-                        <?php else: ?>
-                            <div class="ds-meta text-center">Template surat belum tersedia untuk tahun <?= $ta ?>.</div>
-                        <?php endif; ?>
-                    </div>
+        <!-- ================= WALIDATA: 1 KARTU AKSI ATAS + TABEL BAWAH ================= -->
+        <div class="ds-card mb-3">
+            <div class="ds-card-top">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h6 class="mb-0 fw-bold text-dark">Unggah Surat Final</h6>
+                    <?php if ($surat_saya): ?>
+                        <span class="ds-status-pill ok">Sudah Diunggah</span>
+                    <?php else: ?>
+                        <span class="ds-status-pill wait">Belum Diunggah</span>
+                    <?php endif; ?>
+                </div>
+                <div>
+                    <?php if ($template_doc): ?>
+                        <button type="button"
+                                class="ds-btn-navy btn-preview-surat"
+                                data-doc-id="<?= (int) $template_doc->id ?>">
+                            <i class="bi bi-file-earmark-word"></i> Pratinjau &amp; Unduh (.docx)
+                        </button>
+                    <?php else: ?>
+                        <span class="ds-meta">Template surat belum tersedia untuk tahun <?= $ta ?>.</span>
+                    <?php endif; ?>
                 </div>
             </div>
-
-            <!-- Kanan: Unggah Surat Final (PDF) -->
-            <div class="col-lg-9">
-                <div class="ds-card h-100 d-flex flex-column">
-                    <div class="ds-card-top">
-                        <h6 class="mb-0 fw-bold text-dark">Unggah Surat Final (PDF)</h6>
-                        <?php if ($surat_saya): ?>
-                            <span class="ds-status-pill ok"><i class="bi bi-check-circle-fill"></i> Sudah Diunggah</span>
-                        <?php else: ?>
-                            <span class="ds-status-pill wait"><i class="bi bi-clock"></i> Belum Diunggah</span>
-                        <?php endif; ?>
-                    </div>
-                    <div class="ds-card-body flex-grow-1 d-flex flex-column justify-content-center">
+            <div class="ds-card-body">
                         <?php if ($surat_saya): ?>
                             <div class="p-3 rounded-3 border bg-light mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
                                 <div>
@@ -592,14 +570,12 @@ $renderStatusFilterDropdown = static function (): string {
                             </div>
                             <div class="col-md-2 d-grid">
                                 <button type="submit" class="ds-btn-navy justify-content-center">
-                                    <i class="bi bi-upload"></i> <?= $surat_saya ? 'Unggah' : 'Unggah' ?>
+                                    <i class="bi bi-upload"></i> <?= $surat_saya ? 'Perbarui' : 'Unggah' ?>
                                 </button>
                             </div>
                         </form>
                     </div>
                 </div>
-            </div>
-        </div>
 
         <!-- Bawah: Daftar Tabel pada Surat Pengantar -->
         <div class="ds-card mb-4">
@@ -613,8 +589,8 @@ $renderStatusFilterDropdown = static function (): string {
                     <input type="text" id="waliSearchTbl" placeholder="Cari tabel...">
                 </div>
             </div>
-            <div class="table-responsive">
-                <table class="table ds-table mb-0" id="waliTblPreview">
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                <table class="table ds-table mb-0 table-sticky-header" id="waliTblPreview">
                     <thead>
                         <tr>
                             <th style="width: 56px;">No.</th>
@@ -633,11 +609,14 @@ $renderStatusFilterDropdown = static function (): string {
                             <?php foreach ($filled_tables as $idx => $tblRow): ?>
                                 <?php $tblBlob = strtolower(trim(($tblRow['no_tabel'] ?? '') . ' ' . ($tblRow['judul'] ?? ''))); ?>
                                 <tr data-tbl="<?= esc($tblBlob, 'attr') ?>">
-                                    <td class="text-muted"><?= $idx + 1 ?>.</td>
+                                    <td class="text-muted wali-row-no"><?= $idx + 1 ?>.</td>
                                     <td class="fw-semibold text-dark"><?= esc($tblRow['no_tabel'] ?? '') ?></td>
                                     <td><?= esc($tblRow['judul'] ?? '') ?></td>
                                 </tr>
                             <?php endforeach; ?>
+                            <tr class="d-none" id="waliNoResultRow">
+                                <td colspan="3" class="text-center py-5 text-secondary font-weight-bold opacity-7"><i class="bi bi-search fs-2 d-block mb-2 text-muted"></i>Tidak ada tabel yang cocok dengan pencarian</td>
+                            </tr>
                         <?php endif; ?>
                     </tbody>
                 </table>
@@ -763,16 +742,67 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Admin: validasi .docx & loading state saat simpan pengaturan
+    var fileTemplateDocx = document.getElementById('fileTemplateDocx');
+    var fileTemplateErr = document.getElementById('fileTemplateDocxError');
+    var formPengaturan = document.getElementById('formPengaturanTemplate');
+    var btnSimpanPengaturan = document.getElementById('btnSimpanPengaturanTemplate');
+    if (formPengaturan) {
+        var validateTemplateDocx = function () {
+            if (!fileTemplateDocx || !fileTemplateErr) return true;
+            var f = fileTemplateDocx.files && fileTemplateDocx.files[0];
+            if (!f) {
+                fileTemplateErr.classList.add('d-none');
+                return true;
+            }
+            if (!f.name.toLowerCase().endsWith('.docx')) {
+                fileTemplateErr.textContent = 'File template harus berformat Word (.docx).';
+                fileTemplateErr.classList.remove('d-none');
+                return false;
+            }
+            if (f.size > 5242880) {
+                fileTemplateErr.textContent = 'Ukuran file melebihi batas maksimal 5 MB (' + (f.size / 1048576).toFixed(2) + ' MB).';
+                fileTemplateErr.classList.remove('d-none');
+                return false;
+            }
+            fileTemplateErr.classList.add('d-none');
+            return true;
+        };
+        if (fileTemplateDocx) fileTemplateDocx.addEventListener('change', validateTemplateDocx);
+        formPengaturan.addEventListener('submit', function (e) {
+            if (!validateTemplateDocx()) {
+                e.preventDefault();
+                return;
+            }
+            if (btnSimpanPengaturan) {
+                btnSimpanPengaturan.disabled = true;
+                btnSimpanPengaturan.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Menyimpan...';
+            }
+        });
+    }
+
     // Walidata: search tabel di bawah
     var waliSearchTbl = document.getElementById('waliSearchTbl');
     var waliTblPreview = document.getElementById('waliTblPreview');
+    var waliNoResult = document.getElementById('waliNoResultRow');
     if (waliSearchTbl && waliTblPreview) {
         waliSearchTbl.addEventListener('input', function () {
             var q = waliSearchTbl.value.trim().toLowerCase();
+            var num = 1;
+            var visibleCount = 0;
             waliTblPreview.querySelectorAll('tbody tr[data-tbl]').forEach(function (tr) {
                 var blob = tr.getAttribute('data-tbl') || '';
-                tr.style.display = (q === '' || blob.indexOf(q) !== -1) ? '' : 'none';
+                var show = (q === '' || blob.indexOf(q) !== -1);
+                tr.style.display = show ? '' : 'none';
+                if (show) {
+                    var noCell = tr.querySelector('.wali-row-no');
+                    if (noCell) noCell.textContent = (num++) + '.';
+                    visibleCount++;
+                }
             });
+            if (waliNoResult) {
+                waliNoResult.classList.toggle('d-none', visibleCount > 0);
+            }
         });
     }
 
