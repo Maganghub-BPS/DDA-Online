@@ -3,39 +3,300 @@
 <!-- 100% Selaras dengan Pola & UX modal_config_tabel.php Milik Tabel API       -->
 <!-- ========================================================================= -->
 <style>
-    /* Config Modal Dinamis Styles (100% Selaras dengan modal_config_tabel) */
+    /* Config Modal Dinamis Styles (AKSARA Compact 560px) */
+    #configModalDinamis .modal-dialog {
+        max-width: 560px;
+    }
+
     #configModalDinamis .modal-content {
-        border-radius: 20px;
-        border: none;
-        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+        overflow: hidden;
     }
 
     #configModalDinamis .modal-header {
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 16px 20px;
+    }
+
+    #configModalDinamis .cfg-icon-box {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: #eef4fb;
+        border: 1px solid #c9dcf0;
+        color: #154679;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        flex-shrink: 0;
+    }
+
+    #configModalDinamis .cfg-guide-btn {
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 999px;
+        border: 1px solid #e2e8f0;
         background: #f8fafc;
-        border-bottom: 1px solid #eef2f7;
-        border-radius: 20px 20px 0 0;
-        padding: 20px 25px;
+        color: #475569;
+        font-size: 0.72rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+    }
+
+    #configModalDinamis .cfg-guide-btn:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+
+    #configModalDinamis .modal-body {
+        padding: 16px 20px;
     }
 
     #configModalDinamis .nav-pills {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        background: #f1f5f9;
+        padding: 4px;
+        border-radius: 10px;
+        margin-bottom: 14px;
         border: none;
-        gap: 10px;
-        margin-bottom: 20px;
     }
 
     #configModalDinamis .nav-link {
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
+        border: none;
+        border-radius: 7px;
         color: #64748b;
+        font-size: 0.8125rem;
         font-weight: 600;
-        padding: 8px 20px;
-        background: #fff;
+        padding: 7px 12px;
+        background: transparent;
+        width: 100%;
+        transition: all 0.15s ease;
     }
 
     #configModalDinamis .nav-link.active {
-        background: #154679 !important;
-        color: #fff !important;
-        border-color: #154679 !important;
+        background: #ffffff !important;
+        color: #154679 !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    #configModalDinamis .cfg-quick-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    @media (max-width: 576px) {
+        #configModalDinamis .cfg-quick-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    #configModalDinamis .cfg-switch-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        padding: 9px 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+    }
+
+    #configModalDinamis .cfg-switch-card:hover {
+        border-color: #cbd5e1;
+    }
+
+    #configModalDinamis .cfg-section-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #64748b;
+        margin-bottom: 8px;
+    }
+
+    #configModalDinamis .cfg-row-block {
+        padding: 8px 0;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    #configModalDinamis .cfg-sub-options {
+        margin-top: 8px;
+        margin-left: 10px;
+        padding-left: 14px;
+        border-left: 2px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    #configModalDinamis .cfg-input {
+        height: 34px;
+        font-size: 0.8rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        color: #0f172a;
+        background-color: #ffffff;
+    }
+
+    #configModalDinamis .cfg-input:focus {
+        border-color: #154679;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.1);
+    }
+
+    #configModalDinamis .cfg-dd-btn {
+        height: 34px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 0.8rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    #configModalDinamis .cfg-dd-btn:hover {
+        border-color: #94a3b8;
+        background: #f8fafc;
+    }
+
+    #configModalDinamis .cfg-dd-btn[aria-expanded="true"] {
+        border-color: #154679;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.1);
+    }
+
+    #configModalDinamis .cfg-dd-chevron {
+        font-size: 0.72rem;
+        color: #94a3b8;
+        transition: transform 0.18s ease, color 0.15s ease;
+        flex-shrink: 0;
+    }
+
+    #configModalDinamis .cfg-dd-btn[aria-expanded="true"] .cfg-dd-chevron {
+        transform: rotate(180deg);
+        color: #154679;
+    }
+
+    #configModalDinamis .cfg-dd-menu {
+        position: fixed;
+        display: none;
+        z-index: 1090;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+        padding: 5px;
+    }
+
+    #configModalDinamis .cfg-dd-menu.is-open {
+        display: block;
+    }
+
+    #configModalDinamis .cfg-dd-item {
+        width: 100%;
+        border: none;
+        background: transparent;
+        text-align: left;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #334155;
+        border-radius: 7px;
+        padding: 7px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        cursor: pointer;
+        transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    #configModalDinamis .cfg-dd-item:hover:not(.active) {
+        background: #f8fafc;
+        color: #0f172a;
+    }
+
+    #configModalDinamis .cfg-dd-item.active {
+        background: #eef4fb;
+        color: #154679;
+        font-weight: 600;
+    }
+
+    #configModalDinamis .cfg-dd-check {
+        font-size: 0.85rem;
+        color: #154679;
+        opacity: 0;
+        flex-shrink: 0;
+    }
+
+    #configModalDinamis .cfg-dd-item.active .cfg-dd-check {
+        opacity: 1;
+    }
+
+    #configModalDinamis .modal-footer {
+        padding: 12px 20px;
+        background: #f8fafc;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    #configModalDinamis .btn-cfg {
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 8px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.15s ease;
+    }
+
+    #configModalDinamis .btn-cfg-close {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #475569;
+        font-weight: 500;
+    }
+
+    #configModalDinamis .btn-cfg-close:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+
+    #configModalDinamis .btn-cfg-preview {
+        background: #eef4fb;
+        border: 1px solid #c9dcf0;
+        color: #154679;
+    }
+
+    #configModalDinamis .btn-cfg-preview:hover {
+        background: #dce9f8;
+    }
+
+    #configModalDinamis .btn-cfg-save {
+        background: #154679;
+        border: 1px solid #154679;
+        color: #ffffff;
+    }
+
+    #configModalDinamis .btn-cfg-save:hover {
+        background: #0f355c;
+        border-color: #0f355c;
     }
 
     #configModalDinamis .form-check-input:checked {
@@ -136,42 +397,43 @@
 </style>
 
 <div class="modal fade" id="configModalDinamis" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content border-0 shadow-lg">
-            <div class="modal-header border-0 pb-0 pt-4 px-4 d-flex justify-content-between align-items-center">
-                <div class="d-flex align-items-center gap-3">
-                    <h5 class="modal-title fw-bold text-dark mb-0">
-                        <i class="bi bi-sliders me-2" style="color: #154679;"></i> KONFIGURASI TABEL
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="cfg-icon-box"><i class="bi bi-sliders"></i></span>
+                    <h5 class="modal-title mb-0" style="font-size: 0.96rem; font-weight: 600; color: #0f172a;">
+                        Konfigurasi Tabel
                     </h5>
-                    <button type="button" class="btn-sm btn btn-outline-secondary rounded-pill px-3 fw-bold" onclick="toggleGuideDinamis()" style="font-size: 10px;">
-                        <i class="bi bi-question-circle me-1"></i> PANDUAN PENGGUNA
+                    <button type="button" class="cfg-guide-btn ms-1" onclick="toggleGuideDinamis()">
+                        <i class="bi bi-question-circle"></i> Panduan
                     </button>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="font-size: 0.78rem;"></button>
             </div>
             
-            <div class="modal-body p-4">
-                <ul class="nav nav-pills mb-4 gap-2 bg-light p-2 rounded-3" id="configTabsDinamis">
-                    <li class="nav-item flex-fill">
-                        <button class="nav-link active w-100 fw-bold py-2 rounded-3" data-bs-toggle="tab" data-bs-target="#tab-format-dinamis">
-                            Kolom & Format
+            <div class="modal-body">
+                <ul class="nav nav-pills" id="configTabsDinamis">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-format-dinamis">
+                            Kolom &amp; Format
                         </button>
                     </li>
-                    <li class="nav-item flex-fill">
-                        <button class="nav-link w-100 fw-bold py-2 rounded-3" data-bs-toggle="tab" data-bs-target="#tab-pivot-dinamis">
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-pivot-dinamis">
                             Pivot Mode
                         </button>
                     </li>
                 </ul>
 
-                <div id="guide-section-dinamis" class="mb-3 rounded-3" style="display:none; background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid #154679; padding: 14px 16px;">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h6 class="mb-0 d-flex align-items-center" style="font-size: 0.84rem; font-weight: 600; color: #154679;">
+                <div id="guide-section-dinamis" class="mb-3 rounded-3" style="display:none; background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid #154679; padding: 10px 12px;">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h6 class="mb-0 d-flex align-items-center" style="font-size: 0.8rem; font-weight: 600; color: #154679;">
                             <i class="bi bi-lightbulb me-2"></i>Panduan Singkat
                         </h6>
                         <button type="button" class="btn-close btn-close-sm" onclick="toggleGuideDinamis()" style="font-size:10px" aria-label="Tutup panduan"></button>
                     </div>
-                    <ul class="mb-0 ps-3 d-flex flex-column gap-1" style="font-size: 0.78rem; color: #475569; line-height: 1.5;">
+                    <ul class="mb-0 ps-3 d-flex flex-column gap-1" style="font-size: 0.76rem; color: #475569; line-height: 1.5;">
                         <li><span class="fw-semibold text-dark">Grup Wilayah:</span> Mengelompokkan dan memberi sekat pembatas kategori antara Kabupaten dan Kota.</li>
                         <li><span class="fw-semibold text-dark">Total Horizontal:</span> Menambahkan kolom kalkulasi (Jumlah / Rata-rata) di sisi kanan tabel.</li>
                         <li><span class="fw-semibold text-dark">Total Vertikal:</span> Menampilkan baris total di baris terbawah (Jawa Tengah, Total Jumlah, atau runtun waktu).</li>
@@ -185,154 +447,192 @@
                     <input type="hidden" name="id_indikator" value="<?= (int)($indikator->id ?? 0); ?>">
                     <input type="hidden" name="id_tabel" value="<?= (int)($tabel->id_master_tabel ?? ($tabel->id ?? 0)); ?>">
 
-                    <div class="tab-content border rounded-4 bg-white p-3 shadow-sm" style="min-height: 280px;">
+                    <?php
+                    $curJenisH = $config_tampilan['jenis_total_horizontal'] ?? 'sum';
+                    $curJenisV = $config_tampilan['jenis_total_vertikal'] ?? 'default';
+                    $curKolomNomor = $indikator->kolom_nomor ?? 'sembunyikan';
+                    $labelMapH = ['sum' => 'Jumlah / SUM', 'avg' => 'Rata-rata / AVERAGE'];
+                    $labelMapV = [
+                        'default'      => 'Sesuai Master Baris / Otomatis',
+                        'jawa_tengah'  => 'Jawa Tengah',
+                        'jumlah'       => 'Jumlah',
+                        'runtun_waktu' => 'Runtun Waktu Multi-Tahun',
+                        'kustom'       => 'Kustom...',
+                    ];
+                    $labelMapNo = [
+                        'sembunyikan' => 'Sembunyikan Nomor',
+                        'tampilkan'   => 'Tampilkan Nomor Urut (1, 2, 3..)',
+                    ];
+                    ?>
+                    <input type="hidden" name="jenis_total_horizontal" id="cfg_jenis_total_horizontal" value="<?= esc($curJenisH, 'attr'); ?>">
+                    <input type="hidden" name="jenis_total_vertikal" id="cfg_jenis_total_vertikal" value="<?= esc($curJenisV, 'attr'); ?>">
+                    <input type="hidden" name="kolom_nomor" id="cfg_kolom_nomor" value="<?= esc($curKolomNomor, 'attr'); ?>">
+
+                    <div class="tab-content">
                         <!-- TAB 1: KOLOM & FORMAT -->
                         <div class="tab-pane fade show active" id="tab-format-dinamis">
-                            <div class="row g-3 mb-3">
-                                <div class="col-md-6">
-                                    <div class="form-check form-switch bg-light p-3 rounded-3 h-100 d-flex align-items-center">
-                                        <input class="form-check-input ms-0 me-3" type="checkbox" id="cfg_group_by_region" name="group_by_region" value="1" <?= (!empty($config_tampilan['group_by_region']) ? 'checked' : ''); ?> style="cursor: pointer;">
-                                        <label class="form-check-label fw-bold small text-dark mb-0" for="cfg_group_by_region" style="cursor: pointer;">Grup Wilayah (Kab/Kota)</label>
-                                    </div>
-                                </div>
+                            <div class="cfg-quick-grid">
+                                <label class="cfg-switch-card mb-0" for="cfg_group_by_region">
+                                    <input class="form-check-input m-0 flex-shrink-0" type="checkbox" id="cfg_group_by_region" name="group_by_region" value="1" <?= (!empty($config_tampilan['group_by_region']) ? 'checked' : ''); ?> style="cursor: pointer;">
+                                    <span style="font-size: 0.8rem; font-weight: 600; color: #1e293b; line-height: 1.25;">Grup Wilayah (Kab/Kota)</span>
+                                </label>
 
-                                <div class="col-md-6">
-                                    <div class="form-check form-switch bg-light p-3 rounded-3 h-100 d-flex align-items-center">
-                                        <input class="form-check-input ms-0 me-3" type="checkbox" id="cfg_group_total_horizontal" name="group_total_horizontal" value="1" <?= (!empty($config_tampilan['group_total_horizontal']) ? 'checked' : ''); ?> style="cursor: pointer;">
-                                        <label class="form-check-label fw-bold small text-dark mb-0" for="cfg_group_total_horizontal" style="cursor: pointer;">Jumlah per Kelompok Kolom</label>
-                                    </div>
-                                </div>
+                                <label class="cfg-switch-card mb-0" for="cfg_group_total_horizontal">
+                                    <input class="form-check-input m-0 flex-shrink-0" type="checkbox" id="cfg_group_total_horizontal" name="group_total_horizontal" value="1" <?= (!empty($config_tampilan['group_total_horizontal']) ? 'checked' : ''); ?> style="cursor: pointer;">
+                                    <span style="font-size: 0.8rem; font-weight: 600; color: #1e293b; line-height: 1.25;">Jumlah per Kelompok Kolom</span>
+                                </label>
                             </div>
 
-                            <hr class="my-3 opacity-25">
+                            <div class="cfg-section-label">Kalkulasi Total &amp; Penomoran</div>
 
                             <!-- OPSI TOTAL HORIZONTAL (BARIS) -->
-                            <div class="form-check form-switch mt-3 mb-1">
-                                <input class="form-check-input" type="checkbox" id="cfg_total_horizontal" name="total_horizontal" value="1" <?= (!empty($config_tampilan['total_horizontal']) ? 'checked' : ''); ?> onchange="document.getElementById('sub_total_horizontal_options').style.display = this.checked ? 'block' : 'none'">
-                                <label class="form-check-label small fw-bold" for="cfg_total_horizontal">Hitung Total Horizontal (Baris)</label>
-                            </div>
-
-                            <div id="sub_total_horizontal_options" class="ps-4 mb-3" style="<?= (!empty($config_tampilan['total_horizontal']) ? 'display:block;' : 'display:none;'); ?>">
-                                <div class="form-check form-switch mb-2">
-                                    <input class="form-check-input" type="checkbox" id="cfg_only_total_horizontal" name="only_total_horizontal" value="1" <?= (!empty($config_tampilan['only_total_horizontal']) ? 'checked' : ''); ?>>
-                                    <label class="form-check-label small text-muted" for="cfg_only_total_horizontal">Sembunyikan Rincian (Hanya Tampilkan Total)</label>
+                            <div class="cfg-row-block">
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="cfg_total_horizontal" name="total_horizontal" value="1" <?= (!empty($config_tampilan['total_horizontal']) ? 'checked' : ''); ?> onchange="document.getElementById('sub_total_horizontal_options').style.display = this.checked ? 'flex' : 'none'">
+                                    <label class="form-check-label fw-semibold" style="font-size: 0.8125rem; color: #0f172a;" for="cfg_total_horizontal">Hitung Total Horizontal (Baris)</label>
                                 </div>
-                                <div class="d-flex align-items-center gap-2 mt-1">
-                                    <span class="small text-secondary" style="font-size: 11.5px;">Metode Perhitungan:</span>
-                                    <select name="jenis_total_horizontal" id="cfg_jenis_total_horizontal" class="form-select form-select-sm py-1 border-0 bg-light rounded-3" style="width: auto; font-size: 11.5px;">
-                                        <option value="sum" <?= (($config_tampilan['jenis_total_horizontal'] ?? 'sum') === 'sum' ? 'selected' : ''); ?>>Jumlah / SUM</option>
-                                        <option value="avg" <?= (($config_tampilan['jenis_total_horizontal'] ?? 'sum') === 'avg' ? 'selected' : ''); ?>>Rata-rata / AVERAGE</option>
-                                    </select>
+
+                                <div id="sub_total_horizontal_options" class="cfg-sub-options" style="<?= (!empty($config_tampilan['total_horizontal']) ? 'display:flex;' : 'display:none;'); ?>">
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input" type="checkbox" id="cfg_only_total_horizontal" name="only_total_horizontal" value="1" <?= (!empty($config_tampilan['only_total_horizontal']) ? 'checked' : ''); ?>>
+                                        <label class="form-check-label text-muted" style="font-size: 0.78rem;" for="cfg_only_total_horizontal">Sembunyikan Rincian (Hanya Tampilkan Total)</label>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-between gap-2">
+                                        <span style="font-size: 0.78rem; color: #475569;">Metode Perhitungan</span>
+                                        <div style="width: 215px;">
+                                            <button type="button" class="cfg-dd-btn w-100" data-cfg-dd="ddMetodeDinamis" aria-expanded="false">
+                                                <span class="text-truncate cfg-dd-label"><?= esc($labelMapH[$curJenisH] ?? 'Jumlah / SUM'); ?></span>
+                                                <i class="bi bi-chevron-down cfg-dd-chevron"></i>
+                                            </button>
+                                            <div class="cfg-dd-menu" id="ddMetodeDinamis" data-target-input="cfg_jenis_total_horizontal">
+                                                <button type="button" class="cfg-dd-item <?= $curJenisH === 'sum' ? 'active' : ''; ?>" data-val="sum"><span>Jumlah / SUM</span><i class="bi bi-check2 cfg-dd-check"></i></button>
+                                                <button type="button" class="cfg-dd-item <?= $curJenisH === 'avg' ? 'active' : ''; ?>" data-val="avg"><span>Rata-rata / AVERAGE</span><i class="bi bi-check2 cfg-dd-check"></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
                             <!-- OPSI TOTAL VERTIKAL (KOLOM / JAWA TENGAH) -->
-                            <div class="form-check form-switch mb-1">
-                                <input class="form-check-input" type="checkbox" id="cfg_total_vertikal" name="total_vertikal" value="1" <?= (!empty($config_tampilan['total_vertikal']) ? 'checked' : ''); ?> onchange="document.getElementById('sub_total_vertikal_options').style.display = this.checked ? 'block' : 'none'">
-                                <label class="form-check-label small fw-bold" for="cfg_total_vertikal">Hitung Total Vertikal (Grand Total)</label>
-                            </div>
-
-                            <div id="sub_total_vertikal_options" class="ps-4 mb-2" style="<?= (!empty($config_tampilan['total_vertikal']) ? 'display:block;' : 'display:none;'); ?>">
-                                <div class="d-flex align-items-center gap-2 my-2">
-                                    <span class="small text-secondary" style="font-size: 11.5px;">Label Baris Total:</span>
-                                    <select name="jenis_total_vertikal" id="cfg_jenis_total_vertikal" class="form-select form-select-sm py-1 border-0 bg-light rounded-3" style="width: auto; font-size: 11.5px;" onchange="
-                                        document.getElementById('wrapper_label_kustom').style.display = (this.value === 'kustom') ? 'block' : 'none';
-                                        document.getElementById('wrapper_runtun_waktu_tahun').style.display = (this.value === 'runtun_waktu') ? 'block' : 'none';
-                                    ">
-                                        <option value="default" <?= (($config_tampilan['jenis_total_vertikal'] ?? 'default') === 'default' ? 'selected' : ''); ?>>Sesuai Master Baris / Otomatis</option>
-                                        <option value="jawa_tengah" <?= (($config_tampilan['jenis_total_vertikal'] ?? '') === 'jawa_tengah' ? 'selected' : ''); ?>>Jawa Tengah</option>
-                                        <option value="jumlah" <?= (($config_tampilan['jenis_total_vertikal'] ?? '') === 'jumlah' ? 'selected' : ''); ?>>Jumlah</option>
-                                        <option value="runtun_waktu" <?= (($config_tampilan['jenis_total_vertikal'] ?? '') === 'runtun_waktu' ? 'selected' : ''); ?>>Runtun Waktu Multi-Tahun</option>
-                                        <option value="kustom" <?= (($config_tampilan['jenis_total_vertikal'] ?? '') === 'kustom' ? 'selected' : ''); ?>>Kustom...</option>
-                                    </select>
-                                    <div id="wrapper_label_kustom" style="<?= (($config_tampilan['jenis_total_vertikal'] ?? '') === 'kustom' ? 'display:block;' : 'display:none;'); ?>">
-                                        <input type="text" name="label_total_kustom" id="cfg_label_total_kustom" class="form-control form-control-sm border-0 bg-light rounded-3 py-1" style="font-size: 11.5px;" value="<?= esc($config_tampilan['label_total_kustom'] ?? ''); ?>" placeholder="Tulis label baris total">
-                                    </div>
+                            <div class="cfg-row-block">
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="cfg_total_vertikal" name="total_vertikal" value="1" <?= (!empty($config_tampilan['total_vertikal']) ? 'checked' : ''); ?> onchange="document.getElementById('sub_total_vertikal_options').style.display = this.checked ? 'flex' : 'none'">
+                                    <label class="form-check-label fw-semibold" style="font-size: 0.8125rem; color: #0f172a;" for="cfg_total_vertikal">Hitung Total Vertikal (Grand Total)</label>
                                 </div>
 
-                                <!-- OPSI KHUSUS RUNTUN WAKTU -->
-                                <div class="mt-2 pt-2 border-top" id="wrapper_runtun_waktu_tahun" style="<?= (($config_tampilan['jenis_total_vertikal'] ?? '') === 'runtun_waktu' ? 'display:block;' : 'display:none;'); ?>">
-                                    <label class="form-label fw-bold text-dark mb-1" style="font-size: 11.5px;">
-                                        <i class="bi bi-clock-history me-1 text-warning"></i> Pilih Tahun Total yang Ditampilkan di Bawah:
-                                    </label>
-                                    <?php 
-                                        $curYearVal = (int)($tabel->tahun ?? date('Y'));
-                                        $defaultRuntunYears = [
-                                            $curYearVal - 1,
-                                            $curYearVal - 2,
-                                            $curYearVal - 3,
-                                            $curYearVal - 4,
-                                            $curYearVal - 5,
-                                        ];
-                                        $savedRuntunYears = !empty($config_tampilan['tahun_runtun_waktu']) ? (array)$config_tampilan['tahun_runtun_waktu'] : $defaultRuntunYears;
-                                        $savedRuntunYears = array_values(array_unique(array_filter(array_map('intval', $savedRuntunYears))));
-                                        rsort($savedRuntunYears);
+                                <div id="sub_total_vertikal_options" class="cfg-sub-options" style="<?= (!empty($config_tampilan['total_vertikal']) ? 'display:flex;' : 'display:none;'); ?>">
+                                    <div class="d-flex align-items-center justify-content-between gap-2">
+                                        <span style="font-size: 0.78rem; color: #475569;">Label Baris Total</span>
+                                        <div style="width: 235px;">
+                                            <button type="button" class="cfg-dd-btn w-100" data-cfg-dd="ddLabelTotalDinamis" aria-expanded="false">
+                                                <span class="text-truncate cfg-dd-label"><?= esc($labelMapV[$curJenisV] ?? 'Sesuai Master Baris / Otomatis'); ?></span>
+                                                <i class="bi bi-chevron-down cfg-dd-chevron"></i>
+                                            </button>
+                                            <div class="cfg-dd-menu" id="ddLabelTotalDinamis" data-target-input="cfg_jenis_total_vertikal">
+                                                <?php foreach ($labelMapV as $valKey => $valLbl): ?>
+                                                    <button type="button" class="cfg-dd-item <?= $curJenisV === $valKey ? 'active' : ''; ?>" data-val="<?= esc($valKey, 'attr'); ?>">
+                                                        <span><?= esc($valLbl); ?></span>
+                                                        <i class="bi bi-check2 cfg-dd-check"></i>
+                                                    </button>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="wrapper_label_kustom" style="<?= ($curJenisV === 'kustom' ? 'display:block;' : 'display:none;'); ?>">
+                                        <input type="text" name="label_total_kustom" id="cfg_label_total_kustom" class="form-control cfg-input" value="<?= esc($config_tampilan['label_total_kustom'] ?? ''); ?>" placeholder="Tulis label baris total...">
+                                    </div>
 
-                                        $availableChoiceYears = [];
-                                        for ($y = $curYearVal; $y >= $curYearVal - 7; $y--) {
-                                            $availableChoiceYears[] = $y;
-                                        }
-                                    ?>
-                                    <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
-                                        <?php foreach ($availableChoiceYears as $yrOpt): 
-                                            $isChk = in_array($yrOpt, $savedRuntunYears, true);
+                                    <!-- OPSI KHUSUS RUNTUN WAKTU -->
+                                    <div class="pt-2 border-top" id="wrapper_runtun_waktu_tahun" style="<?= ($curJenisV === 'runtun_waktu' ? 'display:block;' : 'display:none;'); ?>">
+                                        <label class="form-label fw-semibold text-dark mb-1" style="font-size: 0.75rem;">
+                                            <i class="bi bi-clock-history me-1" style="color: #b45309;"></i> Pilih Tahun Total di Bawah:
+                                        </label>
+                                        <?php 
+                                            $curYearVal = (int)($tabel->tahun ?? date('Y'));
+                                            $defaultRuntunYears = [
+                                                $curYearVal - 1,
+                                                $curYearVal - 2,
+                                                $curYearVal - 3,
+                                                $curYearVal - 4,
+                                                $curYearVal - 5,
+                                            ];
+                                            $savedRuntunYears = !empty($config_tampilan['tahun_runtun_waktu']) ? (array)$config_tampilan['tahun_runtun_waktu'] : $defaultRuntunYears;
+                                            $savedRuntunYears = array_values(array_unique(array_filter(array_map('intval', $savedRuntunYears))));
+                                            rsort($savedRuntunYears);
+
+                                            $availableChoiceYears = [];
+                                            for ($y = $curYearVal; $y >= $curYearVal - 7; $y--) {
+                                                $availableChoiceYears[] = $y;
+                                            }
                                         ?>
-                                            <label class="btn btn-outline-primary btn-sm py-0 px-2 rounded-pill d-inline-flex align-items-center gap-1 shadow-none" style="font-size: 11px; cursor: pointer;">
-                                                <input type="checkbox" class="chk-runtun-tahun form-check-input mt-0" value="<?= $yrOpt; ?>" <?= $isChk ? 'checked' : ''; ?> onchange="syncRuntunYearsInput()">
-                                                <span><?= $yrOpt; ?></span>
-                                            </label>
+                                        <div class="d-flex flex-wrap gap-1 align-items-center mb-2">
+                                            <?php foreach ($availableChoiceYears as $yrOpt): 
+                                                $isChk = in_array($yrOpt, $savedRuntunYears, true);
+                                            ?>
+                                                <label class="btn btn-outline-secondary btn-sm py-0 px-2 rounded-pill d-inline-flex align-items-center gap-1 shadow-none" style="font-size: 11px; cursor: pointer;">
+                                                    <input type="checkbox" class="chk-runtun-tahun form-check-input mt-0" value="<?= $yrOpt; ?>" <?= $isChk ? 'checked' : ''; ?> onchange="syncRuntunYearsInput()">
+                                                    <span><?= $yrOpt; ?></span>
+                                                </label>
+                                            <?php endforeach; ?>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="text-muted" style="font-size: 11px;">Urutan tahun:</span>
+                                            <input type="text" id="cfg_tahun_runtun_waktu_custom" class="form-control cfg-input" style="max-width: 240px; height: 30px; font-size: 0.75rem;" value="<?= implode(',', $savedRuntunYears); ?>" placeholder="2025,2024,2023">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="cfg-row-block d-flex align-items-center justify-content-between gap-2">
+                                <label class="mb-0" style="font-size: 0.8125rem; font-weight: 600; color: #1e293b;">Kolom Nomor Urut</label>
+                                <div style="width: 235px;">
+                                    <button type="button" class="cfg-dd-btn w-100" data-cfg-dd="ddKolomNomorDinamis" aria-expanded="false">
+                                        <span class="text-truncate cfg-dd-label"><?= esc($labelMapNo[$curKolomNomor] ?? 'Sembunyikan Nomor'); ?></span>
+                                        <i class="bi bi-chevron-down cfg-dd-chevron"></i>
+                                    </button>
+                                    <div class="cfg-dd-menu" id="ddKolomNomorDinamis" data-target-input="cfg_kolom_nomor">
+                                        <?php foreach ($labelMapNo as $noKey => $noLbl): ?>
+                                            <button type="button" class="cfg-dd-item <?= $curKolomNomor === $noKey ? 'active' : ''; ?>" data-val="<?= esc($noKey, 'attr'); ?>">
+                                                <span><?= esc($noLbl); ?></span>
+                                                <i class="bi bi-check2 cfg-dd-check"></i>
+                                            </button>
                                         <?php endforeach; ?>
                                     </div>
-                                    <div class="row g-2 align-items-center">
-                                        <div class="col-auto">
-                                            <span class="text-muted" style="font-size: 11px;">Urutan tahun:</span>
-                                        </div>
-                                        <div class="col">
-                                            <input type="text" id="cfg_tahun_runtun_waktu_custom" class="form-control form-control-sm border-0 bg-light rounded-3 py-1" style="font-size: 11px; max-width: 280px;" value="<?= implode(',', $savedRuntunYears); ?>" placeholder="Contoh: 2025,2024,2023,2022,2021">
-                                        </div>
-                                    </div>
                                 </div>
-                            </div>
-
-                            <hr class="my-3 opacity-25">
-
-                            <div class="d-flex align-items-center gap-3">
-                                <label class="form-label fw-bold small text-dark mb-0" style="font-size: 11.5px;">Kolom Nomor Urut:</label>
-                                <select name="kolom_nomor" class="form-select form-select-sm border-0 bg-light rounded-3 py-1" style="width: auto; font-size: 11.5px;">
-                                    <option value="sembunyikan" <?= (($indikator->kolom_nomor ?? 'sembunyikan') === 'sembunyikan' ? 'selected' : ''); ?>>Sembunyikan Nomor</option>
-                                    <option value="tampilkan" <?= (($indikator->kolom_nomor ?? 'sembunyikan') === 'tampilkan' ? 'selected' : ''); ?>>Tampilkan Nomor Urut (1, 2, 3..)</option>
-                                </select>
                             </div>
                         </div>
 
                         <!-- TAB 2: PIVOT MODE -->
                         <div class="tab-pane fade" id="tab-pivot-dinamis">
-                            <div class="form-check form-switch mb-3">
-                                <input class="form-check-input" type="checkbox" id="cfg_prioritas_karakteristik" name="prioritas_karakteristik" value="1" <?= (!empty($config_tampilan['prioritas_karakteristik']) ? 'checked' : ''); ?>>
-                                <label class="form-check-label small fw-bold" for="cfg_prioritas_karakteristik" style="color: #154679;">
-                                    <i class="bi bi-diagram-3-fill me-1"></i> Prioritas Karakteristik (Karakteristik &raquo; Tahun)
-                                </label>
-                                <small class="text-muted d-block ps-1" style="font-size: 11px;">Default OFF: Tahun di atas Karakteristik. Jika ON: Karakteristik di atas Tahun.</small>
+                            <div class="cfg-row-block pt-0 border-0">
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="cfg_prioritas_karakteristik" name="prioritas_karakteristik" value="1" <?= (!empty($config_tampilan['prioritas_karakteristik']) ? 'checked' : ''); ?>>
+                                    <label class="form-check-label fw-semibold" style="font-size: 0.8125rem; color: #0f172a;" for="cfg_prioritas_karakteristik">
+                                        Prioritas Karakteristik (Karakteristik &raquo; Tahun)
+                                    </label>
+                                </div>
+                                <small class="text-muted d-block ps-4 ms-2 mt-1" style="font-size: 0.75rem;">Default OFF: Tahun di atas Karakteristik. Jika ON: Karakteristik di atas Tahun.</small>
                             </div>
 
-                            <div class="form-check form-switch mb-1">
-                                <input class="form-check-input" type="checkbox" id="cfg_portrait_mode" name="portrait_mode" value="1" <?= (!empty($config_tampilan['portrait_mode']) ? 'checked' : ''); ?> onchange="document.getElementById('portrait_options').style.display = this.checked ? 'block' : 'none'">
-                                <label class="form-check-label small fw-bold text-success" for="cfg_portrait_mode">
-                                    <i class="bi bi-layout-text-sidebar-reverse me-1"></i> Jadikan Periode sebagai Baris (Portrait Mode)
-                                </label>
-                                <small class="text-muted d-block ps-1" style="font-size: 11px;">Memutar Tahun/Periode menjadi sub-baris vertikal di sebelah kiri.</small>
-                            </div>
+                            <div class="cfg-row-block">
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="cfg_portrait_mode" name="portrait_mode" value="1" <?= (!empty($config_tampilan['portrait_mode']) ? 'checked' : ''); ?> onchange="document.getElementById('portrait_options').style.display = this.checked ? 'flex' : 'none'">
+                                    <label class="form-check-label fw-semibold" style="font-size: 0.8125rem; color: #0f172a;" for="cfg_portrait_mode">
+                                        Jadikan Periode sebagai Baris (Portrait Mode)
+                                    </label>
+                                </div>
+                                <small class="text-muted d-block ps-4 ms-2 mt-1" style="font-size: 0.75rem;">Memutar Tahun/Periode menjadi sub-baris vertikal di sebelah kiri.</small>
 
-                            <div id="portrait_options" class="ps-4 mb-4" style="<?= (!empty($config_tampilan['portrait_mode']) ? 'display:block;' : 'display:none;'); ?>">
-                                <div class="d-flex align-items-center gap-3 pt-2">
-                                    <span class="small fw-semibold text-secondary" style="font-size: 11.5px;">Format Kolom Baris:</span>
-                                    <div class="form-check mb-0">
-                                        <input class="form-check-input" type="radio" name="portrait_split_col" id="cfg_split_false" value="0" <?= (empty($config_tampilan['portrait_split_col']) ? 'checked' : ''); ?>>
-                                        <label class="form-check-label small" for="cfg_split_false" style="font-size: 11.5px;">Gabung 1 Kolom</label>
-                                    </div>
-                                    <div class="form-check mb-0">
-                                        <input class="form-check-input" type="radio" name="portrait_split_col" id="cfg_split_true" value="1" <?= (!empty($config_tampilan['portrait_split_col']) ? 'checked' : ''); ?>>
-                                        <label class="form-check-label small" for="cfg_split_true" style="font-size: 11.5px;">Pisah 2 Kolom (Kolom A: Wilayah, Kolom B: Tahun)</label>
+                                <div id="portrait_options" class="cfg-sub-options" style="<?= (!empty($config_tampilan['portrait_mode']) ? 'display:flex;' : 'display:none;'); ?>">
+                                    <div class="d-flex flex-wrap align-items-center gap-3">
+                                        <div class="form-check mb-0">
+                                            <input class="form-check-input" type="radio" name="portrait_split_col" id="cfg_split_false" value="0" <?= (empty($config_tampilan['portrait_split_col']) ? 'checked' : ''); ?>>
+                                            <label class="form-check-label" for="cfg_split_false" style="font-size: 0.78rem;">Gabung 1 Kolom</label>
+                                        </div>
+                                        <div class="form-check mb-0">
+                                            <input class="form-check-input" type="radio" name="portrait_split_col" id="cfg_split_true" value="1" <?= (!empty($config_tampilan['portrait_split_col']) ? 'checked' : ''); ?>>
+                                            <label class="form-check-label" for="cfg_split_true" style="font-size: 0.78rem;">Pisah 2 Kolom (Wilayah | Tahun)</label>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -341,27 +641,27 @@
                 </form>
 
                 <!-- PREVIEW AREA (Outside Tabs for visibility) -->
-                <div id="preview-area-dinamis" class="mt-4 border-top pt-3" style="display:none">
-                    <h6 class="fw-bold small text-muted mb-2 ps-1">
-                        <i class="bi bi-eye me-1"></i> Preview Cepat (5 Baris)
-                    </h6>
-                    <div id="preview-container-dinamis" class="bg-white border rounded-4 overflow-auto" style="max-height: 220px; font-size: 10px;"></div>
-                    <div class="text-center mt-2">
-                        <button type="button" onclick="document.getElementById('preview-area-dinamis').style.display='none'" class="btn btn-sm btn-link text-muted text-decoration-none" style="font-size: 11px;">
+                <div id="preview-area-dinamis" class="mt-3 border-top pt-3" style="display:none">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span style="font-size: 0.75rem; font-weight: 600; color: #64748b;">
+                            <i class="bi bi-eye me-1"></i> Preview Cepat (5 Baris)
+                        </span>
+                        <button type="button" onclick="document.getElementById('preview-area-dinamis').style.display='none'" class="btn btn-sm btn-link text-muted text-decoration-none p-0" style="font-size: 0.73rem;">
                             Sembunyikan Preview
                         </button>
                     </div>
+                    <div id="preview-container-dinamis" class="bg-white border rounded-3 overflow-auto" style="max-height: 210px; font-size: 10px;"></div>
                 </div>
             </div>
 
-            <div class="modal-footer border-0 p-4 pt-2 d-flex justify-content-between">
-                <button type="button" class="btn btn-light px-4 fw-bold rounded-3 text-muted" data-bs-dismiss="modal">Tutup</button>
+            <div class="modal-footer d-flex justify-content-between">
+                <button type="button" class="btn-cfg btn-cfg-close" data-bs-dismiss="modal">Tutup</button>
                 <div class="d-flex gap-2">
-                    <button type="button" onclick="previewConfigDinamis()" class="btn btn-info text-white px-4 fw-bold rounded-pill">
-                        <i class="bi bi-eye me-1"></i> Preview
+                    <button type="button" onclick="previewConfigDinamis()" class="btn-cfg btn-cfg-preview">
+                        <i class="bi bi-eye"></i> Preview
                     </button>
-                    <button type="button" onclick="submitConfigDinamis(this)" class="btn btn-primary px-4 fw-bold rounded-pill shadow-primary" style="background: #154679; border: none;">
-                        <i class="bi bi-check-circle me-1"></i> Terapkan & Simpan
+                    <button type="button" onclick="submitConfigDinamis(this)" class="btn-cfg btn-cfg-save">
+                        <i class="bi bi-check2-circle"></i> Terapkan &amp; Simpan
                     </button>
                 </div>
             </div>
@@ -424,9 +724,67 @@ function buildConfigDinamisPayload() {
         portrait_mode: document.getElementById('cfg_portrait_mode').checked,
         portrait_split_col: splitRadio ? (splitRadio.value === '1') : false,
 
-        kolom_nomor: (form.querySelector('select[name="kolom_nomor"]') ? form.querySelector('select[name="kolom_nomor"]').value : 'sembunyikan')
+        kolom_nomor: (document.getElementById('cfg_kolom_nomor') ? document.getElementById('cfg_kolom_nomor').value : 'sembunyikan')
     };
 }
+
+(function initConfigDinamisDropdowns() {
+    var modalEl = document.getElementById('configModalDinamis');
+    if (!modalEl) return;
+
+    function closeAllCfgDds() {
+        modalEl.querySelectorAll('.cfg-dd-menu').forEach(function (m) { m.classList.remove('is-open'); });
+        modalEl.querySelectorAll('[data-cfg-dd]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+    }
+
+    modalEl.querySelectorAll('[data-cfg-dd]').forEach(function (btn) {
+        var menu = document.getElementById(btn.getAttribute('data-cfg-dd'));
+        if (!menu) return;
+
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var willOpen = !menu.classList.contains('is-open');
+            closeAllCfgDds();
+            if (willOpen) {
+                var rect = btn.getBoundingClientRect();
+                menu.style.width = rect.width + 'px';
+                menu.style.top = (rect.bottom + 5) + 'px';
+                menu.style.left = rect.left + 'px';
+                menu.classList.add('is-open');
+                btn.setAttribute('aria-expanded', 'true');
+            }
+        });
+
+        menu.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var item = e.target.closest('.cfg-dd-item');
+            if (!item) return;
+            var val = item.getAttribute('data-val') || '';
+            menu.querySelectorAll('.cfg-dd-item').forEach(function (i) { i.classList.remove('active'); });
+            item.classList.add('active');
+            var lblSpan = btn.querySelector('.cfg-dd-label');
+            var itemSpan = item.querySelector('span');
+            if (lblSpan && itemSpan) lblSpan.textContent = itemSpan.textContent;
+
+            var targetId = menu.getAttribute('data-target-input');
+            var targetInput = targetId ? document.getElementById(targetId) : null;
+            if (targetInput) targetInput.value = val;
+
+            if (targetId === 'cfg_jenis_total_vertikal') {
+                var wrapKustom = document.getElementById('wrapper_label_kustom');
+                var wrapRuntun = document.getElementById('wrapper_runtun_waktu_tahun');
+                if (wrapKustom) wrapKustom.style.display = (val === 'kustom') ? 'block' : 'none';
+                if (wrapRuntun) wrapRuntun.style.display = (val === 'runtun_waktu') ? 'block' : 'none';
+            }
+            closeAllCfgDds();
+        });
+    });
+
+    document.addEventListener('click', closeAllCfgDds);
+    var bodyEl = modalEl.querySelector('.modal-body');
+    if (bodyEl) bodyEl.addEventListener('scroll', closeAllCfgDds);
+    modalEl.addEventListener('hidden.bs.modal', closeAllCfgDds);
+})();
 
 function previewConfigDinamis() {
     var form = document.getElementById('formConfigDinamis');

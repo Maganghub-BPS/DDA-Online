@@ -8,6 +8,256 @@
 <!-- 3. Agregasi Data  : Toggle hitung total per kelompok & grand total Jawa Tengah.-->
 <!-- ========================================================================= -->
 <style>
+    /* Config Modal Portal Styles (AKSARA Compact 640px) */
+    #configModal .modal-dialog {
+        max-width: 640px;
+    }
+
+    #configModal .modal-content {
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+        overflow: hidden;
+    }
+
+    #configModal .modal-header {
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 14px 20px;
+    }
+
+    #configModal .cfg-icon-box {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: #eef4fb;
+        border: 1px solid #c9dcf0;
+        color: #154679;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        flex-shrink: 0;
+    }
+
+    #configModal .cfg-pill-btn {
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 999px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 0.72rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+    }
+
+    #configModal .cfg-pill-btn:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+
+    #configModal .cfg-pill-danger {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #b91c1c;
+    }
+
+    #configModal .cfg-pill-danger:hover {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    #configModal .modal-body {
+        padding: 16px 20px;
+    }
+
+    #configModal .nav-pills {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        background: #f1f5f9;
+        padding: 4px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        border: none;
+    }
+
+    #configModal .nav-link {
+        border: none;
+        border-radius: 7px;
+        color: #64748b;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        padding: 7px 12px;
+        background: transparent;
+        width: 100%;
+        transition: all 0.15s ease;
+    }
+
+    #configModal .nav-link.active {
+        background: #ffffff !important;
+        color: #154679 !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    #configModal .cfg-info-bar {
+        background: #eef4fb;
+        border: 1px solid #c9dcf0;
+        color: #154679;
+        border-radius: 8px;
+        padding: 7px 11px;
+        font-size: 0.75rem;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    #configModal .col-item {
+        background: #f8fafc !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 9px !important;
+        padding: 7px 10px !important;
+        margin-bottom: 7px !important;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    #configModal .col-item:hover {
+        border-color: #cbd5e1 !important;
+        background: #ffffff !important;
+    }
+
+    #configModal .col-fields-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr 125px;
+        gap: 6px;
+        align-items: center;
+    }
+
+    @media (max-width: 576px) {
+        #configModal .col-fields-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    #configModal .col-key-tag {
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: #64748b;
+        margin-bottom: 2px;
+        display: block;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    #configModal .cfg-input,
+    #configModal .cfg-select {
+        height: 31px;
+        font-size: 0.78rem;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 7px !important;
+        color: #0f172a;
+        background-color: #ffffff;
+        padding: 3px 8px;
+    }
+
+    #configModal .cfg-input:focus,
+    #configModal .cfg-select:focus {
+        border-color: #154679 !important;
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.1) !important;
+    }
+
+    #configModal .cfg-quick-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    @media (max-width: 576px) {
+        #configModal .cfg-quick-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    #configModal .cfg-switch-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        padding: 8px 11px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        cursor: pointer;
+    }
+
+    #configModal .cfg-switch-card:hover {
+        border-color: #cbd5e1;
+    }
+
+    #configModal .form-check-input:checked {
+        background-color: #154679;
+        border-color: #154679;
+    }
+
+    #configModal .modal-footer {
+        padding: 12px 20px;
+        background: #f8fafc;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    #configModal .btn-cfg {
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 8px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.15s ease;
+    }
+
+    #configModal .btn-cfg-close {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #475569;
+        font-weight: 500;
+    }
+
+    #configModal .btn-cfg-close:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+
+    #configModal .btn-cfg-preview {
+        background: #eef4fb;
+        border: 1px solid #c9dcf0;
+        color: #154679;
+    }
+
+    #configModal .btn-cfg-preview:hover {
+        background: #dce9f8;
+    }
+
+    #configModal .btn-cfg-save {
+        background: #154679;
+        border: 1px solid #154679;
+        color: #ffffff;
+    }
+
+    #configModal .btn-cfg-save:hover {
+        background: #0f355c;
+        border-color: #0f355c;
+    }
+
     /* Preview Cepat Tabel API - Selaras Minimalis & Elegan dengan Preview Tabel Dinamis */
     #preview-container {
         background: #ffffff !important;
@@ -110,39 +360,40 @@
 </style>
 <!-- Modal Konfigurasi Tabel Dinamis -->
 <div class="modal fade" id="configModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 1.25rem;">
-            <div class="modal-header border-0 pb-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header d-flex justify-content-between align-items-center">
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <h5 class="modal-title fw-bold text-dark mb-0"><i class="bi bi-sliders me-2 text-primary"></i> KONFIGURASI TABEL</h5>
-                    <button type="button" class="btn btn-sm bg-white border rounded-3 px-3 fw-semibold shadow-none" onclick="resetConfigToDefault()" style="font-size: 11.5px; border-color: #fecaca; color: #b91c1c;" title="Reset seluruh kolom dan pengaturan pivot kembali ke kolom asli API">
-                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset ke Default API
+                    <span class="cfg-icon-box"><i class="bi bi-sliders"></i></span>
+                    <h5 class="modal-title mb-0" style="font-size: 0.96rem; font-weight: 600; color: #0f172a;">Konfigurasi Tabel</h5>
+                    <button type="button" class="cfg-pill-btn cfg-pill-danger ms-1" onclick="resetConfigToDefault()" title="Reset seluruh kolom dan pengaturan pivot kembali ke kolom asli API">
+                        <i class="bi bi-arrow-counterclockwise"></i> Reset API
                     </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-bold" onclick="toggleGuide()" style="font-size: 11px;">
-                        <i class="bi bi-question-circle me-1"></i> PANDUAN PENGGUNA
+                    <button type="button" class="cfg-pill-btn" onclick="toggleGuide()">
+                        <i class="bi bi-question-circle"></i> Panduan
                     </button>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" style="font-size: 0.78rem;"></button>
             </div>
             
-            <div class="modal-body p-4">
-                <ul class="nav nav-pills mb-4 gap-2 bg-light p-2 rounded-3" id="configTabs">
-                    <li class="nav-item flex-fill">
-                        <button class="nav-link active w-100 fw-bold py-2 rounded-3" data-bs-toggle="tab" data-bs-target="#cols-pane">Kolom & Label</button>
+            <div class="modal-body">
+                <ul class="nav nav-pills" id="configTabs">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#cols-pane">Kolom &amp; Label</button>
                     </li>
-                    <li class="nav-item flex-fill">
-                        <button class="nav-link w-100 fw-bold py-2 rounded-3" data-bs-toggle="tab" data-bs-target="#pivot-pane">Pivot Mode</button>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pivot-pane">Pivot Mode</button>
                     </li>
                 </ul>
 
-                <div id="guide-section" class="mb-3 rounded-3" style="display:none; background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid #154679; padding: 14px 16px;">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h6 class="mb-0 d-flex align-items-center" style="font-size: 0.84rem; font-weight: 600; color: #154679;">
+                <div id="guide-section" class="mb-3 rounded-3" style="display:none; background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid #154679; padding: 10px 12px;">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h6 class="mb-0 d-flex align-items-center" style="font-size: 0.8rem; font-weight: 600; color: #154679;">
                             <i class="bi bi-lightbulb me-2"></i>Panduan Singkat
                         </h6>
                         <button type="button" class="btn-close btn-close-sm" onclick="toggleGuide()" style="font-size:10px" aria-label="Tutup panduan"></button>
                     </div>
-                    <ul class="mb-0 ps-3 d-flex flex-column gap-1" style="font-size: 0.78rem; color: #475569; line-height: 1.5;">
+                    <ul class="mb-0 ps-3 d-flex flex-column gap-1" style="font-size: 0.76rem; color: #475569; line-height: 1.5;">
                         <li><span class="fw-semibold text-dark">Kolom &amp; Label:</span> Gunakan ikon <i class="bi bi-grip-vertical"></i> untuk mengubah urutan kolom, dan gunakan <code class="text-primary">||</code> untuk membuat grouping header otomatis.</li>
                         <li><span class="fw-semibold text-dark">Pivot Mode:</span> Aktifkan untuk memutar data dengan memilih <em>Baris Tetap</em> (misal: Wilayah) dan <em>Kategori Kolom</em> (misal: Tahun).</li>
                         <li><span class="fw-semibold text-dark">Mapping:</span> Tarik &amp; lepaskan (<em>drag-drop</em>) item di area <em>Sesuaikan Hasil Putar</em> untuk mengatur urutan baris/kolom secara manual.</li>
@@ -150,146 +401,154 @@
                     </ul>
                 </div>
 
-                <div class="tab-content border rounded-4 bg-white p-3 shadow-sm" style="min-height: 400px;">
+                <div class="tab-content">
                     <!-- TAB 1: KOLOM & LABEL -->
                     <div class="tab-pane fade show active" id="cols-pane">
-                        <div class="py-2 px-3 mb-3 rounded-3" style="background: #eef4fb; color: #154679; border: 1px solid #c9dcf0; font-size: 11.5px;">
-                            <i class="bi bi-info-circle me-1"></i> Tarik ikon <i class="bi bi-grip-vertical"></i> untuk merubah urutan. Gunakan <b>||</b> untuk header bertingkat.
+                        <div class="cfg-info-bar">
+                            <i class="bi bi-info-circle"></i>
+                            <span>Tarik ikon <i class="bi bi-grip-vertical"></i> untuk mengubah urutan. Gunakan <strong>||</strong> untuk header bertingkat.</span>
                         </div>
                         <div id="col-list-container">
                             <!-- Kolom di-inject JS -->
                         </div>
-                        <hr>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <div class="form-check form-switch bg-light p-3 rounded-3 h-100 d-flex align-items-center">
-                                    <input class="form-check-input ms-0 me-3" type="checkbox" id="merge-datasets" style="cursor: pointer;">
-                                    <label class="form-check-label fw-bold small text-dark mb-0" for="merge-datasets" style="cursor: pointer;">Gabungkan Dataset</label>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-check form-switch bg-light p-3 rounded-3 h-100 d-flex align-items-center">
-                                    <input class="form-check-input ms-0 me-3" type="checkbox" id="group-by-region" style="cursor: pointer;">
-                                    <label class="form-check-label fw-bold small text-dark mb-0" for="group-by-region" style="cursor: pointer;">Grup Wilayah (Kab/Kota)</label>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-check form-switch bg-light p-3 rounded-3 h-100 d-flex align-items-center">
-                                    <input class="form-check-input ms-0 me-3" type="checkbox" id="config_show_group_total" style="cursor: pointer;">
-                                    <label class="form-check-label fw-bold small text-dark mb-0" for="config_show_group_total" style="cursor: pointer;">Jumlah per Kelompok Kolom</label>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-check form-switch bg-light p-3 rounded-3 h-100 d-flex align-items-center">
-                                    <input class="form-check-input ms-0 me-3" type="checkbox" id="config_show_total_col" style="cursor: pointer;">
-                                    <label class="form-check-label fw-bold small text-dark mb-0" for="config_show_total_col" style="cursor: pointer;">Tampilkan Total (Baris JT)</label>
-                                </div>
-                            </div>
+                        <div class="cfg-quick-grid">
+                            <label class="cfg-switch-card mb-0" for="merge-datasets">
+                                <input class="form-check-input m-0 flex-shrink-0" type="checkbox" id="merge-datasets" style="cursor: pointer;">
+                                <span style="font-size: 0.78rem; font-weight: 600; color: #1e293b;">Gabungkan Dataset</span>
+                            </label>
+                            <label class="cfg-switch-card mb-0" for="group-by-region">
+                                <input class="form-check-input m-0 flex-shrink-0" type="checkbox" id="group-by-region" style="cursor: pointer;">
+                                <span style="font-size: 0.78rem; font-weight: 600; color: #1e293b;">Grup Wilayah (Kab/Kota)</span>
+                            </label>
+                            <label class="cfg-switch-card mb-0" for="config_show_group_total">
+                                <input class="form-check-input m-0 flex-shrink-0" type="checkbox" id="config_show_group_total" style="cursor: pointer;">
+                                <span style="font-size: 0.78rem; font-weight: 600; color: #1e293b;">Jumlah per Kelompok Kolom</span>
+                            </label>
+                            <label class="cfg-switch-card mb-0" for="config_show_total_col">
+                                <input class="form-check-input m-0 flex-shrink-0" type="checkbox" id="config_show_total_col" style="cursor: pointer;">
+                                <span style="font-size: 0.78rem; font-weight: 600; color: #1e293b;">Tampilkan Total (Baris JT)</span>
+                            </label>
                         </div>
                     </div>
 
                     <!-- TAB 2: PIVOT MODE -->
                     <div class="tab-pane fade" id="pivot-pane">
-                        <div class="form-check form-switch mb-3 p-3 bg-light rounded-3">
-                            <input class="form-check-input ms-0 me-2" type="checkbox" id="pivot-toggle">
-                            <label class="form-check-label fw-bold" for="pivot-toggle">Aktifkan Putar Data (Pivot Mode)</label>
-                        </div>
-                        <div id="pivot-settings" style="display:none" class="p-2">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="small fw-bold text-muted mb-1">Baris Tetap (Hierarki)</label>
-                                    <div id="pivot-row-container" class="bg-light rounded-3 p-2 overflow-auto" style="height: 120px; border: 1px solid #eef2f7;">
+                        <label class="cfg-switch-card mb-3 w-100" for="pivot-toggle">
+                            <input class="form-check-input m-0 flex-shrink-0" type="checkbox" id="pivot-toggle">
+                            <span style="font-size: 0.82rem; font-weight: 600; color: #0f172a;">Aktifkan Putar Data (Pivot Mode)</span>
+                        </label>
+
+                        <div id="pivot-settings" style="display:none">
+                            <!-- 3 Hierarki Checklist Sejajar -->
+                            <div class="row g-2 mb-3">
+                                <div class="col-md-4">
+                                    <label class="d-block mb-1" style="font-size: 0.72rem; font-weight: 600; color: #475569;">Baris Tetap (Hierarki)</label>
+                                    <div id="pivot-row-container" class="rounded-3 p-2 overflow-auto" style="height: 112px; background: #f8fafc; border: 1px solid #e2e8f0;">
                                         <!-- Checkboxes -->
                                     </div>
                                     <div id="selected-pivot-row-order" class="mt-2 p-2 border rounded-3 bg-white" style="display:none">
-                                        <small class="text-primary fw-bold d-block mb-1" style="font-size:9px">Urutan Baris (Tarik untuk atur):</small>
+                                        <small class="fw-semibold d-block mb-1" style="font-size: 0.68rem; color: #154679;">Urutan Baris (Tarik):</small>
                                         <div id="pivot-row-order-list" class="d-flex flex-wrap gap-1"></div>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <label class="small fw-bold text-muted mb-1 d-block">Kategori Kolom (Hierarki)</label>
-                                    <div id="pivot-col-container" class="bg-light rounded-3 p-2 overflow-auto" style="height: 120px; border: 1px solid #eef2f7;">
+                                <div class="col-md-4">
+                                    <label class="d-block mb-1" style="font-size: 0.72rem; font-weight: 600; color: #475569;">Kategori Kolom (Hierarki)</label>
+                                    <div id="pivot-col-container" class="rounded-3 p-2 overflow-auto" style="height: 112px; background: #f8fafc; border: 1px solid #e2e8f0;">
                                         <!-- Checkboxes -->
                                     </div>
                                     <div id="selected-pivot-col-order" class="mt-2 p-2 border rounded-3 bg-white" style="display:none">
-                                        <small class="text-primary fw-bold d-block mb-1" style="font-size:9px">Urutan Kolom (Tarik untuk atur):</small>
+                                        <small class="fw-semibold d-block mb-1" style="font-size: 0.68rem; color: #154679;">Urutan Kolom (Tarik):</small>
                                         <div id="pivot-col-order-list" class="d-flex flex-wrap gap-1"></div>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <label class="small fw-bold text-muted mb-1">Kolom Nilai (Metrics)</label>
-                                    <div id="pivot-val-container" class="bg-light rounded-3 p-2 overflow-auto" style="height: 120px; border: 1px solid #eef2f7;">
+                                <div class="col-md-4">
+                                    <label class="d-block mb-1" style="font-size: 0.72rem; font-weight: 600; color: #475569;">Kolom Nilai (Metrics)</label>
+                                    <div id="pivot-val-container" class="rounded-3 p-2 overflow-auto" style="height: 112px; background: #f8fafc; border: 1px solid #e2e8f0;">
                                         <!-- Checkboxes -->
                                     </div>
                                     <div id="selected-pivot-val-order" class="mt-2 p-2 border rounded-3 bg-white" style="display:none">
-                                        <small class="text-primary fw-bold d-block mb-1" style="font-size:9px">Urutan Nilai (Tarik untuk atur):</small>
+                                        <small class="fw-semibold d-block mb-1" style="font-size: 0.68rem; color: #154679;">Urutan Nilai (Tarik):</small>
                                         <div id="pivot-val-order-list" class="d-flex flex-wrap gap-1"></div>
                                     </div>
                                 </div>
+                            </div>
+
+                            <!-- Induk Header ID & EN -->
+                            <div class="row g-2 pb-3 mb-2 border-bottom">
                                 <div class="col-md-6">
-                                    <label class="small fw-bold text-muted mb-1">Induk Header (ID)</label>
-                                    <input type="text" id="pivot-prefix" class="form-control form-control-sm border-0 bg-light rounded-3" placeholder="Contoh: Produksi || ">
+                                    <label class="d-block mb-1" style="font-size: 0.72rem; font-weight: 600; color: #475569;">Induk Header (ID)</label>
+                                    <input type="text" id="pivot-prefix" class="form-control cfg-input" placeholder="Contoh: Produksi || ">
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="small fw-bold text-muted mb-1">Induk Header (EN)</label>
-                                    <input type="text" id="pivot-prefix-en" class="form-control form-control-sm border-0 bg-light rounded-3" placeholder="Example: Production || ">
+                                    <label class="d-block mb-1" style="font-size: 0.72rem; font-weight: 600; color: #475569;">Induk Header (EN)</label>
+                                    <input type="text" id="pivot-prefix-en" class="form-control cfg-input" placeholder="Example: Production || ">
                                 </div>
                             </div>
-                            <div class="form-check form-switch mt-3 mb-1">
-                                <input class="form-check-input" type="checkbox" id="pivot-total-row" onchange="document.getElementById('pivot-only-total-wrapper').style.display = this.checked ? 'block' : 'none'" checked>
-                                <label class="form-check-label small fw-bold" for="pivot-total-row">Hitung Total Horizontal (Baris)</label>
-                            </div>
-                            <div class="form-check form-switch mb-2 ms-4" id="pivot-only-total-wrapper">
-                                <input class="form-check-input" type="checkbox" id="pivot-only-total">
-                                <label class="form-check-label small text-muted" for="pivot-only-total">Sembunyikan Rincian (Hanya Tampilkan Total)</label>
-                            </div>
-                            <div class="form-check form-switch mb-2">
-                                <input class="form-check-input" type="checkbox" id="pivot-total-col" onchange="toggleTotalColWrapper()" checked>
-                                <label class="form-check-label small fw-bold" for="pivot-total-col">Hitung Total Vertikal (Baris Total Bawah)</label>
-                            </div>
-                            <div class="mb-2 ms-4" id="pivot-total-col-wrapper">
-                                <select class="form-select form-select-sm mb-2" id="pivot-total-col-mode" onchange="onTotalColModeChange()" style="max-width: 280px;">
-                                    <option value="jateng">Jawa Tengah</option>
-                                    <option value="jumlah">Jumlah (Jumlah / Total)</option>
-                                    <option value="runtun_waktu">Runtun Waktu (Multi-Tahun)</option>
-                                    <option value="custom">Kustom (Isi Label Sendiri)</option>
-                                </select>
-                                <div class="mb-2 p-2 bg-light rounded-3 border" id="pivot-total-col-runtun" style="display:none; max-width: 420px;">
-                                    <div class="mb-2">
-                                        <label class="form-label text-muted mb-1" style="font-size: 11px;">Label Baris Total Kiri:</label>
-                                        <select class="form-select form-select-sm" id="pivot-total-col-runtun-label" onchange="onTotalColModeChange()" style="max-width: 240px;">
-                                            <option value="jumlah">Jumlah / Total</option>
+
+                            <!-- Kalkulasi & Orientasi -->
+                            <div class="d-flex flex-column gap-2">
+                                <div>
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input" type="checkbox" id="pivot-total-row" onchange="document.getElementById('pivot-only-total-wrapper').style.display = this.checked ? 'block' : 'none'" checked>
+                                        <label class="form-check-label fw-semibold" style="font-size: 0.8rem; color: #0f172a;" for="pivot-total-row">Hitung Total Horizontal (Baris)</label>
+                                    </div>
+                                    <div class="form-check form-switch mt-1 ms-4" id="pivot-only-total-wrapper">
+                                        <input class="form-check-input" type="checkbox" id="pivot-only-total">
+                                        <label class="form-check-label text-muted" style="font-size: 0.76rem;" for="pivot-only-total">Sembunyikan Rincian (Hanya Tampilkan Total)</label>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input" type="checkbox" id="pivot-total-col" onchange="toggleTotalColWrapper()" checked>
+                                        <label class="form-check-label fw-semibold" style="font-size: 0.8rem; color: #0f172a;" for="pivot-total-col">Hitung Total Vertikal (Baris Total Bawah)</label>
+                                    </div>
+                                    <div class="mt-2 ms-4" id="pivot-total-col-wrapper">
+                                        <select class="form-select cfg-select mb-2" id="pivot-total-col-mode" onchange="onTotalColModeChange()" style="max-width: 260px;">
                                             <option value="jateng">Jawa Tengah</option>
-                                            <option value="custom">Kustom...</option>
+                                            <option value="jumlah">Jumlah (Jumlah / Total)</option>
+                                            <option value="runtun_waktu">Runtun Waktu (Multi-Tahun)</option>
+                                            <option value="custom">Kustom (Isi Label Sendiri)</option>
                                         </select>
-                                    </div>
-                                    <div>
-                                        <label class="form-label text-muted mb-1 d-block" style="font-size: 11px;">Tahun Ditampilkan di Bawah:</label>
-                                        <div class="d-flex flex-wrap gap-2" id="pivot-total-col-years-list"></div>
+                                        <div class="mb-2 p-2 rounded-3" id="pivot-total-col-runtun" style="display:none; max-width: 420px; background: #f8fafc; border: 1px solid #e2e8f0;">
+                                            <div class="mb-2">
+                                                <label class="form-label text-muted mb-1" style="font-size: 0.72rem;">Label Baris Total Kiri:</label>
+                                                <select class="form-select cfg-select" id="pivot-total-col-runtun-label" onchange="onTotalColModeChange()" style="max-width: 220px;">
+                                                    <option value="jumlah">Jumlah / Total</option>
+                                                    <option value="jateng">Jawa Tengah</option>
+                                                    <option value="custom">Kustom...</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="form-label text-muted mb-1 d-block" style="font-size: 0.72rem;">Tahun Ditampilkan di Bawah:</label>
+                                                <div class="d-flex flex-wrap gap-2" id="pivot-total-col-years-list"></div>
+                                            </div>
+                                        </div>
+                                        <div class="row g-2" id="pivot-total-col-custom" style="display:none; max-width: 420px;">
+                                            <div class="col-6">
+                                                <input type="text" class="form-control cfg-input" id="pivot-total-col-id" placeholder="Label ID (mis: Jumlah)">
+                                            </div>
+                                            <div class="col-6">
+                                                <input type="text" class="form-control cfg-input" id="pivot-total-col-en" placeholder="Label EN (mis: Total)">
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="row g-2" id="pivot-total-col-custom" style="display:none; max-width: 420px;">
-                                    <div class="col-6">
-                                        <input type="text" class="form-control form-control-sm" id="pivot-total-col-id" placeholder="Label ID (mis: Jumlah)">
-                                    </div>
-                                    <div class="col-6">
-                                        <input type="text" class="form-control form-control-sm" id="pivot-total-col-en" placeholder="Label EN (mis: Total)">
-                                    </div>
+
+                                <div class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="pivot-metric-first">
+                                    <label class="form-check-label fw-semibold" style="font-size: 0.8rem; color: #0f172a;" for="pivot-metric-first">Prioritas Metrik (Metrik &raquo; Tahun)</label>
                                 </div>
-                            </div>
-                            <div class="form-check form-switch mb-2">
-                                <input class="form-check-input" type="checkbox" id="pivot-metric-first">
-                                <label class="form-check-label small fw-bold text-primary" for="pivot-metric-first"><i class="bi bi-diagram-3-fill me-1"></i> Prioritas Metrik (Metrik &raquo; Tahun)</label>
-                            </div>
-                            <div class="form-check form-switch mb-4">
-                                <input class="form-check-input" type="checkbox" id="pivot-metrics-as-row">
-                                <label class="form-check-label small fw-bold text-success" for="pivot-metrics-as-row"><i class="bi bi-layout-text-sidebar-reverse me-1"></i> Jadikan Metrik sebagai Baris (Portrait Mode)</label>
+                                <div class="form-check form-switch mb-1">
+                                    <input class="form-check-input" type="checkbox" id="pivot-metrics-as-row">
+                                    <label class="form-check-label fw-semibold" style="font-size: 0.8rem; color: #0f172a;" for="pivot-metrics-as-row">Jadikan Metrik sebagai Baris (Portrait Mode)</label>
+                                </div>
                             </div>
                             
                             <!-- Mapping Area -->
-                            <div id="pivot-mapping-area" style="display:none">
-                                <label class="fw-bold small text-primary mb-2 border-top pt-3 w-100"><i class="bi bi-pencil-square me-1"></i> Sesuaikan Hasil Putar (Mapping)</label>
-                                <div id="pivot-mapping-list" class="bg-light p-3 rounded-3"></div>
+                            <div id="pivot-mapping-area" class="mt-3 pt-3 border-top" style="display:none">
+                                <label class="fw-semibold d-block mb-2" style="font-size: 0.78rem; color: #154679;"><i class="bi bi-pencil-square me-1"></i> Sesuaikan Hasil Putar (Mapping)</label>
+                                <div id="pivot-mapping-list" class="p-2 rounded-3" style="background: #f8fafc; border: 1px solid #e2e8f0;"></div>
                             </div>
                         </div>
                     </div>
@@ -305,11 +564,11 @@
                 </div>
             </div>
 
-            <div class="modal-footer border-0 p-4 pt-2 d-flex justify-content-between">
-                <button type="button" class="btn btn-light px-4 fw-bold rounded-3 text-muted" data-bs-dismiss="modal">Tutup</button>
+            <div class="modal-footer d-flex justify-content-between">
+                <button type="button" class="btn-cfg btn-cfg-close" data-bs-dismiss="modal">Tutup</button>
                 <div class="d-flex gap-2">
-                    <button type="button" onclick="showPreview()" class="btn btn-info text-white px-4 fw-bold rounded-pill"><i class="bi bi-eye me-1"></i> Preview</button>
-                    <button type="button" onclick="applyConfiguration()" class="btn btn-primary px-4 fw-bold rounded-pill shadow-primary"><i class="bi bi-check-circle me-1"></i> Terapkan & Simpan</button>
+                    <button type="button" onclick="showPreview()" class="btn-cfg btn-cfg-preview"><i class="bi bi-eye"></i> Preview</button>
+                    <button type="button" onclick="applyConfiguration()" class="btn-cfg btn-cfg-save"><i class="bi bi-check2-circle"></i> Terapkan &amp; Simpan</button>
                 </div>
             </div>
         </div>
@@ -563,29 +822,27 @@
         });
         if (currentTableConfig.pivot.total_col === undefined) currentTableConfig.pivot.total_col = true;
 
-        // Render Kolom
+        // Render Kolom (1 baris ringkas AKSARA)
         currentTableConfig.columns.forEach(col => {
             const div = document.createElement('div');
-            div.className = 'col-item d-flex align-items-center gap-3 bg-light p-2 rounded-3 mb-2 border border-light';
+            div.className = 'col-item';
             div.dataset.key = col.key;
             div.innerHTML = `
-                <i class="bi bi-grip-vertical text-muted fs-5 cursor-move"></i>
-                <input class="form-check-input visibility-check ms-0" type="checkbox" ${col.visible ? 'checked' : ''}>
-                <div class="flex-grow-1">
-                    <div class="row g-2 align-items-center">
-                        <div class="col-12 d-flex justify-content-between align-items-center">
-                            <small class="font-monospace fw-bold text-primary">${col.key}</small>
-                            <select class="form-select form-select-sm col-format border-0 bg-white py-0 pe-4" style="width:auto; font-size:9px;">
-                                <option value="number" ${col.format === 'number' ? 'selected' : ''}>Angka</option>
-                                <option value="decimal" ${col.format === 'decimal' ? 'selected' : ''}>Desimal (0,00)</option>
-                                <option value="percent" ${col.format === 'percent' ? 'selected' : ''}>Persentase (%)</option>
-                                <option value="currency" ${col.format === 'currency' ? 'selected' : ''}>Mata Uang (Rp)</option>
-                                <option value="ribuan" ${col.format === 'ribuan' ? 'selected' : ''}>Ribuan (Val / 1.000)</option>
-                                <option value="jutaan" ${col.format === 'jutaan' ? 'selected' : ''}>Jutaan (Val / 1.000.000)</option>
-                            </select>
-                        </div>
-                        <div class="col-6"><input type="text" class="form-control form-control-sm label-id border-0 shadow-sm" value="${col.label_id}" placeholder="Label ID"></div>
-                        <div class="col-6"><input type="text" class="form-control form-control-sm label-en border-0 shadow-sm" value="${col.label_en}" placeholder="Label EN"></div>
+                <i class="bi bi-grip-vertical text-muted cursor-move" style="font-size: 0.95rem;"></i>
+                <input class="form-check-input visibility-check m-0 flex-shrink-0" type="checkbox" ${col.visible ? 'checked' : ''}>
+                <div class="flex-grow-1 min-w-0">
+                    <span class="col-key-tag">${col.key}</span>
+                    <div class="col-fields-grid">
+                        <input type="text" class="form-control cfg-input label-id" value="${col.label_id}" placeholder="Label ID">
+                        <input type="text" class="form-control cfg-input label-en" value="${col.label_en}" placeholder="Label EN">
+                        <select class="form-select cfg-select col-format">
+                            <option value="number" ${col.format === 'number' ? 'selected' : ''}>Angka</option>
+                            <option value="decimal" ${col.format === 'decimal' ? 'selected' : ''}>Desimal (0,00)</option>
+                            <option value="percent" ${col.format === 'percent' ? 'selected' : ''}>Persentase (%)</option>
+                            <option value="currency" ${col.format === 'currency' ? 'selected' : ''}>Mata Uang (Rp)</option>
+                            <option value="ribuan" ${col.format === 'ribuan' ? 'selected' : ''}>Ribuan (/1.000)</option>
+                            <option value="jutaan" ${col.format === 'jutaan' ? 'selected' : ''}>Jutaan (/1 jt)</option>
+                        </select>
                     </div>
                 </div>
             `;
