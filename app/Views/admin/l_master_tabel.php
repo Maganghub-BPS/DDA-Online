@@ -1120,7 +1120,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 var onManualSelectChange = function () {
                     row.manual_id = sel.value;
                     row.checked = (sel.value !== '');
-                    renderTable();
+                    chk.checked = row.checked;
+                    tr.classList.toggle('is-missing', !row.exists && !row.manual_id);
+                    refreshSummary();
                 };
                 if (window.jQuery && $.fn.select2) {
                     $(sel).on('change', onManualSelectChange);

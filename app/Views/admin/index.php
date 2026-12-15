@@ -20,10 +20,12 @@
     <link rel="icon" type="image/png" href="<?php echo base_url('aset/images/logo-aksara.png'); ?>?v=1.0">
     <link rel="shortcut icon" type="image/png" href="<?php echo base_url('aset/images/logo-aksara.png'); ?>?v=1.0">
 
-    <!-- jQuery & jQuery UI (tetap dipertahankan untuk AJAX & plugin) -->
-    <link rel="stylesheet" href="<?php echo base_url(); ?>aset/js/jquery/jquery-ui.css?v=1.14.1" />
+    <!-- jQuery (dan jQuery UI hanya dimuat di halaman Master Dimensi yang membutuhkan .sortable) -->
     <script src="<?php echo base_url(); ?>aset/js/jquery.min.js?v=3.7.1"></script>
-    <script src="<?php echo base_url(); ?>aset/js/jquery/jquery-ui.js?v=1.14.1"></script>
+    <?php if (strpos((string) ($page ?? ''), 'dimensi') !== false): ?>
+        <link rel="stylesheet" href="<?php echo base_url(); ?>aset/js/jquery/jquery-ui.css?v=1.14.1" />
+        <script src="<?php echo base_url(); ?>aset/js/jquery/jquery-ui.js?v=1.14.1"></script>
+    <?php endif; ?>
     <script>
         // Registrasi global CSRF X-CSRF-TOKEN seketika setelah jQuery termuat
         // agar AJAX di $(document).ready() view anak (mis. trigger_export=1) selalu membawa token valid.
@@ -422,6 +424,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 20px;
             position: sticky;
             top: 0;
             z-index: 999;
@@ -1052,6 +1055,7 @@
 
         /* Header Judul & Breadcrumb Top Navbar (Tema AKSARA) */
         .top-page-header {
+            flex: 1 1 auto;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -1074,7 +1078,8 @@
             line-height: 1.3;
         }
         .top-breadcrumb {
-            margin-top: 3px;
+            margin-top: 4px;
+            min-width: 0;
         }
         .top-breadcrumb .breadcrumb {
             background: none;
@@ -1085,11 +1090,15 @@
             align-items: center;
             flex-wrap: nowrap;
             gap: 5px;
+            min-width: 0;
         }
         .top-breadcrumb .breadcrumb-item {
             display: inline-flex;
             align-items: center;
             padding-left: 0;
+            white-space: nowrap;
+            flex-shrink: 0;
+            line-height: 1.2;
         }
         .top-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
             content: "\F285";
@@ -1098,21 +1107,65 @@
             color: #cbd5e1;
             padding-right: 5px;
             line-height: 1;
+            flex-shrink: 0;
         }
         .top-breadcrumb .breadcrumb-item a {
             color: #64748b;
             text-decoration: none;
             font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
             transition: color 0.15s ease;
         }
         .top-breadcrumb .breadcrumb-item a:hover {
             color: #154679;
         }
+        .top-breadcrumb .breadcrumb-item.bc-mid {
+            flex: 0 1 auto;
+            min-width: 0;
+            max-width: 240px;
+        }
+        .top-breadcrumb .breadcrumb-item.bc-mid a {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 100%;
+        }
         .top-breadcrumb .breadcrumb-item.active {
+            flex: 1 1 auto;
+            min-width: 0;
             color: #154679;
-            opacity: 0.75;
+            opacity: 0.85;
             font-weight: 600;
             font-size: var(--fs-xs, 0.75rem);
+        }
+        .top-breadcrumb .breadcrumb-item.active .bc-active-text {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            min-width: 0;
+        }
+        @media (min-width: 769px) and (max-width: 1366px) {
+            .top-navbar {
+                padding: 0 20px;
+                gap: 16px;
+            }
+        }
+        @media (max-width: 1366px) {
+            .top-breadcrumb .breadcrumb-item.bc-home .bc-home-text {
+                display: none;
+            }
+            .top-breadcrumb .breadcrumb-item.bc-mid {
+                max-width: 170px;
+            }
+        }
+        @media (max-width: 1080px) {
+            .top-breadcrumb .breadcrumb-item.bc-mid {
+                max-width: 120px;
+            }
         }
 
         /* ===== UNIFIED AKSARA DELETE & REVERT MODALS ===== */
@@ -1430,14 +1483,14 @@
                 if (($unitkerja === 'bps' || $level === 'kominfo') && !empty($tblBcRow->id_unitkerja)) {
                     $ukBcLabel = !empty($tblBcRow->unitkerja_ind) ? $tblBcRow->unitkerja_ind : $tblBcRow->id_unitkerja;
                     $breadcrumb_trail[] = [
-                        'label' => mb_strimwidth((string)$ukBcLabel, 0, 38, '...'),
+                        'label' => (string)$ukBcLabel,
                         'url'   => base_url('admin/dda/periksa_tabel?id=' . urlencode((string)$tblBcRow->id_unitkerja)),
                     ];
                 }
                 $cleanJudulBc = trim(str_ireplace('[PERIODE]', '', (string)($tblBcRow->judul_ind ?? '')));
                 $fullTblBc = trim((!empty($tblBcRow->no_tabel) ? $tblBcRow->no_tabel . ' ' : '') . $cleanJudulBc);
                 if ($fullTblBc !== '') {
-                    $currentLabel = mb_strimwidth($fullTblBc, 0, 48, '...');
+                    $currentLabel = $fullTblBc;
                 }
             }
         } elseif ($page_key === 'l_forum_komen') {
@@ -1447,7 +1500,7 @@
                 if ($ftBcRow && !empty($ftBcRow->id_unitkerja)) {
                     $ukFtLabel = !empty($ftBcRow->unitkerja_ind) ? $ftBcRow->unitkerja_ind : $ftBcRow->id_unitkerja;
                     $breadcrumb_trail[] = [
-                        'label' => mb_strimwidth((string)$ukFtLabel, 0, 38, '...'),
+                        'label' => (string)$ukFtLabel,
                         'url'   => base_url('admin/forum_diskusi/view_topik?id=' . urlencode((string)$ftBcRow->id_unitkerja)),
                     ];
                 }
@@ -1601,19 +1654,19 @@
                     <h2 class="top-page-title text-truncate"><?php echo esc($page_title); ?></h2>
                     <nav aria-label="breadcrumb" class="top-breadcrumb">
                         <ol class="breadcrumb">
-                            <li class="breadcrumb-item"><a href="<?php echo base_url('admin/'); ?>"><i class="bi bi-house-door me-1"></i>Home</a></li>
+                            <li class="breadcrumb-item bc-home"><a href="<?php echo base_url('admin/'); ?>" title="Home"><i class="bi bi-house-door"></i><span class="bc-home-text">Home</span></a></li>
                             <?php foreach ($breadcrumb_trail as $bc): ?>
                                 <?php if (!empty($bc['url'])): ?>
-                                    <li class="breadcrumb-item"><a href="<?php echo esc($bc['url'], 'attr'); ?>"><?php echo esc($bc['label']); ?></a></li>
+                                    <li class="breadcrumb-item bc-mid"><a href="<?php echo esc($bc['url'], 'attr'); ?>" title="<?php echo esc($bc['label'], 'attr'); ?>"><?php echo esc($bc['label']); ?></a></li>
                                 <?php else: ?>
-                                    <li class="breadcrumb-item active" aria-current="page"><?php echo esc($bc['label']); ?></li>
+                                    <li class="breadcrumb-item active" aria-current="page"><span class="bc-active-text" title="<?php echo esc($bc['label'], 'attr'); ?>"><?php echo esc($bc['label']); ?></span></li>
                                 <?php endif; ?>
                             <?php endforeach; ?>
                         </ol>
                     </nav>
                 </div>
 
-                <div class="d-flex align-items-center">
+                <div class="d-flex align-items-center flex-shrink-0">
                     <!-- Year Switcher -->
                     <div class="dropdown">
                         <button class="btn-year-switcher dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Ganti Tahun Data Aktif">
@@ -1963,6 +2016,23 @@
                 }
             };
 
+            // Helper POST + CSRF untuk aksi mutasi state dari tombol link konfirmasi
+            window.aksaraSubmitPost = function(url) {
+                var form = document.createElement('form');
+                form.method = 'POST';
+                form.action = url;
+                form.style.display = 'none';
+                var csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = '<?= csrf_token() ?>';
+                csrfInput.value = (typeof window.getLatestCsrfHash === 'function')
+                    ? window.getLatestCsrfHash()
+                    : '<?= csrf_hash() ?>';
+                form.appendChild(csrfInput);
+                document.body.appendChild(form);
+                form.submit();
+            };
+
             // Global Handler: SweetAlert2 Konfirmasi Batal Verifikasi
             $(document).on('click', '.btn-batal-verif', function(e) {
                 e.preventDefault();
@@ -1975,7 +2045,7 @@
                     cancelText: 'Kembali'
                 }).then(function (result) {
                     if (result.isConfirmed) {
-                        window.location.href = url;
+                        window.aksaraSubmitPost(url);
                     }
                 });
             });
@@ -1992,7 +2062,7 @@
                     cancelText: 'Kembali'
                 }).then(function (result) {
                     if (result.isConfirmed) {
-                        window.location.href = url;
+                        window.aksaraSubmitPost(url);
                     }
                 });
             });

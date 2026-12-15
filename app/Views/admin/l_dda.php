@@ -500,45 +500,51 @@ $(document).ready(function() {
     var $totalCount = $('#totalTabelCount');
     var $noResult = $('#noResultTabel');
     var totalRows = $rows.length;
-    
+    var rowCache = $rows.map(function() {
+        var el = this;
+        var titleEl = el.querySelector('.tabel-judul');
+        return {
+            el: el,
+            title: titleEl ? titleEl.textContent.toLowerCase() : '',
+            numEl: el.querySelector('.tabel-row-number')
+        };
+    }).get();
+    var searchDebounceTimer = null;
+
     $totalCount.text(totalRows);
-    
-    $searchInput.on('input', function() {
-        var keyword = $(this).val().toLowerCase().trim();
+
+    function applyTabelFilter() {
+        var keyword = $searchInput.val().toLowerCase().trim();
         var visibleCount = 0;
-        
+        var num = 1;
+
         if (keyword === '') {
-            $rows.show();
+            for (var i = 0; i < rowCache.length; i++) {
+                rowCache[i].el.classList.remove('d-none');
+                if (rowCache[i].numEl) rowCache[i].numEl.textContent = String(num++);
+            }
             $searchInfo.removeClass('active');
             $noResult.removeClass('active');
-            var num = 1;
-            $rows.each(function() {
-                $(this).find('.tabel-row-number').text(num++);
-            });
             return;
         }
-        
+
         $searchInfo.addClass('active');
-        var num = 1;
-        
-        $rows.each(function() {
-            var judulTabel = $(this).find('.tabel-judul').text().toLowerCase();
-            if (judulTabel.indexOf(keyword) > -1) {
-                $(this).show();
-                $(this).find('.tabel-row-number').text(num++);
+        for (var j = 0; j < rowCache.length; j++) {
+            var matched = rowCache[j].title.indexOf(keyword) > -1;
+            rowCache[j].el.classList.toggle('d-none', !matched);
+            if (matched) {
+                if (rowCache[j].numEl) rowCache[j].numEl.textContent = String(num++);
                 visibleCount++;
-            } else {
-                $(this).hide();
             }
-        });
-        
-        $searchCount.text(visibleCount);
-        
-        if (visibleCount === 0) {
-            $noResult.addClass('active');
-        } else {
-            $noResult.removeClass('active');
         }
+
+        $searchCount.text(visibleCount);
+        $noResult.toggleClass('active', visibleCount === 0);
+    }
+
+    $searchInput.on('input', function() {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(applyTabelFilter, 150);
     });
 });
 </script>

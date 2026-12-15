@@ -1133,7 +1133,7 @@ document.addEventListener('DOMContentLoaded', function () {
             rmBtn.addEventListener('click', function () {
                 selectedMap.delete(id);
                 renderSelectedPanel();
-                renderTableList();
+                syncTableSelectionUI();
             });
 
             row.appendChild(leftWrap);
@@ -1156,6 +1156,18 @@ document.addEventListener('DOMContentLoaded', function () {
         masterCbEl.indeterminate = (checkedInView > 0 && checkedInView < currentRows.length);
     }
 
+    function syncTableSelectionUI() {
+        var rows = tbodyEl.querySelectorAll('tr[data-table-id]');
+        for (var i = 0; i < rows.length; i++) {
+            var tr = rows[i];
+            var isSel = selectedMap.has(tr.getAttribute('data-table-id'));
+            tr.classList.toggle('is-selected', isSel);
+            var cb = tr.querySelector('.exp-check');
+            if (cb) cb.checked = isSel;
+        }
+        syncMasterCheckbox();
+    }
+
     function renderTableList() {
         tbodyEl.innerHTML = '';
         countEl.textContent = 'Menampilkan ' + currentRows.length + ' tabel';
@@ -1172,11 +1184,13 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        var frag = document.createDocumentFragment();
         currentRows.forEach(function (row) {
             var idStr = String(row.id);
             var isChecked = selectedMap.has(idStr);
 
             var tr = document.createElement('tr');
+            tr.setAttribute('data-table-id', idStr);
             if (isChecked) tr.className = 'is-selected';
 
             var tdCb = document.createElement('td');
@@ -1235,9 +1249,10 @@ document.addEventListener('DOMContentLoaded', function () {
             tr.appendChild(tdNo);
             tr.appendChild(tdJudul);
             tr.appendChild(tdSrc);
-            tbodyEl.appendChild(tr);
+            frag.appendChild(tr);
         });
 
+        tbodyEl.appendChild(frag);
         syncMasterCheckbox();
     }
 
@@ -1285,7 +1300,7 @@ document.addEventListener('DOMContentLoaded', function () {
             currentRows.forEach(function (r) { selectedMap.delete(String(r.id)); });
         }
         renderSelectedPanel();
-        renderTableList();
+        syncTableSelectionUI();
     });
 
     document.getElementById('btnSelectVisible').addEventListener('click', function () {
@@ -1297,14 +1312,73 @@ document.addEventListener('DOMContentLoaded', function () {
             selectedMap.set(String(currentRows[i].id), currentRows[i]);
         }
         renderSelectedPanel();
-        renderTableList();
+        syncTableSelectionUI();
     });
 
     document.getElementById('btnClearSelection').addEventListener('click', function () {
         selectedMap.clear();
         renderSelectedPanel();
-        renderTableList();
+        syncTableSelectionUI();
     });
+
+    // Overlay modal loading saat proses generate & unduh Excel multi-tabel via fetch + Blob
+    var exportFormEl = document.getElementById('formExportMulti');
+    if (exportFormEl) {
+        exportFormEl.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (selectedMap.size === 0) return;
+
+            if (window.AksaraModal && typeof window.AksaraModal.loading === 'function') {
+                window.AksaraModal.loading(
+                    'Menyiapkan File Excel...',
+                    'Sedang merangkai ' + selectedMap.size + ' tabel terpilih.'
+                );
+            }
+
+            var fd = new FormData(exportFormEl);
+            fetch(exportFormEl.action, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': (typeof window.getLatestCsrfHash === 'function') ? window.getLatestCsrfHash() : ''
+                },
+                body: fd
+            })
+            .then(function (res) {
+                var ct = (res.headers.get('Content-Type') || '').toLowerCase();
+                if (!res.ok || ct.indexOf('application/json') !== -1) {
+                    return res.json().catch(function () { return {}; }).then(function (errData) {
+                        throw new Error((errData && errData.message) ? errData.message : 'Gagal membuat file Excel.');
+                    });
+                }
+                var fname = res.headers.get('X-Export-Filename') || 'Export_DDA.xlsx';
+                return res.blob().then(function (blob) { return { blob: blob, fname: fname }; });
+            })
+            .then(function (out) {
+                if (typeof Swal !== 'undefined') Swal.close();
+                var dlUrl = URL.createObjectURL(out.blob);
+                var a = document.createElement('a');
+                a.href = dlUrl;
+                a.download = out.fname;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(function () { URL.revokeObjectURL(dlUrl); }, 2000);
+            })
+            .catch(function (err) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Ekspor Gagal',
+                        text: err && err.message ? err.message : 'Terjadi kesalahan saat menyiapkan file Excel.',
+                        confirmButtonColor: '#154679'
+                    });
+                } else {
+                    alert(err && err.message ? err.message : 'Gagal membuat file Excel.');
+                }
+            });
+        });
+    }
 
     loadTables();
 });
