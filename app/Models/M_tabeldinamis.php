@@ -1652,7 +1652,7 @@ class M_tabeldinamis extends Model
         return $lookup;
     }
 
-    public function batchUpsertNilai(int $id_indikator, array $cells, ?int $tahun_data = null, string $idUnitkerja = ''): int
+    public function batchUpsertNilai(int $id_indikator, array $cells, ?int $tahun_data = null, string $idUnitkerja = '', bool $skipShadowCleanup = false): int
     {
         if (empty($cells)) {
             return 0;
@@ -1706,32 +1706,46 @@ class M_tabeldinamis extends Model
             $this->db->query($sql, $params);
             $totalAffected += count($chunk);
 
-            // Bersihkan baris kembar bayangan (id_periode_item = tahun_data saat menyimpan id_periode_item = 0, atau sebaliknya)
-            foreach ($chunk as $c) {
-                $tahunCell = isset($c['tahun_data']) && (int)$c['tahun_data'] > 0 ? (int)$c['tahun_data'] : $defaultTahun;
-                $idBaris = (int)($c['id_baris_item'] ?? 0);
-                $idKarakteristik = (int)($c['id_karakteristik_item'] ?? 0);
-                $idPeriode = (int)($c['id_periode_item'] ?? 0);
-                if ($tahunCell >= 1900 && $tahunCell <= 2100) {
-                    if ($idPeriode === 0) {
-                        $this->db->table('t_nilai_dinamis')
-                            ->where('id_indikator', $id_indikator)
-                            ->where('tahun_data', $tahunCell)
-                            ->where('id_baris_item', $idBaris)
-                            ->where('id_karakteristik_item', $idKarakteristik)
-                            ->where('id_periode_item', $tahunCell)
-                            ->where('id_unitkerja', $idUnitkerja)
-                            ->delete();
-                    } elseif ($idPeriode === $tahunCell) {
-                        $this->db->table('t_nilai_dinamis')
-                            ->where('id_indikator', $id_indikator)
-                            ->where('tahun_data', $tahunCell)
-                            ->where('id_baris_item', $idBaris)
-                            ->where('id_karakteristik_item', $idKarakteristik)
-                            ->where('id_periode_item', 0)
-                            ->where('id_unitkerja', $idUnitkerja)
-                            ->delete();
+            // Bersihkan baris kembar bayangan secara bulk per chunk (dilewati jika saveNilaiBatch sudah menghapus tahun terkait)
+            if (!$skipShadowCleanup) {
+                $shadowByTahunZero = [];
+                $shadowByTahunSelf = [];
+                foreach ($chunk as $c) {
+                    $tahunCell = isset($c['tahun_data']) && (int)$c['tahun_data'] > 0 ? (int)$c['tahun_data'] : $defaultTahun;
+                    $idBaris = (int)($c['id_baris_item'] ?? 0);
+                    $idKarakteristik = (int)($c['id_karakteristik_item'] ?? 0);
+                    $idPeriode = (int)($c['id_periode_item'] ?? 0);
+                    if ($tahunCell >= 1900 && $tahunCell <= 2100) {
+                        if ($idPeriode === 0) {
+                            $shadowByTahunSelf[$tahunCell][] = [$idBaris, $idKarakteristik];
+                        } elseif ($idPeriode === $tahunCell) {
+                            $shadowByTahunZero[$tahunCell][] = [$idBaris, $idKarakteristik];
+                        }
                     }
+                }
+                foreach ($shadowByTahunSelf as $tCell => $pairs) {
+                    $placeholders = implode(', ', array_fill(0, count($pairs), '(?, ?)'));
+                    $delParams = [$id_indikator, $tCell, $tCell, $idUnitkerja];
+                    foreach ($pairs as $pair) {
+                        $delParams[] = $pair[0];
+                        $delParams[] = $pair[1];
+                    }
+                    $this->db->query(
+                        "DELETE FROM t_nilai_dinamis WHERE id_indikator = ? AND tahun_data = ? AND id_periode_item = ? AND id_unitkerja = ? AND (id_baris_item, id_karakteristik_item) IN ({$placeholders})",
+                        $delParams
+                    );
+                }
+                foreach ($shadowByTahunZero as $tCell => $pairs) {
+                    $placeholders = implode(', ', array_fill(0, count($pairs), '(?, ?)'));
+                    $delParams = [$id_indikator, $tCell, $idUnitkerja];
+                    foreach ($pairs as $pair) {
+                        $delParams[] = $pair[0];
+                        $delParams[] = $pair[1];
+                    }
+                    $this->db->query(
+                        "DELETE FROM t_nilai_dinamis WHERE id_indikator = ? AND tahun_data = ? AND id_periode_item = 0 AND id_unitkerja = ? AND (id_baris_item, id_karakteristik_item) IN ({$placeholders})",
+                        $delParams
+                    );
                 }
             }
         }
@@ -1783,8 +1797,8 @@ class M_tabeldinamis extends Model
             ->where('id_unitkerja', $idUnitkerja)
             ->delete();
 
-        // 2. Insert sel baru
-        $affected = $this->batchUpsertNilai($id_indikator, $cells, $tahun_data, $idUnitkerja);
+        // 2. Insert sel baru (skip shadow cleanup per sel karena data tahun & unitkerja ini baru saja dibersihkan di langkah 1)
+        $affected = $this->batchUpsertNilai($id_indikator, $cells, $tahun_data, $idUnitkerja, true);
 
         // 3. Mutakhirkan tahun_tampil pada m_indikator_tabel
         $indRow = $this->db->table('m_indikator_tabel')

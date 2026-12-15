@@ -363,82 +363,9 @@ document.addEventListener("DOMContentLoaded", function() {
             var noTabelInput = document.querySelector('input[name="no_tabel"]');
             var noTabel = noTabelInput ? noTabelInput.value.trim() : "";
             
-            // Jika nomor tabel dikosongkan (akan diisi belakangan), izinkan submit langsung
-            if (!noTabel) {
-                if (conflictRes) conflictRes.value = "none";
-                return true;
-            }
-            
-            e.preventDefault(); // Tahan submit untuk verifikasi nomor
-            
-            var judulIndEl = document.querySelector('textarea[name="judul_ind"]');
-            var judulInd = judulIndEl ? judulIndEl.value.trim() : "";
-            var taTarget = document.getElementById("ta_target") ? document.getElementById("ta_target").value : "<?= $ta ?>";
-            var excludeId = document.getElementById("exclude_id") ? document.getElementById("exclude_id").value : "";
-            var excludeIdTabel = document.getElementById("exclude_id_tabel") ? document.getElementById("exclude_id_tabel").value : "";
-            
-            var formData = new FormData();
-            formData.append("judul_ind", judulInd);
-            formData.append("no_tabel", noTabel);
-            formData.append("tahun", taTarget);
-            if (excludeId) {
-                formData.append("exclude_id", excludeId);
-            }
-            if (excludeIdTabel) {
-                formData.append("exclude_id_tabel", excludeIdTabel);
-            }
-            
-            // Panggil API deteksi konflik
-            fetch("<?php echo base_url('index.php/admin/check_new_table_conflict'); ?>", {
-                method: "POST",
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.conflict) {
-                    // Terjadi bentrok nomor: Tampilkan modal pilihan solusi
-                    var resolvedNo = data.no_tabel || noTabel;
-                    var noEl = document.getElementById("conflict_modal_no");
-                    if (noEl) noEl.innerText = resolvedNo;
-                    
-                    document.querySelectorAll(".conflict-no-target").forEach(function(el) {
-                        el.innerText = resolvedNo;
-                    });
-                    
-                    var judulEl = document.getElementById("conflict_modal_existing_judul");
-                    if (judulEl) judulEl.innerText = data.existing_judul || "-";
-                    
-                    var opdEl = document.getElementById("conflict_modal_existing_opd");
-                    if (opdEl) opdEl.innerText = data.existing_opd || "-";
-
-                    // Default pilihan: Shift (geser ke bawah)
-                    var radioShift = document.getElementById("radio_opt_shift");
-                    if (radioShift) radioShift.checked = true;
-                    
-                    var cardShift = document.getElementById("card_opt_shift");
-                    var cardCollab = document.getElementById("card_opt_collab");
-                    if (cardShift) cardShift.classList.add("active");
-                    if (cardCollab) cardCollab.classList.remove("active");
-
-                    var modalEl = document.getElementById("ModalConflictResolution");
-                    if (modalEl) {
-                        if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
-                            bootstrap.Modal.getOrCreateInstance(modalEl).show();
-                        } else if (typeof $ !== 'undefined' && $.fn.modal) {
-                            $(modalEl).modal('show');
-                        }
-                    }
-                } else {
-                    // Tidak ada bentrok nomor, lanjutkan submit form
-                    if (conflictRes) conflictRes.value = "none";
-                    form.submit();
-                }
-            })
-            .catch(error => {
-                console.error("Error checking conflict:", error);
-                if (conflictRes) conflictRes.value = "none";
-                form.submit();
-            });
+            // Modal konflik nomor tabel tidak digunakan; langsung submit form tanpa auto-shifting
+            if (conflictRes) conflictRes.value = "none";
+            return true;
         });
 
         // =====================================================================

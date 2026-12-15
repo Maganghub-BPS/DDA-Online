@@ -80,6 +80,9 @@ class MultiExcelExporter
         $spreadsheet->getDefaultStyle()->getFont()->setName('Arial')->setSize(9.5);
         $spreadsheet->removeSheetByIndex(0);
 
+        // Pre-fetch dataset API Portal Data secara paralel (maks. 5 koneksi bersamaan) sebelum membangun sheet
+        $this->prefetchPortalDatasets($tables);
+
         $usedSheetNames = [];
         $exportedCount  = 0;
 
@@ -124,6 +127,8 @@ class MultiExcelExporter
 
         $writer = new Xlsx($spreadsheet);
         $writer->save($filePath);
+        $spreadsheet->disconnectWorksheets();
+        unset($spreadsheet);
 
         return [
             'status'    => true,
@@ -1227,6 +1232,88 @@ class MultiExcelExporter
         return $idApi;
     }
 
+    /**
+     * Pre-fetch dataset Portal Satu Data yang belum ter-cache secara paralel (maks. 5 koneksi bersamaan).
+     */
+    private function prefetchPortalDatasets(array $tables): void
+    {
+        $token = (string) env('SATUDATA_TOKEN', '');
+        if ($token === '' || !function_exists('curl_multi_init')) {
+            return;
+        }
+
+        $cache = \Config\Services::cache();
+        $toFetch = [];
+        foreach ($tables as $tbl) {
+            if ((int) ($tbl['is_dynamic'] ?? 0) === 1) {
+                continue;
+            }
+            $idApiRaw = trim((string) ($tbl['id_api'] ?? ''));
+            if ($idApiRaw === '') {
+                continue;
+            }
+            $idPortal = $this->resolvePortalId($idApiRaw);
+            if (!preg_match('/^[a-zA-Z0-9_-]{1,64}$/', $idPortal)) {
+                continue;
+            }
+            $cacheKey = 'portal_api_' . md5($idPortal);
+            $cached = $cache->get($cacheKey);
+            if (!is_array($cached) || isset($cached['error'])) {
+                $toFetch[$idPortal] = $cacheKey;
+            }
+        }
+
+        if (count($toFetch) <= 1) {
+            return;
+        }
+
+        $chunks = array_chunk($toFetch, 5, true);
+        foreach ($chunks as $batch) {
+            $mh = curl_multi_init();
+            $handles = [];
+            foreach ($batch as $idPortal => $cacheKey) {
+                $url = "https://satudata.jatengprov.go.id/api/v1/data/{$idPortal}?peruntukan=DDA";
+                $ch = curl_init($url);
+                curl_setopt_array($ch, [
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_CONNECTTIMEOUT => 5,
+                    CURLOPT_TIMEOUT        => 20,
+                    CURLOPT_HTTPHEADER     => [
+                        'Authorization: Bearer ' . $token,
+                        'Accept: application/json',
+                    ],
+                ]);
+                curl_multi_add_handle($mh, $ch);
+                $handles[$idPortal] = ['ch' => $ch, 'key' => $cacheKey];
+            }
+
+            $running = null;
+            do {
+                $status = curl_multi_exec($mh, $running);
+                if ($running) {
+                    curl_multi_select($mh, 0.5);
+                }
+            } while ($running > 0 && $status === CURLM_OK);
+
+            foreach ($handles as $item) {
+                $ch = $item['ch'];
+                $body = curl_multi_getcontent($ch);
+                $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                $err  = curl_error($ch);
+                curl_multi_remove_handle($mh, $ch);
+                curl_close($ch);
+
+                if (!$err && $code > 0 && $code < 400 && $body) {
+                    $decoded = json_decode($body, true);
+                    if (is_array($decoded) && !isset($decoded['error'])) {
+                        $cache->save($item['key'], $decoded, 900);
+                    }
+                }
+            }
+            curl_multi_close($mh);
+        }
+    }
+
     private function fetchPortalDataset(string $idPortal): array
     {
         if (!preg_match('/^[a-zA-Z0-9_-]{1,64}$/', $idPortal)) {
@@ -1247,7 +1334,8 @@ class MultiExcelExporter
             $ch  = curl_init($url);
             curl_setopt_array($ch, [
                 CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_TIMEOUT        => 25,
+                CURLOPT_CONNECTTIMEOUT => 5,
+                CURLOPT_TIMEOUT        => 20,
                 CURLOPT_HTTPHEADER     => [
                     'Authorization: Bearer ' . $token,
                     'Accept: application/json',

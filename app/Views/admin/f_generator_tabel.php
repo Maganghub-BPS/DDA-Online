@@ -3470,7 +3470,7 @@ $(document).ready(function() {
         }).then((result) => {
             if (result.isConfirmed) {
                 window.AksaraModal.loading('Melepas Status Dinamis...', 'Mohon tunggu, perubahan sedang diproses.');
-                window.location.href = url;
+                window.aksaraSubmitPost(url);
             }
         });
     });

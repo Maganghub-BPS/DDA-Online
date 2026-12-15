@@ -1111,53 +1111,12 @@ $(document).ready(function () {
             });
         });
 
-        reviewForm.addEventListener('submit', function (e) {
+        reviewForm.addEventListener('submit', function () {
             var conflictRes = document.getElementById('review_conflict_resolution');
-            if (conflictRes.value !== '') {
-                return true;
-            }
-            var noTabel = (noTabelInput.value || '').trim();
-            if (!noTabel) {
+            if (conflictRes) {
                 conflictRes.value = 'none';
-                return true;
             }
-
-            e.preventDefault();
-            var fd = new FormData();
-            fd.append('judul_ind', (document.getElementById('review_judul_ind').value || '').trim());
-            fd.append('no_tabel', noTabel);
-            fd.append('tahun', document.getElementById('review_ta_target').value || '<?= date('Y') ?>');
-            var exId = document.getElementById('review_exclude_id').value;
-            var exIdTab = document.getElementById('review_exclude_id_tabel').value;
-            if (exId) fd.append('exclude_id', exId);
-            if (exIdTab) fd.append('exclude_id_tabel', exIdTab);
-
-            fetch("<?= base_url('index.php/admin/check_new_table_conflict') ?>", {
-                method: 'POST',
-                body: fd
-            })
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-                if (data && data.conflict && conflictDialog) {
-                    var resolvedNo = data.no_tabel || noTabel;
-                    document.getElementById('conflict_modal_no').textContent = resolvedNo;
-                    document.getElementById('conflict_modal_ta').textContent = document.getElementById('review_ta_target').value || '';
-                    conflictDialog.querySelectorAll('.conflict-no-target').forEach(function (el) { el.textContent = resolvedNo; });
-                    document.getElementById('conflict_modal_existing_judul').textContent = data.existing_judul || '-';
-                    document.getElementById('conflict_modal_existing_opd').textContent = data.existing_opd || '-';
-                    document.getElementById('radio_opt_shift').checked = true;
-                    document.getElementById('card_opt_shift').classList.add('active');
-                    document.getElementById('card_opt_collab').classList.remove('active');
-                    conflictDialog.showModal();
-                } else {
-                    conflictRes.value = 'none';
-                    reviewForm.submit();
-                }
-            })
-            .catch(function () {
-                conflictRes.value = 'none';
-                reviewForm.submit();
-            });
+            return true;
         });
 
         if (conflictDialog) {

@@ -1391,9 +1391,9 @@ class Admin extends BaseController
 		$id_user		= $this->session->get('admin_id');
 
 		//var post
-		$p1				= md5($this->input->post('p1'));
-		$p2				= md5($this->input->post('p2'));
-		$p3				= md5($this->input->post('p3'));
+		$rawP1			= (string) ($this->input->post('p1') ?? '');
+		$rawP2			= (string) ($this->input->post('p2') ?? '');
+		$rawP3			= (string) ($this->input->post('p3') ?? '');
 
 		if ($ke == "simpan") {
 			$cek_password_lama	= $this->db->query("SELECT password FROM t_admin WHERE id = ?", [$id_user])->getRow();
@@ -1404,14 +1404,17 @@ class Admin extends BaseController
 				return redirect()->to('admin/profil');
 			}
 
-			if ($cek_password_lama->password != $p1) {
+			if (!hash_equals((string) $cek_password_lama->password, md5($rawP1))) {
 				$this->session->setFlashdata('k_passwod', '<div class="alert alert-danger py-2 text-xs mb-3">Password saat ini tidak sesuai.</div>');
 				return redirect()->to('admin/profil');
-			} else if ($p2 != $p3) {
+			} elseif (strlen($rawP2) < 8) {
+				$this->session->setFlashdata('k_passwod', '<div class="alert alert-danger py-2 text-xs mb-3">Password baru minimal 8 karakter.</div>');
+				return redirect()->to('admin/profil');
+			} elseif (!hash_equals($rawP2, $rawP3)) {
 				$this->session->setFlashdata('k_passwod', '<div class="alert alert-danger py-2 text-xs mb-3">Konfirmasi password baru tidak cocok.</div>');
 				return redirect()->to('admin/profil');
 			} else {
-				$this->db->query("UPDATE t_admin SET password = ? WHERE id = ?", [$p3, $id_user]);
+				$this->db->query("UPDATE t_admin SET password = ? WHERE id = ?", [md5($rawP3), $id_user]);
 				ActivityLogService::record('auth', 'Ganti Password', 'Mengubah password lokal akun sendiri', [
 					'status'      => 'warning',
 					'target_type' => 'user',
@@ -4209,6 +4212,9 @@ class Admin extends BaseController
 		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
 			return redirect()->to("admin/login");
 		}
+		if (!$this->request->is('post')) {
+			return $this->response->setStatusCode(405, 'Method Not Allowed');
+		}
 
 		$id_tabel = (int)$id;
 		$ta       = (int)($this->session->get('admin_ta') ?: date('Y'));
@@ -4244,6 +4250,9 @@ class Admin extends BaseController
 		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
 			return redirect()->to("admin/login");
 		}
+		if (!$this->request->is('post')) {
+			return $this->response->setStatusCode(405, 'Method Not Allowed');
+		}
 
 		// Keamanan RBAC: Hanya akun dengan hak verifikasi (Super Admin, Admin, LO) yang berwenang membatalkan verifikasi
 		if (!can('input_dda_verif')) {
@@ -4253,7 +4262,7 @@ class Admin extends BaseController
 
 		$id_tabel = (int)$id;
 		$ta       = (int)($this->session->get('admin_ta') ?: date('Y'));
-		$target_uk = trim((string)($this->request->getGet('unitkerja') ?: ''));
+		$target_uk = trim((string)($this->request->getPost('unitkerja') ?: ($this->request->getGet('unitkerja') ?: '')));
 		$mTabelDinamis = new \App\Models\M_tabeldinamis();
 		$ctx = $mTabelDinamis->resolveTableContext($id_tabel, $ta);
 		$id_master = $ctx['id_tabel'] ?: $id_tabel;
@@ -9874,9 +9883,9 @@ class Admin extends BaseController
 			return redirect()->to("admin/login");
 		}
 
-		// Hak akses: khusus Admin BPS / Super Admin
-		if (!$this->isAdminBps()) {
-			$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Akses ditolak! Generator Tabel Dinamis hanya dapat diakses oleh Admin BPS.</div>");
+		// Hak akses: khusus Admin BPS / Super Admin (LO tidak berwenang)
+		if (!can('master_tabel')) {
+			$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Akses ditolak! Generator Tabel Dinamis hanya dapat diakses oleh Admin BPS dan Super Admin.</div>");
 			return redirect()->to('admin');
 		}
 
@@ -10138,10 +10147,9 @@ class Admin extends BaseController
 			return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Unauthorized']);
 		}
 
-		// Hak akses: hanya untuk akun BPS
-		$unitkerjalogin = $this->session->get('admin_unitkerja');
-		if ($unitkerjalogin != 'bps') {
-			return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Akses ditolak! Fitur ini hanya untuk Admin BPS.']);
+		// Hak akses: khusus Admin BPS / Super Admin
+		if (!can('master_tabel')) {
+			return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Akses ditolak! Fitur ini hanya untuk Admin BPS dan Super Admin.']);
 		}
 
 		$ta = $this->session->get('admin_ta') ?: date('Y');
@@ -10213,9 +10221,8 @@ class Admin extends BaseController
 			return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Unauthorized']);
 		}
 
-		$unitkerjalogin = $this->session->get('admin_unitkerja');
-		if ($unitkerjalogin != 'bps') {
-			return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Akses ditolak! Fitur ini hanya untuk Admin BPS.']);
+		if (!can('master_tabel')) {
+			return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Akses ditolak! Fitur ini hanya untuk Admin BPS dan Super Admin.']);
 		}
 
 		$id_indikator = (int)$this->request->getPost('id_indikator');
@@ -10280,8 +10287,8 @@ class Admin extends BaseController
 		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
 			return redirect()->to("admin/login");
 		}
-		if (!$this->isAdminBps()) {
-			$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Akses ditolak! Generator Tabel Dinamis hanya dapat diakses oleh Admin BPS.</div>");
+		if (!can('master_tabel')) {
+			$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Akses ditolak! Generator Tabel Dinamis hanya dapat diakses oleh Admin BPS dan Super Admin.</div>");
 			return redirect()->to('admin');
 		}
 
@@ -10445,9 +10452,12 @@ class Admin extends BaseController
 		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
 			return redirect()->to("admin/login");
 		}
+		if (!$this->request->is('post')) {
+			return $this->response->setStatusCode(405, 'Method Not Allowed');
+		}
 
-		if (!$this->isAdminBps()) {
-			$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Akses ditolak! Pelepasan Tabel Dinamis hanya dapat dilakukan oleh Admin BPS.</div>");
+		if (!can('master_tabel')) {
+			$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Akses ditolak! Pelepasan Tabel Dinamis hanya dapat dilakukan oleh Admin BPS dan Super Admin.</div>");
 			return redirect()->to('admin');
 		}
 
@@ -11656,6 +11666,9 @@ class Admin extends BaseController
 		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
 			return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Sesi berakhir']);
 		}
+		if (!can('master_tabel')) {
+			return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'message' => 'Akses ditolak! Hanya Admin BPS dan Super Admin yang berwenang mengunci tahun default publikasi.']);
+		}
 
 		$id_indikator = (int)$this->request->getPost('id_indikator');
 		if (!$id_indikator) {
@@ -12372,23 +12385,63 @@ class Admin extends BaseController
 		$customName  = trim((string) ($this->request->getPost('file_name') ?? ''));
 
 		if (!is_array($tableIds) || empty($tableIds)) {
+			if ($this->request->isAJAX()) {
+				return $this->response->setStatusCode(400)->setJSON(['status' => 'error', 'message' => 'Pilih minimal 1 tabel untuk diekspor.']);
+			}
 			$this->session->setFlashdata('k', '<div class="alert alert-warning" id="alert">Pilih minimal 1 tabel untuk diekspor.</div>');
 			return redirect()->to('admin/export_excel');
 		}
 		if ($dariTahun < 1990 || $dariTahun > 2100 || $sampaiTahun < 1990 || $sampaiTahun > 2100) {
+			if ($this->request->isAJAX()) {
+				return $this->response->setStatusCode(400)->setJSON(['status' => 'error', 'message' => 'Rentang tahun tidak valid.']);
+			}
 			$this->session->setFlashdata('k', '<div class="alert alert-warning" id="alert">Rentang tahun tidak valid.</div>');
 			return redirect()->to('admin/export_excel');
+		}
+
+		// Lepas lock file session sebelum proses berat agar tab/AJAX lain tidak ikut terblokir
+		if (session_status() === PHP_SESSION_ACTIVE) {
+			session_write_close();
 		}
 
 		$exporter = new \App\Libraries\MultiExcelExporter();
 		$result   = $exporter->generate($tableIds, $dariTahun, $sampaiTahun, $customName);
 
 		if (empty($result['status'])) {
-			$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">' . esc($result['message'] ?? 'Gagal membuat file Excel.') . '</div>');
+			$errMsg = (string) ($result['message'] ?? 'Gagal membuat file Excel.');
+			if ($this->request->isAJAX()) {
+				return $this->response->setStatusCode(500)->setJSON(['status' => 'error', 'message' => $errMsg]);
+			}
 			return redirect()->to('admin/export_excel');
 		}
 
-		return $this->response->download($result['file_path'], null)->setFileName($result['file_name']);
+		// Sapu bersih file sisa ekspor yang berusia > 1 jam agar disk tidak menumpuk
+		$exportDir = rtrim(WRITEPATH, '/\\') . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'export_multi';
+		if (is_dir($exportDir)) {
+			$cutoff = time() - 3600;
+			foreach (glob($exportDir . DIRECTORY_SEPARATOR . '*.xlsx') ?: [] as $staleFile) {
+				if (is_file($staleFile) && @filemtime($staleFile) < $cutoff) {
+					@unlink($staleFile);
+				}
+			}
+		}
+
+		$filePath = (string) ($result['file_path'] ?? '');
+		$fileName = (string) ($result['file_name'] ?? 'export_dda.xlsx');
+		$binary   = is_file($filePath) ? @file_get_contents($filePath) : false;
+		if (is_file($filePath)) {
+			@unlink($filePath);
+		}
+		if ($binary === false) {
+			if ($this->request->isAJAX()) {
+				return $this->response->setStatusCode(500)->setJSON(['status' => 'error', 'message' => 'Gagal membaca file hasil ekspor Excel.']);
+			}
+			return redirect()->to('admin/export_excel');
+		}
+
+		return $this->response
+			->setHeader('X-Export-Filename', $fileName)
+			->download($fileName, $binary);
 	}
 
 	/**
@@ -12396,8 +12449,9 @@ class Admin extends BaseController
 	 */
 	private function ensureDokumenSuratTables(int $ta): void
 	{
-		$schemaSessionKey = 'dokumen_surat_schema_ok_' . $ta;
-		if ($this->session->get($schemaSessionKey)) {
+		$cache = \Config\Services::cache();
+		$schemaCacheKey = 'dokumen_surat_schema_v1_' . $ta;
+		if ($cache->get($schemaCacheKey)) {
 			return;
 		}
 
@@ -12494,7 +12548,7 @@ class Admin extends BaseController
 			}
 		}
 
-		$this->session->set($schemaSessionKey, 1);
+		$cache->save($schemaCacheKey, 1, 86400);
 	}
 
 	/**
@@ -12950,25 +13004,17 @@ class Admin extends BaseController
 		$id = (int) $this->request->getPost('id');
 		$judul = trim((string) $this->request->getPost('judul'));
 		$keterangan = trim((string) $this->request->getPost('keterangan'));
-		$jenis = trim((string) $this->request->getPost('jenis_dokumen'));
-		if (!in_array($jenis, ['umum', 'template_surat'], true)) {
-			$jenis = 'umum';
-		}
+		$jenis = 'template_surat';
 		$targetInstansi = trim((string) $this->request->getPost('target_instansi'));
 		if (!in_array($targetInstansi, ['semua', 'opd', 'vertikal'], true)) {
 			$targetInstansi = 'semua';
 		}
 		$teksRujukanOpd = mb_substr(trim((string) $this->request->getPost('teks_rujukan_opd')), 0, 255, 'UTF-8');
 		$teksRujukanVertikal = mb_substr(trim((string) $this->request->getPost('teks_rujukan_vertikal')), 0, 255, 'UTF-8');
-		if ($jenis !== 'template_surat') {
-			$teksRujukanOpd = null;
+		if ($targetInstansi === 'opd') {
 			$teksRujukanVertikal = null;
-		} else {
-			if ($targetInstansi === 'opd') {
-				$teksRujukanVertikal = null;
-			} elseif ($targetInstansi === 'vertikal') {
-				$teksRujukanOpd = null;
-			}
+		} elseif ($targetInstansi === 'vertikal') {
+			$teksRujukanOpd = null;
 		}
 
 		if ($judul === '') {
@@ -13010,24 +13056,16 @@ class Admin extends BaseController
 			}
 
 			$ext = strtolower($file->getClientExtension());
-			$allowedExt = ($jenis === 'template_surat') ? ['docx'] : ['pdf', 'docx', 'xlsx'];
-			if (!in_array($ext, $allowedExt, true)) {
-				$msg = ($jenis === 'template_surat')
-					? 'Template Surat Pengantar wajib berformat .docx.'
-					: 'Format dokumen yang diizinkan: PDF, DOCX, atau XLSX.';
-				$this->session->setFlashdata('k', '<div class="alert alert-warning" id="alert">' . $msg . '</div>');
+			if ($ext !== 'docx') {
+				$this->session->setFlashdata('k', '<div class="alert alert-warning" id="alert">Template Surat Pengantar wajib berformat .docx.</div>');
 				return redirect()->to('admin/dokumen_surat');
 			}
 
-			// Magic bytes validation
+			// Magic bytes validation (.docx = ZIP PK\x03\x04)
 			$tmpPath = $file->getTempName();
 			$head = @file_get_contents($tmpPath, false, null, 0, 8);
-			if ($ext === 'pdf' && ($head === false || !str_starts_with($head, '%PDF-'))) {
-				$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">File tidak valid sebagai PDF.</div>');
-				return redirect()->to('admin/dokumen_surat');
-			}
-			if (in_array($ext, ['docx', 'xlsx'], true) && ($head === false || !str_starts_with($head, "PK\x03\x04"))) {
-				$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">File tidak valid sebagai dokumen Office (.docx/.xlsx).</div>');
+			if ($head === false || !str_starts_with($head, "PK\x03\x04")) {
+				$this->session->setFlashdata('k', '<div class="alert alert-danger" id="alert">File tidak valid sebagai dokumen Word (.docx).</div>');
 				return redirect()->to('admin/dokumen_surat');
 			}
 

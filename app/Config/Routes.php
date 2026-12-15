@@ -29,7 +29,9 @@ $routes->post('admin/ajax_preview_bulk_portal', 'Admin::ajax_preview_bulk_portal
 $routes->get('admin/ajax_detail_master_tabel/(:num)', 'Admin::ajax_detail_master_tabel/$1');
 $routes->get('admin', 'Admin::index');
 $routes->post('admin/act_toggle_publish', 'Admin::act_toggle_publish');
-$routes->get('admin/batal_verif/(:num)', 'Admin::batal_verif/$1');
+$routes->post('admin/batal_verif/(:num)', 'Admin::batal_verif/$1');
+$routes->post('admin/batal_isi/(:num)', 'Admin::batal_isi/$1');
+$routes->post('admin/unlink_generator_tabel/(:num)', 'Admin::unlink_generator_tabel/$1');
 $routes->get('admin/download_template_tabel/(:num)', 'Admin::download_template_tabel/$1');
 $routes->get('admin/download_template_tabel/(:num)/(:num)', 'Admin::download_template_tabel/$1/$2');
 $routes->get('admin/generator_tabel/(:num)', 'Admin::generator_tabel/$1');
