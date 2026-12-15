@@ -457,17 +457,17 @@ if ($jenis_rekap == '2') {
                     <button id="portalOpdDropdownBtn" class="btn btn-sm bg-white border fw-semibold d-inline-flex align-items-center justify-content-between gap-2 mb-0 shadow-xs dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" style="border-radius: 10px; border-color: #cbd5e1 !important; color: #154679 !important; padding: 0.42rem 0.85rem; font-size: 0.8rem; min-width: 210px; max-width: 270px; height: 34px;">
                         <span class="d-inline-flex align-items-center gap-2 text-truncate">
                             <i class="bi bi-building flex-shrink-0"></i>
-                            <span id="portalOpdLabel" class="text-truncate">Semua Instansi (<?= count($portalOpdList); ?>)</span>
+                            <span id="portalOpdLabel" class="text-truncate">Semua OPD (<?= count($portalOpdList); ?>)</span>
                         </span>
                     </button>
                     <div class="dropdown-menu dropdown-menu-end p-2 border shadow-lg" style="border-radius: 0.85rem; border-color: #e2e8f0 !important; width: 320px; z-index: 1055;">
                         <div class="input-group input-group-sm mb-2">
                             <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px;"><i class="bi bi-search"></i></span>
-                            <input type="text" id="portalOpdSearchInput" class="form-control bg-light border-0 ps-0 shadow-none" placeholder="Cari instansi..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: 0.8rem; height: 32px;">
+                            <input type="text" id="portalOpdSearchInput" class="form-control bg-light border-0 ps-0 shadow-none" placeholder="Cari OPD..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: 0.8rem; height: 32px;">
                         </div>
                         <div id="portalOpdListWrap" style="max-height: 250px; overflow-y: auto;">
-                            <button type="button" class="dropdown-item portal-opd-option d-flex align-items-center justify-content-between rounded-2 py-2 px-2 active-opd" data-value="" data-label="Semua Instansi (<?= count($portalOpdList); ?>)" style="font-size: 0.8rem; background-color: #eef4fb; color: #154679; font-weight: 700;">
-                                <span class="text-truncate">Semua Instansi (<?= count($portalOpdList); ?>)</span>
+                            <button type="button" class="dropdown-item portal-opd-option d-flex align-items-center justify-content-between rounded-2 py-2 px-2 active-opd" data-value="" data-label="Semua OPD (<?= count($portalOpdList); ?>)" style="font-size: 0.8rem; background-color: #eef4fb; color: #154679; font-weight: 700;">
+                                <span class="text-truncate">Semua OPD (<?= count($portalOpdList); ?>)</span>
                                 <i class="bi bi-check-lg flex-shrink-0 ms-2" style="color: #154679;"></i>
                             </button>
                             <?php foreach ($portalOpdList as $ukCode => $ukName): ?>

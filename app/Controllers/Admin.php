@@ -3698,9 +3698,10 @@ class Admin extends BaseController
 					{$selectTt}
 				FROM m_list_tabel mt
 				JOIN m_konfigurasi_api ka ON mt.id = ka.id_tabel
-				LEFT JOIN m_unitkerja u ON mt.id_unitkerja = u.id_unitkerja
+				JOIN m_unitkerja u ON mt.id_unitkerja = u.id_unitkerja
 				{$joinTt}
 				WHERE mt.is_active = 1
+					AND LOWER(TRIM(COALESCE(u.jenis_instansi, ''))) = 'opd'
 					AND mt.no_tabel IS NOT NULL
 					AND TRIM(mt.no_tabel) != ''
 					AND TRIM(mt.no_tabel) != '-'
