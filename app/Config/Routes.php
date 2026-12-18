@@ -6,6 +6,7 @@ use CodeIgniter\Router\RouteCollection;
  * @var RouteCollection $routes
  */
 $routes->get('/', 'Home::index');
+$routes->get('instansi', 'Home::instansi');
 $routes->get('kebijakan-privasi', 'Home::kebijakan_privasi');
 $routes->get('sitemap.xml', 'Home::sitemap');
 $routes->setAutoRoute(true);

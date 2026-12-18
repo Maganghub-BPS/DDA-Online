@@ -309,3 +309,166 @@ if (!function_exists('formatInstansiName')) {
     }
 }
 
+if (!function_exists('getInstansiCategorySlug')) {
+    function getInstansiCategorySlug($id, $name): string
+    {
+        $idLower = strtolower(trim((string) $id));
+        $nameLower = strtolower(trim((string) $name));
+
+        $bps_ids = ['nerwilis', 'distribusi', 'produksi', 'sosial', 'bps', 'ipds'];
+        if (in_array($idLower, $bps_ids, true)) {
+            return 'bps';
+        }
+        foreach (['tim neraca', 'nerwilis', 'neraca wilayah', 'tim statistik distribusi', 'statistik distribusi', 'tim statistik produksi', 'statistik produksi', 'tim statistik sosial', 'statistik sosial', 'badan pusat statistik'] as $bk) {
+            if (strpos($nameLower, $bk) !== false) {
+                return 'bps';
+            }
+        }
+
+        $opd_ids = [
+            'bkd', 'bpbd', 'bpkad', 'bppd', 'bapenda', 'biropem', 'esdm', 'arsip', 'dkp', 'pemudaor',
+            'dinkes', 'koperasi', 'lingkunganhidup', 'binamarga', 'disdukcapil', 'dinsos',
+            'pertanian', 'ternaksehat', 'disnaker', 'modal', 'perakim', 'dishub', 'inspektorat',
+            'sekdprd', 'dinpendidikan', 'disperindag', 'dp3akb', 'kesbangpol', 'bappeda',
+            'diskominfo', 'kominfo', 'satpolpp', 'rsud', 'pariwisata'
+        ];
+        if (in_array($idLower, $opd_ids, true)) {
+            return 'opd';
+        }
+
+        $opd_keywords = [
+            'dinas', 'organisasi perangkat daerah', 'opd', 'badan kepegawaian daerah', 'badan penanggulangan',
+            'badan pengelola', 'badan perencanaan', 'bappeda', 'badan pendapatan', 'bapenda',
+            'badan kesatuan bangsa', 'kesbangpol', 'inspektorat', 'sekretariat dprd', 'sekdprd',
+            'sekretariat daerah', 'setda', 'biro ', 'satpol pp', 'satuan polisi pamong praja', 'rsud'
+        ];
+        foreach ($opd_keywords as $ok) {
+            if (strpos($nameLower, $ok) !== false) {
+                return 'opd';
+            }
+        }
+
+        return 'vertikal';
+    }
+}
+
+if (!function_exists('getOpdDirectoryMeta')) {
+    function getOpdDirectoryMeta($name, $index = 0, $id = ''): array
+    {
+        $lower = strtolower((string) $name);
+        $catSlug = getInstansiCategorySlug($id, $name);
+
+        if ($catSlug === 'bps') {
+            $catLabel = 'BPS';
+            $catFull  = 'Badan Pusat Statistik (BPS)';
+        } elseif ($catSlug === 'opd') {
+            $catLabel = 'OPD';
+            $catFull  = 'Organisasi Perangkat Daerah';
+        } else {
+            $catLabel = 'Vertikal';
+            $catFull  = 'Instansi Vertikal & Lembaga';
+        }
+
+        if ($catSlug === 'bps') {
+            $icon = 'bi bi-pie-chart-fill';
+        } elseif (strpos($lower, 'keuangan') !== false || strpos($lower, 'aset') !== false || strpos($lower, 'bpkad') !== false) {
+            $icon = 'bi bi-receipt';
+        } elseif (strpos($lower, 'pendapatan') !== false || strpos($lower, 'bapenda') !== false || strpos($lower, 'pajak') !== false) {
+            $icon = 'bi bi-cash-stack';
+        } elseif (strpos($lower, 'bank') !== false || strpos($lower, 'ojk') !== false) {
+            $icon = 'bi bi-bank2';
+        } elseif (strpos($lower, 'kesehatan') !== false || strpos($lower, 'rsud') !== false) {
+            $icon = 'bi bi-heart-pulse-fill';
+        } elseif (strpos($lower, 'pendidikan') !== false || strpos($lower, 'sekolah') !== false) {
+            $icon = 'bi bi-mortarboard-fill';
+        } elseif (strpos($lower, 'pertanian') !== false || strpos($lower, 'kehutanan') !== false || strpos($lower, 'lingkungan') !== false) {
+            $icon = 'bi bi-tree-fill';
+        } elseif (strpos($lower, 'perhubungan') !== false || strpos($lower, 'dishub') !== false) {
+            $icon = 'bi bi-signpost-split-fill';
+        } elseif (strpos($lower, 'hukum') !== false || strpos($lower, 'kejaksaan') !== false || strpos($lower, 'pengadilan') !== false) {
+            $icon = 'bi bi-briefcase-fill';
+        } else {
+            $palette = ['bi bi-building-fill-check', 'bi bi-bank', 'bi bi-buildings-fill', 'bi bi-building', 'bi bi-house-fill'];
+            $icon = $palette[$index % count($palette)];
+        }
+
+        return [
+            'icon'     => $icon,
+            'catSlug'  => $catSlug,
+            'catShort' => $catLabel,
+            'catLabel' => $catFull,
+        ];
+    }
+}
+
+if (!function_exists('getOpdLogoFile')) {
+    function getOpdLogoFile($idUnitKerja, $catSlug): string
+    {
+        $key = strtolower(trim((string) $idUnitKerja));
+        $map = [
+            'bpbd'            => 'bpbd.webp',
+            'achmadyani'      => 'angkasapura.webp',
+            'bi'              => 'bi.webp',
+            'bkkbn'           => 'bkkbn.webp',
+            'bkn'             => 'bkn.webp',
+            'bpdas'           => 'kehutanan.webp',
+            'bpjs'            => 'bpjs.webp',
+            'bpkp'            => 'bpkp.webp',
+            'bpn'             => 'bpn.webp',
+            'bpom'            => 'bpom.webp',
+            'bulog'           => 'bulog.webp',
+            'djbc'            => 'djbc.webp',
+            'djp1jateng'      => 'djp.webp',
+            'djp2jateng'      => 'djp.webp',
+            'djpb'            => 'djpb.webp',
+            'imigrasi'        => 'imigrasi.webp',
+            'kadin'           => 'kadin.webp',
+            'kai'             => 'kai.webp',
+            'kejaksaan'       => 'kejaksaan.webp',
+            'kemenag'         => 'kemenag.webp',
+            'kopertaisx'      => 'kemenag.webp',
+            'klimatologi'     => 'klimatologi.webp',
+            'koni'            => 'koni.webp',
+            'kpu'             => 'kpu.webp',
+            'lapas'           => 'lapas.webp',
+            'lldikti'         => 'kemendikbud.webp',
+            'ojk'             => 'ojk.webp',
+            'pegadaian'       => 'pegadaian.webp',
+            'pengadilanagama' => 'ma.webp',
+            'pengtinggi'      => 'ma.webp',
+            'ptun'            => 'ma.webp',
+            'perhutani'       => 'perhutani.webp',
+            'pertamina'       => 'pertamina.webp',
+            'pln'             => 'pln.webp',
+            'polda'           => 'polri.webp',
+            'pos'             => 'pos.webp',
+            'ptpn_ix'         => 'ptpn.webp',
+            'tanjungemas'     => 'kemenhub.webp',
+            'taspen'          => 'taspen.webp',
+        ];
+
+        $file = $map[$key] ?? '';
+        if ($file === '') {
+            if ($catSlug === 'bps') {
+                $file = 'bps.webp';
+            } elseif ($catSlug === 'opd') {
+                $file = 'jateng.webp';
+            }
+        }
+
+        if ($file !== '' && is_file(FCPATH . 'aset/images/instansi/' . $file)) {
+            return $file;
+        }
+        return '';
+    }
+}
+
+if (!function_exists('getOpdLogoUrl')) {
+    function getOpdLogoUrl($idUnitKerja, $name = ''): string
+    {
+        $catSlug = getInstansiCategorySlug($idUnitKerja, $name);
+        $file = getOpdLogoFile($idUnitKerja, $catSlug);
+        return $file !== '' ? base_url('aset/images/instansi/' . $file) . '?v=1.0' : '';
+    }
+}
+
