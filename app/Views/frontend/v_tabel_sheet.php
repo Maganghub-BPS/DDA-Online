@@ -183,17 +183,23 @@ if (strpos($iframe_url, '?') === false && strpos($iframe_url, '#') !== false) {
     .table-opd-badge {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        background: rgba(21, 70, 121, 0.08);
-        color: var(--bps-blue, #154679);
-        border: 1px solid rgba(21, 70, 121, 0.16);
-        border-radius: 6px;
-        padding: 2.5px 10px;
-        font-size: 0.78rem;
+        gap: 8px;
+        background: transparent;
+        color: #475569;
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        font-size: 0.85rem;
         font-weight: 600;
         margin-bottom: 8px;
         max-width: 100%;
         word-break: break-word;
+    }
+    .table-opd-logo {
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
+        flex-shrink: 0;
     }
 
     .table-main-title {
@@ -563,8 +569,13 @@ if (strpos($iframe_url, '?') === false && strpos($iframe_url, '#') !== false) {
             
             <!-- Title Details -->
             <div class="title-details-col">
+                <?php $sheetLogoUrl = getOpdLogoUrl($dda_info->id_unitkerja ?? '', $unitkerja_nm); ?>
                 <div class="table-opd-badge">
-                    <i class="bi bi-bank2"></i>
+                    <?php if ($sheetLogoUrl !== ''): ?>
+                        <img src="<?= esc($sheetLogoUrl, 'attr') ?>" alt="Logo <?= htmlspecialchars($unitkerja_nm) ?>" width="22" height="22" class="table-opd-logo">
+                    <?php else: ?>
+                        <i class="bi bi-bank2"></i>
+                    <?php endif; ?>
                     <span><?= htmlspecialchars($unitkerja_nm) ?></span>
                 </div>
                 <h1 class="table-main-title"><?= htmlspecialchars($judul_only) ?></h1>

@@ -320,128 +320,7 @@
         scroll-margin-top: 85px;
     }
 
-    /* Left Sidebar Menu Card */
-    .opd-sidebar-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 20px;
-        padding: 14px 10px;
-        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
-        position: sticky;
-        top: 100px;
-    }
-
-    .opd-sidebar-search {
-        position: relative;
-        display: flex;
-        align-items: center;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 8px 12px;
-        margin-bottom: 10px;
-        transition: all 0.2s ease;
-    }
-
-    .opd-sidebar-search:focus-within {
-        background: #ffffff;
-        border-color: var(--bps-blue);
-        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.12);
-    }
-
-    .opd-sidebar-search i {
-        color: #94a3b8;
-        font-size: 0.88rem;
-        margin-right: 8px;
-    }
-
-    .opd-sidebar-search input {
-        border: none;
-        background: transparent;
-        outline: none;
-        font-size: 0.86rem;
-        color: #0f172a;
-        width: 100%;
-        padding: 0;
-    }
-
-    .opd-sidebar-search input::placeholder {
-        color: #94a3b8;
-    }
-
-    .opd-sidebar-menu {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-    }
-
-    .opd-sidebar-item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 11px 16px;
-        border-radius: 12px;
-        background: transparent;
-        color: #334155;
-        font-weight: 600;
-        font-size: 0.9rem;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        text-decoration: none;
-        border: 1px solid transparent;
-        user-select: none;
-    }
-
-    .opd-sidebar-item:hover {
-        background: #f8fafc;
-        color: #0f172a;
-    }
-
-    .opd-sidebar-item.active {
-        background: #eef5ff;
-        color: var(--bps-blue);
-        border-color: rgba(21, 70, 121, 0.12);
-    }
-
-    .opd-sidebar-label {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-
-    .opd-sidebar-label i {
-        font-size: 1.05rem;
-        width: 20px;
-        text-align: center;
-        color: #64748b;
-        transition: color 0.2s ease;
-    }
-
-    .opd-sidebar-item.active .opd-sidebar-label i {
-        color: var(--bps-blue);
-    }
-
-    .opd-sidebar-badge {
-        background: #f1f5f9;
-        color: #64748b;
-        font-size: 0.78rem;
-        font-weight: 700;
-        padding: 3px 9px;
-        border-radius: 20px;
-        min-width: 28px;
-        text-align: center;
-        transition: all 0.2s ease;
-    }
-
-    .opd-sidebar-item.active .opd-sidebar-badge {
-        background: #dbeafe;
-        color: var(--bps-blue);
-    }
-
-    /* Elongated Horizontal Cards (Image 1 reference) */
+    /* Elongated Horizontal Cards */
     .opd-strip-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
@@ -490,6 +369,23 @@
     .opd-strip-icon[class*="opd-icon-"] {
         background: #eef5ff;
         color: var(--bps-blue);
+    }
+
+    .opd-strip-icon.has-logo {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        padding: 6px;
+        overflow: hidden;
+    }
+
+    .opd-strip-logo-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
     }
 
     .opd-strip-info {
@@ -727,29 +623,35 @@
     }
 
     .tcc-agency {
-        background: #edf4fc;
-        color: var(--bps-blue);
+        color: #475569;
         font-family: 'Inter', "Inter Fallback", sans-serif;
         font-size: 0.78rem;
-        font-weight: 700;
-        border-radius: 30px;
-        padding: 5px 12px;
-        display: inline-flex;
+        font-weight: 600;
+        line-height: 1.35;
+        display: flex;
         align-items: center;
-        gap: 7px;
+        gap: 8px;
         max-width: 100%;
-        border: 1px solid rgba(21, 70, 121, 0.08);
+    }
+
+    .tcc-agency-logo {
+        width: 20px;
+        height: 20px;
+        object-fit: contain;
+        flex-shrink: 0;
     }
 
     .tcc-agency i {
-        font-size: 0.8rem;
+        font-size: 0.88rem;
+        color: var(--bps-blue);
         flex-shrink: 0;
     }
 
     .tcc-agency span {
-        white-space: nowrap;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
         overflow: hidden;
-        text-overflow: ellipsis;
     }
 
     /* 2. Judul (Title) */
@@ -994,6 +896,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        gap: 8px;
         flex-shrink: 0;
         cursor: pointer;
         transition: background-color 0.15s ease;
@@ -1056,7 +959,8 @@
                         <i class="bi bi-x-lg"></i>
                     </button>
                     <button type="submit" class="btn-hero-search">
-                        Cari
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <span>Cari</span>
                     </button>
                 </div>
             </form>
@@ -1096,7 +1000,7 @@
                 <span class="stats-metric-link">Jelajahi <i class="bi bi-arrow-right"></i></span>
             </a>
 
-            <a href="#instansi" class="stats-metric-cell">
+            <a href="<?= base_url('instansi') ?>" class="stats-metric-cell">
                 <div class="stats-metric-left">
                     <div class="stats-metric-num is-orange">
                         <?= isset($total_opd) ? number_format($total_opd, 0, ',', '.') : '0' ?>
@@ -1113,412 +1017,60 @@
 </section>
 
 
-<!-- ===== JELAJAHI BERDASARKAN OPD / INSTANSI ===== -->
+<!-- ===== CUPLIKAN INSTANSI PENYEDIA DATA ===== -->
 <section id="instansi" class="instansi-section py-5">
     <div class="container py-2">
-        <!-- Section Header matching design language -->
         <div class="text-center mb-4 pb-1">
-            <h2 class="stats-section-title">Jelajahi Instansi</h2>
+            <h2 class="stats-section-title">Instansi Penyedia Data</h2>
             <p class="stats-section-subtitle">
-                Telusuri ketersediaan data statistik resmi berdasarkan Organisasi Perangkat Daerah (OPD), Instansi Vertikal, dan Tim Kerja BPS di Jawa Tengah.
+                Sebagian dari <?= !empty($opd_list) ? count($opd_list) : 'berbagai' ?> OPD, Instansi Vertikal, dan Tim Kerja BPS penyedia tabel statistik resmi di Jawa Tengah.
             </p>
         </div>
 
-        <?php
-        if (!function_exists('getInstansiCategorySlug')) {
-            function getInstansiCategorySlug($id, $name) {
-                $id = strtolower(trim((string)$id));
-                $nameLower = strtolower(trim((string)$name));
-
-                // 1. Identifikasi BPS (4 Tim BPS Jawa Tengah)
-                $bps_ids = ['nerwilis', 'distribusi', 'produksi', 'sosial', 'bps', 'ipds'];
-                if (in_array($id, $bps_ids)) {
-                    return 'bps';
-                }
-
-                $bps_keywords = [
-                    'tim neraca', 'nerwilis', 'neraca wilayah',
-                    'tim statistik distribusi', 'statistik distribusi',
-                    'tim statistik produksi', 'statistik produksi',
-                    'tim statistik sosial', 'statistik sosial',
-                    'badan pusat statistik'
-                ];
-                foreach ($bps_keywords as $bk) {
-                    if (strpos($nameLower, $bk) !== false) {
-                        return 'bps';
-                    }
-                }
-
-                // 2. Identifikasi Organisasi Perangkat Daerah (OPD) Pemprov Jawa Tengah berdasarkan ID resmi
-                $opd_ids = [
-                    'bkd', 'bpbd', 'bpkad', 'bppd', 'bapenda', 'biropem', 'esdm', 'arsip', 'dkp', 'pemudaor',
-                    'dinkes', 'koperasi', 'lingkunganhidup', 'binamarga', 'disdukcapil', 'dinsos',
-                    'pertanian', 'ternaksehat', 'disnaker', 'modal', 'perakim', 'dishub', 'inspektorat',
-                    'sekdprd', 'dinpendidikan', 'disperindag', 'dp3akb', 'kesbangpol', 'bappeda',
-                    'diskominfo', 'kominfo', 'satpolpp', 'rsud'
-                ];
-                if (in_array($id, $opd_ids)) {
-                    return 'opd';
-                }
-
-                // 3. Kata kunci Organisasi Perangkat Daerah (OPD) Pemprov Jawa Tengah
-                $opd_keywords = [
-                    'dinas', 'organisasi perangkat daerah', 'opd', 'badan kepegawaian', 'badan penanggulangan',
-                    'badan pengelola', 'badan perencanaan', 'bappeda', 'badan pendapatan', 'bapenda',
-                    'badan kesatuan bangsa', 'kesbangpol', 'inspektorat', 'sekretariat dprd', 'sekdprd',
-                    'sekretariat daerah', 'setda', 'biro ', 'satpol pp', 'satuan polisi pamong praja', 'rsud'
-                ];
-
-                foreach ($opd_keywords as $ok) {
-                    if (strpos($nameLower, $ok) !== false) {
-                        return 'opd';
-                    }
-                }
-
-                // 4. Sisanya adalah Instansi Vertikal & Lembaga Lainnya
-                return 'vertikal';
-            }
-        }
-
-        if (!function_exists('isOpdCategory')) {
-            function isOpdCategory($id, $name) {
-                return getInstansiCategorySlug($id, $name) === 'opd';
-            }
-        }
-
-        $cat_counts = [
-            'all' => !empty($opd_list) ? count($opd_list) : 0,
-            'opd' => 0,
-            'vertikal' => 0,
-            'bps' => 0
-        ];
-
-        if (!empty($opd_list)) {
-            foreach ($opd_list as $opd_item) {
-                $uid = isset($opd_item->id_unitkerja) ? $opd_item->id_unitkerja : '';
-                $slug = getInstansiCategorySlug($uid, $opd_item->unitkerja_ind);
-                if (isset($cat_counts[$slug])) {
-                    $cat_counts[$slug]++;
-                }
-            }
-        }
-
-        if (!function_exists('getOpdDirectoryMeta')) {
-            function getOpdDirectoryMeta($name, $index, $id = '') {
-                $lower = strtolower($name);
-                $idLower = strtolower(trim((string)$id));
-                $catSlug = getInstansiCategorySlug($id, $name);
-                
-                // Category classification (BPS, OPD, Instansi Vertikal)
-                if ($catSlug === 'bps') {
-                    $catLabel = 'Badan Pusat Statistik (BPS)';
-                } elseif ($catSlug === 'opd') {
-                    $catLabel = 'Organisasi Perangkat Daerah';
-                } else {
-                    $catLabel = 'Instansi Vertikal & Lembaga';
-                }
-
-                // Specific Icon per instansi / tim BPS
-                if (strpos($lower, 'neraca') !== false || $idLower === 'nerwilis') {
-                    $icon = 'bi bi-graph-up';
-                } elseif (strpos($lower, 'distribusi') !== false || $idLower === 'distribusi') {
-                    $icon = 'bi bi-box-seam-fill';
-                } elseif ((strpos($lower, 'produksi') !== false && strpos($lower, 'statistik') !== false) || $idLower === 'produksi') {
-                    $icon = 'bi bi-buildings';
-                } elseif (((strpos($lower, 'statistik sosial') !== false || strpos($lower, 'tim sosial') !== false) || $idLower === 'sosial') && strpos($lower, 'dinas') === false) {
-                    $icon = 'bi bi-people-fill';
-                } elseif (strpos($lower, 'kepegawaian') !== false || strpos($lower, 'sdm') !== false || strpos($lower, 'bkd') !== false) {
-                    $icon = 'bi bi-person-vcard-fill';
-                } elseif (strpos($lower, 'bencana') !== false || strpos($lower, 'bpbd') !== false) {
-                    $icon = 'bi bi-fire';
-                } elseif (strpos($lower, 'politik') !== false || strpos($lower, 'kesbangpol') !== false || strpos($lower, 'bangsa') !== false) {
-                    $icon = 'bi bi-flag-fill';
-                } elseif (strpos($lower, 'keuangan') !== false || strpos($lower, 'aset') !== false || strpos($lower, 'bpkad') !== false) {
-                    $icon = 'bi bi-receipt';
-                } elseif (strpos($lower, 'pendapatan') !== false || strpos($lower, 'bapenda') !== false || strpos($lower, 'pajak') !== false) {
-                    $icon = 'bi bi-cash-stack';
-                } elseif (strpos($lower, 'pom') !== false || strpos($lower, 'obat') !== false || strpos($lower, 'makanan') !== false) {
-                    $icon = 'bi bi-graph-up-arrow';
-                } elseif (strpos($lower, 'aliran sungai') !== false || strpos($lower, 'sungai') !== false || strpos($lower, 'das') !== false || strpos($lower, 'air') !== false) {
-                    $icon = 'bi bi-water';
-                } elseif (strpos($lower, 'bank') !== false || strpos($lower, 'bi ') !== false || strpos($lower, 'ojk') !== false) {
-                    $icon = 'bi bi-bank2';
-                } elseif (strpos($lower, 'kesehatan') !== false || strpos($lower, 'rsud') !== false) {
-                    $icon = 'bi bi-heart-pulse-fill';
-                } elseif (strpos($lower, 'pendidikan') !== false || strpos($lower, 'sekolah') !== false) {
-                    $icon = 'bi bi-mortarboard-fill';
-                } elseif (strpos($lower, 'pertanian') !== false || strpos($lower, 'kehutanan') !== false || strpos($lower, 'lingkungan') !== false || strpos($lower, 'pangan') !== false) {
-                    $icon = 'bi bi-tree-fill';
-                } elseif (strpos($lower, 'komunikasi') !== false || strpos($lower, 'informatika') !== false || strpos($lower, 'diskominfo') !== false) {
-                    $icon = 'bi bi-diagram-3-fill';
-                } elseif (strpos($lower, 'perhubungan') !== false || strpos($lower, 'dishub') !== false) {
-                    $icon = 'bi bi-signpost-split-fill';
-                } elseif (strpos($lower, 'hukum') !== false || strpos($lower, 'kejaksaan') !== false || strpos($lower, 'pengadilan') !== false) {
-                    $icon = 'bi bi-briefcase-fill';
-                } elseif (strpos($lower, 'sosial') !== false || strpos($lower, 'dinsos') !== false) {
-                    $icon = 'bi bi-people-fill';
-                } elseif (strpos($lower, 'energi') !== false || strpos($lower, 'esdm') !== false) {
-                    $icon = 'bi bi-lightning-charge-fill';
-                } elseif (strpos($lower, 'kearsipan') !== false || strpos($lower, 'perpustakaan') !== false) {
-                    $icon = 'bi bi-book-half';
-                } elseif (strpos($lower, 'pariwisata') !== false || strpos($lower, 'budaya') !== false) {
-                    $icon = 'bi bi-palette-fill';
-                } elseif (strpos($lower, 'industri') !== false || strpos($lower, 'perdagangan') !== false) {
-                    $icon = 'bi bi-buildings';
-                } elseif (strpos($lower, 'bappeda') !== false || strpos($lower, 'perencanaan') !== false) {
-                    $icon = 'bi bi-graph-up';
-                } elseif (strpos($lower, 'inspektorat') !== false) {
-                    $icon = 'bi bi-clipboard-check-fill';
-                } else {
-                    $palette = [
-                        'bi bi-building-fill-check',
-                        'bi bi-bank',
-                        'bi bi-buildings-fill',
-                        'bi bi-building',
-                        'bi bi-house-fill'
-                    ];
-                    $icon = $palette[$index % count($palette)];
-                }
-
-                return ['icon' => $icon, 'colorClass' => '', 'catSlug' => $catSlug, 'catLabel' => $catLabel];
-            }
-        }
-        ?>
-
-        <div class="row g-4 align-items-start">
-            <!-- Left Sidebar Toolbar (Image 1 & 2 reference) -->
-            <div class="col-lg-3 col-md-4">
-                <div class="opd-sidebar-card">
-                    <!-- Quick search inside sidebar -->
-                    <div class="opd-sidebar-search">
-                        <i class="bi bi-search"></i>
-                        <input type="text" id="opdFilterInput" placeholder="Cari instansi..." autocomplete="off">
-                        <button type="button" id="opdClearSearch" class="btn-clear-q" style="display: none; margin: 0 4px 0 0;" title="Hapus pencarian">
-                            <i class="bi bi-x-lg"></i>
-                        </button>
-                    </div>
-
-                    <!-- Category Items with Badges -->
-                    <div class="opd-sidebar-menu">
-                        <button type="button" class="opd-sidebar-item active" data-filter="all">
-                            <span class="opd-sidebar-label">
-                                <i class="bi bi-house-door-fill"></i>
-                                <span>Semua Instansi</span>
-                            </span>
-                            <span class="opd-sidebar-badge"><?= $cat_counts['all'] ?></span>
-                        </button>
-                        <button type="button" class="opd-sidebar-item" data-filter="opd">
-                            <span class="opd-sidebar-label">
-                                <i class="bi bi-bank"></i>
-                                <span>OPD</span>
-                            </span>
-                            <span class="opd-sidebar-badge"><?= $cat_counts['opd'] ?></span>
-                        </button>
-                        <button type="button" class="opd-sidebar-item" data-filter="vertikal">
-                            <span class="opd-sidebar-label">
-                                <i class="bi bi-bank2"></i>
-                                <span>Instansi Vertikal</span>
-                            </span>
-                            <span class="opd-sidebar-badge"><?= $cat_counts['vertikal'] ?></span>
-                        </button>
-                        <button type="button" class="opd-sidebar-item" data-filter="bps">
-                            <span class="opd-sidebar-label">
-                                <i class="bi bi-pie-chart-fill"></i>
-                                <span>BPS</span>
-                            </span>
-                            <span class="opd-sidebar-badge"><?= $cat_counts['bps'] ?></span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right Column: Elongated Horizontal Strip Cards (Image 1 reference) -->
-            <div class="col-lg-9 col-md-8">
-                <div class="row g-3" id="opd-grid">
-                    <?php if (!empty($opd_list)) { ?>
-                        <?php foreach($opd_list as $index => $opd) { 
-                            $meta = getOpdDirectoryMeta($opd->unitkerja_ind, $index, $opd->id_unitkerja ?? '');
-                            $displayName = formatInstansiName($opd->unitkerja_ind, $opd->id_unitkerja ?? '');
-                        ?>
-                            <div class="col-md-6 col-12 opd-item" data-category="<?= $meta['catSlug'] ?>" data-name="<?= strtolower(htmlspecialchars($displayName . ' ' . $opd->unitkerja_ind)) ?>" <?= $index >= 8 ? 'style="display:none;"' : '' ?>>
-                                <a href="<?= base_url('home/search?opd_search=' . urlencode($opd->unitkerja_ind)) ?>" class="opd-strip-card" title="<?= htmlspecialchars($displayName) ?>">
-                                    <!-- Left Round Icon with unified brand color -->
-                                    <div class="opd-strip-icon">
-                                        <i class="<?= $meta['icon'] ?>"></i>
-                                    </div>
-
-                                    <!-- Middle Details -->
-                                    <div class="opd-strip-info">
-                                        <h6 class="opd-strip-name"><?= htmlspecialchars($displayName) ?></h6>
-                                        <span class="opd-strip-meta"><?= $opd->total_tabel ?> Tabel Data</span>
-                                    </div>
-
-                                    <!-- Right Chevron Arrow -->
-                                    <div class="opd-strip-arrow">
-                                        <i class="bi bi-chevron-right"></i>
-                                    </div>
-                                </a>
-                            </div>
-                        <?php } ?>
-                    <?php } else { ?>
-                        <div class="col-12 text-center text-muted py-5 bg-white rounded-4 border">Belum ada data Instansi.</div>
+        <?php $previewInstansi = !empty($opd_list) ? array_slice($opd_list, 0, 8) : []; ?>
+        <div class="mx-auto" style="max-width: 960px;">
+            <div class="row g-3">
+                <?php if (!empty($previewInstansi)) { ?>
+                    <?php foreach ($previewInstansi as $index => $opd) {
+                        $meta = getOpdDirectoryMeta($opd->unitkerja_ind, $index, $opd->id_unitkerja ?? '');
+                        $displayName = formatInstansiName($opd->unitkerja_ind, $opd->id_unitkerja ?? '');
+                        $logoFile = getOpdLogoFile($opd->id_unitkerja ?? '', $meta['catSlug']);
+                    ?>
+                        <div class="col-md-6 col-12">
+                            <a href="<?= base_url('home/search?opd_search=' . urlencode($opd->unitkerja_ind)) ?>" class="opd-strip-card" title="<?= esc($displayName) ?>">
+                                <div class="opd-strip-icon <?= $logoFile !== '' ? 'has-logo' : '' ?>">
+                                    <?php if ($logoFile !== ''): ?>
+                                        <img src="<?= base_url('aset/images/instansi/' . $logoFile) ?>?v=1.0" alt="Logo <?= esc($displayName) ?>" width="34" height="34" loading="lazy" class="opd-strip-logo-img">
+                                    <?php else: ?>
+                                        <i class="<?= esc($meta['icon']) ?>"></i>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="opd-strip-info">
+                                    <h6 class="opd-strip-name"><?= esc($displayName) ?></h6>
+                                    <span class="opd-strip-meta"><?= (int)$opd->total_tabel ?> Tabel Data</span>
+                                </div>
+                                <div class="opd-strip-arrow">
+                                    <i class="bi bi-chevron-right"></i>
+                                </div>
+                            </a>
+                        </div>
                     <?php } ?>
-                </div>
-
-                <!-- Empty search state -->
-                <div id="opd-empty-state" class="text-center py-5 bg-white rounded-4 border mt-3" style="display: none;">
-                    <i class="bi bi-search fs-3 text-muted mb-2"></i>
-                    <p class="text-muted mb-0 fw-semibold">Tidak ditemukan instansi yang cocok dengan filter atau kata kunci.</p>
-                </div>
-
-                <!-- Bottom Button: Exactly matching Image 2 -->
-                <?php if (!empty($opd_list)) { ?>
-                <div class="text-center mt-4 pt-3" id="opd-actions-container">
-                    <button type="button" id="btn-load-more-opd" class="btn-opd-expand" style="<?= count($opd_list) > 8 ? '' : 'display: none;' ?>">
-                        <span>Tampilkan Semua (<?= count($opd_list) ?> Instansi)</span>
-                        <i class="bi bi-chevron-down"></i>
-                    </button>
-                    <button type="button" id="btn-hide-opd" class="btn-opd-collapse" style="display: none;">
-                        <i class="bi bi-chevron-up"></i>
-                        <span>Tutup Kembali</span>
-                    </button>
-                </div>
+                <?php } else { ?>
+                    <div class="col-12 text-center text-muted py-5 bg-white rounded-4 border">Belum ada data Instansi.</div>
                 <?php } ?>
             </div>
+
+            <?php if (!empty($opd_list)) { ?>
+                <div class="text-center mt-4 pt-2">
+                    <a href="<?= base_url('instansi') ?>" id="btn-load-more-opd" class="btn-opd-expand text-decoration-none">
+                        <span>Lihat Semua <?= count($opd_list) ?> Instansi</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            <?php } ?>
         </div>
     </div>
 </section>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    var opdItems = Array.from(document.querySelectorAll('.opd-item'));
-    var loadMoreBtn = document.getElementById('btn-load-more-opd');
-    var hideBtn = document.getElementById('btn-hide-opd');
-    var filterInput = document.getElementById('opdFilterInput');
-    var clearSearchBtn = document.getElementById('opdClearSearch');
-    var sidebarBtns = document.querySelectorAll('.opd-sidebar-item');
-    var emptyState = document.getElementById('opd-empty-state');
-    
-    var activeFilter = 'all';
-    var searchQuery = '';
-    var defaultVisible = 8;
-    var currentlyShown = defaultVisible;
-    var currentMatches = [];
-
-    function updateDisplay() {
-        currentMatches = opdItems.filter(function(item) {
-            var cat = item.getAttribute('data-category');
-            var name = item.getAttribute('data-name');
-            var matchesCat = (activeFilter === 'all' || cat === activeFilter);
-            var matchesSearch = (searchQuery === '' || name.indexOf(searchQuery) !== -1);
-            return matchesCat && matchesSearch;
-        });
-
-        // Hide all items first
-        opdItems.forEach(function(item) {
-            item.style.display = 'none';
-        });
-
-        if (currentMatches.length === 0) {
-            if (emptyState) emptyState.style.display = 'block';
-            if (loadMoreBtn) loadMoreBtn.style.display = 'none';
-            if (hideBtn) hideBtn.style.display = 'none';
-            return;
-        }
-
-        if (emptyState) emptyState.style.display = 'none';
-
-        if (searchQuery !== '') {
-            // Show all search matches
-            currentMatches.forEach(function(item) {
-                item.style.display = 'block';
-            });
-            if (loadMoreBtn) loadMoreBtn.style.display = 'none';
-            if (hideBtn) hideBtn.style.display = 'none';
-        } else {
-            // Paginated view
-            var toShow = currentMatches.slice(0, currentlyShown);
-            toShow.forEach(function(item) {
-                item.style.display = 'block';
-            });
-
-            if (loadMoreBtn) {
-                if (currentMatches.length > currentlyShown) {
-                    loadMoreBtn.style.display = 'inline-flex';
-                    var btnText = loadMoreBtn.querySelector('span');
-                    if (btnText) {
-                        var catText = (activeFilter === 'opd') ? 'OPD' : ((activeFilter === 'vertikal') ? 'Instansi Vertikal' : ((activeFilter === 'bps') ? 'Tim BPS' : 'Instansi'));
-                        btnText.textContent = 'Tampilkan Semua (' + currentMatches.length + ' ' + catText + ')';
-                    }
-                } else {
-                    loadMoreBtn.style.display = 'none';
-                }
-            }
-            if (hideBtn) {
-                hideBtn.style.display = (currentlyShown > defaultVisible && currentMatches.length > defaultVisible) ? 'inline-flex' : 'none';
-            }
-        }
-    }
-
-    // Sidebar Category Filter Clicks
-    sidebarBtns.forEach(function(btn) {
-        btn.addEventListener('click', function(e) {
-            e.preventDefault();
-            sidebarBtns.forEach(function(b) { b.classList.remove('active'); });
-            this.classList.add('active');
-            activeFilter = this.getAttribute('data-filter') || 'all';
-            currentlyShown = defaultVisible;
-            updateDisplay();
-        });
-    });
-
-    // Live Search in Sidebar
-    if (filterInput) {
-        filterInput.addEventListener('input', function() {
-            searchQuery = this.value.trim().toLowerCase();
-            if (clearSearchBtn) {
-                clearSearchBtn.style.display = (searchQuery !== '') ? 'inline-block' : 'none';
-            }
-            updateDisplay();
-        });
-    }
-
-    // Clear Search Click
-    if (clearSearchBtn) {
-        clearSearchBtn.addEventListener('click', function() {
-            if (filterInput) {
-                filterInput.value = '';
-                searchQuery = '';
-                this.style.display = 'none';
-                updateDisplay();
-            }
-        });
-    }
-
-    // Load More Click - Tampilkan seluruh instansi yang tersisa
-    if (loadMoreBtn) {
-        loadMoreBtn.addEventListener('click', function() {
-            currentlyShown = currentMatches.length;
-            updateDisplay();
-        });
-    }
-
-    // Hide / Reset Click
-    if (hideBtn) {
-        hideBtn.addEventListener('click', function() {
-            currentlyShown = defaultVisible;
-            updateDisplay();
-            var section = document.querySelector('.instansi-section');
-            if (section) {
-                section.scrollIntoView({ behavior: 'smooth' });
-            }
-        });
-    }
-
-    // Initial sync
-    updateDisplay();
-});
-</script>
 
 <!-- ===== DATASET TABULAR TERBARU ===== -->
 <section class="tabel-terbaru-section py-5">
@@ -1565,10 +1117,18 @@ document.addEventListener('DOMContentLoaded', function() {
                             <div class="swiper-slide" style="height: auto;">
                                 <div class="table-clean-card">
                                     <!-- 1. Instansi -->
+                                    <?php
+                                        $instLabel = formatInstansiName($row->unitkerja_ind ?? 'Instansi Daerah', $row->id_unitkerja ?? '');
+                                        $instLogoUrl = getOpdLogoUrl($row->id_unitkerja ?? '', $row->unitkerja_ind ?? '');
+                                    ?>
                                     <div class="tcc-header d-flex align-items-center">
-                                        <span class="tcc-agency text-truncate" title="<?= htmlspecialchars(formatInstansiName($row->unitkerja_ind ?? 'Instansi Daerah', $row->id_unitkerja ?? '')) ?>">
-                                            <i class="bi bi-bank2"></i>
-                                            <span><?= htmlspecialchars(formatInstansiName($row->unitkerja_ind ?? 'Instansi Daerah', $row->id_unitkerja ?? '')) ?></span>
+                                        <span class="tcc-agency" title="<?= htmlspecialchars($instLabel) ?>">
+                                            <?php if ($instLogoUrl !== ''): ?>
+                                                <img src="<?= esc($instLogoUrl, 'attr') ?>" alt="Logo <?= htmlspecialchars($instLabel) ?>" width="20" height="20" loading="lazy" class="tcc-agency-logo">
+                                            <?php else: ?>
+                                                <i class="bi bi-bank2"></i>
+                                            <?php endif; ?>
+                                            <span><?= htmlspecialchars($instLabel) ?></span>
                                         </span>
                                     </div>
 

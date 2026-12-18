@@ -312,17 +312,46 @@ $isConfigured  = ($indikator && $dimCount >= 2);
         color: #ffffff;
         vertical-align: 0.15em;
     }
+    .btn-year-filter {
+        background: #ffffff !important;
+        color: #154679 !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+    }
+    .btn-year-filter:hover,
+    .btn-year-filter:focus,
+    .btn-year-filter[aria-expanded="true"] {
+        background: #f8fafc !important;
+        border-color: #154679 !important;
+        color: #154679 !important;
+        box-shadow: none !important;
+    }
+    .btn-year-filter i,
+    .btn-year-filter:hover i,
+    .btn-year-filter:focus i,
+    .btn-year-filter[aria-expanded="true"] i,
+    .btn-year-filter.dropdown-toggle::after {
+        color: #154679 !important;
+    }
     .dropdown-menu-download {
-        border-radius: 14px !important;
-        min-width: 210px;
-        border: 1px solid rgba(0, 0, 0, 0.08) !important;
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04) !important;
+        border-radius: 12px !important;
+        min-width: 185px;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.1) !important;
+    }
+    .dropdown-menu-year {
+        border-radius: 12px !important;
+        min-width: 195px;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.1) !important;
+        font-size: 13px;
     }
     .dropdown-menu-download .dropdown-item {
         font-size: 13.5px;
-        font-weight: 500;
-        color: #334155;
-        transition: all 0.15s ease;
+        font-weight: 600;
+        color: #1e293b;
+        border-radius: 8px;
+        transition: background-color 0.12s ease, color 0.12s ease;
     }
     .dropdown-menu-download .dropdown-item:hover {
         background-color: #f1f5f9;
@@ -392,17 +421,23 @@ $isConfigured  = ($indikator && $dimCount >= 2);
     .table-opd-badge {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        background: rgba(21, 70, 121, 0.08);
-        color: var(--bps-blue, #154679);
-        border: 1px solid rgba(21, 70, 121, 0.16);
-        border-radius: 6px;
-        padding: 2.5px 10px;
-        font-size: 0.78rem;
+        gap: 8px;
+        background: transparent;
+        color: #475569;
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        font-size: 0.85rem;
         font-weight: 600;
         margin-bottom: 8px;
         max-width: 100%;
         word-break: break-word;
+    }
+    .table-opd-logo {
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
+        flex-shrink: 0;
     }
 
     .table-main-title {
@@ -616,7 +651,7 @@ $isConfigured  = ($indikator && $dimCount >= 2);
             justify-content: center;
             padding: 7px 12px !important;
             font-size: 12px !important;
-            border-radius: 9px !important;
+            border-radius: 50px !important;
         }
         .table-top-actions .btn-year-filter {
             background: #ffffff !important;
@@ -752,25 +787,26 @@ $isConfigured  = ($indikator && $dimCount >= 2);
                 <?php if (!empty($selectable_years)): ?>
                     <div class="dropdown">
                         <button class="btn btn-download-modern btn-year-filter d-flex align-items-center gap-2 dropdown-toggle px-3 py-1.5" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-                            <i class="bi bi-calendar-event" style="font-size: 15px; color: #bbc9d5;"></i> <span id="year-filter-label">Tahun (<?= count($selected_years ?? []); ?>)</span>
+                            <i class="bi bi-calendar3" style="font-size: 14px;"></i> <span id="year-filter-label">Tahun (<?= count($selected_years ?? []); ?>)</span>
                         </button>
-                        <div class="dropdown-menu dropdown-menu-start dropdown-menu-md-end p-3 shadow-lg border-0 mt-2" style="border-radius: 12px; min-width: 220px; font-size: 13px;">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <h6 class="dropdown-header px-0 mb-0 fw-bold text-dark" style="font-size: 11px;">PILIH TAHUN DATA</h6>
-                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-primary fw-semibold" style="font-size: 11px;" onclick="toggleAllYears()">Pilih Semua</button>
+                        <div class="dropdown-menu dropdown-menu-year dropdown-menu-start dropdown-menu-md-end p-2 mt-2">
+                            <div class="d-flex justify-content-between align-items-center px-2 pt-1 pb-2 border-bottom mb-2">
+                                <h6 class="dropdown-header p-0 mb-0 fw-bold text-secondary" style="font-size: 11px; letter-spacing: 0.4px;">TAHUN DATA</h6>
+                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" style="font-size: 12px; color: #154679;" onclick="toggleAllYears()">Pilih Semua</button>
                             </div>
-                            <div id="year-checklist-container" style="max-height: 200px; overflow-y: auto;">
+                            <div id="year-checklist-container" class="px-2" style="max-height: 200px; overflow-y: auto;">
                                 <?php foreach ($selectable_years as $yr): ?>
-                                    <div class="form-check mb-2">
+                                    <div class="form-check mb-1">
                                         <input class="form-check-input year-filter-check" type="checkbox" value="<?= $yr; ?>" id="yr-<?= $yr; ?>" <?= in_array($yr, $selected_years ?? [], true) ? 'checked' : ''; ?> onchange="applyYearFilter()">
-                                        <label class="form-check-label small fw-bold" for="yr-<?= $yr; ?>">
-                                            Tahun <?= $yr; ?>
+                                        <label class="form-check-label small fw-semibold" for="yr-<?= $yr; ?>">
+                                            <?= $yr; ?>
                                         </label>
                                     </div>
                                 <?php endforeach; ?>
                             </div>
-                            <hr class="my-2">
-                            <button type="button" onclick="resetYearFilter()" class="btn btn-sm btn-link text-muted p-0 text-decoration-none small w-100 text-center" style="font-size: 11px;">Reset ke Default</button>
+                            <div class="border-top mt-2 pt-2 text-center">
+                                <button type="button" onclick="resetYearFilter()" class="btn btn-sm btn-link text-muted p-0 text-decoration-none" style="font-size: 12px;">Reset default</button>
+                            </div>
                         </div>
                     </div>
                 <?php endif; ?>
@@ -779,15 +815,15 @@ $isConfigured  = ($indikator && $dimCount >= 2);
                     <button class="btn btn-download-modern d-flex align-items-center gap-2 dropdown-toggle px-3 py-1.5" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="bi bi-cloud-arrow-down" style="font-size: 15px; color: #bbc9d5;"></i> <span class="d-none d-sm-inline">Unduh Data</span><span class="d-inline d-sm-none">Unduh</span>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-download dropdown-menu-end p-2 border-0 mt-2">
+                    <ul class="dropdown-menu dropdown-menu-download dropdown-menu-end p-2 mt-2">
                         <li>
-                            <a class="dropdown-item d-flex align-items-center py-2 px-3 rounded-3" href="#" id="btn-export-excel">
-                                <i class="bi bi-file-earmark-excel me-2.5 fs-5" style="color: #198754;"></i> Format Excel (.xlsx)
+                            <a class="dropdown-item d-flex align-items-center gap-2 py-2 px-3" href="#" id="btn-export-excel">
+                                <i class="bi bi-file-earmark-excel" style="color: #16a34a; font-size: 1.05rem;"></i> <span>Excel (.xlsx)</span>
                             </a>
                         </li>
                         <li>
-                            <a class="dropdown-item d-flex align-items-center py-2 px-3 rounded-3" href="#" id="btn-export-pdf">
-                                <i class="bi bi-file-earmark-pdf me-2.5 fs-5" style="color: #dc3545;"></i> Format PDF (.pdf)
+                            <a class="dropdown-item d-flex align-items-center gap-2 py-2 px-3" href="#" id="btn-export-pdf">
+                                <i class="bi bi-file-earmark-pdf" style="color: #dc2626; font-size: 1.05rem;"></i> <span>PDF (.pdf)</span>
                             </a>
                         </li>
                     </ul>
@@ -810,8 +846,13 @@ $isConfigured  = ($indikator && $dimCount >= 2);
             
             <!-- Title Details -->
             <div class="title-details-col">
+                <?php $dinamisLogoUrl = getOpdLogoUrl($dda_info->id_unitkerja ?? '', $unitkerja_nm); ?>
                 <div class="table-opd-badge">
-                    <i class="bi bi-bank2"></i>
+                    <?php if ($dinamisLogoUrl !== ''): ?>
+                        <img src="<?= esc($dinamisLogoUrl, 'attr') ?>" alt="Logo <?= esc($unitkerja_nm); ?>" width="22" height="22" class="table-opd-logo">
+                    <?php else: ?>
+                        <i class="bi bi-bank2"></i>
+                    <?php endif; ?>
                     <span><?= esc($unitkerja_nm); ?></span>
                 </div>
                 <h1 class="table-main-title"><?= esc($cleanJudulInd); ?></h1>
@@ -862,7 +903,7 @@ $isConfigured  = ($indikator && $dimCount >= 2);
                 ]); ?>
 
                 <!-- 4. Satuan, Catatan, & Sumber Resmi -->
-                <div style="font-size: 11px; margin-top: 14px; color: #475569; line-height: 1.6;" class="table-footer-notes">
+                <div style="font-size: 12px; margin-top: 14px; color: #475569; line-height: 1.6;" class="table-footer-notes">
                     <?php if (!empty($indikator->satuan)): ?>
                         <div><b>Satuan/</b><i>Unit</i>: <?= esc($indikator->satuan); ?></div>
                     <?php endif; ?>

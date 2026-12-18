@@ -148,7 +148,7 @@
     /* Hero Title & Typography matching Beranda */
     .hero-title {
         font-family: 'Inter', "Inter Fallback", sans-serif;
-        font-size: clamp(2.8rem, 5.5vw, 4.4rem);
+        font-size: clamp(2.1rem, 3.8vw, 3rem);
         font-weight: 800;
         letter-spacing: -0.04em;
         line-height: 1.15;
@@ -330,16 +330,18 @@
     }
     
     .fb-group.select-group::after {
-        content: '\f078';
-        font-family: 'Font Awesome 6 Free';
-        font-weight: 900;
+        content: "\F282";
+        font-family: "bootstrap-icons" !important;
+        font-style: normal;
+        font-weight: normal;
         position: absolute;
         right: 14px;
         top: 50%;
         transform: translateY(-50%);
         pointer-events: none;
-        color: #94a3b8;
-        font-size: 0.72rem;
+        color: #64748b;
+        font-size: 0.78rem;
+        line-height: 1;
         transition: color 0.15s ease;
     }
 
@@ -411,29 +413,35 @@
     }
 
     .tcc-agency {
-        background: #edf4fc;
-        color: var(--bps-blue);
+        color: #475569;
         font-family: 'Inter', "Inter Fallback", sans-serif;
         font-size: 0.78rem;
-        font-weight: 700;
-        border-radius: 30px;
-        padding: 5px 12px;
-        display: inline-flex;
+        font-weight: 600;
+        line-height: 1.35;
+        display: flex;
         align-items: center;
-        gap: 7px;
+        gap: 8px;
         max-width: 100%;
-        border: 1px solid rgba(21, 70, 121, 0.08);
+    }
+
+    .tcc-agency-logo {
+        width: 20px;
+        height: 20px;
+        object-fit: contain;
+        flex-shrink: 0;
     }
 
     .tcc-agency i {
-        font-size: 0.8rem;
+        font-size: 0.88rem;
+        color: var(--bps-blue);
         flex-shrink: 0;
     }
 
     .tcc-agency span {
-        white-space: nowrap;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
         overflow: hidden;
-        text-overflow: ellipsis;
     }
 
     .tcc-title {
@@ -845,13 +853,24 @@
     }
     
     .rc-badge-opd {
-        background-color: #f8fafc;
-        color: #64748b;
-        border: 1px solid #e2e8f0;
+        background-color: transparent;
+        color: #475569;
+        border: none;
+        padding: 2px 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
     }
     
     .rc-badge-opd i {
         color: var(--bps-blue);
+    }
+
+    .rc-badge-logo {
+        width: 18px;
+        height: 18px;
+        object-fit: contain;
+        flex-shrink: 0;
     }
     
     .rc-badge-tahun {
@@ -1040,7 +1059,7 @@
         <?php endif; ?>
 
         <!-- SEARCH BAR (Modern Unified Capsule) -->
-        <div class="mx-auto" style="max-width: 1020px; width: 100%;">
+        <div class="mx-auto" style="max-width: 820px; width: 100%;">
             <form action="<?= base_url('home/search') ?>" method="GET" id="search-form">
                 <div class="filter-bar-horizontal">
                     
@@ -1157,10 +1176,17 @@
                                     );
                                     $agencyTitle = implode(' • ', $agencyNames);
                                 ?>
-                                <div class="tcc-header d-flex align-items-center flex-wrap gap-1">
-                                    <?php foreach ($agencyNames as $agencyLabel): ?>
-                                    <span class="tcc-agency text-truncate" title="<?= htmlspecialchars($agencyTitle) ?>">
-                                        <i class="bi bi-bank2"></i>
+                                <div class="tcc-header d-flex flex-column gap-1">
+                                    <?php foreach ($contributors as $contrib):
+                                        $agencyLabel = formatInstansiName($contrib->unitkerja_ind ?? 'Instansi Daerah', $contrib->id_unitkerja ?? '');
+                                        $agencyLogoUrl = getOpdLogoUrl($contrib->id_unitkerja ?? '', $contrib->unitkerja_ind ?? '');
+                                    ?>
+                                    <span class="tcc-agency" title="<?= htmlspecialchars($agencyTitle) ?>">
+                                        <?php if ($agencyLogoUrl !== ''): ?>
+                                            <img src="<?= esc($agencyLogoUrl, 'attr') ?>" alt="Logo <?= htmlspecialchars($agencyLabel) ?>" width="20" height="20" loading="lazy" class="tcc-agency-logo">
+                                        <?php else: ?>
+                                            <i class="bi bi-bank2"></i>
+                                        <?php endif; ?>
                                         <span><?= htmlspecialchars($agencyLabel) ?></span>
                                     </span>
                                     <?php endforeach; ?>
@@ -1226,10 +1252,16 @@
                                             'unitkerja_ind' => $row->unitkerja_ind ?? '-'
                                         ]];
                                         foreach ($contributors as $contrib):
+                                            $cLabel = formatInstansiName($contrib->unitkerja_ind ?? '-', $contrib->id_unitkerja ?? '');
+                                            $cLogoUrl = getOpdLogoUrl($contrib->id_unitkerja ?? '', $contrib->unitkerja_ind ?? '');
                                     ?>
                                     <span class="rc-badge rc-badge-opd">
-                                        <i class="bi bi-building"></i> 
-                                        <?= htmlspecialchars(formatInstansiName($contrib->unitkerja_ind ?? '-', $contrib->id_unitkerja ?? '')) ?>
+                                        <?php if ($cLogoUrl !== ''): ?>
+                                            <img src="<?= esc($cLogoUrl, 'attr') ?>" alt="Logo <?= htmlspecialchars($cLabel) ?>" width="18" height="18" loading="lazy" class="rc-badge-logo">
+                                        <?php else: ?>
+                                            <i class="bi bi-building"></i>
+                                        <?php endif; ?>
+                                        <span><?= htmlspecialchars($cLabel) ?></span>
                                     </span>
                                     <?php endforeach; ?>
                                 </div>

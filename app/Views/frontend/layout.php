@@ -2,6 +2,7 @@
 $uri = uri_string();
 $isHome = ($uri == '' || $uri == '/' || strpos($uri, 'search') !== false || strpos($uri, 'instansi') !== false);
 $isBeranda = ($uri == '' || $uri == '/' || $uri == 'home' || $uri == 'home/index' || current_url() == base_url() || current_url() == base_url('home'));
+$isInstansi = (strpos($uri, 'instansi') !== false || strpos(current_url(), 'instansi') !== false);
 $isSearch = (strpos($uri, 'search') !== false || strpos(current_url(), 'search') !== false);
 $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !== false);
 ?>
@@ -15,11 +16,12 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
     $pageMetaDesc  = isset($meta_description) && trim((string)$meta_description) !== ''
         ? mb_strimwidth(preg_replace('/\s+/', ' ', strip_tags((string)$meta_description)), 0, 160, '...')
         : 'AKSARA (Akses Data Provinsi Jawa Tengah Dalam Angka) — Portal resmi data statistik daerah BPS Provinsi Jawa Tengah.';
-    $pageOgUrl     = current_url();
+    $pageOgUrl     = isset($canonical_url) && trim((string)$canonical_url) !== '' ? trim((string)$canonical_url) : current_url();
     $pageOgImage   = base_url('aset/images/logo-aksara.png');
 ?>
     <title><?= esc($pageTitleFull) ?></title>
     <meta name="description" content="<?= esc($pageMetaDesc) ?>">
+    <link rel="canonical" href="<?= esc($pageOgUrl) ?>">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="id_ID">
     <meta property="og:site_name" content="AKSARA – BPS Provinsi Jawa Tengah">
@@ -31,6 +33,9 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
     <meta name="twitter:title" content="<?= esc($pageTitleFull) ?>">
     <meta name="twitter:description" content="<?= esc($pageMetaDesc) ?>">
     <meta name="twitter:image" content="<?= esc($pageOgImage) ?>">
+    <?php if (!empty($dataset_schema) && is_array($dataset_schema)): ?>
+    <script type="application/ld+json"><?= json_encode($dataset_schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+    <?php endif; ?>
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="<?= base_url('aset/images/logo-aksara.png') ?>?v=1.0">
     <link rel="shortcut icon" href="<?= base_url('aset/images/logo-aksara.png') ?>?v=1.0">
@@ -39,7 +44,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
         $preloadHeroFile = '';
         if ($isBeranda) {
             $preloadHeroFile = is_file(FCPATH . 'aset/images/hero-home-bg.webp') ? 'aset/images/hero-home-bg.webp' : 'aset/images/hero-home-bg.jpeg';
-        } elseif ($isSearch) {
+        } elseif ($isSearch || $isInstansi) {
             $preloadHeroFile = is_file(FCPATH . 'aset/images/hero-search-bg.webp') ? 'aset/images/hero-search-bg.webp' : 'aset/images/hero-search-bg.jpeg';
         }
         if ($preloadHeroFile !== '' && is_file(FCPATH . $preloadHeroFile)):
@@ -144,7 +149,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
 
         /* Modern Sleek Navbar - Transparent & Seamless over Hero Section */
         .navbar-custom {
-            padding: 18px 0;
+            padding: 15px 0;
             position: fixed;
             top: 0; 
             left: 0; 
@@ -173,16 +178,18 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
         .navbar-brand {
             font-family: 'Inter', "Inter Fallback", sans-serif;
             font-weight: 800;
-            font-size: 1.55rem;
+            font-size: 1.45rem;
             display: flex;
             align-items: center;
             gap: 12px;
             letter-spacing: -0.4px;
             text-decoration: none;
+            padding-top: 2px;
+            padding-bottom: 2px;
         }
         .navbar-brand-logo-img {
-            width: 64px;
-            height: 64px;
+            width: 54px;
+            height: 54px;
             object-fit: contain;
             flex-shrink: 0;
             transition: transform 0.2s ease;
@@ -190,19 +197,19 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
         .navbar-brand .brand-title {
             font-weight: 800;
             line-height: 1.1;
-            font-size: 1.55rem;
+            font-size: 1.45rem;
             display: flex;
             align-items: center;
-            letter-spacing: -0.5px;
+            letter-spacing: -0.4px;
             color: var(--bps-blue);
         }
         .navbar-brand .brand-title .brand-accent {
             color: var(--bps-orange);
         }
         .navbar-brand .brand-subtitle {
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             font-weight: 600;
-            letter-spacing: 0.2px;
+            letter-spacing: 0.1px;
             font-family: 'Inter', "Inter Fallback", sans-serif;
             line-height: 1.2;
             margin-top: 2px;
@@ -473,7 +480,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                 line-height: 1.1;
             }
             .navbar-brand .brand-subtitle {
-                font-size: 0.67rem !important;
+                font-size: 0.75rem !important;
                 margin-top: 2px;
             }
         }
@@ -572,21 +579,9 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             color: #ffffff;
             font-family: 'Inter', "Inter Fallback", sans-serif;
             font-weight: 700;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             letter-spacing: -0.2px;
-            margin-bottom: 20px;
-            position: relative;
-            padding-bottom: 10px;
-        }
-        .footer-title::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 28px;
-            height: 3px;
-            border-radius: 3px;
-            background: var(--bps-orange);
+            margin-bottom: 16px;
         }
 
         /* Navigation Links */
@@ -702,7 +697,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                 border-radius: 8px;
             }
             .footer-contact-label {
-                font-size: 0.65rem;
+                font-size: 0.75rem;
                 letter-spacing: 0.4px;
                 margin-bottom: 1px;
             }
@@ -716,8 +711,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             }
             .footer-title {
                 font-size: 0.96rem;
-                margin-bottom: 14px;
-                padding-bottom: 8px;
+                margin-bottom: 12px;
             }
             .latifa-widget {
                 bottom: 14px;
@@ -973,17 +967,17 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                     <ul class="navbar-nav align-items-lg-center gap-1 gap-lg-3">
                         <li class="nav-item">
                             <a class="nav-link <?= $isBeranda ? 'active' : '' ?>" id="nav-link-beranda" href="<?= base_url() ?>">
-                                <i class="bi bi-house-fill me-1"></i> Beranda
+                                <i class="bi bi-house-fill d-lg-none me-1"></i> Beranda
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" id="nav-link-instansi" href="<?= base_url('#instansi') ?>">
-                                <i class="bi bi-bank2 me-1"></i> Instansi
+                            <a class="nav-link <?= $isInstansi ? 'active' : '' ?>" id="nav-link-instansi" href="<?= base_url('instansi') ?>">
+                                <i class="bi bi-bank2 d-lg-none me-1"></i> Instansi
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link <?= $isSearch ? 'active' : '' ?>" id="nav-link-jelajah" href="<?= base_url('home/search') ?>">
-                                <i class="bi bi-compass-fill me-1"></i> Jelajah Data
+                                <i class="bi bi-compass-fill d-lg-none me-1"></i> Jelajah Data
                             </a>
                         </li>
                         <li class="nav-item nav-item-login ms-lg-2">
@@ -1046,7 +1040,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                             <i class="bi bi-chevron-right footer-link-icon"></i>
                             <span>Beranda Utama</span>
                         </a>
-                        <a href="<?= base_url('#instansi') ?>" class="footer-link">
+                        <a href="<?= base_url('instansi') ?>" class="footer-link">
                             <i class="bi bi-chevron-right footer-link-icon"></i>
                             <span>Jelajah Instansi</span>
                         </a>
@@ -1154,147 +1148,6 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
         window.addEventListener('resize', syncFixedNavbarOffset);
         syncFixedNavbarOffset();
         <?php endif; ?>
-
-        // Navigasi Cerdas & ScrollSpy untuk Beranda dan Instansi
-        (function() {
-            const navLinkBeranda = document.getElementById('nav-link-beranda');
-            const navLinkInstansi = document.getElementById('nav-link-instansi');
-            const instansiSection = document.getElementById('instansi');
-
-            function setActiveNav(target) {
-                if (!navLinkBeranda || !navLinkInstansi) return;
-                if (target === 'instansi') {
-                    navLinkInstansi.classList.add('active');
-                    navLinkBeranda.classList.remove('active');
-                } else if (target === 'beranda') {
-                    navLinkBeranda.classList.add('active');
-                    navLinkInstansi.classList.remove('active');
-                }
-            }
-
-            // Jalankan logika ScrollSpy hanya jika section #instansi ada di halaman saat ini (Beranda)
-            if (instansiSection) {
-                let scrollTimeout;
-                let isAutoScrolling = false;
-
-                function scrollToInstansi() {
-                    const navHeight = document.getElementById('mainNavbar')?.offsetHeight || 75;
-                    const targetY = instansiSection.getBoundingClientRect().top + window.pageYOffset - (navHeight + 10);
-                    window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
-                }
-
-                function checkScrollSpy() {
-                    if (isAutoScrolling) return;
-                    const rect = instansiSection.getBoundingClientRect();
-                    const navHeight = document.getElementById('mainNavbar')?.offsetHeight || 75;
-
-                    // Section #instansi dianggap aktif HANYA ketika area Jelajahi Instansi sedang berada di fokus layar utama
-                    // (rect.top telah mendekati navbar dan rect.bottom belum terlewati ke atas)
-                    const isInInstansiView = (rect.top <= navHeight + 70 && rect.bottom >= navHeight + 70);
-
-                    if (isInInstansiView) {
-                        setActiveNav('instansi');
-                    } else {
-                        // Di luar section #instansi (baik di atasnya seperti Hero maupun di bawahnya seperti Tabel Terbaru & Kenali Fitur Portal), status nav bar adalah Beranda!
-                        setActiveNav('beranda');
-                        // Jika hash #instansi masih tersisa di URL, bersihkan secara halus
-                        if (window.location.hash === '#instansi' && history.replaceState) {
-                            history.replaceState(null, null, window.location.pathname + window.location.search);
-                        }
-                    }
-                }
-
-                // 1. Sinkronisasi status saat halaman dimuat jika terdapat hash #instansi
-                if (window.location.hash === '#instansi') {
-                    setActiveNav('instansi');
-                    isAutoScrolling = true;
-                    setTimeout(function() {
-                        scrollToInstansi();
-                        clearTimeout(scrollTimeout);
-                        scrollTimeout = setTimeout(function() {
-                            isAutoScrolling = false;
-                            checkScrollSpy();
-                        }, 800);
-                    }, 300);
-                } else {
-                    checkScrollSpy();
-                }
-
-                function closeMobileDrawer() {
-                    const navDrawer = document.getElementById('navbarNav');
-                    if (navDrawer && navDrawer.classList.contains('show') && window.bootstrap && bootstrap.Offcanvas) {
-                        const bsOffcanvas = bootstrap.Offcanvas.getInstance(navDrawer) || new bootstrap.Offcanvas(navDrawer);
-                        bsOffcanvas.hide();
-                    }
-                }
-
-                // 2. Klik menu Beranda saat berada di halaman Beranda
-                if (navLinkBeranda) {
-                    navLinkBeranda.addEventListener('click', function(e) {
-                        e.preventDefault();
-                        closeMobileDrawer();
-                        setActiveNav('beranda');
-                        isAutoScrolling = true;
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                        if (history.replaceState) {
-                            history.replaceState(null, null, '<?= base_url() ?>');
-                        }
-                        clearTimeout(scrollTimeout);
-                        scrollTimeout = setTimeout(function() {
-                            isAutoScrolling = false;
-                            checkScrollSpy();
-                        }, 800);
-                    });
-                }
-
-                // 3. Smooth scroll ke #instansi saat tautan #instansi diklik
-                document.querySelectorAll('a[href*="#instansi"]').forEach(function(anchor) {
-                    anchor.addEventListener('click', function(e) {
-                        e.preventDefault();
-                        closeMobileDrawer();
-                        setActiveNav('instansi');
-                        isAutoScrolling = true;
-                        scrollToInstansi();
-                        if (history.pushState) {
-                            history.pushState(null, null, '<?= base_url('#instansi') ?>');
-                        }
-                        clearTimeout(scrollTimeout);
-                        scrollTimeout = setTimeout(function() {
-                            isAutoScrolling = false;
-                            checkScrollSpy();
-                        }, 800);
-                    });
-                });
-
-                // 4. ScrollSpy dinamis saat pengguna scroll manual di halaman Beranda
-                let isTicking = false;
-                window.addEventListener('scroll', function() {
-                    if (!isTicking) {
-                        window.requestAnimationFrame(function() {
-                            checkScrollSpy();
-                            isTicking = false;
-                        });
-                        isTicking = true;
-                    }
-                }, { passive: true });
-
-                // 5. Listener saat pengguna menekan tombol Back / Forward pada browser
-                window.addEventListener('hashchange', function() {
-                    if (window.location.hash === '#instansi') {
-                        setActiveNav('instansi');
-                        isAutoScrolling = true;
-                        scrollToInstansi();
-                        clearTimeout(scrollTimeout);
-                        scrollTimeout = setTimeout(function() {
-                            isAutoScrolling = false;
-                            checkScrollSpy();
-                        }, 800);
-                    } else {
-                        checkScrollSpy();
-                    }
-                });
-            }
-        })();
     </script>
 </body>
 </html>

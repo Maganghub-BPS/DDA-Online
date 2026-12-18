@@ -336,10 +336,14 @@ class Home extends BaseController
         $firstTitle = !empty($all_results[0]['judul_ind']) ? trim((string)$all_results[0]['judul_ind']) : 'Lihat Tabel';
         $firstUnit = !empty($all_results[0]['unitkerja_ind']) ? trim((string)$all_results[0]['unitkerja_ind']) : 'BPS Provinsi Jawa Tengah';
         $metaDesc = $firstTitle . ' — Sumber: ' . $firstUnit . '. Portal data statistik AKSARA BPS Provinsi Jawa Tengah.';
+        $firstTableId = !empty($all_results[0]['id_tabel']) ? (int)$all_results[0]['id_tabel'] : (is_numeric($table_id) ? (int)$table_id : 0);
+        $canonicalUrl = base_url('home/view_tabel?id=' . rawurlencode((string)$id_api) . ($firstTableId > 0 ? '&table_id=' . $firstTableId : ''));
 
         $data = [
             'title' => $firstTitle,
             'meta_description' => $metaDesc,
+            'canonical_url' => $canonicalUrl,
+            'dataset_schema' => $this->buildDatasetSchema($firstTitle, $firstUnit, $canonicalUrl),
             'api_results' => $all_results,
             'api_errors' => $api_error_msgs,
             'id_api' => $id_api,
@@ -380,10 +384,13 @@ class Home extends BaseController
 
         $sheetTitle = !empty($dda_info->judul_ind) ? trim((string)$dda_info->judul_ind) : 'Lihat Tabel';
         $sheetUnit = !empty($dda_info->unitkerja_ind) ? trim((string)$dda_info->unitkerja_ind) : 'BPS Provinsi Jawa Tengah';
+        $canonicalUrl = base_url('home/view_sheet?table_id=' . (int)$dda_info->id);
 
         $data = [
             'title' => $sheetTitle,
             'meta_description' => $sheetTitle . ' — Sumber: ' . $sheetUnit . '. Portal data statistik AKSARA BPS Provinsi Jawa Tengah.',
+            'canonical_url' => $canonicalUrl,
+            'dataset_schema' => $this->buildDatasetSchema($sheetTitle, $sheetUnit, $canonicalUrl),
             'sheet_url' => $trustedUrl,
             'dda_info' => $dda_info,
             'page' => 'frontend/v_tabel_sheet'
@@ -615,10 +622,13 @@ class Home extends BaseController
 
         $dinamisTitle = trim((string)$display_title) !== '' ? trim((string)$display_title) : 'Lihat Tabel';
         $dinamisUnit = !empty($dda_info->unitkerja_ind) ? trim((string)$dda_info->unitkerja_ind) : 'BPS Provinsi Jawa Tengah';
+        $canonicalUrl = base_url('home/view_dinamis/' . (int)$parsed_table_id);
 
         $data = [
             'title'            => $dinamisTitle,
             'meta_description' => $dinamisTitle . ' — Sumber: ' . $dinamisUnit . '. Portal data statistik AKSARA BPS Provinsi Jawa Tengah.',
+            'canonical_url'    => $canonicalUrl,
+            'dataset_schema'   => $this->buildDatasetSchema($dinamisTitle, $dinamisUnit, $canonicalUrl),
             'display_title'    => $display_title,
             'display_title_en' => $display_title_en,
             'tabel'            => $dda_info,
@@ -642,9 +652,41 @@ class Home extends BaseController
         return view('frontend/layout', $data);
     }
 
+    private function buildDatasetSchema(string $title, string $unitName, string $url): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'Dataset',
+            'name' => $title,
+            'description' => $title . ' — Sumber data: ' . $unitName . '. Publikasi statistik daerah pada portal AKSARA BPS Provinsi Jawa Tengah.',
+            'url' => $url,
+            'inLanguage' => 'id-ID',
+            'creator' => [
+                '@type' => 'Organization',
+                'name' => $unitName,
+            ],
+            'publisher' => [
+                '@type' => 'Organization',
+                'name' => 'Badan Pusat Statistik Provinsi Jawa Tengah',
+                'url' => base_url('/'),
+            ],
+            'includedInDataCatalog' => [
+                '@type' => 'DataCatalog',
+                'name' => 'AKSARA – Akses Data Provinsi Jawa Tengah Dalam Angka',
+                'url' => base_url('/'),
+            ],
+        ];
+    }
+
     public function instansi()
     {
-        return redirect()->to('/#instansi');
+        $opd_list = $this->frontendModel->getInstansiList();
+        return view('frontend/layout', [
+            'title'            => 'Direktori Instansi',
+            'meta_description' => 'Daftar lengkap OPD, Instansi Vertikal, dan Tim Kerja BPS penyedia tabel statistik resmi di portal AKSARA Provinsi Jawa Tengah.',
+            'opd_list'         => $opd_list,
+            'page'             => 'frontend/instansi',
+        ]);
     }
 
     public function kebijakan_privasi()
@@ -665,6 +707,7 @@ class Home extends BaseController
         if (!is_string($xml) || $xml === '') {
             $urls = [
                 ['loc' => base_url('/'), 'changefreq' => 'daily', 'priority' => '1.0'],
+                ['loc' => base_url('instansi'), 'changefreq' => 'weekly', 'priority' => '0.8'],
                 ['loc' => base_url('search'), 'changefreq' => 'daily', 'priority' => '0.9'],
                 ['loc' => base_url('kebijakan-privasi'), 'changefreq' => 'monthly', 'priority' => '0.3'],
             ];
