@@ -361,8 +361,14 @@
         let rawData = rawDataFull;
         if (currentSelectedYears.length > 0) {
             rawData = rawDataFull.filter(item => {
-                const itemYear = String(item.tahun || item.tahun_data || item.year || "");
-                return currentSelectedYears.includes(itemYear);
+                let rawYear = item.tahun || item.tahun_data || item.year || "";
+                if (!rawYear) {
+                    const yKey = Object.keys(item).find(k => /tahun|year|thn|periode/i.test(k));
+                    if (yKey) rawYear = item[yKey] || "";
+                }
+                const matchYr = String(rawYear).match(/\b(19\d\d|20\d\d)\b/);
+                const itemYear = matchYr ? matchYr[1] : String(rawYear).trim();
+                return !itemYear || currentSelectedYears.includes(itemYear);
             });
         }
         let finalCols = [];

@@ -28,7 +28,7 @@ if (empty($no_tabel) && preg_match('/^(\d+(?:\.\d+)+(?:[a-zA-Z])?)\s+(.*)$/u', $
     $no_tabel = $m_num[1];
 }
 if (empty($no_tabel)) {
-    $no_tabel = '1.1.1';
+    $no_tabel = '-';
 }
 
 $cleanJudulInd = format_judul_tabel($tabel->judul_ind, $tabel->periode_id ?? $tabel->periode ?? '');
@@ -731,12 +731,12 @@ $isConfigured  = ($indikator && $dimCount >= 2);
             ]); ?>
 
             <!-- FOOTER CATATAN DAN SUMBER RESMI DDA BPS -->
-            <div style="font-size: 11px; margin-top: 10px; opacity: 0.6; line-height: 1.5;" class="no-print">
+            <div style="font-size: 11px; margin-top: 10px; color: #475569; line-height: 1.5;" class="no-print">
                 <?php if (!empty($indikator->satuan)): ?>
                     <div><b>Satuan/</b><i>Unit</i>: <?= esc($indikator->satuan); ?></div>
                 <?php endif; ?>
                 <div><b>Catatan/</b><i>Note</i>: <?= nl2br(esc($indikator->catatan ?: '-')); ?></div>
-                <div><b>Sumber/</b><i>Source</i>: <?= esc($tabel->unitkerja_ind ?? 'BPS Provinsi Jawa Tengah'); ?></div>
+                <div><b>Sumber/</b><i>Source</i>: <?= esc(function_exists('formatInstansiName') ? formatInstansiName($tabel->unitkerja_ind ?? 'BPS Provinsi Jawa Tengah', $tabel->id_unitkerja ?? '') : ($tabel->unitkerja_ind ?? 'BPS Provinsi Jawa Tengah')); ?></div>
             </div>
         </div>
     </div>

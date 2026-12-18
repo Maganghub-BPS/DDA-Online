@@ -18,7 +18,10 @@ class Home extends BaseController
 
     private function sanitizeSearchInput($value): string
     {
-        $str = (string) ($value ?? '');
+        if (!is_string($value) && !is_numeric($value)) {
+            return '';
+        }
+        $str = (string) $value;
         // Hapus byte null dan pola komentar/pemisah SQL tanpa mengganggu strip tunggal (mis. 2024-2025)
         $str = str_replace(["\0", '--', '/*', '*/', ';'], ' ', $str);
         $str = trim((string) preg_replace('/\s+/', ' ', $str));
@@ -82,14 +85,21 @@ class Home extends BaseController
             return ['error' => 'Konfigurasi akses data belum tersedia.'];
         }
 
+        $sslVerify = filter_var(env('SATUDATA_SSL_VERIFY', true), FILTER_VALIDATE_BOOLEAN);
+
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, $sslVerify);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, $sslVerify ? 2 : 0);
         curl_setopt($ch, CURLOPT_TIMEOUT, 30);
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 15);
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        curl_setopt($ch, CURLOPT_MAXREDIRS, 3);
+        if (defined('CURLPROTO_HTTPS')) {
+            curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTPS);
+            curl_setopt($ch, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS);
+        }
         curl_setopt($ch, CURLOPT_ENCODING, "");
         curl_setopt($ch, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
         curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36');
@@ -98,20 +108,33 @@ class Home extends BaseController
             'Content-Type: application/json',
             'Accept: application/json'
         ]);
-        $output = curl_exec($ch);
+        $output   = curl_exec($ch);
+        $curlErr  = curl_errno($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
-        return json_decode($output, true);
+
+        if ($curlErr !== 0 || $output === false || $httpCode >= 400) {
+            return ['error' => 'Layanan data sedang tidak dapat dijangkau.'];
+        }
+
+        $decoded = json_decode($output, true);
+        return is_array($decoded) ? $decoded : ['error' => 'Format respons layanan data tidak valid.'];
     }
 
     public function view_tabel()
     {
-        $id_api = $this->request->getGet('id');
+        $id_api   = $this->request->getGet('id');
         $table_id = $this->request->getGet('table_id');
-        if (empty($id_api)) {
-            return redirect()->to('/');
+        if (!is_string($id_api) || trim($id_api) === '') {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Tabel data tidak ditemukan.');
         }
 
-        $ids = explode(',', $id_api);
+        $ids = array_values(array_filter(array_map('trim', explode(',', $id_api)), static fn($v) => $v !== ''));
+        if (empty($ids)) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Tabel data tidak ditemukan.');
+        }
+        // Batasi jumlah ID per request untuk mencegah penyalahgunaan/DoS
+        $ids = array_slice($ids, 0, 5);
 
         // Map id_api dari m_konfigurasi_api via Model
         $match_rows = $this->frontendModel->getMatchMapping($ids);
@@ -141,13 +164,15 @@ class Home extends BaseController
         $new_ids_str = implode(',', $new_ids);
 
         if ($has_mapped && $new_ids_str !== trim($id_api) && !empty($new_ids_str)) {
-            $table_id_param = (!empty($table_id) && is_numeric($table_id)) ? '&table_id=' . (int)$table_id : '';
+            $table_id_param = (is_scalar($table_id) && is_numeric($table_id)) ? '&table_id=' . (int)$table_id : '';
             return redirect()->to("home/view_tabel?id=" . rawurlencode($new_ids_str) . $table_id_param);
         }
 
         $all_results = [];
         $api_error_msgs = [];
-        $force_refresh = (bool)($this->request->getGet('refresh') ?? false);
+        // Hanya admin terautentikasi yang dapat memaksa refresh cache
+        $force_refresh = !empty(session()->get('admin_valid')) && (bool)($this->request->getGet('refresh') ?? false);
+        $parsed_table_id = (count($ids) === 1 && is_scalar($table_id) && is_numeric($table_id)) ? (int)$table_id : null;
 
         foreach ($ids as $id_p) {
             $id_p = trim($id_p);
@@ -167,21 +192,31 @@ class Home extends BaseController
                 continue;
             }
 
+            // Proteksi: Validasi metadata & status publikasi SEBELUM memanggil API SatuData
+            $dda_info = $this->frontendModel->getTableMetadata($parsed_table_id, $id_p);
+            if (!$dda_info || (int)($dda_info->is_publish ?? 0) !== 1) {
+                throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Tabel data tidak ditemukan.');
+            }
+
             // 1. Cek apakah respons API sudah tersimpan di Cache CI4
             $cache_key = 'satudata_api_' . preg_replace('/[^a-zA-Z0-9_]/', '_', $id_p);
             $cached_payload = !$force_refresh ? cache($cache_key) : null;
 
-            if (!empty($cached_payload) && is_array($cached_payload) && isset($cached_payload['data'])) {
+            if (!empty($cached_payload) && is_array($cached_payload) && array_key_exists('data', $cached_payload)) {
                 $all_rows = $cached_payload['data'];
                 $meta_info = $cached_payload['meta'] ?? null;
+                if (!empty($cached_payload['error'])) {
+                    $api_error_msgs[] = "ID [{$id_p}]: " . $cached_payload['error'];
+                }
             } else {
                 $page = 1;
                 $all_rows = [];
                 $meta_info = null;
                 $first_row_ids = [];
+                $last_error = null;
 
                 do {
-                    $url = "https://satudata.jatengprov.go.id/api/v1/data/" . rawurlencode($id_p) . "?peruntukan=DDA";
+                    $url = "https://satudata.jatengprov.go.id/api/v1/data/" . rawurlencode($id_p) . "?peruntukan=DDA" . ($page > 1 ? '&page=' . $page : '');
                     $res = $this->callApi2($url);
 
                     if ($res && !isset($res['error'])) {
@@ -224,34 +259,34 @@ class Home extends BaseController
                         $page++;
                     } else {
                         if (isset($res['error'])) {
+                            $last_error = $res['error'];
                             $api_error_msgs[] = "ID [{$id_p}]: " . $res['error'];
                         }
                         break;
                     }
                 } while ($page <= 200);
 
-                // Simpan ke Cache CI4 selama 2 jam (7200 detik) jika data berhasil diambil
+                // Simpan ke Cache CI4 selama 2 jam (7200 detik), atau negative cache 60 detik jika gagal
                 if (!empty($all_rows)) {
                     cache()->save($cache_key, [
                         'data' => $all_rows,
                         'meta' => $meta_info,
                         'cached_at' => time()
                     ], 7200);
+                } elseif ($last_error !== null) {
+                    cache()->save($cache_key, [
+                        'data' => [],
+                        'meta' => null,
+                        'error' => $last_error,
+                        'cached_at' => time()
+                    ], 60);
                 }
             }
 
-            // Fetch table metadata via Model
-            $parsed_table_id = (!empty($table_id) && is_numeric($table_id)) ? (int)$table_id : null;
-            $dda_info = $this->frontendModel->getTableMetadata($parsed_table_id, $id_p);
-
-            // Proteksi: Jika tabel berstatus Draft, tolak akses publik
-            if ($dda_info && (int)($dda_info->is_publish ?? 0) !== 1) {
-                return redirect()->to('/home/search')->with('error', 'Tabel data belum dipublikasikan untuk umum.');
-            }
-
             $no_tabel = !empty($dda_info->no_tabel) ? trim($dda_info->no_tabel) : '';
-            $req_tahun = $this->request->getGet('tahun') ?: $this->request->getGet('years');
-            $periode_id = !empty($req_tahun) ? $req_tahun : ($dda_info->periode_id ?? '');
+            $req_tahun_raw = $this->request->getGet('tahun') ?: $this->request->getGet('years');
+            $req_tahun = is_string($req_tahun_raw) ? $req_tahun_raw : (is_array($req_tahun_raw) ? implode(',', array_filter($req_tahun_raw, 'is_scalar')) : '');
+            $periode_id = $req_tahun !== '' ? $req_tahun : ($dda_info->periode_id ?? '');
             $raw_title_ind = $dda_info->judul_ind ?? ($meta_info['title'] ?? $meta_info['judul'] ?? '');
             $raw_title_en  = $dda_info->judul_en ?? ($meta_info['title_en'] ?? '');
 
@@ -279,6 +314,7 @@ class Home extends BaseController
             $final_res['dda_title']      = $formatted_title;
             $final_res['dda_title_en']   = $formatted_title_en;
             $final_res['config_tabel']   = $dda_info->config_tabel ?? null;
+            $final_res['id_unitkerja']   = $dda_info->id_unitkerja ?? '';
             $final_res['unitkerja_ind']  = $dda_info->unitkerja_ind ?? ($meta_info['instansi'] ?? $meta_info['opd'] ?? '-');
             $final_res['unitkerja_en']   = $dda_info->unitkerja_en ?? '-';
             $final_res['id_api']         = $id_p;
@@ -287,7 +323,7 @@ class Home extends BaseController
         }
 
         if (empty($all_results) && empty($api_error_msgs)) {
-            return redirect()->to('/home/search')->with('error', 'Parameter tabel tidak valid.');
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Tabel data tidak ditemukan.');
         }
 
         $data = [
@@ -305,35 +341,34 @@ class Home extends BaseController
     {
         $url = $this->request->getGet('url');
         $table_id = $this->request->getGet('table_id');
-        if (empty($url) && empty($table_id)) {
-            return redirect()->to('/');
+        $cleanUrl = is_string($url) ? trim($url) : null;
+        $parsed_table_id = (is_scalar($table_id) && is_numeric($table_id)) ? (int)$table_id : null;
+
+        if (empty($cleanUrl) && empty($parsed_table_id)) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Tabel data tidak ditemukan.');
         }
 
-        $parsed_table_id = (!empty($table_id) && is_numeric($table_id)) ? (int)$table_id : null;
-        $dda_info = $this->frontendModel->getSheetMetadata($parsed_table_id, $url);
+        $dda_info = $this->frontendModel->getSheetMetadata($parsed_table_id, $cleanUrl);
 
-        // Proteksi: Jika tabel berstatus Draft, tolak akses publik
-        if ($dda_info && (int)($dda_info->is_publish ?? 0) !== 1) {
-            return redirect()->to('/home/search')->with('error', 'Tabel data belum dipublikasikan untuk umum.');
+        // Proteksi: Wajib terdaftar, aktif, dan berstatus Published — selalu gunakan URL dari database
+        if (!$dda_info || (int)($dda_info->is_publish ?? 0) !== 1) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Tabel data tidak ditemukan.');
         }
 
-        if (empty($url) && $dda_info) {
-            $url = $dda_info->link_tabel;
-        }
-
-        $parsedUrl = is_string($url) ? parse_url(trim($url)) : false;
+        $trustedUrl = trim((string)($dda_info->link_tabel ?? ''));
+        $parsedUrl = $trustedUrl !== '' ? parse_url($trustedUrl) : false;
         $isValidSheetUrl = is_array($parsedUrl)
             && strtolower($parsedUrl['scheme'] ?? '') === 'https'
             && strtolower($parsedUrl['host'] ?? '') === 'docs.google.com'
             && str_starts_with($parsedUrl['path'] ?? '', '/spreadsheets/');
 
         if (!$isValidSheetUrl) {
-            return redirect()->to('/home/search')->with('error', 'Tautan spreadsheet tidak valid.');
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Tabel data tidak ditemukan.');
         }
 
         $data = [
             'title' => 'Lihat Tabel',
-            'sheet_url' => $url,
+            'sheet_url' => $trustedUrl,
             'dda_info' => $dda_info,
             'page' => 'frontend/v_tabel_sheet'
         ];
@@ -347,14 +382,14 @@ class Home extends BaseController
      */
     public function view_dinamis($table_id = null)
     {
-        $parsed_table_id = (!empty($table_id) && is_numeric($table_id)) ? (int)$table_id : null;
+        $parsed_table_id = (is_scalar($table_id) && is_numeric($table_id)) ? (int)$table_id : null;
         if (empty($parsed_table_id)) {
-            return redirect()->to('/home/search');
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Tabel data tidak ditemukan.');
         }
 
         $dda_info = $this->frontendModel->getDynamicTableMetadata($parsed_table_id);
         if (!$dda_info) {
-            return redirect()->to('/home/search')->with('error', 'Tabel data tidak ditemukan.');
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Tabel data tidak ditemukan.');
         }
 
         // Jika tabel merupakan API Kominfo (view_portal_tabel), arahkan ke view_tabel
@@ -366,18 +401,12 @@ class Home extends BaseController
             return redirect()->to("home/view_tabel?id=" . urlencode($portal_id) . "&table_id=" . $parsed_table_id);
         }
 
-        $ta = (int)(session()->get('admin_ta') ?: (session()->get('tahun') ?: date('Y')));
-        $context = $this->tabelDinamisModel->resolveTableContext($parsed_table_id, $ta, true);
-        $dda_info = $context['tabel'] ?: $dda_info;
-        $indikator = $context['indikator'];
-        $tahunTabel = $context['tahun_tabel'];
-        $dda_info->id_tahun_tabel = $tahunTabel ? (int)$tahunTabel->id : (int)$dda_info->id;
-
-        // Ambil riwayat publikasi resmi dari t_status_tahunan (harus sudah diisi, terverifikasi BPS, dan dipublish)
+        // Ambil riwayat publikasi resmi (global row id_unitkerja = '') dari t_status_tahunan
         $db = \Config\Database::connect();
         $pubRows = $db->table('t_status_tahunan')
             ->select('tahun')
             ->where('id_tabel', (int)$dda_info->id)
+            ->where('id_unitkerja', '')
             ->where('is_publish', 1)
             ->where('is_periksa', 1)
             ->where('is_confirm', '1')
@@ -387,8 +416,17 @@ class Home extends BaseController
 
         // Proteksi: Jika seluruh edisi tabel berstatus Draft, tolak akses publik
         if (empty($pubRows)) {
-            return redirect()->to('/home/search')->with('error', 'Tabel data belum dipublikasikan untuk umum.');
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Tabel data tidak ditemukan.');
         }
+
+        // Gunakan tahun publikasi maksimal dari data resmi (jangan pakai sesi admin_ta di halaman publik)
+        $maxPublishedDdaYear = max(array_map(static fn($r) => (int)$r['tahun'], $pubRows));
+        $ta = $maxPublishedDdaYear > 0 ? $maxPublishedDdaYear : (int)date('Y');
+        $context = $this->tabelDinamisModel->resolveTableContext($parsed_table_id, $ta, true);
+        $dda_info = $context['tabel'] ?: $dda_info;
+        $indikator = $context['indikator'];
+        $tahunTabel = $context['tahun_tabel'];
+        $dda_info->id_tahun_tabel = $tahunTabel ? (int)$tahunTabel->id : (int)$dda_info->id;
 
         $structureKolom  = null;
         $itemsKolom      = [];
@@ -469,45 +507,43 @@ class Home extends BaseController
 
             // Filter tahun data: hanya tampilkan tahun dari edisi DDA yang sah dipublish
             if (!empty($available_years)) {
-                if (!empty($pubRows)) {
-                    $isAnggaranPagu = (bool)preg_match('/(pagu|dipa|apbd|anggaran)/i', $dda_info->judul_ind ?? '');
-                    $maxPublishedDdaYear = max(array_map(static fn($r) => (int)$r['tahun'], $pubRows));
-                    $maxAllowedDataYear = $isAnggaranPagu ? $maxPublishedDdaYear : ($maxPublishedDdaYear - 1);
-                    $available_years = array_values(array_filter($available_years, static function ($yr) use ($maxAllowedDataYear) {
-                        return (int)$yr <= $maxAllowedDataYear;
-                    }));
-                } else {
-                    $available_years = [];
-                }
+                $isAnggaranPagu = (bool)preg_match('/(pagu|dipa|apbd|anggaran)/i', $dda_info->judul_ind ?? '');
+                $maxAllowedDataYear = $isAnggaranPagu ? $maxPublishedDdaYear : ($maxPublishedDdaYear - 1);
+                $available_years = array_values(array_filter($available_years, static function ($yr) use ($maxAllowedDataYear) {
+                    return (int)$yr <= $maxAllowedDataYear;
+                }));
             }
 
             if (empty($available_years)) {
-                return redirect()->to('/home/search')->with('error', 'Data untuk tabel ini belum dipublikasikan.');
+                throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Tabel data tidak ditemukan.');
             }
 
-            // Resolusi tahun terpilih:
-            // - Jika ada parameter URL (?tahun= / ?years=), gunakan pilihan manual user
-            // - Jika default:
-            //   * Tabel 1 Tahun (<= 1 tahun): Otomatis menampilkan tahun data aktif ($thDataDefault)
-            //   * Tabel Runtun Waktu (> 1 tahun): Pilihan B (Expanding Window: tahun lama + tahun data aktif)
+            // Resolusi tahun terpilih (dibatasi ke tahun yang sah dipublikasikan)
             $reqYears = $this->request->getGet('tahun') ?: $this->request->getGet('years');
             $rawReqList = [];
-            if (!empty($reqYears)) {
-                $rawReqList = is_array($reqYears) ? $reqYears : explode(',', (string)$reqYears);
+            if (is_array($reqYears)) {
+                $rawReqList = array_filter($reqYears, 'is_scalar');
+            } elseif (is_string($reqYears) || is_numeric($reqYears)) {
+                $rawReqList = explode(',', (string)$reqYears);
             }
 
             if (!empty($rawReqList)) {
-                $selected_years = $this->tabelDinamisModel->resolveDisplayYears($indikator->tahun_tampil ?? null, (int)$ta, $rawReqList, $indikator);
+                $parsedReq = array_values(array_unique(array_filter(array_map('intval', $rawReqList))));
+                $selected_years = array_values(array_intersect($parsedReq, $available_years));
+                if (empty($selected_years)) {
+                    $selected_years = [max($available_years)];
+                }
             } else {
                 // Default saat tabel diklik di frontend: tampilkan semua tahun yang tersedia
-                $selected_years = !empty($available_years) ? $available_years : [$thDataDefault];
+                $selected_years = $available_years;
             }
             sort($selected_years);
 
-            // Ambil seluruh sel nilai
+            // Ambil sel nilai HANYA untuk tahun yang terpilih dan sah dipublikasikan
             $db = \Config\Database::connect('default');
             $nilaiRows = $db->table('t_nilai_dinamis')
                 ->where('id_indikator', (int)$indikator->id)
+                ->whereIn('tahun_data', $selected_years)
                 ->get()
                 ->getResult();
 
@@ -551,8 +587,6 @@ class Home extends BaseController
             if (empty($selected_years)) {
                 $selected_years = [max($selectable_years)];
             }
-        } elseif (empty($selected_years) && !empty($selectable_years)) {
-            $selected_years = [max($selectable_years)];
         }
 
         $tipePeriodeTabel = $indikator->tipe_periode ?? 'tahunan';
@@ -590,23 +624,13 @@ class Home extends BaseController
 
     public function instansi()
     {
-        $q = $this->sanitizeSearchInput($this->request->getGet('q'));
-        $opd_list = $this->frontendModel->getInstansiList($q);
-
-        $data = [
-            'title' => 'Jelajah Instansi',
-            'opd_list' => $opd_list,
-            'q' => $q,
-            'page' => 'frontend/instansi'
-        ];
-
-        return view('frontend/layout', $data);
+        return redirect()->to('/#instansi');
     }
 
     public function kebijakan_privasi()
     {
         return view('frontend/layout', [
-            'title' => 'Kebijakan Privasi — AKSARA',
+            'title' => 'Kebijakan Privasi',
             'page'  => 'frontend/kebijakan_privasi',
         ]);
     }

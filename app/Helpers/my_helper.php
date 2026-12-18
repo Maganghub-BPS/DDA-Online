@@ -213,7 +213,7 @@ function formatDynamicCellValue($nilai, $simbol = null, int $settingDesimal = -1
             return '-';
         }
         // Simbol titik-titik -> BPS data belum tersedia
-        if (in_array($simbolTrim, ['...', '…', "\u{2026}", 'na', 'n.a', 'n.a.', 'n/a'])) {
+        if (in_array(strtolower($simbolTrim), ['...', '…', "\u{2026}", 'na', 'n.a', 'n.a.', 'n/a'], true)) {
             return '...';
         }
         return $simbolTrim;

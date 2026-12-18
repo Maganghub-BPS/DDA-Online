@@ -1111,7 +1111,7 @@ $kHeaderRowsPerPeriod = $hasRealKolom ? $buildKarakteristikHeaderRows($flatKolom
                                         : ($rowAgg !== null ? number_format($rowAgg, 2, ',', '.') : '-');
                                 ?>
                                     <td class="text-end fw-bold" style="border: 1px solid #ffffff; padding: 6px 12px; font-size: 12px; background: #fed7aa; color: #9a3412;">
-                                        <?= $displayCell; ?>
+                                        <?= esc($displayCell); ?>
                                     </td>
                                 <?php else:
                                     $kId      = (int)$lCol['item_id'];
@@ -1153,7 +1153,7 @@ $kHeaderRowsPerPeriod = $hasRealKolom ? $buildKarakteristikHeaderRows($flatKolom
                                     }
                                 ?>
                                     <td class="text-end <?= $cellPreviewClass; ?>" style="border: 1px solid #dee2e6; padding: 6px 12px; font-size: 12px; <?= $previewStyle; ?>">
-                                        <?= $displayCell; ?>
+                                        <?= esc($displayCell); ?>
                                     </td>
                                 <?php endif; ?>
                             <?php endforeach; ?>
@@ -1451,7 +1451,7 @@ $kHeaderRowsPerPeriod = $hasRealKolom ? $buildKarakteristikHeaderRows($flatKolom
                                     : ($rowAgg !== null ? number_format($rowAgg, 2, ',', '.') : '-');
                             ?>
                                 <td class="text-end fw-bold" style="border: 1px solid #e2e8f0; padding: 6px 12px; font-size: 12px; <?= ($isTotalRow ? 'background: #154679; color: #ffffff !important;' : 'background: #dbeafe; color: #1e3a8a;'); ?>">
-                                    <?= $displayCell; ?>
+                                    <?= esc($displayCell); ?>
                                 </td>
                             <?php elseif (!empty($lCol['is_group_total'])):
                                 $gKey = $lCol['group_key'];
@@ -1468,7 +1468,7 @@ $kHeaderRowsPerPeriod = $hasRealKolom ? $buildKarakteristikHeaderRows($flatKolom
                                     : ($gVal !== null ? number_format($gVal, 2, ',', '.') : '-');
                             ?>
                                 <td class="text-end fw-semibold" style="border: 1px solid #e2e8f0; padding: 6px 12px; font-size: 12px; <?= ($isTotalRow ? 'background: #154679; color: #ffffff !important;' : 'background: #f1f6fc; color: #1e293b;'); ?>">
-                                    <?= $displayCell; ?>
+                                    <?= esc($displayCell); ?>
                                 </td>
                             <?php else:
                                 $yr  = $lCol['tahun'];
@@ -1521,7 +1521,7 @@ $kHeaderRowsPerPeriod = $hasRealKolom ? $buildKarakteristikHeaderRows($flatKolom
                                 }
                             ?>
                                 <td class="text-end <?= $cellPreviewClass; ?>" style="border: 1px solid #dee2e6; padding: 6px 12px; font-size: 12px; <?= $previewStyle; ?> <?= ($isTotalRow ? 'color: #ffffff !important; font-weight: bold;' : ''); ?>">
-                                    <?= $displayCell; ?>
+                                    <?= esc($displayCell); ?>
                                 </td>
                             <?php endif; ?>
                         <?php endforeach; ?>
@@ -1620,7 +1620,7 @@ $kHeaderRowsPerPeriod = $hasRealKolom ? $buildKarakteristikHeaderRows($flatKolom
                             : ($simb ?: ($val !== null ? number_format((float)$val, 2, ',', '.') : '-'));
                     ?>
                         <td class="text-end fw-bold" style="border: 1px solid rgba(255,255,255,0.25); padding: 6px 12px; font-size: 12px; color: #ffffff; background: #154679;">
-                            <?= $displayCell; ?>
+                            <?= esc($displayCell); ?>
                         </td>
                     <?php endforeach; ?>
                 </tr>
@@ -1684,7 +1684,7 @@ $kHeaderRowsPerPeriod = $hasRealKolom ? $buildKarakteristikHeaderRows($flatKolom
                             : ($cVal !== null ? number_format($cVal, 2, ',', '.') : '-');
                     ?>
                         <td class="text-end fw-bold" style="border: 1px solid rgba(255,255,255,0.25); padding: 8px 12px; font-size: 12px; color: #ffffff; background: #154679;">
-                            <?= $displayCell; ?>
+                            <?= esc($displayCell); ?>
                         </td>
                     <?php endforeach; ?>
                 </tr>

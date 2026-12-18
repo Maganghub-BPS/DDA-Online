@@ -258,7 +258,8 @@
                             itemTitleId = mNum[2];
                         }
                     } else {
-                        itemTitleId = itemTitleId.replace(new RegExp('^Tabel\\s+' + itemTabelNum.replace('.', '\\.') + '\\s*', 'i'), '').trim();
+                        const escapedTabelNum = itemTabelNum.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                        itemTitleId = itemTitleId.replace(new RegExp('^Tabel\\s+' + escapedTabelNum + '\\s*', 'i'), '').trim();
                     }
 
                     itemTitleId = itemTitleId.replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -355,9 +356,12 @@
                             tr.classList.contains('row-total') ||
                             tr.classList.contains('total-row') ||
                             tr.classList.contains('bg-total') ||
-                            txt.includes('jawa tengah') ||
-                            txt.includes('total') ||
-                            firstTxt.startsWith('jumlah')
+                            firstTxt === 'jawa tengah' ||
+                            firstTxt === 'provinsi jawa tengah' ||
+                            firstTxt === 'total' ||
+                            firstTxt === 'jumlah' ||
+                            firstTxt.startsWith('jumlah ') ||
+                            firstTxt.startsWith('total ')
                         );
 
                         if (isTot) {

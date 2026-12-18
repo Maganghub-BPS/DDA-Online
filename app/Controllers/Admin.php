@@ -1673,6 +1673,13 @@ class Admin extends BaseController
 			return redirect()->to('admin/login?sso_error=not_configured');
 		}
 
+		$taParam = trim((string)($this->request->getGet('ta') ?? ''));
+		if (preg_match('/^\d{4}$/', $taParam)) {
+			$this->session->set('sso_selected_ta', $taParam);
+		} else {
+			$this->session->remove('sso_selected_ta');
+		}
+
 		return redirect()->to($sso->createAuthRequest($this->session));
 	}
 
@@ -1753,7 +1760,11 @@ class Admin extends BaseController
 			$matched->foto = $photo;
 		}
 
-		$this->establishAdminSession($matched, date('Y'), 'keycloak', $tokenRes['id_token'] ?? null);
+		$selectedTa = (string)($this->session->get('sso_selected_ta') ?? '');
+		$this->session->remove('sso_selected_ta');
+		$loginTa = preg_match('/^\d{4}$/', $selectedTa) ? $selectedTa : date('Y');
+
+		$this->establishAdminSession($matched, $loginTa, 'keycloak', $tokenRes['id_token'] ?? null);
 		return redirect()->to('admin');
 	}
 
@@ -2456,7 +2467,8 @@ class Admin extends BaseController
 			$dataemail_lo = $lo !== '' ? $this->db->query("select * from t_admin where username=?", [$lo])->getRow() : null;
 			$email_lo     = $dataemail_lo->email ?? '';
 
-			if (!empty($emailtopik) && filter_var($emailtopik, FILTER_VALIDATE_EMAIL) && class_exists('\PHPMailer')) {
+			$smtpEnabled = filter_var(env('SMTP_ENABLED', false), FILTER_VALIDATE_BOOLEAN);
+			if ($smtpEnabled && !empty($emailtopik) && filter_var($emailtopik, FILTER_VALIDATE_EMAIL) && class_exists('\PHPMailer')) {
 				try {
 					$mail = new \PHPMailer();
 					$mail->IsSMTP();
@@ -2513,7 +2525,8 @@ class Admin extends BaseController
 			$dataemail_lo = $lo !== '' ? $this->db->query("select * from t_admin where username=?", [$lo])->getRow() : null;
 			$email_lo     = $dataemail_lo->email ?? '';
 
-			if (!empty($emailcomment) && filter_var($emailcomment, FILTER_VALIDATE_EMAIL) && class_exists('\PHPMailer')) {
+			$smtpEnabled = filter_var(env('SMTP_ENABLED', false), FILTER_VALIDATE_BOOLEAN);
+			if ($smtpEnabled && !empty($emailcomment) && filter_var($emailcomment, FILTER_VALIDATE_EMAIL) && class_exists('\PHPMailer')) {
 				try {
 					$mail = new \PHPMailer();
 					$mail->IsSMTP();
@@ -3738,6 +3751,9 @@ class Admin extends BaseController
 	 */
 	public function sync_status_tahunan()
 	{
+		if (!$this->request->is('post')) {
+			return redirect()->to('admin/report');
+		}
 		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
 			return redirect()->to('admin/login');
 		}
@@ -4377,8 +4393,10 @@ class Admin extends BaseController
 				])->setStatusCode(422);
 			}
 
-			// 2. Syarat Pengisian: Harus sudah diisi pada tahun target ($ta - 1)
+			// 2. Syarat Pengisian: Harus sudah diisi pada tahun target ($ta - 1, atau $ta untuk tabel Anggaran/Pagu)
+			$isAnggaranPagu = (bool)preg_match('/(pagu|dipa|apbd|anggaran)/i', (string)($tabel->judul_ind ?? ''));
 			$thDataCheck = (int)$ta - 1;
+			$allowedCheckYears = $isAnggaranPagu ? [(int)$ta, $thDataCheck] : [$thDataCheck];
 			$thDataStr = (string)$thDataCheck;
 			$is_portal = (stripos($statusTahunan->link_tabel ?? '', 'portal') !== false || 
 			              stripos($statusTahunan->link_tabel ?? '', 'satudata') !== false ||
@@ -4388,7 +4406,7 @@ class Admin extends BaseController
 				if ($ctx['indikator']) {
 					$has_nilai = ($this->db->table('t_nilai_dinamis')
 						->where('id_indikator', (int)$ctx['indikator']->id)
-						->where('tahun_data', $thDataCheck)
+						->whereIn('tahun_data', $allowedCheckYears)
 						->groupStart()
 							->where('nilai IS NOT NULL')
 							->orGroupStart()
@@ -4448,6 +4466,7 @@ class Admin extends BaseController
 			}
 		}
 		$mTabelDinamis->upsertStatusTahunan($id_master, $ta, $updatePayload);
+		\App\Models\M_frontend::clearPublicCache();
 
 		$judul_singkat = !empty($tabel->no_tabel) ? 'Tabel ' . trim($tabel->no_tabel) : mb_strimwidth($tabel->judul_ind, 0, 30, '...');
 
@@ -5179,6 +5198,11 @@ class Admin extends BaseController
 			$meta_info  = null;
 			$fromCache  = false;
 			$cacheKey   = 'portal_api_' . md5($id_p);
+			if ($forceRefresh) {
+				// Sinkronkan invalidasi cache publik saat Admin melakukan refresh manual
+				$publicCacheKey = 'satudata_api_' . preg_replace('/[^a-zA-Z0-9_]/', '_', $id_p);
+				$cache->delete($publicCacheKey);
+			}
 
 			$res = !$forceRefresh ? $cache->get($cacheKey) : null;
 			if (is_array($res) && !isset($res['error'])) {
@@ -12124,6 +12148,9 @@ class Admin extends BaseController
 	 */
 	public function cleanup_log_aktivitas()
 	{
+		if (!$this->request->is('post')) {
+			return redirect()->to('admin/log_aktivitas');
+		}
 		if ($this->session->get('admin_valid') == FALSE && $this->session->get('admin_id') == "") {
 			return redirect()->to('admin/login');
 		}
@@ -12194,6 +12221,9 @@ class Admin extends BaseController
 
 	public function ajax_save_bab()
 	{
+		if (!$this->request->is('post')) {
+			return $this->response->setJSON(['status' => 'error', 'message' => 'Metode tidak diizinkan.'])->setStatusCode(405);
+		}
 		if (!can('master_bab')) {
 			return $this->response->setJSON(['status' => 'error', 'message' => 'Akses ditolak.'])->setStatusCode(403);
 		}
@@ -12218,6 +12248,9 @@ class Admin extends BaseController
 
 	public function ajax_delete_bab()
 	{
+		if (!$this->request->is('post')) {
+			return $this->response->setJSON(['status' => 'error', 'message' => 'Metode tidak diizinkan.'])->setStatusCode(405);
+		}
 		if (!can('master_bab')) {
 			return $this->response->setJSON(['status' => 'error', 'message' => 'Akses ditolak.'])->setStatusCode(403);
 		}
@@ -12236,6 +12269,9 @@ class Admin extends BaseController
 
 	public function ajax_save_sub_bab()
 	{
+		if (!$this->request->is('post')) {
+			return $this->response->setJSON(['status' => 'error', 'message' => 'Metode tidak diizinkan.'])->setStatusCode(405);
+		}
 		if (!can('master_bab')) {
 			return $this->response->setJSON(['status' => 'error', 'message' => 'Akses ditolak.'])->setStatusCode(403);
 		}
@@ -12261,6 +12297,9 @@ class Admin extends BaseController
 
 	public function ajax_delete_sub_bab()
 	{
+		if (!$this->request->is('post')) {
+			return $this->response->setJSON(['status' => 'error', 'message' => 'Metode tidak diizinkan.'])->setStatusCode(405);
+		}
 		if (!can('master_bab')) {
 			return $this->response->setJSON(['status' => 'error', 'message' => 'Akses ditolak.'])->setStatusCode(403);
 		}
@@ -12850,6 +12889,9 @@ class Admin extends BaseController
 	 */
 	public function dokumen_surat_simpan_pengaturan()
 	{
+		if (!$this->request->is('post')) {
+			return redirect()->to('admin/dokumen_surat');
+		}
 		if (!can('dokumen_surat_manage')) {
 			return redirect()->to('admin');
 		}
@@ -12973,6 +13015,9 @@ class Admin extends BaseController
 	 */
 	public function dokumen_surat_simpan_rujukan()
 	{
+		if (!$this->request->is('post')) {
+			return redirect()->to('admin/dokumen_surat');
+		}
 		if (!can('dokumen_surat_manage')) {
 			return redirect()->to('admin');
 		}
@@ -13009,6 +13054,9 @@ class Admin extends BaseController
 	 */
 	public function dokumen_surat_simpan_dokumen()
 	{
+		if (!$this->request->is('post')) {
+			return redirect()->to('admin/dokumen_surat');
+		}
 		if (!can('dokumen_surat_manage')) {
 			return redirect()->to('admin');
 		}
@@ -13174,6 +13222,9 @@ class Admin extends BaseController
 	 */
 	public function dokumen_surat_toggle()
 	{
+		if (!$this->request->is('post')) {
+			return redirect()->to('admin/dokumen_surat');
+		}
 		if (!can('dokumen_surat_manage')) {
 			return redirect()->to('admin');
 		}
@@ -13197,6 +13248,9 @@ class Admin extends BaseController
 	 */
 	public function dokumen_surat_hapus()
 	{
+		if (!$this->request->is('post')) {
+			return redirect()->to('admin/dokumen_surat');
+		}
 		if (!can('dokumen_surat_manage')) {
 			return redirect()->to('admin');
 		}
@@ -13350,6 +13404,9 @@ class Admin extends BaseController
 	 */
 	public function dokumen_surat_upload_opd()
 	{
+		if (!$this->request->is('post')) {
+			return redirect()->to('admin/dokumen_surat');
+		}
 		if (!can('dokumen_surat')) {
 			return redirect()->to('admin');
 		}

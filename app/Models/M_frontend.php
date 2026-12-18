@@ -10,6 +10,31 @@ class M_frontend extends Model
     protected $primaryKey = 'id';
     protected $returnType = 'object';
 
+    private static ?bool $hasKontributorTable = null;
+
+    private function hasKontributorTable(): bool
+    {
+        if (self::$hasKontributorTable === null) {
+            self::$hasKontributorTable = $this->db->tableExists('t_tabel_kontributor');
+        }
+        return self::$hasKontributorTable;
+    }
+
+    /**
+     * Bersihkan cache ringkasan portal publik saat admin melakukan publish/unpublish.
+     */
+    public static function clearPublicCache(): void
+    {
+        try {
+            $cache = \Config\Services::cache();
+            foreach (['fe_recent_15_all', 'fe_recent_5_all', 'fe_stats_all', 'fe_units_all', 'fe_instansi_all'] as $key) {
+                $cache->delete($key);
+            }
+        } catch (\Throwable $e) {
+            // Abaikan kegagalan cache agar tidak mengganggu proses simpan admin
+        }
+    }
+
     /**
      * Base select untuk kartu & daftar tabel di Frontend Publik.
      * Entitas utama adalah m_list_tabel (1 baris = 1 tabel master unik),
@@ -48,7 +73,7 @@ class M_frontend extends Model
             $tahunEsc = $this->db->escape((int)$tahun);
             $builder->join(
                 "t_status_tahunan s",
-                "s.id_tabel = m_list_tabel.id AND s.tahun = {$tahunEsc} AND s.is_publish = 1 AND s.is_periksa = 1 AND s.is_confirm = '1'",
+                "s.id_tabel = m_list_tabel.id AND s.id_unitkerja = '' AND s.tahun = {$tahunEsc} AND s.is_publish = 1 AND s.is_periksa = 1 AND s.is_confirm = '1'",
                 "inner"
             );
         } else {
@@ -56,12 +81,14 @@ class M_frontend extends Model
                         INNER JOIN (
                             SELECT id_tabel, MAX(tahun) AS max_tahun
                             FROM t_status_tahunan
-                            WHERE is_publish = 1
+                            WHERE id_unitkerja = ''
+                              AND is_publish = 1
                               AND is_periksa = 1
                               AND is_confirm = '1'
                             GROUP BY id_tabel
                         ) s2 ON s1.id_tabel = s2.id_tabel AND s1.tahun = s2.max_tahun
-                        WHERE s1.is_publish = 1
+                        WHERE s1.id_unitkerja = ''
+                          AND s1.is_publish = 1
                           AND s1.is_periksa = 1
                           AND s1.is_confirm = '1') s";
             $builder->join($subSql, 's.id_tabel = m_list_tabel.id', 'inner');
@@ -78,6 +105,14 @@ class M_frontend extends Model
 
     public function getRecentTables($limit = 5, $tahun = null)
     {
+        $cacheKey = ($tahun === null) ? ('fe_recent_' . (int)$limit . '_all') : null;
+        if ($cacheKey !== null) {
+            $cached = cache($cacheKey);
+            if (is_array($cached)) {
+                return $cached;
+            }
+        }
+
         $builder = $this->db->table('m_list_tabel')->select($this->getBaseTableSelect());
         $this->applyPublishedStatusJoin($builder, $tahun);
 
@@ -101,6 +136,10 @@ class M_frontend extends Model
 
         $results = $this->attachContributors($results ?: []);
 
+        if ($cacheKey !== null) {
+            cache()->save($cacheKey, $results, 600);
+        }
+
         return $results;
     }
 
@@ -109,7 +148,7 @@ class M_frontend extends Model
      */
     private function attachContributors(array $results): array
     {
-        if (empty($results) || !$this->db->tableExists('t_tabel_kontributor')) {
+        if (empty($results) || !$this->hasKontributorTable()) {
             return $results;
         }
         $tableIds = array_values(array_unique(array_filter(array_map(fn($r) => (int)($r->id ?? 0), $results))));
@@ -169,6 +208,14 @@ class M_frontend extends Model
 
     public function getPortalStats($tahun = null)
     {
+        $cacheKey = ($tahun === null) ? 'fe_stats_all' : null;
+        if ($cacheKey !== null) {
+            $cached = cache($cacheKey);
+            if (is_object($cached)) {
+                return $cached;
+            }
+        }
+
         $db = \Config\Database::connect();
 
         $tabelBuilder = $db->table('m_list_tabel')->select('COUNT(DISTINCT m_list_tabel.id) as total');
@@ -176,26 +223,29 @@ class M_frontend extends Model
         $rowTabel = $tabelBuilder->get()->getRow();
         $totalTabel = $rowTabel ? (int)$rowTabel->total : 0;
 
-        $opdBuilder = $db->table('m_list_tabel')->select('COUNT(DISTINCT m_unitkerja.id_unitkerja) as total_opd');
-        $this->applyPublishedStatusJoin($opdBuilder, $tahun);
-        $opdBuilder->where('m_unitkerja.id_unitkerja IS NOT NULL');
-        $opdRow = $opdBuilder->get()->getRow();
-        $totalOpd = $opdRow ? (int)$opdRow->total_opd : 0;
+        $totalOpd = count($this->getInstansiList(null, $tahun));
 
         $tahunRow = $db->table('t_status_tahunan')
                        ->select('MAX(tahun) as max_tahun, MIN(tahun) as min_tahun')
+                       ->where('id_unitkerja', '')
                        ->where('is_publish', 1)
                        ->where('is_periksa', 1)
                        ->where('is_confirm', '1')
                        ->get()
                        ->getRow();
 
-        return (object)[
+        $statsObj = (object)[
             'total_tabel' => $totalTabel,
             'total_opd'   => $totalOpd,
             'max_tahun'   => $tahunRow->max_tahun ?? date('Y'),
             'min_tahun'   => $tahunRow->min_tahun ?? date('Y')
         ];
+
+        if ($cacheKey !== null) {
+            cache()->save($cacheKey, $statsObj, 600);
+        }
+
+        return $statsObj;
     }
 
     public function getAvailableYears()
@@ -212,6 +262,14 @@ class M_frontend extends Model
 
     public function getUniqueUnits($tahun = null)
     {
+        $cacheKey = ($tahun === null) ? 'fe_units_all' : null;
+        if ($cacheKey !== null) {
+            $cached = cache($cacheKey);
+            if (is_array($cached)) {
+                return $cached;
+            }
+        }
+
         $builder = $this->db->table('m_list_tabel')
                         ->select('m_list_tabel.id, m_list_tabel.id_unitkerja');
         $this->applyPublishedStatusJoin($builder, $tahun);
@@ -232,7 +290,7 @@ class M_frontend extends Model
             }
         }
 
-        if (!empty($tableIds) && $this->db->tableExists('t_tabel_kontributor')) {
+        if (!empty($tableIds) && $this->hasKontributorTable()) {
             $contribRows = $this->db->table('t_tabel_kontributor')
                 ->select('DISTINCT(id_unitkerja) as id_unitkerja')
                 ->whereIn('id_tabel', $tableIds)
@@ -249,7 +307,7 @@ class M_frontend extends Model
             return [];
         }
 
-        return $this->db->table('m_unitkerja')
+        $result = $this->db->table('m_unitkerja')
                         ->select('unitkerja_ind, unitkerja_en, id_unitkerja as id, id_unitkerja')
                         ->whereIn('id_unitkerja', array_keys($unitIds))
                         ->where('unitkerja_ind IS NOT NULL')
@@ -257,6 +315,12 @@ class M_frontend extends Model
                         ->orderBy('unitkerja_ind', 'ASC')
                         ->get()
                         ->getResult();
+
+        if ($cacheKey !== null) {
+            cache()->save($cacheKey, $result, 600);
+        }
+
+        return $result;
     }
 
     /**
@@ -381,6 +445,14 @@ class M_frontend extends Model
             $q = null;
         }
 
+        $cacheKey = (empty($q) && $tahun === null) ? 'fe_instansi_all' : null;
+        if ($cacheKey !== null) {
+            $cached = cache($cacheKey);
+            if (is_array($cached)) {
+                return $cached;
+            }
+        }
+
         $builder = $this->db->table('m_list_tabel')
                         ->select('m_list_tabel.id, m_list_tabel.id_unitkerja');
         $this->applyPublishedStatusJoin($builder, $tahun);
@@ -403,7 +475,7 @@ class M_frontend extends Model
             }
         }
 
-        if (!empty($tableIds) && $this->db->tableExists('t_tabel_kontributor')) {
+        if (!empty($tableIds) && $this->hasKontributorTable()) {
             $contribRows = $this->db->table('t_tabel_kontributor')
                 ->select('id_tabel, id_unitkerja')
                 ->whereIn('id_tabel', $tableIds)
@@ -449,6 +521,10 @@ class M_frontend extends Model
             return strcmp((string)($a->unitkerja_ind ?? ''), (string)($b->unitkerja_ind ?? ''));
         });
 
+        if ($cacheKey !== null) {
+            cache()->save($cacheKey, $units, 600);
+        }
+
         return $units;
     }
 
@@ -462,6 +538,7 @@ class M_frontend extends Model
                             COALESCE(s.tahun, " . (int)date('Y') . ") as tahun,
                             m_list_tabel.no_tabel,
                             COALESCE(NULLIF(mi.tahun_tampil, ''), NULLIF(ka.tahun_tersedia, ''), CAST((COALESCE(s.tahun, " . (int)date('Y') . ") - 1) AS CHAR)) as periode_id,
+                            COALESCE(ka.id_api, '') as id_api,
                             COALESCE(ka.link_api, '') as link_tabel,
                             ka.config_tabel,
                             COALESCE(s.is_confirm, '0') as is_confirm,
@@ -480,11 +557,12 @@ class M_frontend extends Model
                         ->join('m_konfigurasi_api ka', 'ka.id_tabel = m_list_tabel.id', 'left')
                         ->join('m_indikator_tabel mi', 'mi.id_tabel = m_list_tabel.id', 'left')
                         ->join(
-                            '(SELECT s1.* FROM t_status_tahunan s1 INNER JOIN (SELECT id_tabel, MAX(tahun) as max_tahun FROM t_status_tahunan WHERE is_publish = 1 AND is_periksa = 1 AND is_confirm = \'1\' GROUP BY id_tabel) s2 ON s1.id_tabel = s2.id_tabel AND s1.tahun = s2.max_tahun WHERE s1.is_publish = 1 AND s1.is_periksa = 1 AND s1.is_confirm = \'1\') s',
+                            '(SELECT s1.* FROM t_status_tahunan s1 INNER JOIN (SELECT id_tabel, MAX(tahun) as max_tahun FROM t_status_tahunan WHERE id_tabel = ' . $table_id . ' AND id_unitkerja = \'\' AND is_publish = 1 AND is_periksa = 1 AND is_confirm = \'1\' GROUP BY id_tabel) s2 ON s1.id_tabel = s2.id_tabel AND s1.tahun = s2.max_tahun WHERE s1.id_tabel = ' . $table_id . ' AND s1.id_unitkerja = \'\' AND s1.is_publish = 1 AND s1.is_periksa = 1 AND s1.is_confirm = \'1\') s',
                             's.id_tabel = m_list_tabel.id',
                             'left'
                         )
                         ->where('m_list_tabel.id', $table_id)
+                        ->where('m_list_tabel.is_active', 1)
                         ->get()
                         ->getRow();
 
@@ -535,14 +613,8 @@ class M_frontend extends Model
 
     public function getTableMetadata($table_id = null, $id_api = null)
     {
-        if (!empty($table_id) && is_numeric($table_id)) {
-            $row = $this->buildMetadataRow((int)$table_id);
-            if ($row) {
-                return $row;
-            }
-        }
-
-        if (!empty($id_api)) {
+        $idClean = '';
+        if (is_string($id_api) || is_numeric($id_api)) {
             $idClean = trim((string)$id_api);
             if (strpos($idClean, '?') !== false) {
                 $idClean = explode('?', $idClean)[0];
@@ -551,10 +623,33 @@ class M_frontend extends Model
                 $idClean = explode('data/', $idClean)[1];
             }
             $idClean = trim($idClean, '/ ');
+        }
 
+        if (!empty($table_id) && is_numeric($table_id)) {
+            $row = $this->buildMetadataRow((int)$table_id);
+            if (!$row) {
+                return null;
+            }
+            // Verifikasi kecocokan id_api terhadap table_id agar tidak bisa bypass status Draft
+            if ($idClean !== '') {
+                $rowIdApi = trim((string)($row->id_api ?? ''));
+                $rowLink  = trim((string)($row->link_tabel ?? ''));
+                $matches  = ($rowIdApi !== '' && strcasecmp($rowIdApi, $idClean) === 0)
+                    || ($rowLink !== '' && (
+                        preg_match('/(?:[?&]id=|data\/)' . preg_quote($idClean, '/') . '(?:[&,\/?#]|$)/i', $rowLink) === 1
+                    ));
+                if (!$matches) {
+                    return null;
+                }
+            }
+            return $row;
+        }
+
+        if ($idClean !== '') {
             $builder = $this->db->table('m_list_tabel')
                                 ->select('m_list_tabel.id')
                                 ->join('m_konfigurasi_api ka', 'ka.id_tabel = m_list_tabel.id', 'left')
+                                ->where('m_list_tabel.is_active', 1)
                                 ->groupStart()
                                     ->where('ka.id_api', $idClean)
                                     ->orLike('ka.link_api', 'id=' . $idClean)
@@ -570,9 +665,25 @@ class M_frontend extends Model
         return null;
     }
 
-    public function getSheetMetadata($table_id)
+    public function getSheetMetadata($table_id = null, $url = null)
     {
-        $row = $this->buildMetadataRow($table_id);
+        $row = null;
+        if (!empty($table_id) && is_numeric($table_id)) {
+            $row = $this->buildMetadataRow((int)$table_id);
+        } elseif (is_string($url) && trim($url) !== '') {
+            $found = $this->db->table('m_list_tabel')
+                              ->select('m_list_tabel.id')
+                              ->join('m_konfigurasi_api ka', 'ka.id_tabel = m_list_tabel.id', 'inner')
+                              ->where('m_list_tabel.is_active', 1)
+                              ->where('ka.link_api', trim($url))
+                              ->limit(1)
+                              ->get()
+                              ->getRow();
+            if ($found && !empty($found->id)) {
+                $row = $this->buildMetadataRow((int)$found->id);
+            }
+        }
+
         if ($row && !empty($row->link_tabel) && strpos($row->link_tabel, 'docs.google.com/spreadsheets') !== false) {
             return $row;
         }
