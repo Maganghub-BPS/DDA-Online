@@ -127,8 +127,13 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background-image: url('<?= base_url('aset/images/hero-search-bg.jpeg') ?>');
-        background-size: 100% 100%;
+        <?php
+            $searchBgFile = is_file(FCPATH . 'aset/images/hero-search-bg.webp') ? 'aset/images/hero-search-bg.webp' : 'aset/images/hero-search-bg.jpeg';
+            $searchBgVer  = is_file(FCPATH . $searchBgFile) ? filemtime(FCPATH . $searchBgFile) : '1';
+        ?>
+        background-color: #eaf3fb;
+        background-image: url('<?= base_url($searchBgFile) ?>?v=<?= $searchBgVer ?>');
+        background-size: cover;
         background-position: center bottom;
         background-repeat: no-repeat;
         z-index: 0;
@@ -914,6 +919,7 @@
         }
         .fb-group {
             width: 100%;
+            min-width: 0 !important;
             border-radius: 12px;
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -1054,7 +1060,7 @@
                             <option value="">Semua Instansi</option>
                             <?php foreach($unique_units as $u): ?>
                                 <?php if (!empty($u->unitkerja_ind)): ?>
-                                    <option value="<?= htmlspecialchars($u->unitkerja_ind) ?>" <?= ((isset($opd_search) && $opd_search === $u->unitkerja_ind) || (!empty($_GET['opd_search']) && $_GET['opd_search'] === $u->unitkerja_ind)) ? 'selected' : '' ?>>
+                                    <option value="<?= esc($u->unitkerja_ind, 'attr') ?>" <?= (isset($opd_search) && $opd_search === $u->unitkerja_ind) ? 'selected' : '' ?>>
                                         <?= htmlspecialchars(formatInstansiName($u->unitkerja_ind, $u->id_unitkerja ?? '')) ?>
                                     </option>
                                 <?php endif; ?>
@@ -1122,10 +1128,10 @@
                                 if (preg_match('/[?&]id=([^&]+)/', $row->link_tabel, $m_id)) {
                                     $portal_id = $m_id[1];
                                 }
-                                $href = base_url('home/view_tabel?id=' . urlencode($portal_id) . '&table_id=' . $row->id);
+                                $href = base_url('home/view_tabel?id=' . urlencode($portal_id) . '&table_id=' . (int)$row->id);
                                 $source_type = 'portal';
                             } else {
-                                $href = base_url('home/view_dinamis/' . $row->id);
+                                $href = base_url('home/view_dinamis/' . (int)$row->id);
                                 $source_type = 'dinamis';
                             }
                             $target = '';
@@ -1161,13 +1167,13 @@
                                 </div>
 
                                 <!-- 2. Judul -->
-                                <a href="<?= $href ?>" class="tcc-title" title="<?= htmlspecialchars($display_title) ?>">
+                                <a href="<?= esc($href, 'attr') ?>" class="tcc-title" title="<?= htmlspecialchars($display_title) ?>">
                                     <?= htmlspecialchars($display_title) ?>
                                 </a>
 
                                 <!-- Button Buka -->
                                 <div class="tcc-footer justify-content-end">
-                                    <a href="<?= $href ?>" class="tcc-btn">
+                                    <a href="<?= esc($href, 'attr') ?>" class="tcc-btn">
                                         <span>Buka</span>
                                         <i class="fa-solid fa-arrow-right"></i>
                                     </a>
@@ -1188,10 +1194,10 @@
                             if (preg_match('/[?&]id=([^&]+)/', $row->link_tabel, $m_id)) {
                                 $portal_id = $m_id[1];
                             }
-                            $href = base_url('home/view_tabel?id=' . urlencode($portal_id) . '&table_id=' . $row->id);
+                            $href = base_url('home/view_tabel?id=' . urlencode($portal_id) . '&table_id=' . (int)$row->id);
                             $source_type = 'portal';
                         } else {
-                            $href = base_url('home/view_dinamis/' . $row->id);
+                            $href = base_url('home/view_dinamis/' . (int)$row->id);
                             $source_type = 'dinamis';
                         }
                         $target = '';
@@ -1209,7 +1215,7 @@
                             </div>
                             
                             <div class="rc-content">
-                                <a href="<?= $href ?>" <?= $target ?> class="rc-title" title="<?= htmlspecialchars($display_title) ?>">
+                                <a href="<?= esc($href, 'attr') ?>" <?= $target ?> class="rc-title" title="<?= htmlspecialchars($display_title) ?>">
                                     <?= htmlspecialchars($display_title) ?>
                                 </a>
                                 
@@ -1230,7 +1236,7 @@
                             </div>
                             
                             <div class="rc-action">
-                                <a href="<?= $href ?>" <?= $target ?> class="btn-modern-arrow" aria-label="Lihat Detail">
+                                <a href="<?= esc($href, 'attr') ?>" <?= $target ?> class="btn-modern-arrow" aria-label="Lihat Detail">
                                     <i class="fa-solid fa-arrow-right"></i>
                                 </a>
                             </div>
@@ -1243,11 +1249,20 @@
                     $total_pages = ceil($total_rows / $per_page);
                     $current_page = $page_num;
 
-                    // Preserve existing query parameters (q, opd_search, tahun, etc.)
-                    $queryParams = $_GET ?? [];
+                    // Preserve ONLY whitelisted sanitized query parameters
+                    $queryParams = [];
+                    if (!empty($q)) {
+                        $queryParams['q'] = $q;
+                    }
+                    if (!empty($opd_search)) {
+                        $queryParams['opd_search'] = $opd_search;
+                    }
+                    if (!empty($unit)) {
+                        $queryParams['unit'] = $unit;
+                    }
                     $makePageUrl = function($p) use ($queryParams) {
                         $params = $queryParams;
-                        $params['page'] = $p;
+                        $params['page'] = (int)$p;
                         return base_url('home/search') . '?' . http_build_query($params);
                     };
                     ?>
@@ -1257,10 +1272,10 @@
                             <div class="pagination-capsule">
                                 <!-- First & Prev Controls -->
                                 <?php if ($current_page > 1): ?>
-                                    <a href="<?= $makePageUrl(1) ?>" class="page-btn page-control" title="Halaman Pertama" aria-label="First">
+                                    <a href="<?= esc($makePageUrl(1), 'attr') ?>" class="page-btn page-control" title="Halaman Pertama" aria-label="First">
                                         <i class="fa-solid fa-angles-left"></i>
                                     </a>
-                                    <a href="<?= $makePageUrl($current_page - 1) ?>" class="page-btn page-control" title="Halaman Sebelumnya" aria-label="Previous">
+                                    <a href="<?= esc($makePageUrl($current_page - 1), 'attr') ?>" class="page-btn page-control" title="Halaman Sebelumnya" aria-label="Previous">
                                         <i class="fa-solid fa-chevron-left"></i>
                                     </a>
                                     <div class="pagination-divider"></div>
@@ -1281,7 +1296,7 @@
                                 $end_p = min($total_pages, $current_page + $range);
                                 
                                 if ($start_p > 1): ?>
-                                    <a href="<?= $makePageUrl(1) ?>" class="page-btn page-num">1</a>
+                                    <a href="<?= esc($makePageUrl(1), 'attr') ?>" class="page-btn page-num">1</a>
                                     <?php if ($start_p > 2): ?>
                                         <span class="page-ellipsis">•••</span>
                                     <?php endif; ?>
@@ -1291,7 +1306,7 @@
                                     <?php if ($i == $current_page): ?>
                                         <span class="page-btn page-num active" aria-current="page"><?= $i ?></span>
                                     <?php else: ?>
-                                        <a href="<?= $makePageUrl($i) ?>" class="page-btn page-num"><?= $i ?></a>
+                                        <a href="<?= esc($makePageUrl($i), 'attr') ?>" class="page-btn page-num"><?= $i ?></a>
                                     <?php endif; ?>
                                 <?php endfor; ?>
 
@@ -1299,16 +1314,16 @@
                                     <?php if ($end_p < $total_pages - 1): ?>
                                         <span class="page-ellipsis">•••</span>
                                     <?php endif; ?>
-                                    <a href="<?= $makePageUrl($total_pages) ?>" class="page-btn page-num"><?= $total_pages ?></a>
+                                    <a href="<?= esc($makePageUrl($total_pages), 'attr') ?>" class="page-btn page-num"><?= $total_pages ?></a>
                                 <?php endif; ?>
 
                                 <!-- Next & Last Controls -->
                                 <div class="pagination-divider"></div>
                                 <?php if ($current_page < $total_pages): ?>
-                                    <a href="<?= $makePageUrl($current_page + 1) ?>" class="page-btn page-control" title="Halaman Berikutnya" aria-label="Next">
+                                    <a href="<?= esc($makePageUrl($current_page + 1), 'attr') ?>" class="page-btn page-control" title="Halaman Berikutnya" aria-label="Next">
                                         <i class="fa-solid fa-chevron-right"></i>
                                     </a>
-                                    <a href="<?= $makePageUrl($total_pages) ?>" class="page-btn page-control" title="Halaman Terakhir" aria-label="Last">
+                                    <a href="<?= esc($makePageUrl($total_pages), 'attr') ?>" class="page-btn page-control" title="Halaman Terakhir" aria-label="Last">
                                         <i class="fa-solid fa-angles-right"></i>
                                     </a>
                                 <?php else: ?>
@@ -1443,8 +1458,9 @@ $(document).ready(function() {
     // ==========================================
     let searchDebounceTimer = null;
     let activeAjax = null;
+    let lastQVal = $qInput.val().trim();
 
-    function executeLiveSearch(url = null, shouldScroll = false) {
+    function executeLiveSearch(url = null, shouldScroll = false, historyMode = 'push') {
         clearTimeout(searchDebounceTimer);
         
         let targetUrl = url;
@@ -1452,18 +1468,25 @@ $(document).ready(function() {
             const baseUrl = $form.attr('action') || window.location.pathname;
             const qVal = $qInput.val().trim();
             const opdVal = $opdSelect.val();
+            const currentParams = new URLSearchParams(window.location.search);
+            const unitVal = currentParams.get('unit');
             
             const params = new URLSearchParams();
             if (qVal) params.set('q', qVal);
             if (opdVal) params.set('opd_search', opdVal);
+            if (unitVal && !opdVal) params.set('unit', unitVal);
             
             const qs = params.toString();
             targetUrl = baseUrl + (qs ? '?' + qs : '');
         }
 
         // Update URL in address bar without full page reload
-        if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, '', targetUrl);
+        if (window.history) {
+            if (historyMode === 'push' && window.history.pushState && targetUrl !== window.location.href) {
+                window.history.pushState(null, '', targetUrl);
+            } else if (historyMode === 'replace' && window.history.replaceState) {
+                window.history.replaceState(null, '', targetUrl);
+            }
         }
 
         // Show loading state
@@ -1517,7 +1540,14 @@ $(document).ready(function() {
             },
             error: function(xhr, status) {
                 if (status !== 'abort') {
-                    console.error('Search request failed:', status);
+                    const targetEl = document.getElementById('search-results-container');
+                    if (targetEl) {
+                        targetEl.innerHTML = '<div class="alert alert-warning text-center my-4 p-4" style="border-radius:14px;">'
+                            + '<div class="fw-semibold mb-1">Gagal memuat hasil pencarian</div>'
+                            + '<div class="small text-muted mb-3">Periksa koneksi internet Anda lalu coba muat ulang.</div>'
+                            + '<button type="button" class="btn btn-sm btn-primary px-3" onclick="window.location.reload()">Muat Ulang</button>'
+                            + '</div>';
+                    }
                 }
             },
             complete: function() {
@@ -1528,36 +1558,37 @@ $(document).ready(function() {
         });
     }
 
-    // 1. Live search as user types: searches table data titles & numbers immediately (debounced 250ms)
-    $qInput.on('input keyup search paste', function(e) {
-        if (e.type === 'keyup' && [9, 16, 17, 18, 27, 37, 38, 39, 40].includes(e.which)) {
-            return;
-        }
+    // 1. Live search as user types (single 'input' event + change check to prevent duplicate triggers)
+    $qInput.on('input', function() {
         toggleClearBtn();
+        const curVal = $qInput.val().trim();
+        if (curVal === lastQVal) return;
+        lastQVal = curVal;
         clearTimeout(searchDebounceTimer);
         searchDebounceTimer = setTimeout(function() {
-            executeLiveSearch(null, false);
+            executeLiveSearch(null, false, 'replace');
         }, 250);
     });
 
-    // 2. Live filter immediately when OPD dropdown changes (Select2 select, clear, and change)
-    $opdSelect.on('select2:select select2:clear change', function() {
-        executeLiveSearch(null, false);
+    // 2. Live filter immediately when OPD dropdown changes (single 'change' event prevents double AJAX)
+    $opdSelect.on('change', function() {
+        executeLiveSearch(null, false, 'push');
     });
 
     // 3. Form submission (pressing Enter or clicking Cari Data button)
     $form.on('submit', function(e) {
         e.preventDefault();
         clearTimeout(searchDebounceTimer);
-        executeLiveSearch(null, false);
+        lastQVal = $qInput.val().trim();
+        executeLiveSearch(null, false, 'push');
     });
 
-    // 5. Intercept pagination clicks for seamless AJAX page transitions
+    // 4. Intercept pagination clicks for seamless AJAX page transitions
     $(document).on('click', '#search-results-container .page-btn:not(.disabled):not(.active)', function(e) {
         e.preventDefault();
         const href = $(this).attr('href');
         if (href && href !== '#') {
-            executeLiveSearch(href, true);
+            executeLiveSearch(href, true, 'push');
         }
     });
 
@@ -1566,19 +1597,22 @@ $(document).ready(function() {
         if ($(this).text().includes('Tampilkan Semua Data')) {
             e.preventDefault();
             $qInput.val('');
+            lastQVal = '';
             toggleClearBtn();
             $opdSelect.val('').trigger('change.select2');
-            executeLiveSearch($(this).attr('href'), false);
+            executeLiveSearch($(this).attr('href'), false, 'push');
         }
     });
 
     // 6. Support browser Back and Forward history buttons
     window.addEventListener('popstate', function() {
-        executeLiveSearch(window.location.href, false);
         const urlParams = new URLSearchParams(window.location.search);
-        $qInput.val(urlParams.get('q') || '');
+        const qParam = urlParams.get('q') || '';
+        $qInput.val(qParam);
+        lastQVal = qParam.trim();
         toggleClearBtn();
         $opdSelect.val(urlParams.get('opd_search') || '').trigger('change.select2');
+        executeLiveSearch(window.location.href, false, 'none');
     });
 });
 </script>

@@ -582,44 +582,86 @@ $isConfigured  = ($indikator && $dimCount >= 2);
 
     @media (max-width: 767.98px) {
         .header-modern-v2 {
-            padding: 10px 0 14px;
+            padding: 12px 0 16px;
             margin-bottom: 16px;
         }
         .table-top-bar {
             margin-bottom: 12px;
-            padding-bottom: 8px;
-            flex-wrap: nowrap !important;
+            padding-bottom: 10px;
+            flex-wrap: wrap !important;
             gap: 8px;
+        }
+        .table-breadcrumb-nav {
+            flex: 1 1 100%;
+            width: 100%;
         }
         .table-breadcrumb-nav .breadcrumb {
             font-size: 0.78rem;
             gap: 4px;
         }
         .table-breadcrumb-nav .breadcrumb-item.active {
-            max-width: 130px;
+            max-width: 140px;
         }
-        .table-actions-dropdown .btn {
-            padding: 5px 12px !important;
+        .table-top-actions {
+            width: 100%;
+            display: flex;
+            gap: 8px;
+        }
+        .table-top-actions > .dropdown,
+        .table-top-actions > .table-actions-dropdown {
+            flex: 1 1 0;
+        }
+        .table-top-actions .btn-download-modern {
+            width: 100%;
+            justify-content: center;
+            padding: 7px 12px !important;
             font-size: 12px !important;
+            border-radius: 9px !important;
+        }
+        .table-top-actions .btn-year-filter {
+            background: #ffffff !important;
+            color: #154679 !important;
+            border: 1px solid #cbd5e1 !important;
+            box-shadow: none !important;
+        }
+        .table-top-actions .btn-year-filter i {
+            color: #154679 !important;
         }
         .title-area-row {
             flex-direction: column !important;
             align-items: flex-start !important;
-            gap: 10px !important;
+            gap: 8px !important;
             padding: 0 !important;
         }
         .tabel-label-box {
-            gap: 12px;
-            padding: 0;
+            display: inline-flex !important;
+            align-items: center;
+            gap: 4px;
+            background: #154679;
+            color: #ffffff;
+            padding: 3px 9px;
+            border-radius: 6px;
         }
-        .tabel-label-box .tabel-ind {
-            font-size: 0.8rem;
+        .tabel-label-box .tabel-ind-group {
+            display: flex;
         }
         .tabel-label-box .tabel-en {
-            font-size: 0.68rem;
+            display: none;
+        }
+        .tabel-label-box .tabel-ind {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #ffffff;
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 0;
+            line-height: 1.2;
         }
         .tabel-label-box .tabel-number {
-            font-size: 1.45rem;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.2;
         }
         .title-details-col {
             border-left: none !important;
@@ -627,19 +669,27 @@ $isConfigured  = ($indikator && $dimCount >= 2);
             width: 100%;
         }
         .table-opd-badge {
-            font-size: 0.74rem;
-            padding: 2px 8px;
+            background: transparent;
+            border: none;
+            padding: 0;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #475569;
             margin-bottom: 6px;
-            line-height: 1.3;
+            line-height: 1.35;
+        }
+        .table-opd-badge i {
+            color: #64748b;
+            font-size: 0.74rem;
         }
         .table-main-title {
             font-size: 1.02rem;
-            line-height: 1.48;
-            margin-bottom: 6px;
+            line-height: 1.44;
+            margin-bottom: 5px;
         }
         .table-sub-title {
-            font-size: 0.84rem;
-            line-height: 1.48;
+            font-size: 0.82rem;
+            line-height: 1.44;
         }
     }
 
@@ -698,13 +748,13 @@ $isConfigured  = ($indikator && $dimCount >= 2);
             </nav>
             
             <!-- Right: Year Filter & Unduh Data -->
-            <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+            <div class="table-top-actions d-flex align-items-center gap-2 flex-wrap justify-content-end">
                 <?php if (!empty($selectable_years)): ?>
                     <div class="dropdown">
-                        <button class="btn btn-download-modern d-flex align-items-center gap-2 dropdown-toggle px-3 py-1.5" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                        <button class="btn btn-download-modern btn-year-filter d-flex align-items-center gap-2 dropdown-toggle px-3 py-1.5" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
                             <i class="bi bi-calendar-event" style="font-size: 15px; color: #bbc9d5;"></i> <span id="year-filter-label">Tahun (<?= count($selected_years ?? []); ?>)</span>
                         </button>
-                        <div class="dropdown-menu dropdown-menu-end p-3 shadow-lg border-0 mt-2" style="border-radius: 12px; min-width: 220px; font-size: 13px;">
+                        <div class="dropdown-menu dropdown-menu-start dropdown-menu-md-end p-3 shadow-lg border-0 mt-2" style="border-radius: 12px; min-width: 220px; font-size: 13px;">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <h6 class="dropdown-header px-0 mb-0 fw-bold text-dark" style="font-size: 11px;">PILIH TAHUN DATA</h6>
                                 <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-primary fw-semibold" style="font-size: 11px;" onclick="toggleAllYears()">Pilih Semua</button>
@@ -811,8 +861,14 @@ $isConfigured  = ($indikator && $dimCount >= 2);
                     'is_admin'          => false,
                 ]); ?>
 
-                <!-- 4. Sumber Resmi (Cukup Sumber Saja, Tanpa Catatan) -->
-                <div style="font-size: 11px; margin-top: 14px; opacity: 0.75; line-height: 1.6;" class="table-footer-notes">
+                <!-- 4. Satuan, Catatan, & Sumber Resmi -->
+                <div style="font-size: 11px; margin-top: 14px; color: #475569; line-height: 1.6;" class="table-footer-notes">
+                    <?php if (!empty($indikator->satuan)): ?>
+                        <div><b>Satuan/</b><i>Unit</i>: <?= esc($indikator->satuan); ?></div>
+                    <?php endif; ?>
+                    <?php if (!empty(trim((string)($indikator->catatan ?? '')))): ?>
+                        <div><b>Catatan/</b><i>Note</i>: <?= nl2br(esc(trim((string)$indikator->catatan))); ?></div>
+                    <?php endif; ?>
                     <div><b>Sumber/</b><i>Source</i>: <?= esc($unitkerja_nm); ?></div>
                 </div>
 
@@ -824,10 +880,6 @@ $isConfigured  = ($indikator && $dimCount >= 2);
 
 <!-- Library Excel Export Local / CDN -->
 <?php echo view('admin/parts/js_export_excel'); ?>
-
-<!-- Load jsPDF and AutoTable for PDF Export -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js" integrity="sha384-vxxMdt1K6XlME6zkLsgFrrHIeC7XIdAo1GW/uhhObjJXnymxiIi/eoMXsKJA13ZJ" crossorigin="anonymous"></script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -842,7 +894,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (btnExcel) {
         btnExcel.addEventListener('click', function(e) {
             e.preventDefault();
-            const exportTitle = <?= json_encode($full_export_title); ?>;
+            const exportTitle = <?= json_encode($full_export_title, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
             if (typeof exportTableToExcel === 'function') {
                 exportTableToExcel('tabel-dinamis-publik', exportTitle);
             } else {
@@ -856,17 +908,51 @@ document.addEventListener('DOMContentLoaded', function() {
     if (btnPdf) {
         btnPdf.addEventListener('click', function(e) {
             e.preventDefault();
-            const noTabel = <?= json_encode($no_tabel); ?>;
-            const judulId = <?= json_encode($cleanJudulInd); ?>;
-            const judulEn = <?= json_encode($cleanJudulEn); ?>;
+            const noTabel = <?= json_encode($no_tabel, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+            const judulId = <?= json_encode($cleanJudulInd, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+            const judulEn = <?= json_encode($cleanJudulEn, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
             exportTableToPDF('tabel-dinamis-publik', noTabel, judulId, judulEn);
         });
+    }
+
+    let __jsPdfLoadPromise = null;
+    function ensureJsPdfLoaded() {
+        if (typeof window.jspdf !== 'undefined' && window.jspdf.jsPDF && window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable) {
+            return Promise.resolve();
+        }
+        if (__jsPdfLoadPromise) return __jsPdfLoadPromise;
+        const loadScript = (src, integrity) => new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = src;
+            s.integrity = integrity;
+            s.crossOrigin = 'anonymous';
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+        });
+        __jsPdfLoadPromise = loadScript(
+            'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+            'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk'
+        ).then(() => loadScript(
+            'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js',
+            'sha384-vxxMdt1K6XlME6zkLsgFrrHIeC7XIdAo1GW/uhhObjJXnymxiIi/eoMXsKJA13ZJ'
+        )).catch((err) => {
+            __jsPdfLoadPromise = null;
+            throw err;
+        });
+        return __jsPdfLoadPromise;
     }
 
     /**
      * Ekspor Dokumen ke Format PDF Landscape Resmi Standar Publikasi BPS
      */
-    function exportTableToPDF(tableID, nomor = '', judulId = '', judulEn = '') {
+    async function exportTableToPDF(tableID, nomor = '', judulId = '', judulEn = '') {
+        try {
+            await ensureJsPdfLoaded();
+        } catch (e) {
+            alert("Gagal memuat pustaka PDF. Periksa koneksi internet Anda lalu coba lagi.");
+            return;
+        }
         if (typeof window.jspdf === 'undefined') {
             alert("Pustaka PDF sedang memuat dari jaringan, silakan coba beberapa saat lagi.");
             return;
@@ -1273,9 +1359,16 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
+const __initialCheckedYears = Array.from(document.querySelectorAll('.year-filter-check:checked')).map(function(cb) { return cb.value; });
+
 function applyYearFilter() {
-    var checked = Array.from(document.querySelectorAll('.year-filter-check:checked')).map(function(cb) { return cb.value; });
+    var checkboxes = document.querySelectorAll('.year-filter-check');
+    var checked = Array.from(checkboxes).filter(function(cb) { return cb.checked; }).map(function(cb) { return cb.value; });
     if (!checked.length) {
+        // Rollback ke pilihan tahun sebelumnya agar checkbox tidak kosong
+        checkboxes.forEach(function(cb) {
+            cb.checked = __initialCheckedYears.includes(cb.value);
+        });
         alert('Pilih minimal 1 tahun untuk ditampilkan.');
         return;
     }
@@ -1285,9 +1378,15 @@ function applyYearFilter() {
 }
 
 function toggleAllYears() {
-    var checkboxes = document.querySelectorAll('.year-filter-check');
-    var allChecked = Array.from(checkboxes).every(function(cb) { return cb.checked; });
-    checkboxes.forEach(function(cb) { cb.checked = !allChecked; });
+    var checkboxes = Array.from(document.querySelectorAll('.year-filter-check'));
+    if (!checkboxes.length) return;
+    var allChecked = checkboxes.every(function(cb) { return cb.checked; });
+    if (allChecked) {
+        // Sisakan tahun terbaru (checkbox pertama) agar tidak memicu alert kosong
+        checkboxes.forEach(function(cb, idx) { cb.checked = (idx === 0); });
+    } else {
+        checkboxes.forEach(function(cb) { cb.checked = true; });
+    }
     applyYearFilter();
 }
 

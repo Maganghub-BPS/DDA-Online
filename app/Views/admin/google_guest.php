@@ -13,8 +13,30 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="<?php echo base_url('aset/images/logo-aksara.png'); ?>?v=1.0">
+    <?php
+        $guestBgFile = is_file(FCPATH . 'aset/images/hero-home-bg.webp') ? 'aset/images/hero-home-bg.webp' : 'aset/images/hero-home-bg.jpeg';
+        $guestBgVer  = is_file(FCPATH . $guestBgFile) ? filemtime(FCPATH . $guestBgFile) : '1';
+        $guestBgUrl  = base_url($guestBgFile) . '?v=' . $guestBgVer;
+    ?>
+    <link rel="preload" as="image" href="<?php echo $guestBgUrl; ?>" fetchpriority="high">
 
     <style>
+        @view-transition {
+            navigation: auto;
+        }
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+            animation-duration: 115ms;
+            animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            ::view-transition-group(*),
+            ::view-transition-old(*),
+            ::view-transition-new(*) {
+                animation-duration: 0.01ms !important;
+            }
+        }
+
         :root {
             --brand-navy: #154679;
             --brand-navy-dark: #0d2c4d;
@@ -35,7 +57,7 @@
             background-color: #f0f6fc;
             background-image:
                 radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.2) 60%, transparent 100%),
-                url('<?php echo base_url('aset/images/hero-home-bg.jpeg'); ?>');
+                url('<?php echo $guestBgUrl; ?>');
             background-size: cover;
             background-position: center bottom;
             background-repeat: no-repeat;
@@ -271,7 +293,11 @@
 
     <footer class="page-footer">
         AKSARA &copy; <?php echo date('Y'); ?>
-        <a href="https://jateng.bps.go.id" target="_blank" rel="noopener">BPS Provinsi Jawa Tengah</a>
+        <a href="https://jateng.bps.go.id" target="_blank" rel="noopener noreferrer">BPS Provinsi Jawa Tengah</a>
+        <span style="color: #94a3b8; margin: 0 7px;">&middot;</span>
+        <a href="<?php echo base_url(); ?>">Beranda</a>
+        <span style="color: #94a3b8; margin: 0 7px;">&middot;</span>
+        <a href="<?php echo base_url('kebijakan-privasi'); ?>">Kebijakan Privasi</a>
     </footer>
 
     <script>

@@ -10,25 +10,56 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= isset($title) ? $title . ' - ' : '' ?>AKSARA Jawa Tengah</title>
+    <title><?= isset($title) ? esc($title) . ' - ' : '' ?>AKSARA Jawa Tengah</title>
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="<?= base_url('aset/images/logo-aksara.png') ?>">
-    <link rel="shortcut icon" href="<?= base_url('aset/images/logo-aksara.png') ?>">
-    <link rel="apple-touch-icon" href="<?= base_url('aset/images/logo-aksara.png') ?>">
+    <link rel="icon" type="image/png" href="<?= base_url('aset/images/logo-aksara.png') ?>?v=1.0">
+    <link rel="shortcut icon" href="<?= base_url('aset/images/logo-aksara.png') ?>?v=1.0">
+    <link rel="apple-touch-icon" href="<?= base_url('aset/images/logo-aksara.png') ?>?v=1.0">
+    <?php
+        $preloadHeroFile = '';
+        if ($isBeranda) {
+            $preloadHeroFile = is_file(FCPATH . 'aset/images/hero-home-bg.webp') ? 'aset/images/hero-home-bg.webp' : 'aset/images/hero-home-bg.jpeg';
+        } elseif ($isSearch) {
+            $preloadHeroFile = is_file(FCPATH . 'aset/images/hero-search-bg.webp') ? 'aset/images/hero-search-bg.webp' : 'aset/images/hero-search-bg.jpeg';
+        }
+        if ($preloadHeroFile !== '' && is_file(FCPATH . $preloadHeroFile)):
+            $preloadHeroVer = filemtime(FCPATH . $preloadHeroFile);
+    ?>
+    <link rel="preload" as="image" href="<?= base_url($preloadHeroFile) ?>?v=<?= $preloadHeroVer ?>" fetchpriority="high">
+    <?php endif; ?>
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
-    <!-- AOS CSS -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" integrity="sha384-/rJKQnzOkEo+daG0jMjU1IwwY9unxt1NBw3Ef2fmOJ3PW/TfAg2KXVoWwMZQZtw9" crossorigin="anonymous">
     
     <style>
+        @view-transition {
+            navigation: auto;
+        }
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+            animation-duration: 115ms;
+            animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @media (min-width: 992px) {
+            .navbar-custom {
+                view-transition-name: site-navbar;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            ::view-transition-group(*),
+            ::view-transition-old(*),
+            ::view-transition-new(*) {
+                animation-duration: 0.01ms !important;
+            }
+        }
+
         :root {
             /* BPS Colors - Lighter and more vibrant */
             --bps-blue: #154679;      
@@ -63,7 +94,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             display: flex;
             flex-direction: column;
             min-height: 100vh;
-            overflow-x: hidden;
+            overflow-x: clip;
         }
 
         /* Headings use Inter */
@@ -72,14 +103,14 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
         }
 
         /* Standardized Simple Button System (No Over-the-Top Bouncing/Shadows) */
-        .btn, button, .btn-search-bar, .btn-hero-search, .btn-opd-expand, .tcc-btn, .btn-modern-arrow, .btn-rounded-modern, .btn-export {
+        .btn, button:not(.tt-nav-arrow), .btn-search-bar, .btn-hero-search, .btn-opd-expand, .tcc-btn, .btn-modern-arrow, .btn-rounded-modern, .btn-export {
             transform: none !important;
             transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease !important;
         }
-        .btn:hover, button:hover, .btn-search-bar:hover, .btn-hero-search:hover, .btn-opd-expand:hover, .tcc-btn:hover, .btn-modern-arrow:hover, .btn-rounded-modern:hover, .btn-export:hover {
+        .btn:hover, button:not(.tt-nav-arrow):hover, .btn-search-bar:hover, .btn-hero-search:hover, .btn-opd-expand:hover, .tcc-btn:hover, .btn-modern-arrow:hover, .btn-rounded-modern:hover, .btn-export:hover {
             transform: none !important;
         }
-        .btn:active, button:active, .btn-search-bar:active, .btn-hero-search:active, .btn-opd-expand:active, .tcc-btn:active {
+        .btn:active, button:not(.tt-nav-arrow):active, .btn-search-bar:active, .btn-hero-search:active, .btn-opd-expand:active, .tcc-btn:active {
             transform: none !important;
             opacity: 0.9 !important;
         }
@@ -109,8 +140,6 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             background: #ffffff !important;
             border-bottom: 1px solid rgba(226, 232, 240, 0.95) !important;
             box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08) !important;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
         }
 
         /* Brand Logo Typography & Modern Logo Mark */
@@ -276,29 +305,124 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             background: #113861 !important;
         }
 
-        /* Mobile Navbar */
-        .navbar-custom .navbar-toggler i { color: var(--bps-blue) !important; }
+        /* Mobile Navbar & Slide-Over Drawer (Opsi 2) */
+        .navbar-custom .navbar-toggler {
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.85);
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        @media (max-width: 991.98px) {
+            .navbar-custom .navbar-toggler {
+                display: inline-flex;
+            }
+        }
+        .navbar-custom .navbar-toggler i {
+            color: var(--bps-blue) !important;
+            font-size: 1rem;
+        }
+        .navbar-custom .navbar-brand {
+            min-width: 0;
+        }
+        .navbar-custom .navbar-brand > div {
+            min-width: 0;
+        }
+        .navbar-custom .navbar-brand .brand-subtitle {
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
 
         @media (max-width: 991.98px) {
-            .navbar-custom .navbar-collapse {
-                background: #ffffff;
+            .navbar-custom > .container {
+                flex-wrap: nowrap;
+                gap: 10px;
+            }
+            .navbar-custom .navbar-brand {
+                flex: 1 1 auto;
+                margin-right: 0;
+            }
+            #navbarNav.offcanvas-lg {
+                width: 280px;
+                max-width: 84vw;
+                border-left: 1px solid #e2e8f0;
+                box-shadow: -8px 0 28px rgba(15, 23, 42, 0.14);
+            }
+            #navbarNav .offcanvas-header {
+                height: 64px;
+                padding: 0 16px;
+                border-bottom: 1px solid #e2e8f0;
+            }
+            #navbarNav .offcanvas-title {
+                font-size: 0.95rem;
+                font-weight: 800;
+                color: var(--bps-blue);
+            }
+            #navbarNav .btn-drawer-close {
+                width: 34px;
+                height: 34px;
+                border-radius: 8px;
                 border: 1px solid #e2e8f0;
-                border-radius: 12px;
-                padding: 14px 18px;
-                margin-top: 10px;
-                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+                background: #f8fafc;
+                color: #475569;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
             }
-            .navbar-custom .nav-link::after {
-                left: 16px;
-                width: 32px;
-                right: auto;
-                bottom: 2px;
+            #navbarNav .offcanvas-body {
+                padding: 14px;
+                display: flex;
+                flex-direction: column;
             }
-            .navbar-custom .btn-nav-login {
+            #navbarNav .navbar-nav {
+                width: 100%;
+                flex: 1;
+                align-items: stretch !important;
+                gap: 4px !important;
+            }
+            #navbarNav .nav-item {
+                width: 100%;
+            }
+            #navbarNav .nav-link {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 11px 12px !important;
+                border-radius: 10px;
+                color: #334155 !important;
+                font-size: 0.92rem;
+            }
+            #navbarNav .nav-link i {
+                width: 18px;
+                text-align: center;
+                color: #64748b;
+            }
+            #navbarNav .nav-link.active {
+                background: #eff6ff;
+                color: var(--bps-blue) !important;
+            }
+            #navbarNav .nav-link.active i {
+                color: var(--bps-blue) !important;
+            }
+            #navbarNav .nav-link::after {
+                display: none !important;
+            }
+            #navbarNav .nav-item-login {
+                margin-top: auto;
+                padding-top: 14px;
+                border-top: 1px solid #e2e8f0;
+            }
+            #navbarNav .btn-nav-login {
                 width: 100%;
                 justify-content: center;
-                padding: 9px 20px 9px 12px !important;
-                margin-top: 6px;
+                padding: 11px 16px !important;
+                border-radius: 10px;
             }
         }
 
@@ -308,26 +432,28 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
 
         @media (max-width: 576px) {
             body.has-fixed-navbar {
-                padding-top: 95px;
+                padding-top: 68px;
             }
             .navbar-custom {
-                padding: 12px 0 !important;
+                padding: 10px 0 !important;
             }
             .navbar-brand-logo-img {
-                width: 52px !important;
-                height: 52px !important;
+                width: 38px !important;
+                height: 38px !important;
             }
             .navbar-brand .brand-title {
-                font-size: 1.3rem !important;
+                font-size: 1.12rem !important;
+                line-height: 1.1;
             }
             .navbar-brand .brand-subtitle {
-                font-size: 0.72rem !important;
+                font-size: 0.67rem !important;
+                margin-top: 2px;
             }
         }
 
         html, body {
             max-width: 100%;
-            overflow-x: hidden;
+            overflow-x: clip;
         }
 
         main {
@@ -335,7 +461,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             padding-top: 0;
             width: 100%;
             max-width: 100%;
-            overflow-x: hidden;
+            overflow-x: clip;
         }
 
         /* Mega Footer Modern & Elegant */
@@ -566,6 +692,15 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                 margin-bottom: 14px;
                 padding-bottom: 8px;
             }
+            .latifa-widget {
+                bottom: 14px;
+                right: 14px;
+            }
+            .latifa-btn {
+                width: 44px;
+                height: 44px;
+                border-width: 2px;
+            }
             .footer-links-list {
                 gap: 10px;
             }
@@ -593,22 +728,9 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
         /* Floating LATIFA Button */
         .latifa-widget {
             position: fixed;
-            bottom: 30px;
-            right: 30px;
-            z-index: 9999;
-            will-change: transform;
-            animation: latifaFloat 3.6s ease-in-out infinite;
-        }
-        .latifa-widget:hover {
-            animation-play-state: paused;
-        }
-        @keyframes latifaFloat {
-            0%, 100% {
-                transform: translateY(0);
-            }
-            50% {
-                transform: translateY(-6px);
-            }
+            bottom: 24px;
+            right: 24px;
+            z-index: 1030;
         }
         .latifa-btn {
             width: 58px;
@@ -671,12 +793,13 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
         }
         @media (max-width: 576px) {
             .latifa-widget {
-                bottom: 20px;
-                right: 20px;
+                bottom: 14px;
+                right: 14px;
             }
             .latifa-btn {
-                width: 50px;
-                height: 50px;
+                width: 44px;
+                height: 44px;
+                border-width: 2px;
             }
             .latifa-tooltip {
                 display: none;
@@ -717,33 +840,48 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                     <span class="brand-subtitle">Akses Data Provinsi Jawa Tengah Dalam Angka</span>
                 </div>
             </a>
-            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler shadow-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-label="Buka menu navigasi">
                 <i class="fa-solid fa-bars"></i>
             </button>
-            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-                <ul class="navbar-nav align-items-center gap-1 gap-lg-3">
-                    <li class="nav-item">
-                        <a class="nav-link <?= $isBeranda ? 'active' : '' ?>" id="nav-link-beranda" href="<?= base_url() ?>">
-                            <i class="fa-solid fa-house-chimney me-1"></i> Beranda
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" id="nav-link-instansi" href="<?= base_url('#instansi') ?>">
-                            <i class="fa-solid fa-building-columns me-1"></i> Instansi
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?= $isSearch ? 'active' : '' ?>" id="nav-link-jelajah" href="<?= base_url('home/search') ?>">
-                            <i class="fa-solid fa-compass me-1"></i> Jelajah Data
-                        </a>
-                    </li>
-                    <li class="nav-item ms-lg-2">
-                        <a class="btn-nav-login <?= $isLogin ? 'active' : '' ?>" id="nav-link-login" href="<?= base_url('admin/login') ?>" title="Login Portal Pengelola">
-                            <i class="fa-solid fa-arrow-right-to-bracket"></i>
-                            <span>Login</span>
-                        </a>
-                    </li>
-                </ul>
+            <div class="offcanvas-lg offcanvas-end flex-grow-0" tabindex="-1" id="navbarNav" aria-labelledby="navbarDrawerLabel">
+                <div class="offcanvas-header d-lg-none">
+                    <span class="offcanvas-title" id="navbarDrawerLabel">Menu AKSARA</span>
+                    <button type="button" class="btn-drawer-close" data-bs-dismiss="offcanvas" data-bs-target="#navbarNav" aria-label="Tutup menu">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="offcanvas-body justify-content-lg-end">
+                    <ul class="navbar-nav align-items-lg-center gap-1 gap-lg-3">
+                        <li class="nav-item">
+                            <a class="nav-link <?= $isBeranda ? 'active' : '' ?>" id="nav-link-beranda" href="<?= base_url() ?>">
+                                <i class="fa-solid fa-house-chimney me-1"></i> Beranda
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="nav-link-instansi" href="<?= base_url('#instansi') ?>">
+                                <i class="fa-solid fa-building-columns me-1"></i> Instansi
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <?= $isSearch ? 'active' : '' ?>" id="nav-link-jelajah" href="<?= base_url('home/search') ?>">
+                                <i class="fa-solid fa-compass me-1"></i> Jelajah Data
+                            </a>
+                        </li>
+                        <li class="nav-item nav-item-login ms-lg-2">
+                            <?php if (!empty(session()->get('admin_valid'))): ?>
+                            <a class="btn-nav-login" id="nav-link-login" href="<?= base_url('admin') ?>" title="Masuk ke Dashboard Pengelola">
+                                <i class="fa-solid fa-gauge-high"></i>
+                                <span>Dashboard</span>
+                            </a>
+                            <?php else: ?>
+                            <a class="btn-nav-login <?= $isLogin ? 'active' : '' ?>" id="nav-link-login" href="<?= base_url('admin/login') ?>" title="Login Portal Pengelola">
+                                <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                                <span>Login</span>
+                            </a>
+                            <?php endif; ?>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div>
     </nav>
@@ -774,10 +912,10 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                     </p>
                     
                     <div class="social-links">
-                        <a href="https://facebook.com/bpsprovjateng" target="_blank" rel="noopener" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-                        <a href="https://twitter.com/bpsprovjateng" target="_blank" rel="noopener" title="Twitter / X"><i class="fa-brands fa-x-twitter"></i></a>
-                        <a href="https://instagram.com/bpsprovjateng" target="_blank" rel="noopener" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                        <a href="https://www.youtube.com/@BPSProvinsiJawaTengah" target="_blank" rel="noopener" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="https://facebook.com/bpsprovjateng" target="_blank" rel="noopener noreferrer" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="https://twitter.com/bpsprovjateng" target="_blank" rel="noopener noreferrer" title="Twitter / X"><i class="fa-brands fa-x-twitter"></i></a>
+                        <a href="https://instagram.com/bpsprovjateng" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="https://www.youtube.com/@BPSProvinsiJawaTengah" target="_blank" rel="noopener noreferrer" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
                     </div>
                 </div>
                 
@@ -812,7 +950,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                 <div class="col-7 col-sm-7 col-md-7 col-lg-4 ps-lg-3">
                     <h6 class="footer-title">Hubungi Kami</h6>
                     <div class="footer-contact-list">
-                        <a href="https://maps.google.com/?q=BPS+Provinsi+Jawa+Tengah" target="_blank" rel="noopener" class="footer-contact-item footer-contact-link">
+                        <a href="https://maps.google.com/?q=BPS+Provinsi+Jawa+Tengah" target="_blank" rel="noopener noreferrer" class="footer-contact-item footer-contact-link">
                             <div class="footer-contact-icon">
                                 <i class="fa-solid fa-location-dot"></i>
                             </div>
@@ -858,20 +996,13 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
     <div class="latifa-widget">
         <span class="latifa-tooltip">Kunjungi LATIFA</span>
         <a href="https://latifa.jateng.pro/" target="_blank" rel="noopener noreferrer" class="latifa-btn" title="LATIFA - Layanan Terpadu Informasi Statistik & Konsultasi BPS Jateng" aria-label="LATIFA BPS Jawa Tengah">
-            <img src="<?= base_url('aset/images/latifa.svg') ?>" alt="Logo LATIFA" class="latifa-btn-img">
+            <img src="<?= base_url('aset/images/latifa.svg') ?>?v=1.0" alt="Logo LATIFA" width="52" height="52" class="latifa-btn-img">
         </a>
     </div>
 
     <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
-    <!-- AOS Script -->
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js" integrity="sha384-wziAfh6b/qT+3LrqebF9WeK4+J5sehS6FA10J1t3a866kJ/fvU5UwofWnQyzLtwu" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
     <script>
-        AOS.init({
-            once: true,
-            offset: 50,
-            duration: 800
-        });
 
         // Sticky Navbar: Seamless over Hero, Clean Pure White on Scroll
         <?php if ($isHome): ?>
@@ -966,15 +1097,19 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                     checkScrollSpy();
                 }
 
+                function closeMobileDrawer() {
+                    const navDrawer = document.getElementById('navbarNav');
+                    if (navDrawer && navDrawer.classList.contains('show') && window.bootstrap && bootstrap.Offcanvas) {
+                        const bsOffcanvas = bootstrap.Offcanvas.getInstance(navDrawer) || new bootstrap.Offcanvas(navDrawer);
+                        bsOffcanvas.hide();
+                    }
+                }
+
                 // 2. Klik menu Beranda saat berada di halaman Beranda
                 if (navLinkBeranda) {
                     navLinkBeranda.addEventListener('click', function(e) {
                         e.preventDefault();
-                        const navCollapse = document.getElementById('navbarNav');
-                        if (navCollapse && navCollapse.classList.contains('show')) {
-                            const bsCollapse = bootstrap.Collapse.getInstance(navCollapse) || new bootstrap.Collapse(navCollapse);
-                            bsCollapse.hide();
-                        }
+                        closeMobileDrawer();
                         setActiveNav('beranda');
                         isAutoScrolling = true;
                         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -993,11 +1128,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                 document.querySelectorAll('a[href*="#instansi"]').forEach(function(anchor) {
                     anchor.addEventListener('click', function(e) {
                         e.preventDefault();
-                        const navCollapse = document.getElementById('navbarNav');
-                        if (navCollapse && navCollapse.classList.contains('show')) {
-                            const bsCollapse = bootstrap.Collapse.getInstance(navCollapse) || new bootstrap.Collapse(navCollapse);
-                            bsCollapse.hide();
-                        }
+                        closeMobileDrawer();
                         setActiveNav('instansi');
                         isAutoScrolling = true;
                         scrollToInstansi();

@@ -61,6 +61,31 @@
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js" integrity="sha384-YB/DdIkloKoRpclWB8bNcYXWakt57USgtQPDzvnIDHYU0lasD5eWlXVo1S4ODukY" crossorigin="anonymous"></script>
 
+    <?php if (($page ?? '') !== 'matching_pdf'): ?>
+    <style>
+        @view-transition {
+            navigation: auto;
+        }
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+            animation-duration: 115ms;
+            animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @media (min-width: 992px) {
+            aside#sidebar {
+                view-transition-name: admin-sidebar;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            ::view-transition-group(*),
+            ::view-transition-old(*),
+            ::view-transition-new(*) {
+                animation-duration: 0.01ms !important;
+            }
+        }
+    </style>
+    <?php endif; ?>
+
     <style>
         :root {
             --sidebar-width: 260px;

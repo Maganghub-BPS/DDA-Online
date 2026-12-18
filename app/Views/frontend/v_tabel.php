@@ -1013,44 +1013,86 @@ function get_dda_label_nested($col)
 
         @media (max-width: 767.98px) {
             .header-modern-v2 {
-                padding: 10px 0 14px;
+                padding: 12px 0 16px;
                 margin-bottom: 16px;
             }
             .table-top-bar {
                 margin-bottom: 12px;
-                padding-bottom: 8px;
-                flex-wrap: nowrap !important;
+                padding-bottom: 10px;
+                flex-wrap: wrap !important;
                 gap: 8px;
+            }
+            .table-breadcrumb-nav {
+                flex: 1 1 100%;
+                width: 100%;
             }
             .table-breadcrumb-nav .breadcrumb {
                 font-size: 0.78rem;
                 gap: 4px;
             }
             .table-breadcrumb-nav .breadcrumb-item.active {
-                max-width: 130px;
+                max-width: 140px;
             }
-            .table-actions-dropdown .btn {
-                padding: 5px 12px !important;
+            .table-top-actions {
+                width: 100%;
+                display: flex;
+                gap: 8px;
+            }
+            .table-top-actions > .dropdown,
+            .table-top-actions > .table-actions-dropdown {
+                flex: 1 1 0;
+            }
+            .table-top-actions .btn-download-modern {
+                width: 100%;
+                justify-content: center;
+                padding: 7px 12px !important;
                 font-size: 12px !important;
+                border-radius: 9px !important;
+            }
+            .table-top-actions .btn-year-filter {
+                background: #ffffff !important;
+                color: #154679 !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+            }
+            .table-top-actions .btn-year-filter i {
+                color: #154679 !important;
             }
             .title-area-row {
                 flex-direction: column !important;
                 align-items: flex-start !important;
-                gap: 10px !important;
+                gap: 8px !important;
                 padding: 0 !important;
             }
             .tabel-label-box {
-                gap: 12px;
-                padding: 0;
+                display: inline-flex !important;
+                align-items: center;
+                gap: 4px;
+                background: #154679;
+                color: #ffffff;
+                padding: 3px 9px;
+                border-radius: 6px;
             }
-            .tabel-label-box .tabel-ind {
-                font-size: 0.8rem;
+            .tabel-label-box .tabel-ind-group {
+                display: flex;
             }
             .tabel-label-box .tabel-en {
-                font-size: 0.68rem;
+                display: none;
+            }
+            .tabel-label-box .tabel-ind {
+                font-size: 0.74rem;
+                font-weight: 700;
+                color: #ffffff;
+                border-bottom: none;
+                padding-bottom: 0;
+                margin-bottom: 0;
+                line-height: 1.2;
             }
             .tabel-label-box .tabel-number {
-                font-size: 1.45rem;
+                font-size: 0.74rem;
+                font-weight: 700;
+                color: #ffffff;
+                line-height: 1.2;
             }
             .title-details-col {
                 border-left: none !important;
@@ -1058,19 +1100,27 @@ function get_dda_label_nested($col)
                 width: 100%;
             }
             .table-opd-badge {
-                font-size: 0.74rem;
-                padding: 2px 8px;
+                background: transparent;
+                border: none;
+                padding: 0;
+                font-size: 0.78rem;
+                font-weight: 600;
+                color: #475569;
                 margin-bottom: 6px;
-                line-height: 1.3;
+                line-height: 1.35;
+            }
+            .table-opd-badge i {
+                color: #64748b;
+                font-size: 0.74rem;
             }
             .table-main-title {
                 font-size: 1.02rem;
-                line-height: 1.48;
-                margin-bottom: 6px;
+                line-height: 1.44;
+                margin-bottom: 5px;
             }
             .table-sub-title {
-                font-size: 0.84rem;
-                line-height: 1.48;
+                font-size: 0.82rem;
+                line-height: 1.44;
             }
         }
 
@@ -1081,8 +1131,8 @@ function get_dda_label_nested($col)
             .table-breadcrumb-nav .breadcrumb-item.active {
                 max-width: 90px;
             }
-            .table-actions-dropdown .btn {
-                padding: 5px 10px !important;
+            .table-top-actions .btn-download-modern {
+                padding: 6px 10px !important;
                 font-size: 11.5px !important;
             }
         }
@@ -1235,13 +1285,13 @@ if ($primary_result):
             </nav>
             
             <!-- Right: Filter Tahun & Unduh Data -->
-            <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+            <div class="table-top-actions d-flex align-items-center gap-2 flex-wrap justify-content-end">
                 <?php if (!empty($unique_years)): ?>
                     <div class="dropdown">
-                        <button class="btn btn-download-modern d-flex align-items-center gap-2 dropdown-toggle px-3 py-1.5" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                        <button class="btn btn-download-modern btn-year-filter d-flex align-items-center gap-2 dropdown-toggle px-3 py-1.5" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
                             <i class="bi bi-calendar-event" style="font-size: 15px; color: #bbc9d5;"></i> <span id="year-filter-label">Tahun (<?= count($selected_years); ?>)</span>
                         </button>
-                        <div class="dropdown-menu dropdown-menu-end p-3 shadow-lg border-0 mt-2" style="border-radius: 12px; min-width: 220px; font-size: 13px;">
+                        <div class="dropdown-menu dropdown-menu-start dropdown-menu-md-end p-3 shadow-lg border-0 mt-2" style="border-radius: 12px; min-width: 220px; font-size: 13px;">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <h6 class="dropdown-header px-0 mb-0 fw-bold text-dark" style="font-size: 11px;">PILIH TAHUN DATA</h6>
                                 <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-primary fw-semibold" style="font-size: 11px;" onclick="toggleAllYears()">Pilih Semua</button>
@@ -1275,13 +1325,14 @@ if ($primary_result):
                             $full_title_for_export = $clean_judul;
                         }
                     ?>
+                    <?php $excelTargetId = (count($api_results) > 1) ? 'dda-container-all' : 'dda-table-0'; ?>
                     <ul class="dropdown-menu dropdown-menu-download dropdown-menu-end p-2 border-0 mt-2">
-                        <li><a class="dropdown-item d-flex align-items-center py-2 px-3 rounded-3" href="#" data-export-title="<?php echo htmlspecialchars($full_title_for_export, ENT_QUOTES, 'UTF-8'); ?>" onclick="exportTableToExcel('dda-table-0', this.getAttribute('data-export-title'))"><i class="bi bi-file-earmark-excel me-2.5 fs-5" style="color: #198754;"></i> Format Excel (.xlsx)</a></li>
+                        <li><a class="dropdown-item d-flex align-items-center py-2 px-3 rounded-3" href="#" data-export-title="<?php echo htmlspecialchars($full_title_for_export, ENT_QUOTES, 'UTF-8'); ?>" onclick="event.preventDefault(); exportTableToExcel('<?php echo $excelTargetId; ?>', this.getAttribute('data-export-title'))"><i class="bi bi-file-earmark-excel me-2.5 fs-5" style="color: #198754;"></i> Format Excel (.xlsx)</a></li>
                         <li><a class="dropdown-item d-flex align-items-center py-2 px-3 rounded-3" href="#" 
                                data-nomor="<?php echo htmlspecialchars($tabel_nomor_main, ENT_QUOTES, 'UTF-8'); ?>"
                                data-judul-id="<?php echo htmlspecialchars($judul_only_main, ENT_QUOTES, 'UTF-8'); ?>"
                                data-judul-en="<?php echo htmlspecialchars($judul_en_only_main, ENT_QUOTES, 'UTF-8'); ?>"
-                               onclick="exportTableToPDF('dda-table-0', this.getAttribute('data-nomor'), this.getAttribute('data-judul-id'), this.getAttribute('data-judul-en'))">
+                               onclick="event.preventDefault(); exportTableToPDF('dda-table-0', this.getAttribute('data-nomor'), this.getAttribute('data-judul-id'), this.getAttribute('data-judul-en'))">
                                <i class="bi bi-file-earmark-pdf me-2.5 fs-5" style="color: #dc3545;"></i> Format PDF (.pdf)
                             </a>
                         </li>
@@ -1322,59 +1373,7 @@ if ($primary_result):
 <div class="container">
     <div class="dda-body">
 
-        <!-- Skeleton Loading Screen (Identik dengan Spreadsheet) -->
-        <div id="table-skeleton-overlay" class="table-skeleton-overlay">
-            <div class="skeleton-table-wrapper">
-                <!-- Header Row -->
-                <div class="skeleton-table-row skeleton-header-row">
-                    <div class="skeleton-cell skeleton-cell-no"><span class="skeleton-shimmer"></span></div>
-                    <div class="skeleton-cell skeleton-cell-name"><span class="skeleton-shimmer"></span></div>
-                    <div class="skeleton-cell skeleton-cell-val"><span class="skeleton-shimmer"></span></div>
-                    <div class="skeleton-cell skeleton-cell-val"><span class="skeleton-shimmer"></span></div>
-                    <div class="skeleton-cell skeleton-cell-val d-none d-md-flex"><span class="skeleton-shimmer"></span></div>
-                    <div class="skeleton-cell skeleton-cell-total"><span class="skeleton-shimmer"></span></div>
-                </div>
-
-                <!-- Data Rows (10 Rows for full frame coverage) -->
-                <?php 
-                $sk_widths_name  = [72, 85, 60, 90, 78, 68, 82, 75, 88, 70];
-                $sk_widths_val1  = [55, 70, 48, 65, 58, 72, 60, 52, 68, 62];
-                $sk_widths_val2  = [60, 45, 68, 52, 64, 48, 62, 58, 50, 66];
-                $sk_widths_val3  = [50, 62, 55, 70, 45, 66, 58, 60, 52, 58];
-                $sk_widths_total = [65, 58, 72, 62, 68, 54, 70, 64, 75, 60];
-                for ($k = 0; $k < 10; $k++): 
-                ?>
-                <div class="skeleton-table-row">
-                    <div class="skeleton-cell skeleton-cell-no"><span class="skeleton-shimmer" style="width: 24px;"></span></div>
-                    <div class="skeleton-cell skeleton-cell-name">
-                        <span class="skeleton-shimmer" style="width: <?= $sk_widths_name[$k] ?>%;"></span>
-                    </div>
-                    <div class="skeleton-cell skeleton-cell-val">
-                        <span class="skeleton-shimmer" style="width: <?= $sk_widths_val1[$k] ?>%;"></span>
-                    </div>
-                    <div class="skeleton-cell skeleton-cell-val">
-                        <span class="skeleton-shimmer" style="width: <?= $sk_widths_val2[$k] ?>%;"></span>
-                    </div>
-                    <div class="skeleton-cell skeleton-cell-val d-none d-md-flex">
-                        <span class="skeleton-shimmer" style="width: <?= $sk_widths_val3[$k] ?>%;"></span>
-                    </div>
-                    <div class="skeleton-cell skeleton-cell-total">
-                        <span class="skeleton-shimmer" style="width: <?= $sk_widths_total[$k] ?>%;"></span>
-                    </div>
-                </div>
-                <?php endfor; ?>
-
-                <!-- Summary / Total Row -->
-                <div class="skeleton-table-row skeleton-footer-row">
-                    <div class="skeleton-cell skeleton-cell-no"></div>
-                    <div class="skeleton-cell skeleton-cell-name"><span class="skeleton-shimmer" style="width: 45%; height: 14px;"></span></div>
-                    <div class="skeleton-cell skeleton-cell-val"><span class="skeleton-shimmer" style="width: 70%; height: 14px;"></span></div>
-                    <div class="skeleton-cell skeleton-cell-val"><span class="skeleton-shimmer" style="width: 65%; height: 14px;"></span></div>
-                    <div class="skeleton-cell skeleton-cell-val d-none d-md-flex"><span class="skeleton-shimmer" style="width: 72%; height: 14px;"></span></div>
-                    <div class="skeleton-cell skeleton-cell-total"><span class="skeleton-shimmer" style="width: 80%; height: 14px;"></span></div>
-                </div>
-            </div>
-        </div>
+        <!-- Skeleton overlay dihapus: tabel sudah dirender PHP SSR agar langsung tampil tanpa jeda buatan -->
 
     <style>
         @media print {
@@ -1490,9 +1489,14 @@ if ($primary_result):
         }
 
         function toggleAllYears() {
-            const checkboxes = document.querySelectorAll('.year-filter-check');
-            const anyUnchecked = Array.from(checkboxes).some(cb => !cb.checked);
-            checkboxes.forEach(cb => { cb.checked = anyUnchecked; });
+            const checkboxes = Array.from(document.querySelectorAll('.year-filter-check'));
+            if (!checkboxes.length) return;
+            const allChecked = checkboxes.every(cb => cb.checked);
+            if (allChecked) {
+                checkboxes.forEach((cb, idx) => { cb.checked = (idx === 0); });
+            } else {
+                checkboxes.forEach(cb => { cb.checked = true; });
+            }
             applyYearFilter();
         }
 
@@ -1507,7 +1511,29 @@ if ($primary_result):
     <?php echo view('admin/parts/js_export_excel'); ?>
 
     <?php if (empty($api_results)): ?>
-        <div style="color: red; padding: 20px; border: 1px solid red;">Tidak ada data referensi yang ditemukan.</div>
+        <div class="header-modern-v2">
+            <div class="container">
+                <div class="table-top-bar">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="<?= base_url() ?>"><i class="fa-solid fa-house me-1"></i>Beranda</a></li>
+                            <li class="breadcrumb-item"><a href="<?= base_url('home/search') ?>">Jelajah Data</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Detail Tabel</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <div class="alert text-center my-5 p-5" style="background: #f0f7ff; border: 1px dashed #2563eb; border-radius: 16px;">
+                <i class="fa-solid fa-folder-open mb-3" style="font-size: 3rem; color: #2563eb; opacity: 0.6;"></i>
+                <h4 class="mb-2" style="color: #1e40af; font-weight: 700;">Data Tabel Belum Tersedia</h4>
+                <p class="text-muted small mb-4">Data referensi untuk tabel ini belum dapat dimuat dari layanan sumber data.</p>
+                <a href="<?= base_url('home/search') ?>" class="btn btn-sm px-4 py-2 fw-semibold text-white" style="background: #154679; border-radius: 9px;">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Jelajah Data
+                </a>
+            </div>
+        </div>
     <?php else: ?>
         <div id="dda-container-all">
             <?php foreach ($api_results as $idx_res => $api_result):
@@ -1802,9 +1828,9 @@ if ($primary_result):
                             <tr>
                                 <?php foreach ($structure as $item): ?>
                                     <?php if ($item['type'] === 'single'): ?>
-                                        <th rowspan="<?php echo $has_group ? 2 : 1; ?>"><?php echo $item['label']; ?><br><i><?php echo $item['label_en']; ?></i></th>
+                                        <th rowspan="<?php echo $has_group ? 2 : 1; ?>"><?php echo esc($item['label']); ?><br><i><?php echo esc($item['label_en']); ?></i></th>
                                     <?php else: ?>
-                                        <th colspan="<?php echo $item['colspan']; ?>"><?php echo $item['prefix']; ?><br><i></i></th>
+                                        <th colspan="<?php echo (int)$item['colspan']; ?>"><?php echo esc($item['prefix']); ?><br><i></i></th>
                                     <?php endif; ?>
                                 <?php endforeach; ?>
                             </tr>
@@ -1814,7 +1840,7 @@ if ($primary_result):
                                     <?php foreach ($structure as $item): ?>
                                         <?php if ($item['type'] === 'group'): ?>
                                             <?php foreach ($item['children'] as $child): ?>
-                                                <th><?php echo $child['label']; ?><br><i><?php echo $child['label_en']; ?></i></th>
+                                                <th><?php echo esc($child['label']); ?><br><i><?php echo esc($child['label_en']); ?></i></th>
                                             <?php endforeach; ?>
                                         <?php endif; ?>
                                     <?php endforeach; ?>
@@ -1870,7 +1896,7 @@ if ($primary_result):
                                 }
                             ?>
                                 <?php $sRowBg = ($r_idx % 2 === 0) ? '#f1f6fc' : '#ffffff'; ?>
-                                <tr data-tahun="<?php echo $rowYearValue; ?>" class="<?php echo ($r_idx % 2 === 0) ? 'row-odd' : 'row-even'; ?>" style="background:<?php echo $sRowBg; ?>;">
+                                <tr data-tahun="<?php echo esc($rowYearValue, 'attr'); ?>" class="<?php echo ($r_idx % 2 === 0) ? 'row-odd' : 'row-even'; ?>" style="background:<?php echo $sRowBg; ?>;">
                                     <?php
                                     foreach ($columns as $c_idx => $c_key):
                                         $val = $row[$c_key] ?? '';
@@ -2086,10 +2112,47 @@ if ($primary_result):
         return code !== '9999' ? BPS_REGIONAL_MAP[code] : null;
     }
 
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function parseIdNumber(val) {
+        if (typeof val === 'number') return isFinite(val) ? val : NaN;
+        if (val === null || val === undefined) return NaN;
+        const s = String(val).trim();
+        if (s === '') return NaN;
+        // Jangan ubah format jam HH:MM(:SS) menjadi angka
+        if (/^([0-1]?[0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?$/.test(s)) return NaN;
+        // Format ribuan Indonesia: 1.250 atau 1.250.000 atau 1.250,50
+        if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) {
+            return parseFloat(s.replace(/\./g, '').replace(',', '.'));
+        }
+        // Format desimal koma tanpa titik ribuan: 12,50
+        if (/^-?\d+,\d+$/.test(s)) {
+            return parseFloat(s.replace(',', '.'));
+        }
+        // Format numerik standar: 1250 atau 1250.50
+        if (/^-?\d+(\.\d+)?$/.test(s)) {
+            return parseFloat(s);
+        }
+        return NaN;
+    }
+
     function formatVal(val, formatType = 'number') {
-        if (val === '-' || val === null || val === undefined) return '-';
-        const num = parseFloat(String(val).replace(',', '.')) || 0;
-        if (isNaN(num)) return val;
+        if (val === null || val === undefined) return '-';
+        const s = String(val).trim();
+        if (s === '' || s === '-' || s === '–' || s === '—') return '-';
+        // Simbol BPS: data tidak tersedia
+        if (['...', '…', 'na', 'n.a', 'n.a.', 'n/a'].includes(s.toLowerCase())) return '...';
+        // Pertahankan format waktu HH:MM(:SS)
+        if (/^([0-1]?[0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?$/.test(s)) return s;
+        const num = parseIdNumber(val);
+        if (isNaN(num)) return s;
         if (num === 0) return '-';
         switch (formatType) {
             case 'decimal':
@@ -2470,12 +2533,12 @@ if ($primary_result):
         const showTotal = (config.show_total_col || (config.pivot && config.pivot.enabled && config.pivot.total_row)) && !hasVisibleApiTotal;
         
         // --- RENDERING TABEL STANDAR BERSIH: NAVY BPS (#154679) & DATA PUTIH (#ffffff) ---
-        let html = `<table class="${isPreview ? 'table table-bordered table-sm' : 'main-table dda-table-item'}" style="width:100%; border-collapse: collapse; background:#ffffff;">`;
+        let html = `<table data-custom="1" class="${isPreview ? 'table table-bordered table-sm' : 'main-table dda-table-item'}" style="width:100%; border-collapse: collapse; background:#ffffff;">`;
         html += '<thead style="background:#154679; color:#ffffff;">';
         headerRows.forEach((row, rIdx) => {
             html += '<tr>';
             if (rIdx === 0) html += `<th rowspan="${maxHeaderRows + 1}" style="border:1px solid rgba(255,255,255,0.25); width:45px; background:#154679; color:#ffffff; text-align:center; vertical-align:middle; font-weight:700;">No.</th>`;
-            row.forEach(cell => { html += `<th colspan="${cell.colspan}" rowspan="${cell.rowspan}" style="border:1px solid rgba(255,255,255,0.25); padding:8px 6px; text-align:center; background:#154679; color:#ffffff; vertical-align:middle; font-weight:700;">${cell.label}${cell.label_en ? `<br><i style="color:#e0edfd; font-weight:normal; font-size:0.85em;">${cell.label_en}</i>` : ''}</th>`; });
+            row.forEach(cell => { html += `<th colspan="${cell.colspan}" rowspan="${cell.rowspan}" style="border:1px solid rgba(255,255,255,0.25); padding:8px 6px; text-align:center; background:#154679; color:#ffffff; vertical-align:middle; font-weight:700;">${escapeHtml(cell.label)}${cell.label_en ? `<br><i style="color:#e0edfd; font-weight:normal; font-size:0.85em;">${escapeHtml(cell.label_en)}</i>` : ''}</th>`; });
             if (rIdx === 0 && showTotal) html += `<th rowspan="${maxHeaderRows}" style="border:1px solid rgba(255,255,255,0.25); background:#154679; color:#ffffff; vertical-align:middle; font-weight:700;">Jumlah<br><i style="color:#e0edfd; font-weight:normal; font-size:0.85em;">Total</i></th>`;
             html += '</tr>';
         });
@@ -2499,7 +2562,7 @@ if ($primary_result):
             const tipeLabel = (fullCode === '9999') ? null : (isKotaRow ? 'Kota / Municipality' : 'Kabupaten / Regency');
             if (config.group_by_region && tipeLabel && tipeLabel !== lastTipe) {
                 // Pembatas Kategori Wilayah: Bersih Putih Seragam dengan Huruf Tebal
-                html += `<tr class="row-category" style="background:#f1f6fc; font-weight:bold; color:#0f2d59;"><td colspan="${finalCols.length + 2}" style="padding:10px 15px; border:1px solid #e2e8f0; font-size:12.5px; background:#f1f6fc; font-weight:bold; color:#0f2d59;">${tipeLabel}</td></tr>`;
+                html += `<tr class="row-category" style="background:#f1f6fc; font-weight:bold; color:#0f2d59;"><td colspan="${finalCols.length + 2}" style="padding:10px 15px; border:1px solid #e2e8f0; font-size:12.5px; background:#f1f6fc; font-weight:bold; color:#0f2d59;">${escapeHtml(tipeLabel)}</td></tr>`;
                 lastTipe = tipeLabel; sectionIdx = 0;
             }
             sectionIdx++;
@@ -2512,7 +2575,7 @@ if ($primary_result):
             
             const fCol = finalCols[0];
             let rawFVal = (fCol.isGroupTotal) 
-                ? fCol.sourceKeys.reduce((acc, k) => acc + (parseFloat(String(row[k] || 0).replace(',', '.')) || 0), 0)
+                ? fCol.sourceKeys.reduce((acc, k) => { const n = parseIdNumber(row[k]); return acc + (isNaN(n) ? 0 : n); }, 0)
                 : (row[fCol.key] ?? 0);
             
             let fMapped = rawFVal;
@@ -2533,13 +2596,13 @@ if ($primary_result):
                 const level2 = rowParts.length > 2 ? rowParts[1] : null;
 
                 if (level1 !== lastLevel1) {
-                    html += `<tr class="row-category" style="background:#f1f6fc; font-weight:bold; color:#0f2d59;"><td colspan="${totalColSpan}" style="padding:10px 15px; border:1px solid #e2e8f0; font-weight:bold; background:#f1f6fc; color:#0f2d59;">${level1}</td></tr>`;
+                    html += `<tr class="row-category" style="background:#f1f6fc; font-weight:bold; color:#0f2d59;"><td colspan="${totalColSpan}" style="padding:10px 15px; border:1px solid #e2e8f0; font-weight:bold; background:#f1f6fc; color:#0f2d59;">${escapeHtml(level1)}</td></tr>`;
                     lastLevel1 = level1;
                     lastLevel2 = null;
                 }
 
                 if (level2 && level2 !== lastLevel2) {
-                    html += `<tr style="background:#f1f6fc; font-weight:bold; color:#1e3a8a;"><td colspan="${totalColSpan}" style="padding:8px 15px; border:1px solid #e2e8f0; font-weight:bold; background:#f1f6fc; color:#1e3a8a;">${level2}</td></tr>`;
+                    html += `<tr style="background:#f1f6fc; font-weight:bold; color:#1e3a8a;"><td colspan="${totalColSpan}" style="padding:8px 15px; border:1px solid #e2e8f0; font-weight:bold; background:#f1f6fc; color:#1e3a8a;">${escapeHtml(level2)}</td></tr>`;
                     lastLevel2 = level2;
                 }
             } else {
@@ -2558,13 +2621,14 @@ if ($primary_result):
 
                 let rawVal = 0;
                 if (col.isGroupTotal) {
-                    rawVal = col.sourceKeys.reduce((acc, k) => acc + (parseFloat(String(row[k] || 0).replace(',', '.')) || 0), 0);
+                    rawVal = col.sourceKeys.reduce((acc, k) => { const n = parseIdNumber(row[k]); return acc + (isNaN(n) ? 0 : n); }, 0);
                 } else {
                     rawVal = row[col.key] ?? 0;
                 }
 
-                let num = parseFloat(String(rawVal).replace(',', '.')) || 0;
-                let isNumeric = !isNaN(parseFloat(String(rawVal))) && isFinite(String(rawVal).replace(',', '.'));
+                let parsedNum = parseIdNumber(rawVal);
+                let isNumeric = !isNaN(parsedNum) && isFinite(parsedNum);
+                let num = isNumeric ? parsedNum : 0;
                 const colLabel = (col.label_id || col.key || '').toLowerCase();
                 const isTotalInLabel = colLabel.includes('jumlah') || colLabel.includes('total');
                 const isTahunCol = (col.key || '').toLowerCase().includes('tahun') || (col.key || '').toLowerCase().includes('year');
@@ -2574,6 +2638,7 @@ if ($primary_result):
                     if (!isTotalInLabel) rowSum += num; 
                 }
                 let displayVal = rawVal;
+                let displayHtml = '';
                 if (col.isRow || c_idx === 0) {
                     const bakuName = getNormalizedRegencyName(row);
                     displayVal = String(rawVal).toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
@@ -2594,10 +2659,12 @@ if ($primary_result):
                         displayVal = mapping.label_id || displayVal;
                     }
                     
-                    const parts = displayVal.split(/\s*\|\|\s*/);
+                    const parts = String(displayVal).split(/\s*\|\|\s*/);
                     if (parts.length > 1) {
                         const indent = (parts.length - 1) * 20;
-                        displayVal = `<span style="padding-left:${indent}px">${parts[parts.length - 1]}</span>`;
+                        displayHtml = `<span style="padding-left:${indent}px">${escapeHtml(parts[parts.length - 1])}</span>`;
+                    } else {
+                        displayHtml = escapeHtml(displayVal);
                     }
                 } 
                 else { 
@@ -2605,8 +2672,9 @@ if ($primary_result):
                     if (cleanForZero === '0' || cleanForZero === '-0') {
                         displayVal = '-';
                     } else {
-                        displayVal = isNumeric ? formatVal(num, col.format || 'number') : rawVal;
+                        displayVal = isNumeric ? formatVal(num, col.format || 'number') : formatVal(rawVal, col.format || 'number');
                     }
+                    displayHtml = escapeHtml(displayVal);
                 }
                 if (col.hidden) return;
                 
@@ -2616,7 +2684,7 @@ if ($primary_result):
                 if (col.isRow || c_idx === 0) align = 'left';
                 else if ((isNumeric || isFormattedNum || displayVal === '-') && !isTahunCol) align = 'right';
 
-                html += `<td ${rsValue > 1 ? `rowspan="${rsValue}"` : ''} style="border:1px solid #e2e8f0; padding:7px 10px; text-align:${align}; color:#1e293b; background:${rowBg}; ${col.isRow || c_idx === 0 ? 'font-weight:600;' : ''}">${displayVal}</td>`;
+                html += `<td ${rsValue > 1 ? `rowspan="${rsValue}"` : ''} style="border:1px solid #e2e8f0; padding:7px 10px; text-align:${align}; color:#1e293b; background:${rowBg}; ${col.isRow || c_idx === 0 ? 'font-weight:600;' : ''}">${displayHtml}</td>`;
             });
             if (showTotal) html += `<td style="border:1px solid #e2e8f0; text-align:right; font-weight:bold; background:${rowBg}; color:#154679; font-weight:bold; padding:7px 10px;">${formatVal(rowSum, 'number')}</td>`;
             html += '</tr>';
@@ -2635,7 +2703,7 @@ if ($primary_result):
             const runtunYears = configuredYears.sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
 
             if (config.pivot.total_col_label?.mode === 'runtun_waktu' && runtunYears.length > 0) {
-                const labelHtml = `${jtMapping.label_id}${jtLabelEn ? `<br><i style="color:#e0edfd; font-weight:normal; font-size:0.85em;">${jtLabelEn}</i>` : ''}`;
+                const labelHtml = `${escapeHtml(jtMapping.label_id)}${jtLabelEn ? `<br><i style="color:#e0edfd; font-weight:normal; font-size:0.85em;">${escapeHtml(jtLabelEn)}</i>` : ''}`;
                 runtunYears.forEach((yr, yIdx) => {
                     const yrRawRows = rawDataFull.filter(item => String(item.tahun || item.tahun_data || item.year || '').trim() === yr);
                     const yrRows = isPivotReady ? pivotData(yrRawRows, config) : yrRawRows;
@@ -2647,11 +2715,11 @@ if ($primary_result):
                             const cKeyLow = (col.key || '').toLowerCase();
                             if (cKeyLow.includes('tahun') || cKeyLow.includes('year')) return;
                             let rVal = col.isGroupTotal
-                                ? col.sourceKeys.reduce((acc, k) => acc + (parseFloat(String(yrRow[k] || 0).replace(',', '.')) || 0), 0)
+                                ? col.sourceKeys.reduce((acc, k) => { const n = parseIdNumber(yrRow[k]); return acc + (isNaN(n) ? 0 : n); }, 0)
                                 : (yrRow[col.key] ?? 0);
-                            const strVal = String(rVal).trim();
-                            if (!/^([0-1]?[0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?$/.test(strVal) && !isNaN(parseFloat(strVal)) && isFinite(strVal.replace(',', '.'))) {
-                                yrTotals[col.key] = (yrTotals[col.key] || 0) + (parseFloat(strVal.replace(',', '.')) || 0);
+                            const nVal = parseIdNumber(rVal);
+                            if (!isNaN(nVal) && isFinite(nVal)) {
+                                yrTotals[col.key] = (yrTotals[col.key] || 0) + nVal;
                             }
                         });
                     });
@@ -2660,7 +2728,7 @@ if ($primary_result):
                     if (yIdx === 0) {
                         html += `<td rowspan="${runtunYears.length}" style="padding:10px 12px; border:1px solid rgba(255,255,255,0.25); color:#ffffff; vertical-align:middle; text-align:center; background:#154679;">${labelHtml}</td>`;
                     }
-                    html += `<td style="padding:7px 10px; border:1px solid rgba(255,255,255,0.25); color:#ffffff; text-align:right; font-weight:bold; background:#154679;">${yr}</td>`;
+                    html += `<td style="padding:7px 10px; border:1px solid rgba(255,255,255,0.25); color:#ffffff; text-align:right; font-weight:bold; background:#154679;">${escapeHtml(yr)}</td>`;
                     let yrGrandTotal = 0;
                     finalCols.forEach((col, c_idx) => {
                         if (c_idx === 0 || col.hidden) return;
@@ -2679,7 +2747,7 @@ if ($primary_result):
                     html += '</tr>';
                 });
             } else {
-                html += `<tr class="row-total" style="background: #154679; color: #ffffff; font-weight: bold;"><td colspan="2" style="padding:10px 12px; border:1px solid rgba(255,255,255,0.25); color:#ffffff; vertical-align:middle; background:#154679;">${jtMapping.label_id}${jtLabelEn ? `<br><i style="color:#e0edfd; font-weight:normal; font-size:0.85em;">${jtLabelEn}</i>` : ''}</td>`;
+                html += `<tr class="row-total" style="background: #154679; color: #ffffff; font-weight: bold;"><td colspan="2" style="padding:10px 12px; border:1px solid rgba(255,255,255,0.25); color:#ffffff; vertical-align:middle; background:#154679;">${escapeHtml(jtMapping.label_id)}${jtLabelEn ? `<br><i style="color:#e0edfd; font-weight:normal; font-size:0.85em;">${escapeHtml(jtLabelEn)}</i>` : ''}</td>`;
                 let grandTotal = 0;
                 finalCols.forEach((col, c_idx) => {
                     if (c_idx === 0 || col.hidden) return;
@@ -2697,15 +2765,16 @@ if ($primary_result):
             }
         }
         html += '</tbody></table>';
+        tableEl.setAttribute('data-custom', '1');
         tableEl.innerHTML = html;
     }
 </script>
 
     <script>
         // Store raw data from PHP
-        let rawApiResults = <?php echo json_encode($api_results); ?>;
-        let currentSelectedYears = <?php echo json_encode(array_values(array_map('strval', $selected_years ?? []))); ?>;
-        window.defaultSelectedYears = <?php echo json_encode(array_values(array_map('strval', $selected_years ?? []))); ?>;
+        let rawApiResults = <?php echo json_encode($api_results, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+        let currentSelectedYears = <?php echo json_encode(array_values(array_map('strval', $selected_years ?? [])), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+        window.defaultSelectedYears = <?php echo json_encode(array_values(array_map('strval', $selected_years ?? [])), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
         let currentTableConfig = null;
         let tableSkeletonDismissed = false;
 
@@ -2740,12 +2809,12 @@ if ($primary_result):
                 const tables = document.querySelectorAll('.table-wrapper');
                 tables.forEach(wrapper => {
                     const customTable = wrapper.querySelector('.main-table');
-                    if (!customTable || (!currentTableConfig && !customTable.innerHTML.includes('style='))) {
+                    if (customTable && customTable.getAttribute('data-custom') !== '1') {
                         const rows = wrapper.querySelectorAll('.main-table tbody tr');
                         let hasVisibleRow = false;
                         rows.forEach(row => {
                             const rowYear = row.getAttribute('data-tahun');
-                            if (currentSelectedYears.length === 0 || currentSelectedYears.includes(rowYear)) {
+                            if (!rowYear || currentSelectedYears.length === 0 || currentSelectedYears.includes(rowYear)) {
                                 row.style.display = "";
                                 hasVisibleRow = true;
                             } else {
@@ -2761,17 +2830,43 @@ if ($primary_result):
             const progressBox = document.getElementById('export-progress-container');
             if (progressBox) progressBox.remove();
 
-            // Berikan jeda halus agar rendering tabel selesai & stabil sebelum skeleton memudar
-            setTimeout(hideTableSkeleton, 250);
         });
 
-        // Safety fallback jika load event terlambat atau selesai lebih cepat
-        window.addEventListener('load', () => {
-            setTimeout(hideTableSkeleton, 150);
-        });
-        setTimeout(hideTableSkeleton, 4500);
+        let __jsPdfLoadPromise = null;
+        function ensureJsPdfLoaded() {
+            if (typeof window.jspdf !== 'undefined' && window.jspdf.jsPDF && window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable) {
+                return Promise.resolve();
+            }
+            if (__jsPdfLoadPromise) return __jsPdfLoadPromise;
+            const loadScript = (src, integrity) => new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = src;
+                s.integrity = integrity;
+                s.crossOrigin = 'anonymous';
+                s.onload = resolve;
+                s.onerror = reject;
+                document.head.appendChild(s);
+            });
+            __jsPdfLoadPromise = loadScript(
+                'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+                'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk'
+            ).then(() => loadScript(
+                'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js',
+                'sha384-vxxMdt1K6XlME6zkLsgFrrHIeC7XIdAo1GW/uhhObjJXnymxiIi/eoMXsKJA13ZJ'
+            )).catch((err) => {
+                __jsPdfLoadPromise = null;
+                throw err;
+            });
+            return __jsPdfLoadPromise;
+        }
         
-        function exportTableToPDF(tableID, nomor = '', judulId = '', judulEn = '') {
+        async function exportTableToPDF(tableID, nomor = '', judulId = '', judulEn = '') {
+            try {
+                await ensureJsPdfLoaded();
+            } catch (e) {
+                alert("Gagal memuat pustaka PDF. Periksa koneksi internet Anda lalu coba lagi.");
+                return;
+            }
             if (typeof window.jspdf === 'undefined') {
                 alert("Library PDF belum termuat, silakan coba lagi.");
                 return;
@@ -3161,10 +3256,5 @@ if ($primary_result):
             doc.save(filename);
         }
     </script>
-    <div style="display:none;"><?= csrf_field() ?></div>
-    
-    <!-- Load jsPDF and AutoTable for PDF Export -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js" integrity="sha384-vxxMdt1K6XlME6zkLsgFrrHIeC7XIdAo1GW/uhhObjJXnymxiIi/eoMXsKJA13ZJ" crossorigin="anonymous"></script>
     </div>
 </div>

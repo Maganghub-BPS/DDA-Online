@@ -221,40 +221,61 @@ if (strpos($iframe_url, '?') === false && strpos($iframe_url, '#') !== false) {
     /* Responsiveness for Header on Tablet and Mobile */
     @media (max-width: 767.98px) {
         .header-modern-v2 {
-            padding: 10px 0 14px;
+            padding: 12px 0 16px;
             margin-bottom: 16px;
         }
         .table-top-bar {
             margin-bottom: 12px;
-            padding-bottom: 8px;
-            flex-wrap: nowrap !important;
+            padding-bottom: 10px;
+            flex-wrap: wrap !important;
             gap: 8px;
+        }
+        .table-breadcrumb-nav {
+            flex: 1 1 100%;
+            width: 100%;
         }
         .table-breadcrumb-nav .breadcrumb {
             font-size: 0.78rem;
             gap: 4px;
         }
         .table-breadcrumb-nav .breadcrumb-item.active {
-            max-width: 130px;
+            max-width: 140px;
         }
         .title-area-row {
             flex-direction: column !important;
             align-items: flex-start !important;
-            gap: 10px !important;
+            gap: 8px !important;
             padding: 0 !important;
         }
         .tabel-label-box {
-            gap: 12px;
-            padding: 0;
+            display: inline-flex !important;
+            align-items: center;
+            gap: 4px;
+            background: #154679;
+            color: #ffffff;
+            padding: 3px 9px;
+            border-radius: 6px;
         }
-        .tabel-label-box .tabel-ind {
-            font-size: 0.8rem;
+        .tabel-label-box .tabel-ind-group {
+            display: flex;
         }
         .tabel-label-box .tabel-en {
-            font-size: 0.68rem;
+            display: none;
+        }
+        .tabel-label-box .tabel-ind {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #ffffff;
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 0;
+            line-height: 1.2;
         }
         .tabel-label-box .tabel-number {
-            font-size: 1.45rem;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.2;
         }
         .title-details-col {
             border-left: none !important;
@@ -262,19 +283,27 @@ if (strpos($iframe_url, '?') === false && strpos($iframe_url, '#') !== false) {
             width: 100%;
         }
         .table-opd-badge {
-            font-size: 0.74rem;
-            padding: 2px 8px;
+            background: transparent;
+            border: none;
+            padding: 0;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #475569;
             margin-bottom: 6px;
-            line-height: 1.3;
+            line-height: 1.35;
+        }
+        .table-opd-badge i {
+            color: #64748b;
+            font-size: 0.74rem;
         }
         .table-main-title {
             font-size: 1.02rem;
-            line-height: 1.48;
-            margin-bottom: 6px;
+            line-height: 1.44;
+            margin-bottom: 5px;
         }
         .table-sub-title {
-            font-size: 0.84rem;
-            line-height: 1.48;
+            font-size: 0.82rem;
+            line-height: 1.44;
         }
     }
 

@@ -18,10 +18,33 @@
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="<?php echo base_url('aset/images/logo-aksara.png'); ?>?v=1.0">
     <link rel="shortcut icon" type="image/png" href="<?php echo base_url('aset/images/logo-aksara.png'); ?>?v=1.0">
+    <?php
+        $loginBgFile = is_file(FCPATH . 'aset/images/hero-home-bg.webp') ? 'aset/images/hero-home-bg.webp' : 'aset/images/hero-home-bg.jpeg';
+        $loginBgVer  = is_file(FCPATH . $loginBgFile) ? filemtime(FCPATH . $loginBgFile) : '1';
+        $loginBgUrl  = base_url($loginBgFile) . '?v=' . $loginBgVer;
+    ?>
+    <link rel="preload" as="image" href="<?php echo $loginBgUrl; ?>" fetchpriority="high">
 
     <style>
+        @view-transition {
+            navigation: auto;
+        }
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+            animation-duration: 115ms;
+            animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            ::view-transition-group(*),
+            ::view-transition-old(*),
+            ::view-transition-new(*) {
+                animation-duration: 0.01ms !important;
+            }
+        }
+
         :root {
-            --brand-navy: #0d2c4d;
+            --brand-navy: #154679;
+            --brand-navy-dark: #0d2c4d;
             --primary-orange: #F26522;
             --accent-cyan: #0284c7;
             --text-dark: #0f172a;
@@ -54,7 +77,7 @@
             /* Gambar Asli Hero Section Beranda Ditampilkan Terang & Bersih */
             background-image: 
                 radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.15) 60%, transparent 100%),
-                url('<?php echo base_url('aset/images/hero-home-bg.jpeg'); ?>');
+                url('<?php echo $loginBgUrl; ?>');
             background-size: cover;
             background-position: center bottom;
             background-repeat: no-repeat;
@@ -641,10 +664,6 @@
 </head>
 
 <body>
-    <?php
-    $db = \Config\Database::connect();
-    $q_instansi = $db->query("SELECT * FROM tr_instansi LIMIT 1")->getRow();
-    ?>
 
     <!-- 1. TOP HEADER NAVBAR (Hanya Logo & Instansi, Tanpa Tombol Kembali) -->
     <header class="top-navbar">
@@ -753,7 +772,7 @@
                     <?php endif; ?>
 
                     <?php if ($showPasswordForm): ?>
-                        <form action="<?php echo base_URL(); ?>index.php/admin/do_login" method="post">
+                        <form action="<?php echo base_url('admin/do_login'); ?>" method="post">
                             <?= csrf_field(); ?>
                             <input type="hidden" name="ta" id="loginTaHidden" value="<?php echo esc($defaultYear); ?>">
 
@@ -799,8 +818,12 @@
 
     <!-- 3. FOOTER -->
     <footer class="page-footer">
-        AKSARA &copy; <?php echo date('Y'); ?> 
-        <a href="https://jateng.bps.go.id" target="_blank" rel="noopener">BPS Provinsi Jawa Tengah</a>
+        AKSARA &copy; <?php echo date('Y'); ?>
+        <a href="https://jateng.bps.go.id" target="_blank" rel="noopener noreferrer">BPS Provinsi Jawa Tengah</a>
+        <span style="color: #94a3b8; margin: 0 7px;">&middot;</span>
+        <a href="<?php echo base_url(); ?>">Beranda</a>
+        <span style="color: #94a3b8; margin: 0 7px;">&middot;</span>
+        <a href="<?php echo base_url('kebijakan-privasi'); ?>">Kebijakan Privasi</a>
     </footer>
 
     <!-- Bootstrap 5 JS -->
@@ -833,11 +856,25 @@
             let selectedYear = '<?php echo esc($defaultYear); ?>';
             const yearLabelEl = document.getElementById('tahunPillLabel');
             const loginTaHidden = document.getElementById('loginTaHidden');
+            const btnGoogle = document.getElementById('btnGoogleLogin');
+            const btnSso = document.getElementById('btnSsoLogin');
+
+            function syncAuthYearLinks() {
+                if (!/^\d{4}$/.test(selectedYear)) return;
+                [btnGoogle, btnSso].forEach(function(btn) {
+                    if (!btn) return;
+                    const baseHref = btn.getAttribute('href').split('?')[0];
+                    btn.setAttribute('href', baseHref + '?ta=' + encodeURIComponent(selectedYear));
+                });
+            }
+            syncAuthYearLinks();
+
             document.querySelectorAll('.tahun-pill-item').forEach(function(item) {
                 item.addEventListener('click', function() {
                     selectedYear = item.getAttribute('data-year') || selectedYear;
                     if (yearLabelEl) yearLabelEl.textContent = selectedYear;
                     if (loginTaHidden) loginTaHidden.value = selectedYear;
+                    syncAuthYearLinks();
                     document.querySelectorAll('.tahun-pill-item').forEach(function(el) {
                         const act = (el === item);
                         el.classList.toggle('active', act);
@@ -846,17 +883,6 @@
                     });
                 });
             });
-
-            const btnGoogle = document.getElementById('btnGoogleLogin');
-            if (btnGoogle) {
-                btnGoogle.addEventListener('click', function(e) {
-                    if (/^\d{4}$/.test(selectedYear)) {
-                        e.preventDefault();
-                        const baseHref = btnGoogle.getAttribute('href').split('?')[0];
-                        window.location.href = baseHref + '?ta=' + encodeURIComponent(selectedYear);
-                    }
-                });
-            }
         });
     </script>
 </body>

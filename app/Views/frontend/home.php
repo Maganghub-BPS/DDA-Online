@@ -1,7 +1,5 @@
 <!-- Swiper CSS -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12.1.2/swiper-bundle.min.css" integrity="sha384-aA9/9f+9pk384YIQGQEi8EcU945NUJptUsdtffcit9wU/Z083tFDBRQn80B/NdoB" crossorigin="anonymous" />
-<!-- Select2 CSS -->
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" integrity="sha384-OXVF05DQEe311p6ohU11NwlnX08FzMCsyoXzGOaL+83dKAb3qS17yZJxESl8YrJQ" crossorigin="anonymous" />
 <style>
     /* Select2 Overrides */
     .select2-container {
@@ -473,7 +471,7 @@
         padding: 14px 10px;
         box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
         position: sticky;
-        top: 20px;
+        top: 100px;
     }
 
     .opd-sidebar-search {
@@ -1004,8 +1002,13 @@
 
     /* Hero Illustration Background */
     .hero-illustration-bg {
-        background-image: url('<?= base_url('aset/images/hero-home-bg.jpeg') ?>?v=<?= filemtime(FCPATH . 'aset/images/hero-home-bg.jpeg') ?>');
-        background-size: 100% 100%;
+        <?php
+            $heroBgFile = is_file(FCPATH . 'aset/images/hero-home-bg.webp') ? 'aset/images/hero-home-bg.webp' : 'aset/images/hero-home-bg.jpeg';
+            $heroBgVer  = is_file(FCPATH . $heroBgFile) ? filemtime(FCPATH . $heroBgFile) : '1';
+        ?>
+        background-color: #eaf3fb;
+        background-image: url('<?= base_url($heroBgFile) ?>?v=<?= $heroBgVer ?>');
+        background-size: cover;
         background-position: center bottom;
         background-repeat: no-repeat;
     }
@@ -1685,10 +1688,10 @@ document.addEventListener('DOMContentLoaded', function() {
                                     if (preg_match('/[?&]id=([^&]+)/', $row->link_tabel, $m_id)) {
                                         $portal_id = $m_id[1];
                                     }
-                                    $href = base_url('home/view_tabel?id=' . urlencode($portal_id) . '&table_id=' . $row->id);
+                                    $href = base_url('home/view_tabel?id=' . urlencode($portal_id) . '&table_id=' . (int)$row->id);
                                     $source_type = 'portal';
                                 } else {
-                                    $href = base_url('home/view_dinamis/' . $row->id);
+                                    $href = base_url('home/view_dinamis/' . (int)$row->id);
                                     $source_type = 'dinamis';
                                 }
 
@@ -1710,13 +1713,13 @@ document.addEventListener('DOMContentLoaded', function() {
                                     </div>
 
                                     <!-- 2. Judul -->
-                                    <a href="<?= $href ?>" class="tcc-title" title="<?= htmlspecialchars($display_title) ?>">
+                                    <a href="<?= esc($href, 'attr') ?>" class="tcc-title" title="<?= htmlspecialchars($display_title) ?>">
                                         <?= htmlspecialchars($display_title) ?>
                                     </a>
 
                                     <!-- Button Buka -->
                                     <div class="tcc-footer justify-content-end">
-                                        <a href="<?= $href ?>" class="tcc-btn">
+                                        <a href="<?= esc($href, 'attr') ?>" class="tcc-btn">
                                             <span>Buka</span>
                                             <i class="fa-solid fa-arrow-right"></i>
                                         </a>
@@ -1753,495 +1756,42 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 <!-- KEUNGGULAN (Kenali Fitur Portal) -->
-<section class="py-5" style="background-color: #f8fafc;">
+<section class="portal-features-section py-5" style="background-color: #f8fafc;">
     <div class="container py-3">
-        <!-- Section Header matching design language -->
-        <div class="text-center mb-4 pb-2">
+        <div class="text-center mb-4 pb-1">
             <h2 class="stats-section-title">Kenali Fitur Portal</h2>
             <p class="stats-section-subtitle">
-                Ragam kemudahan dan keandalan sistem untuk mendukung kebutuhan eksplorasi data statistik Anda.
+                Fasilitas utama AKSARA untuk mencari, memeriksa, dan mengunduh tabel statistik Jawa Tengah Dalam Angka.
             </p>
         </div>
 
-        <!-- Custom Tabs Navigation (Segmented Pill Bar) -->
-        <div class="d-flex justify-content-center mb-4">
-            <ul class="nav nav-pills feature-nav-pills" id="keunggulan-tab" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link active" id="tab-pencarian" data-bs-toggle="pill" data-bs-target="#pane-pencarian" type="button" role="tab" aria-controls="pane-pencarian" aria-selected="true">
-                        <i class="fa-solid fa-magnifying-glass me-2"></i>Pencarian Cepat
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="tab-data" data-bs-toggle="pill" data-bs-target="#pane-data" type="button" role="tab" aria-controls="pane-data" aria-selected="false">
-                        <i class="fa-solid fa-shield-halved me-2"></i>Standar Satu Data
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="tab-export" data-bs-toggle="pill" data-bs-target="#pane-export" type="button" role="tab" aria-controls="pane-export" aria-selected="false">
-                        <i class="fa-solid fa-file-export me-2"></i>Multi-Format Export
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="tab-api" data-bs-toggle="pill" data-bs-target="#pane-api" type="button" role="tab" aria-controls="pane-api" aria-selected="false">
-                        <i class="fa-solid fa-network-wired me-2"></i>Terintegrasi API
-                    </button>
-                </li>
-            </ul>
-        </div>
-
-        <!-- Tabs Content -->
-        <div class="tab-content" id="keunggulan-tabContent">
-            <!-- TAB 1: Pencarian Cepat -->
-            <div class="tab-pane fade show active" id="pane-pencarian" role="tabpanel" aria-labelledby="tab-pencarian">
-                <div class="keunggulan-content-box">
-                    <div class="row g-4 align-items-center">
-                        <div class="col-lg-7">
-                            <h3 class="kc-title">Pencarian Dataset Cepat & Filter Presisi</h3>
-                            <p class="kc-desc">
-                                Temukan data yang Anda butuhkan dalam hitungan detik dengan sistem pencarian dinamis serta filter multi-instansi yang presisi.
-                            </p>
-
-                            <div class="kc-highlight-list mb-4">
-                                <div class="kc-highlight-item">
-                                    <div class="kc-highlight-icon">
-                                        <i class="fa-solid fa-sliders"></i>
-                                    </div>
-                                    <div class="kc-highlight-text">
-                                        <h6>Filter Multi-Kriteria</h6>
-                                        <p>Saring dataset berdasarkan instansi (OPD dan Instansi Vertikal) hingga topik statistik dalam satu antarmuka terpadu.</p>
-                                    </div>
-                                </div>
-                                <div class="kc-highlight-item">
-                                    <div class="kc-highlight-icon">
-                                        <i class="fa-solid fa-magnifying-glass-chart"></i>
-                                    </div>
-                                    <div class="kc-highlight-text">
-                                        <h6>Pencarian Kata Kunci Real-Time</h6>
-                                        <p>Mendukung pencarian cerdas berbasis indeks kata kunci judul tabel tanpa perlu memuat ulang keseluruhan laman.</p>
-                                    </div>
-                                </div>
-                                <div class="kc-highlight-item">
-                                    <div class="kc-highlight-icon">
-                                        <i class="fa-solid fa-table-cells"></i>
-                                    </div>
-                                    <div class="kc-highlight-text">
-                                        <h6>Pratinjau Tabel Interaktif</h6>
-                                        <p>Buka dan telusuri isi tabel data secara langsung lengkap dengan catatan sumber sebelum mengunduh berkas.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="pt-1">
-                                <a href="<?= base_url('home/search') ?>" class="btn-opd-expand text-decoration-none" style="text-decoration: none !important; border-bottom: none !important; padding: 11px 30px; font-size: 0.92rem;">
-                                    <span style="text-decoration: none !important; border-bottom: none !important;">Coba Fitur Pencarian</span>
-                                    <i class="fa-solid fa-arrow-right" style="text-decoration: none !important; border-bottom: none !important;"></i>
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Right Column: Interactive Search Simulation Widget -->
-                        <div class="col-lg-5">
-                            <div class="kc-preview-card">
-                                <div class="kc-preview-header">
-                                    <div class="kc-window-dots">
-                                        <span class="dot dot-red"></span>
-                                        <span class="dot dot-yellow"></span>
-                                        <span class="dot dot-green"></span>
-                                    </div>
-                                    <span class="kc-preview-tag">
-                                        <i class="fa-solid fa-magnifying-glass me-1"></i> Penelusuran Cerdas
-                                    </span>
-                                </div>
-                                <div class="kc-preview-body">
-                                    <!-- Simulated Search Input -->
-                                    <?php 
-                                        // Ambil 1 contoh judul tabel riil dari database (jangan ngarang)
-                                        $sample_title = 'Jumlah Penduduk dan Rasio Jenis Kelamin Menurut Kabupaten/Kota di Provinsi Jawa Tengah, 2024';
-                                        $sample_opd   = 'BPS Provinsi Jawa Tengah';
-                                        $sample_year  = '2024';
-                                        $sample_query = 'Jumlah Penduduk';
-
-                                        if (!empty($recent_tables)) {
-                                            $chosen = null;
-                                            foreach ($recent_tables as $rt) {
-                                                $j = $rt->judul_ind ?? ($rt->judul ?? '');
-                                                if (stripos($j, 'Penduduk') !== false) {
-                                                    $chosen = $rt;
-                                                    break;
-                                                }
-                                            }
-                                            if (!$chosen && isset($recent_tables[0])) {
-                                                $chosen = $recent_tables[0];
-                                            }
-
-                                            if ($chosen) {
-                                                $raw_title = $chosen->judul_ind ?? ($chosen->judul ?? '');
-                                                if (!empty($raw_title)) {
-                                                    $clean_title = preg_replace('/\s+/', ' ', trim($raw_title));
-                                                    $sample_title = $clean_title;
-                                                    $sample_opd   = !empty($chosen->unitkerja_ind) ? $chosen->unitkerja_ind : 'BPS Provinsi Jawa Tengah';
-                                                    $sample_year  = !empty($chosen->tahun) ? $chosen->tahun : '2024';
-                                                    
-                                                    $no_label = trim(preg_replace('/^(Tabel\s+[0-9\.\-]+\s*)/i', '', $clean_title));
-                                                    $words = array_values(array_filter(explode(' ', $no_label), function($w) {
-                                                        return !in_array(strtolower($w), ['dan', 'di', 'ke', 'dari', 'pada', 'yang', 'untuk', 'menurut']);
-                                                    }));
-                                                    $sample_query = implode(' ', array_slice($words, 0, 3));
-                                                }
-                                            }
-                                        }
-                                    ?>
-                                    <div class="sim-search-bar mb-3">
-                                        <i class="fa-solid fa-magnifying-glass text-muted"></i>
-                                        <span class="sim-search-text"><?= htmlspecialchars($sample_query) ?></span>
-                                        <span class="sim-search-badge">Cari</span>
-                                    </div>
-
-                                    <!-- Simulated Result List (1 Contoh Nyata Judul Tabel) -->
-                                    <div class="sim-result-list">
-                                        <div class="sim-result-item">
-                                            <div class="sim-result-icon">
-                                                <i class="fa-solid fa-table"></i>
-                                            </div>
-                                            <div class="sim-result-info">
-                                                <div class="sim-result-title" title="<?= htmlspecialchars($sample_title) ?>">
-                                                    <?= htmlspecialchars($sample_title) ?>
-                                                </div>
-                                                <div class="sim-result-meta">
-                                                    <span><i class="fa-solid fa-building-columns me-1"></i> <?= htmlspecialchars($sample_opd) ?></span>
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Bottom Metric Strip -->
-                                    <div class="sim-metrics-strip mt-3">
-                                        <div class="sim-metric">
-                                            <span class="sim-metric-val">&lt; 0.2s</span>
-                                            <span class="sim-metric-lbl">Waktu Temu</span>
-                                        </div>
-                                        <div class="sim-metric-divider"></div>
-                                        <div class="sim-metric">
-                                            <span class="sim-metric-val">Presisi</span>
-                                            <span class="sim-metric-lbl">Pencarian Tepat</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+        <div class="row g-3 g-lg-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="portal-feat-card">
+                    <div class="portal-feat-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    <h3 class="portal-feat-title">Pencarian &amp; Filter Instansi</h3>
+                    <p class="portal-feat-desc">Cari tabel berdasarkan judul, nomor tabel, atau saring langsung menurut OPD, Instansi Vertikal, dan Tim BPS.</p>
                 </div>
             </div>
-
-            <!-- TAB 2: Data Terjamin 100% -->
-            <div class="tab-pane fade" id="pane-data" role="tabpanel" aria-labelledby="tab-data">
-                <div class="keunggulan-content-box">
-                    <div class="row g-4 align-items-center">
-                        <div class="col-lg-7">
-                            <h3 class="kc-title">Data Resmi Sesuai Standar Satu Data Indonesia</h3>
-                            <p class="kc-desc">
-                                Tata kelola publikasi data mengacu pada Perpres No. 39 Tahun 2019 tentang Satu Data Indonesia, melalui kolaborasi terpadu antara Pembina Data, Walidata, dan Produsen Data.
-                            </p>
-
-                            <div class="kc-highlight-list mb-4">
-                                <div class="kc-highlight-item">
-                                    <div class="kc-highlight-icon">
-                                        <i class="fa-solid fa-award"></i>
-                                    </div>
-                                    <div class="kc-highlight-text">
-                                        <h6>Pembina Data Statistik</h6>
-                                        <p>BPS Provinsi Jawa Tengah menetapkan standar data, struktur metadata, dan interoperabilitas data statistik sektoral.</p>
-                                    </div>
-                                </div>
-                                <div class="kc-highlight-item">
-                                    <div class="kc-highlight-icon">
-                                        <i class="fa-solid fa-server"></i>
-                                    </div>
-                                    <div class="kc-highlight-text">
-                                        <h6>Walidata Daerah</h6>
-                                        <p>Diskominfo Provinsi Jawa Tengah mengumpulkan, memeriksa keterpaduan data, dan mengelola integrasi portal data.</p>
-                                    </div>
-                                </div>
-                                <div class="kc-highlight-item">
-                                    <div class="kc-highlight-icon">
-                                        <i class="fa-solid fa-building-circle-check"></i>
-                                    </div>
-                                    <div class="kc-highlight-text">
-                                        <h6>Produsen Data Terverifikasi</h6>
-                                        <p>Seluruh dinas dan badan daerah menyusun data sektoral resmi sesuai tugas dan fungsi kewenangannya.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="pt-1">
-                                <a href="<?= base_url('home/search') ?>" class="btn-opd-expand text-decoration-none" style="text-decoration: none !important; border-bottom: none !important; padding: 11px 30px; font-size: 0.92rem;">
-                                    <span style="text-decoration: none !important; border-bottom: none !important;">Jelajahi Data Resmi</span>
-                                    <i class="fa-solid fa-arrow-right" style="text-decoration: none !important; border-bottom: none !important;"></i>
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Right Column: Verification Trust Mockup -->
-                        <div class="col-lg-5">
-                            <div class="kc-preview-card">
-                                <div class="kc-preview-header">
-                                    <div class="kc-window-dots">
-                                        <span class="dot dot-red"></span>
-                                        <span class="dot dot-yellow"></span>
-                                        <span class="dot dot-green"></span>
-                                    </div>
-                                    <span class="kc-preview-tag" style="background: rgba(16, 185, 129, 0.1); color: var(--bps-green);">
-                                        <i class="fa-solid fa-certificate me-1"></i> Terverifikasi Resmi
-                                    </span>
-                                </div>
-                                <div class="kc-preview-body">
-                                    <!-- Trust Badge Hero -->
-                                    <div class="sim-trust-box text-center py-3 mb-3">
-                                        <div class="sim-trust-icon mb-2">
-                                            <i class="fa-solid fa-shield-halved"></i>
-                                        </div>
-                                        <h5 class="sim-trust-title mb-1">Standar Satu Data Indonesia</h5>
-                                        <p class="sim-trust-sub mb-0">Tervalidasi Sesuai Prinsip SDI</p>
-                                    </div>
-
-                                    <!-- Verification Points -->
-                                    <div class="sim-verify-list">
-                                        <div class="sim-verify-item">
-                                            <i class="fa-solid fa-circle-check text-success me-2"></i>
-                                            <span>Pembina Data: <strong>BPS Provinsi Jawa Tengah</strong></span>
-                                        </div>
-                                        <div class="sim-verify-item">
-                                            <i class="fa-solid fa-circle-check text-success me-2"></i>
-                                            <span>Walidata: <strong>Diskominfo Provinsi Jawa Tengah</strong></span>
-                                        </div>
-                                        <div class="sim-verify-item">
-                                            <i class="fa-solid fa-circle-check text-success me-2"></i>
-                                            <span>Produsen Data: <strong><?= isset($total_opd) ? number_format($total_opd, 0, ',', '.') : '0' ?> OPD Terdaftar</strong></span>
-                                        </div>
-                                    </div>
-
-                                    <!-- Bottom Metric Strip -->
-                                    <div class="sim-metrics-strip mt-3">
-                                        <div class="sim-metric">
-                                            <span class="sim-metric-val">Otentik</span>
-                                            <span class="sim-metric-lbl">Integritas Data</span>
-                                        </div>
-                                        <div class="sim-metric-divider"></div>
-                                        <div class="sim-metric">
-                                            <span class="sim-metric-val">SDI</span>
-                                            <span class="sim-metric-lbl">Standar Data</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="portal-feat-card">
+                    <div class="portal-feat-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h3 class="portal-feat-title">Terverifikasi BPS</h3>
+                    <p class="portal-feat-desc">Setiap tabel melalui pemeriksaan walidata dan tim pemeriksa BPS sebelum dipublikasikan untuk umum.</p>
                 </div>
             </div>
-
-            <!-- TAB 3: Multi-Format Export -->
-            <div class="tab-pane fade" id="pane-export" role="tabpanel" aria-labelledby="tab-export">
-                <div class="keunggulan-content-box">
-                    <div class="row g-4 align-items-center">
-                        <div class="col-lg-7">
-                            <h3 class="kc-title">Fleksibilitas Unduhan Excel & Dokumen PDF</h3>
-                            <p class="kc-desc">
-                                Menyediakan berbagai opsi pengunduhan berkas yang disesuaikan secara khusus dengan kebutuhan analisis data, pelaporan resmi dinas, maupun pengarsipan.
-                            </p>
-
-                            <div class="kc-highlight-list mb-4">
-                                <div class="kc-highlight-item">
-                                    <div class="kc-highlight-icon">
-                                        <i class="fa-solid fa-file-excel"></i>
-                                    </div>
-                                    <div class="kc-highlight-text">
-                                        <h6>Spreadsheet Excel (XLSX)</h6>
-                                        <p>Format tabel terstruktur yang siap diolah untuk kalkulasi statistik, pivot table, dan analisis lanjutan.</p>
-                                    </div>
-                                </div>
-                                <div class="kc-highlight-item">
-                                    <div class="kc-highlight-icon">
-                                        <i class="fa-solid fa-file-pdf"></i>
-                                    </div>
-                                    <div class="kc-highlight-text">
-                                        <h6>Dokumen Cetak Resmi (PDF)</h6>
-                                        <p>Tata letak rapi berstandar cetak publikasi BPS, cocok sebagai lampiran laporan resmi dan dokumen arsip.</p>
-                                    </div>
-                                </div>
-                                <div class="kc-highlight-item">
-                                    <div class="kc-highlight-icon">
-                                        <i class="fa-solid fa-cloud-arrow-down"></i>
-                                    </div>
-                                    <div class="kc-highlight-text">
-                                        <h6>Akses Unduhan Langsung & Terstruktur</h6>
-                                        <p>Unduh berkas data seketika untuk mendukung kebutuhan analisis statistik, kajian data, maupun penyusunan laporan kedinasan.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="pt-1">
-                                <a href="<?= base_url('home/search') ?>" class="btn-opd-expand text-decoration-none" style="text-decoration: none !important; border-bottom: none !important; padding: 11px 30px; font-size: 0.92rem;">
-                                    <span style="text-decoration: none !important; border-bottom: none !important;">Unduh Dataset Sekarang</span>
-                                    <i class="fa-solid fa-arrow-right" style="text-decoration: none !important; border-bottom: none !important;"></i>
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Right Column: Download Formats Showcase -->
-                        <div class="col-lg-5">
-                            <div class="kc-preview-card">
-                                <div class="kc-preview-header">
-                                    <div class="kc-window-dots">
-                                        <span class="dot dot-red"></span>
-                                        <span class="dot dot-yellow"></span>
-                                        <span class="dot dot-green"></span>
-                                    </div>
-                                    <span class="kc-preview-tag">
-                                        <i class="fa-solid fa-file-arrow-down me-1"></i> Format Tersedia
-                                    </span>
-                                </div>
-                                <div class="kc-preview-body">
-                                    <!-- Format Cards -->
-                                    <div class="sim-format-list">
-                                        <div class="sim-format-item">
-                                            <div class="sim-format-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
-                                                <i class="fa-solid fa-file-excel"></i>
-                                            </div>
-                                            <div class="sim-format-info">
-                                                <div class="sim-format-name">Microsoft Excel (.xlsx)</div>
-                                                <div class="sim-format-desc">Format tabel data siap olah</div>
-                                            </div>
-                                            <span class="sim-format-chip text-success">Editable</span>
-                                        </div>
-
-                                        <div class="sim-format-item">
-                                            <div class="sim-format-icon" style="background: rgba(239, 68, 68, 0.1); color: #ef4444;">
-                                                <i class="fa-solid fa-file-pdf"></i>
-                                            </div>
-                                            <div class="sim-format-info">
-                                                <div class="sim-format-name">Dokumen Resmi (.pdf)</div>
-                                                <div class="sim-format-desc">Layout standar cetak & arsip</div>
-                                            </div>
-                                            <span class="sim-format-chip text-danger">Official</span>
-                                        </div>
-                                    </div>
-
-                                    <!-- Bottom Metric Strip -->
-                                    <div class="sim-metrics-strip mt-3">
-                                        <div class="sim-metric">
-                                            <span class="sim-metric-val">XLSX</span>
-                                            <span class="sim-metric-lbl">Kalkulasi & Olah Data</span>
-                                        </div>
-                                        <div class="sim-metric-divider"></div>
-                                        <div class="sim-metric">
-                                            <span class="sim-metric-val">PDF</span>
-                                            <span class="sim-metric-lbl">Standar Cetak & Arsip</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="portal-feat-card">
+                    <div class="portal-feat-icon"><i class="fa-solid fa-file-arrow-down"></i></div>
+                    <h3 class="portal-feat-title">Unduh Excel &amp; PDF</h3>
+                    <p class="portal-feat-desc">Ekspor tabel langsung ke format Excel (.xlsx) untuk olah data atau PDF (.pdf) siap cetak sesuai tata letak resmi.</p>
                 </div>
             </div>
-
-            <!-- TAB 4: Terintegrasi API -->
-            <div class="tab-pane fade" id="pane-api" role="tabpanel" aria-labelledby="tab-api">
-                <div class="keunggulan-content-box">
-                    <div class="row g-4 align-items-center">
-                        <div class="col-lg-7">
-                            <h3 class="kc-title">Terintegrasi API Satu Data Jawa Tengah</h3>
-                            <p class="kc-desc">
-                                Infrastruktur sistem terhubung langsung dengan REST API Satu Data Jawa Tengah (satudata.jatengprov.go.id), menjamin sinkronisasi dataset sektoral OPD ke dalam database DDA secara otomatis, cepat, dan konsisten.
-                            </p>
-
-                            <div class="kc-highlight-list mb-4">
-                                <div class="kc-highlight-item">
-                                    <div class="kc-highlight-icon">
-                                        <i class="fa-solid fa-arrows-rotate"></i>
-                                    </div>
-                                    <div class="kc-highlight-text">
-                                        <h6>Sinkronisasi Otomatis Satu Data Jateng</h6>
-                                        <p>Setiap dataset terintegrasi langsung dengan endpoint resmi Satu Data Jateng peruntukan DDA secara real-time.</p>
-                                    </div>
-                                </div>
-                                <div class="kc-highlight-item">
-                                    <div class="kc-highlight-icon">
-                                        <i class="fa-solid fa-code"></i>
-                                    </div>
-                                    <div class="kc-highlight-text">
-                                        <h6>Arsitektur REST API & Token Resmi</h6>
-                                        <p>Penarikan data menggunakan parameter peruntukan DDA dan protokol autentikasi Bearer Token untuk validitas data.</p>
-                                    </div>
-                                </div>
-                                <div class="kc-highlight-item">
-                                    <div class="kc-highlight-icon">
-                                        <i class="fa-solid fa-database"></i>
-                                    </div>
-                                    <div class="kc-highlight-text">
-                                        <h6>Integrasi Database & Caching Cepat</h6>
-                                        <p>Data tersimpan terstruktur pada basis data portal dengan sistem cache pintar untuk loading tabel instan tanpa jeda.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="pt-1">
-                                <a href="<?= base_url('home/search') ?>" class="btn-opd-expand text-decoration-none" style="text-decoration: none !important; border-bottom: none !important; padding: 11px 30px; font-size: 0.92rem;">
-                                    <span style="text-decoration: none !important; border-bottom: none !important;">Akses Portal Data</span>
-                                    <i class="fa-solid fa-arrow-right" style="text-decoration: none !important; border-bottom: none !important;"></i>
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Right Column: API Code / Endpoint Mockup -->
-                        <div class="col-lg-5">
-                            <div class="kc-preview-card">
-                                <div class="kc-preview-header">
-                                    <div class="kc-window-dots">
-                                        <span class="dot dot-red"></span>
-                                        <span class="dot dot-yellow"></span>
-                                        <span class="dot dot-green"></span>
-                                    </div>
-                                    <span class="kc-preview-tag" style="background: rgba(21, 70, 121, 0.08); color: var(--bps-blue);">
-                                        <i class="fa-solid fa-circle text-success me-1" style="font-size: 0.6rem;"></i> API Satu Data Jateng
-                                    </span>
-                                </div>
-                                <div class="kc-preview-body">
-                                    <!-- Endpoint Badge -->
-                                    <div class="sim-endpoint-bar mb-3">
-                                        <span class="sim-method">GET</span>
-                                        <span class="sim-url" title="https://satudata.jatengprov.go.id/api/v1/data/{id}?peruntukan=DDA">satudata.jatengprov.go.id/api/v1/data/{id}?peruntukan=DDA</span>
-                                        <span class="sim-status">200 OK</span>
-                                    </div>
-
-                                    <!-- Code Box -->
-                                    <div class="sim-code-box mb-3">
-                                        <div class="sim-code-line"><span class="code-k">{</span></div>
-                                        <div class="sim-code-line ps-3"><span class="code-p">"source"</span>: <span class="code-s">"satudata.jatengprov.go.id"</span>,</div>
-                                        <div class="sim-code-line ps-3"><span class="code-p">"peruntukan"</span>: <span class="code-s">"DDA"</span>,</div>
-                                        <div class="sim-code-line ps-3"><span class="code-p">"instansi"</span>: <span class="code-s">"Biro Pemerintahan Prov. Jateng"</span>,</div>
-                                        <div class="sim-code-line ps-3"><span class="code-p">"status"</span>: <span class="code-s">"success"</span>,</div>
-                                        <div class="sim-code-line ps-3"><span class="code-p">"total_data"</span>: <span class="code-n">35</span></div>
-                                        <div class="sim-code-line"><span class="code-k">}</span></div>
-                                    </div>
-
-                                    <!-- Bottom Metric Strip -->
-                                    <div class="sim-metrics-strip">
-                                        <div class="sim-metric">
-                                            <span class="sim-metric-val">Satu Data Jateng</span>
-                                            <span class="sim-metric-lbl">Sumber API Resmi</span>
-                                        </div>
-                                        <div class="sim-metric-divider"></div>
-                                        <div class="sim-metric">
-                                            <span class="sim-metric-val">Database DDA</span>
-                                            <span class="sim-metric-lbl">Sinkronisasi Otomatis</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="portal-feat-card">
+                    <div class="portal-feat-icon"><i class="fa-solid fa-calendar-days"></i></div>
+                    <h3 class="portal-feat-title">Filter Multi-Tahun</h3>
+                    <p class="portal-feat-desc">Pilih satu atau beberapa tahun data sekaligus pada tabel runtun waktu dan bandingkan antarperiode di layar.</p>
                 </div>
             </div>
         </div>
@@ -2249,450 +1799,49 @@ document.addEventListener('DOMContentLoaded', function() {
 </section>
 
 <style>
-    /* Segmented Pill Navigation */
-    .feature-nav-pills {
-        background: #ffffff;
-        padding: 6px;
-        border-radius: 50px;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
-        display: inline-flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        justify-content: center;
-    }
-    .feature-nav-pills .nav-link {
-        border-radius: 50px;
-        padding: 10px 22px;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
-        font-weight: 700;
-        font-size: 0.92rem;
-        color: #64748b;
-        background: transparent;
-        border: 1px solid transparent;
-        transition: all 0.25s ease;
-        display: inline-flex;
-        align-items: center;
-    }
-    .feature-nav-pills .nav-link:hover {
-        color: var(--bps-blue);
-        background: #f8fafc;
-    }
-    .feature-nav-pills .nav-link.active {
-        background: var(--bps-blue) !important;
-        color: #ffffff !important;
-        border-color: var(--bps-blue) !important;
-        box-shadow: 0 4px 14px rgba(21, 70, 121, 0.25);
-    }
-    .feature-nav-pills .nav-link::after {
-        display: none !important;
-        content: none !important;
-    }
-    
-    /* Main Showcase Box */
-    .keunggulan-content-box {
+    .portal-feat-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 24px;
-        padding: 42px 45px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    .keunggulan-content-box:hover {
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
-    }
-    
-    .kc-title {
-        color: #0f172a;
-        font-weight: 800;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
-        font-size: 1.75rem;
-        letter-spacing: -0.02em;
-        line-height: 1.25;
-        margin-bottom: 14px;
-    }
-    
-    .kc-desc {
-        color: #64748b;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
-        font-size: 0.96rem;
-        line-height: 1.65;
-    }
-    
-    /* Highlight List Items */
-    .kc-highlight-list {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-    }
-    .kc-highlight-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 14px;
-        padding: 14px 18px;
         border-radius: 14px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        cursor: default;
+        padding: 24px 22px;
+        height: 100%;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .kc-highlight-icon {
-        width: 38px;
-        height: 38px;
+    .portal-feat-card:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+    }
+    .portal-feat-icon {
+        width: 42px;
+        height: 42px;
         border-radius: 10px;
-        background: rgba(21, 70, 121, 0.08);
-        color: var(--bps-blue);
-        display: flex;
+        background: #eff6ff;
+        color: #154679;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.95rem;
-        flex-shrink: 0;
-    }
-    .kc-highlight-text h6 {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
-        font-size: 0.96rem;
-        font-weight: 700;
-        color: #0f172a;
-        margin-bottom: 2px;
-    }
-    .kc-highlight-text p {
-        font-size: 0.85rem;
-        color: #64748b;
-        margin-bottom: 0;
-        line-height: 1.5;
-    }
-    
-    /* Right Preview Window Card */
-    .kc-preview-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 20px;
-        padding: 20px 22px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-        position: relative;
-    }
-    .kc-preview-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding-bottom: 14px;
-        border-bottom: 1px solid #f1f5f9;
+        font-size: 1.05rem;
         margin-bottom: 16px;
     }
-    .kc-window-dots {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .kc-window-dots .dot {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-    }
-    .dot-red { background: #ef4444; }
-    .dot-yellow { background: #f59e0b; }
-    .dot-green { background: #10b981; }
-    .kc-preview-tag {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
-        font-size: 0.75rem;
-        font-weight: 700;
-        padding: 4px 10px;
-        border-radius: 50px;
-        background: rgba(21, 70, 121, 0.08);
-        color: var(--bps-blue);
-        letter-spacing: 0.3px;
-    }
-    
-    /* Simulation Elements */
-    .sim-search-bar {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 10px 14px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 0.88rem;
-    }
-    .sim-search-text {
-        font-weight: 600;
-        color: #0f172a;
-        flex: 1;
-    }
-    .sim-search-badge {
-        background: var(--bps-blue);
-        color: white;
-        font-size: 0.72rem;
-        font-weight: 700;
-        padding: 2px 8px;
-        border-radius: 6px;
-    }
-    .sim-result-list {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-    .sim-result-item {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 12px;
-        background: #ffffff;
-        border: 1px solid #f1f5f9;
-        border-radius: 12px;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.02);
-    }
-    .sim-result-icon {
-        width: 34px;
-        height: 34px;
-        border-radius: 8px;
-        background: rgba(242, 101, 34, 0.1);
-        color: var(--bps-orange);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.88rem;
-        flex-shrink: 0;
-    }
-    .sim-result-info {
-        flex: 1;
-        min-width: 0;
-    }
-    .sim-result-title {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
-        font-weight: 700;
-        font-size: 0.88rem;
-        color: #0f172a;
-        line-height: 1.4;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-    .sim-result-meta {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 0.75rem;
-        color: #64748b;
-        margin-top: 2px;
-    }
-    .sim-badge-year {
-        background: #f1f5f9;
-        padding: 1px 6px;
-        border-radius: 4px;
-        font-weight: 600;
-    }
-    
-    /* Metrics Strip */
-    .sim-metrics-strip {
-        display: flex;
-        align-items: center;
-        justify-content: space-around;
-        padding: 10px 14px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-    }
-    .sim-metric {
-        text-align: center;
-    }
-    .sim-metric-val {
-        display: block;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
-        font-weight: 800;
-        font-size: 1.05rem;
-        color: var(--bps-blue);
-    }
-    .sim-metric-lbl {
-        font-size: 0.72rem;
-        color: #64748b;
-        font-weight: 600;
-    }
-    .sim-metric-divider {
-        width: 1px;
-        height: 24px;
-        background: #cbd5e1;
-    }
-    
-    /* Trust Box */
-    .sim-trust-box {
-        background: rgba(16, 185, 129, 0.05);
-        border: 1px solid rgba(16, 185, 129, 0.15);
-        border-radius: 14px;
-    }
-    .sim-trust-icon {
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        background: white;
-        color: var(--bps-green);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.3rem;
-        box-shadow: 0 4px 10px rgba(16, 185, 129, 0.15);
-    }
-    .sim-trust-title {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
-        font-weight: 800;
+    .portal-feat-title {
         font-size: 1rem;
+        font-weight: 700;
         color: #0f172a;
+        margin-bottom: 8px;
     }
-    .sim-trust-sub {
-        font-size: 0.8rem;
-        color: #10b981;
-        font-weight: 600;
-    }
-    .sim-verify-list {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-    }
-    .sim-verify-item {
-        font-size: 0.82rem;
-        color: #334155;
-        padding: 7px 10px;
-        background: #f8fafc;
-        border-radius: 8px;
-        border: 1px solid #f1f5f9;
-        display: flex;
-        align-items: center;
-    }
-    
-    /* Formats */
-    .sim-format-list {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-    .sim-format-item {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 12px 14px;
-        background: #f8fafc;
-        border: 1px solid #f1f5f9;
-        border-radius: 12px;
-        transition: transform 0.2s ease;
-    }
-    .sim-format-icon {
-        width: 36px;
-        height: 36px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.1rem;
-        flex-shrink: 0;
-    }
-    .sim-format-info {
-        flex: 1;
-    }
-    .sim-format-name {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
-        font-weight: 700;
-        font-size: 0.86rem;
-        color: #0f172a;
-    }
-    .sim-format-desc {
-        font-size: 0.74rem;
-        color: #64748b;
-    }
-    .sim-format-chip {
-        font-size: 0.7rem;
-        font-weight: 700;
-        padding: 3px 8px;
-        border-radius: 6px;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-    }
-    
-    /* Code Box */
-    .sim-endpoint-bar {
-        background: #0f172a;
-        color: #e2e8f0;
-        border-radius: 10px;
-        padding: 8px 12px;
-        font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-        font-size: 0.74rem;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-    .sim-method {
-        background: var(--bps-orange);
-        color: white;
-        padding: 1px 6px;
-        border-radius: 4px;
-        font-weight: 800;
-        font-size: 0.68rem;
-        flex-shrink: 0;
-    }
-    .sim-url {
-        flex: 1;
-        color: #94a3b8;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        min-width: 0;
-    }
-    .sim-status {
-        color: #10b981;
-        font-weight: 700;
-        flex-shrink: 0;
-    }
-    .sim-code-box {
-        background: #0f172a;
-        color: #e2e8f0;
-        border-radius: 10px;
-        padding: 12px 14px;
-        font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-        font-size: 0.78rem;
-        line-height: 1.5;
-    }
-    .code-k { color: #f8fafc; }
-    .code-p { color: #38bdf8; }
-    .code-s { color: #34d399; }
-    .code-n { color: #fbbf24; }
-    
-    @media (max-width: 991px) {
-        .keunggulan-content-box {
-            padding: 28px 22px;
-        }
-        .kc-title {
-            font-size: 1.45rem;
-        }
+    .portal-feat-desc {
+        font-size: 0.875rem;
+        color: #475569;
+        line-height: 1.6;
+        margin-bottom: 0;
     }
 </style>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const words = ["Temukan", "Jelajahi", "Analisis", "Unduh"];
-    let i = 0;
-    const dynamicWord = document.querySelector('.dynamic-word');
-    
-    if (dynamicWord) {
-        setInterval(() => {
-            dynamicWord.style.opacity = 0;
-            
-            setTimeout(() => {
-                i = (i + 1) % words.length;
-                dynamicWord.textContent = words[i];
-                dynamicWord.style.opacity = 1;
-            }, 300);
-            
-        }, 2000);
-    }
-});
-</script>
 
 <!-- Swiper JS -->
 <script src="https://cdn.jsdelivr.net/npm/swiper@12.1.2/swiper-bundle.min.js" integrity="sha384-XBt9wZlqV7TZ2Yv+sr6KBngDWjf3ZKfi4bFXmIDpeuyhbhRBDsaLJnqhU4O7avkB" crossorigin="anonymous"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     var swiperEl = document.querySelector('.tabel-terbaru-swiper');
-    
-    // Prevent browser auto-scroll jumping on swiper container when cards/links are clicked or focused
     if (swiperEl) {
         swiperEl.addEventListener('scroll', function() {
             if (this.scrollTop !== 0) {
@@ -2702,64 +1851,47 @@ document.addEventListener('DOMContentLoaded', function() {
         swiperEl.addEventListener('focusin', function() {
             swiperEl.scrollTop = 0;
         });
-    }
 
-    var swiper = new Swiper('.tabel-terbaru-swiper', {
-        slidesPerView: 1,
-        spaceBetween: 20,
-        loop: true,
-        autoplay: {
-            delay: 3500,
-            disableOnInteraction: false,
-            pauseOnMouseEnter: true,
-        },
-        navigation: {
-            nextEl: '.swiper-next-custom',
-            prevEl: '.swiper-prev-custom',
-        },
-        pagination: {
-            el: '.swiper-pagination-custom',
-            clickable: true,
-        },
-        breakpoints: {
-            640: {
-                slidesPerView: 2,
-                spaceBetween: 18,
-            },
-            992: {
-                slidesPerView: 3,
+        var slideCount = swiperEl.querySelectorAll('.swiper-slide').length;
+        if (slideCount > 0) {
+            new Swiper('.tabel-terbaru-swiper', {
+                slidesPerView: 1,
                 spaceBetween: 20,
-            },
-            1200: {
-                slidesPerView: 4,
-                spaceBetween: 22,
-            }
-        }
-    });
-});
-</script>
-
-<!-- jQuery and Select2 JS -->
-<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js" integrity="sha384-d3UHjPdzJkZuk5H3qKYMLRyWLAQBJbby2yr2Q58hXXtAGF8RSNO9jpLDlKKPv5v3" crossorigin="anonymous"></script>
-<script>
-$(document).ready(function() {
-    $('select[name="opd_search"]').select2();
-
-    // Hero search clear (X) button logic
-    const $heroQ = $('#hero-search-q');
-    const $heroClear = $('#btn-clear-hero');
-    function toggleHeroClear() {
-        if ($heroQ.length && $heroQ.val() && $heroQ.val().length > 0) {
-            $heroClear.removeClass('d-none');
-        } else {
-            $heroClear.addClass('d-none');
+                loop: slideCount > 4,
+                autoplay: slideCount > 1 ? {
+                    delay: 3500,
+                    disableOnInteraction: false,
+                    pauseOnMouseEnter: true,
+                } : false,
+                navigation: {
+                    nextEl: '.swiper-next-custom',
+                    prevEl: '.swiper-prev-custom',
+                },
+                pagination: {
+                    el: '.swiper-pagination-custom',
+                    clickable: true,
+                },
+                breakpoints: {
+                    640: { slidesPerView: 2, spaceBetween: 18 },
+                    992: { slidesPerView: 3, spaceBetween: 20 },
+                    1200: { slidesPerView: 4, spaceBetween: 22 }
+                }
+            });
         }
     }
-    if ($heroQ.length) {
-        $heroQ.on('input keyup', toggleHeroClear);
-        $heroClear.on('click', function() {
-            $heroQ.val('').focus();
+
+    // Hero search clear (X) button logic (vanilla JS)
+    var heroQ = document.getElementById('hero-search-q');
+    var heroClear = document.getElementById('btn-clear-hero');
+    function toggleHeroClear() {
+        if (!heroQ || !heroClear) return;
+        heroClear.classList.toggle('d-none', !heroQ.value.length);
+    }
+    if (heroQ && heroClear) {
+        heroQ.addEventListener('input', toggleHeroClear);
+        heroClear.addEventListener('click', function() {
+            heroQ.value = '';
+            heroQ.focus();
             toggleHeroClear();
         });
         toggleHeroClear();
