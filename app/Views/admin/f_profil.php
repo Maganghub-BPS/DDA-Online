@@ -58,10 +58,6 @@ if ($isGoogleAccount) {
                 <div class="aksara-banner-orb aksara-banner-orb-2"></div>
                 <div class="d-flex align-items-center justify-content-between position-relative" style="z-index: 1;">
                     <span class="text-uppercase fw-bold" style="font-size: 0.68rem; letter-spacing: 0.08em; color: rgba(219, 234, 254, 0.92);">Profile</span>
-                    <span class="badge rounded-pill d-inline-flex align-items-center gap-1 fw-semibold px-2 py-1" style="background: rgba(255,255,255,0.16); color: #ffffff; border: 1px solid rgba(255,255,255,0.24); font-size: 0.7rem; backdrop-filter: blur(4px);">
-                        <i class="bi <?php echo esc($authIcon, 'attr'); ?>"></i>
-                        <?php echo esc($authPill); ?>
-                    </span>
                 </div>
             </div>
 
@@ -80,8 +76,7 @@ if ($isGoogleAccount) {
                     </div>
 
                     <?php if ($levelDisplay !== ''): ?>
-                        <span class="badge bg-primary-soft border-primary-soft rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 fw-bold" style="font-size: 0.7rem;">
-                            <i class="bi bi-shield-fill-check"></i>
+                        <span class="badge bg-primary-soft border-primary-soft rounded-3 px-2 py-1 d-inline-flex align-items-center fw-bold" style="font-size: 0.7rem;">
                             <?php echo esc($levelDisplay); ?>
                         </span>
                     <?php endif; ?>
@@ -114,15 +109,6 @@ if ($isGoogleAccount) {
                         </span>
                     </div>
                 </div>
-
-                <div class="mt-auto pt-3">
-                    <div class="rounded-3 p-3 border d-flex align-items-start gap-2" style="background-color: #f8fafc; border-color: #e2e8f0 !important;">
-                        <i class="bi bi-info-circle flex-shrink-0 mt-1" style="color: #154679; font-size: 0.9rem;"></i>
-                        <div class="text-secondary" style="font-size: 0.75rem; line-height: 1.45;">
-                            <?php echo $syncNoteText; ?>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
@@ -137,95 +123,94 @@ if ($isGoogleAccount) {
                     </div>
                     <div>
                         <h5 class="mb-0 fw-bold text-dark" style="font-size: 1.02rem;">Informasi Profil</h5>
-                        <p class="mb-0 text-secondary" style="font-size: 0.78rem;">Perbarui data identitas dan pengaturan keamanan akun Anda</p>
+                        <p class="mb-0 text-secondary" style="font-size: 0.78rem;">
+                            <?php echo $isSsoAccount ? 'Detail identitas akun yang tersinkronisasi dari SSO BPS' : 'Perbarui data identitas akun Anda'; ?>
+                        </p>
                     </div>
                 </div>
             </div>
 
             <div class="card-body p-4 bg-white d-flex flex-column flex-grow-1">
-                <form action="<?php echo base_URL(); ?>index.php/admin/profil/act_edt" method="post" accept-charset="utf-8" class="d-flex flex-column flex-grow-1">
-                    <?= csrf_field() ?>
+                <?php
+                    $isEmailReadonly = $isSsoAccount || $isGoogleAccount;
+                    $roGroupBg       = 'background-color: #f8fafc !important;';
+                    $roInputStyle    = 'background-color: #f8fafc !important; color: #475569; cursor: default;';
+                ?>
+                <form action="<?php echo $isSsoAccount ? '#' : base_URL() . 'index.php/admin/profil/act_edt'; ?>" method="post" accept-charset="utf-8" class="d-flex flex-column flex-grow-1"<?php echo $isSsoAccount ? ' onsubmit="return false;"' : ''; ?>>
+                    <?php if (!$isSsoAccount): ?>
+                        <?= csrf_field() ?>
+                    <?php endif; ?>
                     <input type="hidden" name="idp" value="<?php echo (int)($datpil->id ?? 0); ?>">
 
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Nama Lengkap</label>
-                            <div class="input-group aksara-input-group border-radius-lg border bg-white overflow-hidden">
-                                <span class="input-group-text bg-white border-0 text-secondary pe-1">
+                            <div class="input-group aksara-input-group border-radius-lg border bg-white overflow-hidden" style="<?php echo $isSsoAccount ? $roGroupBg : ''; ?>">
+                                <span class="input-group-text bg-white border-0 text-secondary pe-1" style="<?php echo $isSsoAccount ? $roGroupBg : ''; ?>">
                                     <i class="bi bi-person"></i>
                                 </span>
                                 <input type="text" name="nama" required value="<?php echo esc($datpil->nama ?? ''); ?>"
                                        class="form-control border-0 py-2 pe-3 ps-2 text-sm bg-white shadow-none"
-                                       placeholder="Nama lengkap beserta gelar" tabindex="1">
+                                       style="<?php echo $isSsoAccount ? $roInputStyle : ''; ?>"
+                                       placeholder="Nama lengkap beserta gelar" tabindex="1"<?php echo $isSsoAccount ? ' readonly' : ''; ?>>
                             </div>
                         </div>
 
                         <div class="col-md-6">
                             <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Username</label>
-                            <div class="input-group aksara-input-group border-radius-lg border bg-white overflow-hidden">
-                                <span class="input-group-text bg-white border-0 text-secondary fw-bold pe-1">@</span>
+                            <div class="input-group aksara-input-group border-radius-lg border bg-white overflow-hidden" style="<?php echo $isSsoAccount ? $roGroupBg : ''; ?>">
+                                <span class="input-group-text bg-white border-0 text-secondary fw-bold pe-1" style="<?php echo $isSsoAccount ? $roGroupBg : ''; ?>">@</span>
                                 <input type="text" name="username" required minlength="4" value="<?php echo esc($datpil->username ?? ''); ?>"
                                        class="form-control border-0 py-2 pe-3 ps-1 text-sm bg-white fw-semibold shadow-none"
-                                       placeholder="Minimal 4 karakter tanpa spasi" tabindex="2">
+                                       style="<?php echo $isSsoAccount ? $roInputStyle : ''; ?>"
+                                       placeholder="Minimal 4 karakter tanpa spasi" tabindex="2"<?php echo $isSsoAccount ? ' readonly' : ''; ?>>
                             </div>
                         </div>
 
                         <div class="col-md-6">
                             <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">NIP / ID Pegawai</label>
-                            <div class="input-group aksara-input-group border-radius-lg border bg-white overflow-hidden">
-                                <span class="input-group-text bg-white border-0 text-secondary pe-1">
+                            <div class="input-group aksara-input-group border-radius-lg border bg-white overflow-hidden" style="<?php echo $isSsoAccount ? $roGroupBg : ''; ?>">
+                                <span class="input-group-text bg-white border-0 text-secondary pe-1" style="<?php echo $isSsoAccount ? $roGroupBg : ''; ?>">
                                     <i class="bi bi-person-badge"></i>
                                 </span>
                                 <input type="text" name="nip" value="<?php echo esc($nipDisplay !== '' ? $nipDisplay : '-'); ?>"
                                        class="form-control border-0 py-2 pe-3 ps-2 text-sm bg-white shadow-none"
-                                       placeholder="-" tabindex="3">
+                                       style="<?php echo $isSsoAccount ? $roInputStyle : ''; ?>"
+                                       placeholder="-" tabindex="3"<?php echo $isSsoAccount ? ' readonly' : ''; ?>>
                             </div>
                         </div>
 
                         <div class="col-md-6">
                             <label class="form-label text-xs fw-bold text-dark ps-1 mb-1">Alamat Email</label>
-                            <div class="input-group aksara-input-group border-radius-lg border bg-white overflow-hidden">
-                                <span class="input-group-text bg-white border-0 text-secondary pe-1">
+                            <div class="input-group aksara-input-group border-radius-lg border bg-white overflow-hidden" style="<?php echo $isEmailReadonly ? $roGroupBg : ''; ?>">
+                                <span class="input-group-text bg-white border-0 text-secondary pe-1" style="<?php echo $isEmailReadonly ? $roGroupBg : ''; ?>">
                                     <i class="bi bi-envelope"></i>
                                 </span>
                                 <input type="email" name="email" required value="<?php echo esc($datpil->email ?? ''); ?>"
                                        class="form-control border-0 py-2 pe-3 ps-2 text-sm bg-white shadow-none"
-                                       placeholder="nama@instansi.go.id" tabindex="4">
-                            </div>
-                        </div>
-
-                        <div class="col-12 mt-3">
-                            <div class="rounded-3 p-3 border d-flex flex-wrap align-items-center justify-content-between gap-3" style="background-color: #f8fafc; border-color: #e2e8f0 !important;">
-                                <div class="d-flex align-items-center gap-3">
-                                    <div class="d-flex align-items-center justify-content-center rounded-3 bg-white border flex-shrink-0" style="width: 40px; height: 40px; color: #154679; border-color: #e2e8f0 !important;">
-                                        <i class="bi bi-shield-lock fs-6"></i>
-                                    </div>
-                                    <div>
-                                        <div class="text-sm fw-bold text-dark lh-sm">Keamanan &amp; Autentikasi</div>
-                                        <div class="text-xs text-secondary mt-1 d-flex flex-wrap align-items-center gap-2">
-                                            <span>Tingkat Akses:</span>
-                                            <span class="badge bg-primary-soft border-primary-soft py-1 px-2"><?php echo esc($levelDisplay); ?></span>
-                                            <span class="text-muted">•</span>
-                                            <span class="fw-semibold text-dark"><?php echo esc($secMethodText); ?></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <?php if ($isLocalAccount): ?>
-                                    <button type="button" class="btn btn-outline-primary btn-sm rounded-3 px-3 py-2 mb-0 fw-semibold shadow-none" data-bs-toggle="modal" data-bs-target="#modalUbahPassword">
-                                        <i class="bi bi-key me-1"></i> Ganti Password
-                                    </button>
-                                <?php endif; ?>
+                                       style="<?php echo $isEmailReadonly ? $roInputStyle : ''; ?>"
+                                       title="<?php echo $isGoogleAccount ? 'Email akun Google tidak dapat diubah' : ''; ?>"
+                                       placeholder="nama@instansi.go.id" tabindex="4"<?php echo $isEmailReadonly ? ' readonly' : ''; ?>>
                             </div>
                         </div>
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center mt-auto pt-4 border-top" style="border-color: #e2e8f0 !important;">
-                        <a href="<?php echo base_URL(); ?>index.php/admin" class="btn btn-light btn-sm border text-secondary px-3 py-2 rounded-3 mb-0 shadow-none">
-                            Batal
-                        </a>
-                        <button type="submit" class="btn text-white btn-sm border-radius-lg px-4 py-2 mb-0 fw-semibold shadow-none" style="background: linear-gradient(135deg, #154679 0%, #1e5b99 100%);" tabindex="5">
-                            <i class="bi bi-check2-circle me-1"></i> Perbarui Profil
-                        </button>
+                        <div class="d-flex align-items-center gap-2">
+                            <a href="<?php echo base_URL(); ?>index.php/admin" class="btn btn-light btn-sm border text-secondary px-3 py-2 rounded-3 mb-0 shadow-none">
+                                <?php echo $isSsoAccount ? 'Kembali' : 'Batal'; ?>
+                            </a>
+                            <?php if ($isLocalAccount): ?>
+                                <button type="button" class="btn btn-outline-primary btn-sm rounded-3 px-3 py-2 mb-0 fw-semibold shadow-none" data-bs-toggle="modal" data-bs-target="#modalUbahPassword">
+                                    <i class="bi bi-key me-1"></i> Ganti Password
+                                </button>
+                            <?php endif; ?>
+                        </div>
+                        <?php if (!$isSsoAccount): ?>
+                            <button type="submit" class="btn text-white btn-sm border-radius-lg px-4 py-2 mb-0 fw-semibold shadow-none" style="background: linear-gradient(135deg, #154679 0%, #1e5b99 100%);" tabindex="5">
+                                <i class="bi bi-check2-circle me-1"></i> Perbarui Profil
+                            </button>
+                        <?php endif; ?>
                     </div>
                 </form>
             </div>

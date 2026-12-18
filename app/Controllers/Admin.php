@@ -1337,6 +1337,17 @@ class Admin extends BaseController
 		$username				= trim((string)($this->input->post('username') ?? ''));
 
 		if ($mau_ke == "act_edt") {
+			$existingUser = $this->db->query("SELECT password, email FROM t_admin WHERE id = ? LIMIT 1", [$idu])->getRow();
+			$existingPwd  = (string)($existingUser->password ?? '');
+			if (str_starts_with($existingPwd, '!SSO!')) {
+				$this->session->setFlashdata("k", "<div class=\"alert alert-warning\" id=\"alert\">Profil akun SSO BPS hanya dapat dilihat dan tidak dapat diubah.</div>");
+				return redirect()->to('admin/profil');
+			}
+			if (str_starts_with($existingPwd, '!GOOGLE!')) {
+				// Email akun Google dikunci agar tidak memutus/mengubah identitas Google
+				$email = (string)($existingUser->email ?? '');
+			}
+
 			if (strlen($username) < 4) {
 				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Username minimal 4 karakter.</div>");
 				return redirect()->to('admin/profil');
@@ -1347,7 +1358,11 @@ class Admin extends BaseController
 				return redirect()->to('admin/profil');
 			}
 
-			$this->db->query("UPDATE t_admin SET nama = ?, nip = ?, email = ?, username = ? WHERE id = ?", [$nama, $nip, $email, $username, $idu]);
+			if (str_starts_with($existingPwd, '!GOOGLE!')) {
+				$this->db->query("UPDATE t_admin SET nama = ?, nip = ?, username = ? WHERE id = ?", [$nama, $nip, $username, $idu]);
+			} else {
+				$this->db->query("UPDATE t_admin SET nama = ?, nip = ?, email = ?, username = ? WHERE id = ?", [$nama, $nip, $email, $username, $idu]);
+			}
 			// Sync session data
 			$this->session->set('admin_nama', $nama);
 			$this->session->set('admin_user', $username);
