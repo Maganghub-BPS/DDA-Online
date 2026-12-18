@@ -206,22 +206,17 @@
         }
 
         .card-header-box {
+            padding-bottom: 14px;
             margin-bottom: 16px;
+            border-bottom: 1px solid #f1f5f9;
         }
 
         .card-header-box h4 {
-            font-size: 1.5rem;
+            font-size: 1.38rem;
             font-weight: 800;
             color: #154679;
-            margin-bottom: 4px;
-            letter-spacing: -0.4px;
-        }
-
-        .card-header-box p {
-            font-size: 0.86rem;
-            color: var(--text-muted);
             margin: 0;
-            font-weight: 500;
+            letter-spacing: -0.4px;
         }
 
         /* Form Controls */
@@ -454,14 +449,14 @@
         .tahun-pill-btn {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 6px;
             background: #f8fafc;
             border: 1px solid #e2e8f0;
-            border-radius: 999px;
-            padding: 6px 12px;
-            font-size: 0.84rem;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 0.82rem;
             font-weight: 700;
-            color: #0d2c4d;
+            color: #154679;
             cursor: pointer;
             transition: all 0.15s ease;
         }
@@ -682,16 +677,12 @@
         <!-- SEBELAH KANAN: Card Login Frosted Glass Bersih & Mewah -->
         <section class="login-card-frosted">
             <?php $defaultYear = date('Y'); ?>
-            <div class="card-header-box d-flex align-items-start justify-content-between gap-2">
-                <div>
-                    <h4>Masuk ke AKSARA</h4>
-                    <p>BPS Provinsi Jawa Tengah</p>
-                </div>
+            <div class="card-header-box d-flex align-items-center justify-content-between gap-2">
+                <h4>Masuk ke AKSARA</h4>
                 <div class="dropdown flex-shrink-0">
-                    <button type="button" class="tahun-pill-btn" data-bs-toggle="dropdown" aria-expanded="false" title="Pilih Tahun Data">
-                        <i class="bi bi-calendar3" style="color: #154679; font-size: 0.85rem;"></i>
+                    <button type="button" class="tahun-pill-btn" data-bs-toggle="dropdown" aria-expanded="false" title="Pilih Tahun Publikasi">
                         <span id="tahunPillLabel"><?php echo esc($defaultYear); ?></span>
-                        <i class="bi bi-chevron-down" style="font-size: 0.7rem;"></i>
+                        <i class="bi bi-chevron-down" style="font-size: 0.68rem;"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end tahun-pill-menu">
                         <?php for ($i = (int)date('Y') + 1; $i >= 2020; $i--): $isCurY = ((int)$defaultYear === $i); ?>

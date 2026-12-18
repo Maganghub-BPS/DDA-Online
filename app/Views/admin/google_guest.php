@@ -89,140 +89,107 @@
         }
         .guest-card {
             width: 100%;
-            max-width: 450px;
-            background: rgba(255, 255, 255, 0.95);
+            max-width: 410px;
+            background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border: 1.5px solid rgba(255, 255, 255, 0.95);
-            border-radius: 24px;
-            padding: 34px 30px 30px;
-            box-shadow: 0 24px 56px -12px rgba(13, 44, 77, 0.18), 0 0 1px rgba(13, 44, 77, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 34px 30px 28px;
+            box-shadow: 0 24px 56px -14px rgba(13, 44, 77, 0.16), 0 0 1px rgba(13, 44, 77, 0.1);
             text-align: center;
         }
-        .guest-icon-wrap {
-            width: 52px;
-            height: 52px;
-            border-radius: 15px;
-            background: rgba(21, 70, 121, 0.08);
-            color: var(--brand-navy);
+        .guest-chip {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            font-size: 1.45rem;
-            margin-bottom: 16px;
-        }
-        .guest-title {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 1.32rem;
-            font-weight: 800;
-            color: var(--brand-navy-dark);
-            letter-spacing: -0.02em;
-            margin-bottom: 10px;
-        }
-        .guest-desc {
-            font-size: 0.88rem;
-            color: #475569;
-            line-height: 1.65;
-            margin-bottom: 0;
-        }
-        .guest-account-card {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            width: 100%;
+            gap: 8px;
+            max-width: 100%;
+            padding: 5px 12px 5px 6px;
             background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 12px 14px;
-            margin: 20px 0 22px;
-            text-align: left;
+            border: 1px solid #cbd5e1;
+            border-radius: 999px;
+            margin-bottom: 18px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .guest-chip:hover {
+            background: #eef4fb;
+            border-color: #93c5fd;
         }
         .guest-avatar {
-            width: 42px;
-            height: 42px;
-            border-radius: 11px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
             object-fit: cover;
             flex-shrink: 0;
         }
         .guest-avatar-fallback {
-            width: 42px;
-            height: 42px;
-            border-radius: 11px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
             background: var(--brand-navy);
             color: #ffffff;
             font-weight: 700;
-            font-size: 0.95rem;
+            font-size: 0.72rem;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
         }
-        .btn-copy-email {
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #334155;
-            border-radius: 9px;
-            padding: 6px 10px;
-            font-size: 0.76rem;
+        .guest-chip-email {
+            font-size: 0.8rem;
             font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            cursor: pointer;
-            flex-shrink: 0;
-            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+            color: #334155;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
-        .btn-copy-email:hover {
-            background: #eef4fb;
-            border-color: #93c5fd;
-            color: var(--brand-navy);
+        .guest-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.28rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            letter-spacing: -0.02em;
+            margin-bottom: 10px;
         }
-        .guest-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+        .guest-desc {
+            font-size: 0.85rem;
+            color: #475569;
+            line-height: 1.6;
+            margin-bottom: 24px;
         }
-        .btn-guest-primary {
+        .btn-google-outline {
             width: 100%;
-            padding: 11px 16px;
-            border-radius: 11px;
-            background: linear-gradient(135deg, #154679 0%, #1e5b99 100%);
-            color: #ffffff;
-            font-size: 0.88rem;
+            height: 44px;
+            border-radius: 10px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: var(--text-dark);
+            font-size: 0.86rem;
             font-weight: 700;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-        .btn-guest-primary:hover {
-            color: #ffffff;
-            transform: translateY(-1px);
-            box-shadow: 0 8px 20px rgba(21, 70, 121, 0.24);
-        }
-        .btn-guest-secondary {
-            width: 100%;
-            padding: 10.5px 16px;
-            border-radius: 11px;
-            background: #ffffff;
-            border: 1.5px solid #cbd5e1;
-            color: #334155;
-            font-size: 0.86rem;
-            font-weight: 600;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            gap: 10px;
             transition: background-color 0.15s ease, border-color 0.15s ease;
         }
-        .btn-guest-secondary:hover {
+        .btn-google-outline:hover {
             background: #f8fafc;
             border-color: #94a3b8;
-            color: #0f172a;
+            color: var(--text-dark);
+        }
+        .guest-back-link {
+            display: inline-block;
+            margin-top: 16px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+        .guest-back-link:hover {
+            color: var(--brand-navy);
         }
         .page-footer {
             text-align: center;
@@ -267,45 +234,36 @@
 
     <main class="guest-wrapper">
         <section class="guest-card">
-            <div class="guest-icon-wrap" aria-hidden="true">
-                <i class="bi bi-person-lock"></i>
-            </div>
+            <button type="button" id="btnCopyGuestEmail" class="guest-chip" title="Klik untuk menyalin email" data-email="<?php echo esc($gEmail, 'attr'); ?>">
+                <?php if ($gPic !== ''): ?>
+                    <img src="<?php echo esc($gPic, 'attr'); ?>" alt="Foto Profil" class="guest-avatar"
+                         onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');">
+                    <span class="guest-avatar-fallback d-none"><?php echo esc($gInit); ?></span>
+                <?php else: ?>
+                    <span class="guest-avatar-fallback"><?php echo esc($gInit); ?></span>
+                <?php endif; ?>
+                <span id="guestEmailText" class="guest-chip-email"><?php echo esc($gEmail); ?></span>
+                <i id="guestCopyIcon" class="bi bi-copy text-secondary flex-shrink-0" style="font-size: 0.76rem;"></i>
+            </button>
 
-            <h1 class="guest-title">Akun Google Belum Terdaftar</h1>
+            <h1 class="guest-title">Akun belum terdaftar</h1>
             <p class="guest-desc">
-                Akun Google Anda berhasil diverifikasi, namun belum terdaftar di sistem <strong>AKSARA</strong>. Silakan hubungi Admin untuk mendaftarkan alamat email di bawah ini agar dapat mengakses sistem.
+                Hubungi Admin untuk mendaftarkan email di atas ke instansi Anda, atau masuk dengan akun lain.
             </p>
 
-            <div class="guest-account-card">
-                <div class="d-flex align-items-center gap-3 min-w-0">
-                    <?php if ($gPic !== ''): ?>
-                        <img src="<?php echo esc($gPic, 'attr'); ?>" alt="Foto Profil" class="guest-avatar"
-                             onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');">
-                        <span class="guest-avatar-fallback d-none"><?php echo esc($gInit); ?></span>
-                    <?php else: ?>
-                        <span class="guest-avatar-fallback"><?php echo esc($gInit); ?></span>
-                    <?php endif; ?>
-                    <div class="min-w-0">
-                        <?php if ($gName !== ''): ?>
-                            <div class="fw-bold text-dark text-truncate" style="font-size: 0.9rem;"><?php echo esc($gName); ?></div>
-                        <?php endif; ?>
-                        <div id="guestEmailText" class="text-secondary text-truncate" style="font-size: 0.8rem;"><?php echo esc($gEmail); ?></div>
-                    </div>
-                </div>
-                <button type="button" id="btnCopyGuestEmail" class="btn-copy-email" title="Salin alamat email">
-                    <i class="bi bi-copy"></i>
-                    <span>Salin</span>
-                </button>
-            </div>
+            <a href="<?php echo base_url('admin/google_login'); ?>" class="btn-google-outline">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5c-.3 1.5-1.1 2.7-2.4 3.5v2.9h3.9c2.3-2.1 3.5-5.2 3.5-8.5z"/>
+                    <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-2.9c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.4 7.3 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.3 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4V6.5H1.3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.5l4-3.1z"/>
+                    <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.3 2.6 1.3 6.5l4 3.1c.9-2.9 3.6-4.8 6.7-4.8z"/>
+                </svg>
+                <span>Pilih akun Google lain</span>
+            </a>
 
-            <div class="guest-actions">
-                <a href="<?php echo base_url('admin/google_login'); ?>" class="btn-guest-primary">
-                    <i class="bi bi-arrow-repeat"></i>
-                    <span>Coba Akun Google Lain</span>
-                </a>
-                <a href="<?php echo base_url('admin/google_guest?clear=1'); ?>" class="btn-guest-secondary">
-                    <i class="bi bi-arrow-left"></i>
-                    <span>Kembali ke Halaman Login</span>
+            <div>
+                <a href="<?php echo base_url('admin/google_guest?clear=1'); ?>" class="guest-back-link">
+                    Kembali ke halaman masuk
                 </a>
             </div>
         </section>
@@ -320,15 +278,18 @@
         (function () {
             var btn = document.getElementById('btnCopyGuestEmail');
             var emailEl = document.getElementById('guestEmailText');
+            var iconEl = document.getElementById('guestCopyIcon');
             if (!btn || !emailEl) return;
             btn.addEventListener('click', function () {
-                var text = (emailEl.textContent || '').trim();
-                if (!text || !navigator.clipboard) return;
-                navigator.clipboard.writeText(text).then(function () {
-                    btn.innerHTML = '<i class="bi bi-check-lg text-success"></i><span>Tersalin</span>';
+                var email = (btn.getAttribute('data-email') || '').trim();
+                if (!email || !navigator.clipboard) return;
+                navigator.clipboard.writeText(email).then(function () {
+                    emailEl.textContent = 'Email tersalin!';
+                    if (iconEl) iconEl.className = 'bi bi-check-lg text-success flex-shrink-0';
                     setTimeout(function () {
-                        btn.innerHTML = '<i class="bi bi-copy"></i><span>Salin</span>';
-                    }, 2000);
+                        emailEl.textContent = email;
+                        if (iconEl) iconEl.className = 'bi bi-copy text-secondary flex-shrink-0';
+                    }, 1600);
                 });
             });
         })();
