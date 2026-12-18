@@ -92,7 +92,7 @@
                     <div class="mt-4 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-color: #e2e8f0 !important;">
                         <span class="text-muted" style="font-size: 0.8rem;">Terakhir diperbarui: 18 Desember 2026</span>
                         <a href="<?= base_url() ?>" class="btn btn-sm px-3 py-2 fw-semibold text-white" style="background: #154679; border-radius: 9px;">
-                            <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Beranda
+                            <i class="bi bi-arrow-left me-1"></i> Kembali ke Beranda
                         </a>
                     </div>
                 </div>

@@ -1032,7 +1032,7 @@
         <?php if (session()->getFlashdata('error')): ?>
             <div class="alert alert-warning alert-dismissible fade show border-0 shadow-sm rounded-4 mx-auto mb-4 text-start" role="alert" style="max-width: 1020px; background-color: #fffbeb; border: 1px solid #fef3c7 !important; color: #92400e;">
                 <div class="d-flex align-items-center">
-                    <i class="fa-solid fa-triangle-exclamation fs-5 me-3 text-warning"></i>
+                    <i class="bi bi-exclamation-triangle-fill fs-5 me-3 text-warning"></i>
                     <div class="flex-grow-1 fw-medium small"><?= esc(session()->getFlashdata('error')) ?></div>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
@@ -1045,17 +1045,17 @@
                 <div class="filter-bar-horizontal">
                     
                     <div class="fb-group fb-keyword">
-                        <i class="fa-solid fa-magnifying-glass search-main-icon"></i>
+                        <i class="bi bi-search search-main-icon"></i>
                         <input type="text" name="q" id="search-q" value="<?= htmlspecialchars($q ?? '') ?>" placeholder="Cari judul atau nomor tabel..." autocomplete="off">
                         <button type="button" class="btn-clear-q <?= empty($q) ? 'd-none' : '' ?>" id="btn-clear-q" title="Hapus pencarian">
-                            <i class="fa-solid fa-xmark"></i>
+                            <i class="bi bi-x-lg"></i>
                         </button>
                     </div>
 
                     <div class="fb-divider d-none d-lg-block"></div>
 
                     <div class="fb-group select-group fb-opd">
-                        <i class="fa-solid fa-building-columns"></i>
+                        <i class="bi bi-bank2"></i>
                         <select name="opd_search" id="select-opd">
                             <option value="">Semua Instansi</option>
                             <?php foreach($unique_units as $u): ?>
@@ -1071,8 +1071,8 @@
 
 
                     <button type="submit" class="btn-search-bar" id="btn-submit-search">
-                        <i class="fa-solid fa-magnifying-glass search-btn-icon"></i>
-                        <i class="fa-solid fa-spinner fa-spin search-btn-spinner d-none"></i>
+                        <i class="bi bi-search search-btn-icon"></i>
+                        <span class="spinner-border spinner-border-sm search-btn-spinner d-none" role="status" aria-hidden="true"></span>
                         <span>Cari Data</span>
                     </button>
                 </div>
@@ -1107,8 +1107,8 @@
 
         <!-- View Toggle Buttons -->
         <div class="view-toggle d-flex bg-white p-1 rounded-pill shadow-sm" style="border: 1px solid #e2e8f0;">
-            <button class="btn btn-sm view-btn grid-btn" onclick="switchView('grid')" title="Tampilan Grid" style="border-radius: 50px; width: 36px; height: 32px; background: transparent; color: var(--bps-blue); display: flex; align-items: center; justify-content: center; padding: 0; transition: 0.2s;"><i class="fa-solid fa-border-all"></i></button>
-            <button class="btn btn-sm view-btn list-btn" onclick="switchView('list')" title="Tampilan List" style="border-radius: 50px; width: 36px; height: 32px; background: var(--bps-blue); color: white; display: flex; align-items: center; justify-content: center; padding: 0;"><i class="fa-solid fa-list"></i></button>
+            <button class="btn btn-sm view-btn grid-btn" onclick="switchView('grid')" title="Tampilan Grid" style="border-radius: 50px; width: 36px; height: 32px; background: transparent; color: var(--bps-blue); display: flex; align-items: center; justify-content: center; padding: 0; transition: 0.2s;"><i class="bi bi-grid-3x3"></i></button>
+            <button class="btn btn-sm view-btn list-btn" onclick="switchView('list')" title="Tampilan List" style="border-radius: 50px; width: 36px; height: 32px; background: var(--bps-blue); color: white; display: flex; align-items: center; justify-content: center; padding: 0;"><i class="bi bi-list-ul"></i></button>
         </div>
     </div>
     <?php endif; ?>
@@ -1160,7 +1160,7 @@
                                 <div class="tcc-header d-flex align-items-center flex-wrap gap-1">
                                     <?php foreach ($agencyNames as $agencyLabel): ?>
                                     <span class="tcc-agency text-truncate" title="<?= htmlspecialchars($agencyTitle) ?>">
-                                        <i class="fa-solid fa-building-columns"></i>
+                                        <i class="bi bi-bank2"></i>
                                         <span><?= htmlspecialchars($agencyLabel) ?></span>
                                     </span>
                                     <?php endforeach; ?>
@@ -1175,7 +1175,7 @@
                                 <div class="tcc-footer justify-content-end">
                                     <a href="<?= esc($href, 'attr') ?>" class="tcc-btn">
                                         <span>Buka</span>
-                                        <i class="fa-solid fa-arrow-right"></i>
+                                        <i class="bi bi-arrow-right"></i>
                                     </a>
                                 </div>
                             </div>
@@ -1228,7 +1228,7 @@
                                         foreach ($contributors as $contrib):
                                     ?>
                                     <span class="rc-badge rc-badge-opd">
-                                        <i class="fa-solid fa-building"></i> 
+                                        <i class="bi bi-building"></i> 
                                         <?= htmlspecialchars(formatInstansiName($contrib->unitkerja_ind ?? '-', $contrib->id_unitkerja ?? '')) ?>
                                     </span>
                                     <?php endforeach; ?>
@@ -1237,7 +1237,7 @@
                             
                             <div class="rc-action">
                                 <a href="<?= esc($href, 'attr') ?>" <?= $target ?> class="btn-modern-arrow" aria-label="Lihat Detail">
-                                    <i class="fa-solid fa-arrow-right"></i>
+                                    <i class="bi bi-arrow-right"></i>
                                 </a>
                             </div>
                         </div>
@@ -1273,18 +1273,18 @@
                                 <!-- First & Prev Controls -->
                                 <?php if ($current_page > 1): ?>
                                     <a href="<?= esc($makePageUrl(1), 'attr') ?>" class="page-btn page-control" title="Halaman Pertama" aria-label="First">
-                                        <i class="fa-solid fa-angles-left"></i>
+                                        <i class="bi bi-chevron-double-left"></i>
                                     </a>
                                     <a href="<?= esc($makePageUrl($current_page - 1), 'attr') ?>" class="page-btn page-control" title="Halaman Sebelumnya" aria-label="Previous">
-                                        <i class="fa-solid fa-chevron-left"></i>
+                                        <i class="bi bi-chevron-left"></i>
                                     </a>
                                     <div class="pagination-divider"></div>
                                 <?php else: ?>
                                     <span class="page-btn page-control disabled" aria-disabled="true">
-                                        <i class="fa-solid fa-angles-left"></i>
+                                        <i class="bi bi-chevron-double-left"></i>
                                     </span>
                                     <span class="page-btn page-control disabled" aria-disabled="true">
-                                        <i class="fa-solid fa-chevron-left"></i>
+                                        <i class="bi bi-chevron-left"></i>
                                     </span>
                                     <div class="pagination-divider"></div>
                                 <?php endif; ?>
@@ -1321,17 +1321,17 @@
                                 <div class="pagination-divider"></div>
                                 <?php if ($current_page < $total_pages): ?>
                                     <a href="<?= esc($makePageUrl($current_page + 1), 'attr') ?>" class="page-btn page-control" title="Halaman Berikutnya" aria-label="Next">
-                                        <i class="fa-solid fa-chevron-right"></i>
+                                        <i class="bi bi-chevron-right"></i>
                                     </a>
                                     <a href="<?= esc($makePageUrl($total_pages), 'attr') ?>" class="page-btn page-control" title="Halaman Terakhir" aria-label="Last">
-                                        <i class="fa-solid fa-angles-right"></i>
+                                        <i class="bi bi-chevron-double-right"></i>
                                     </a>
                                 <?php else: ?>
                                     <span class="page-btn page-control disabled" aria-disabled="true">
-                                        <i class="fa-solid fa-chevron-right"></i>
+                                        <i class="bi bi-chevron-right"></i>
                                     </span>
                                     <span class="page-btn page-control disabled" aria-disabled="true">
-                                        <i class="fa-solid fa-angles-right"></i>
+                                        <i class="bi bi-chevron-double-right"></i>
                                     </span>
                                 <?php endif; ?>
                             </div>
@@ -1344,7 +1344,7 @@
                     <h4 class="empty-state-title">Tidak Ada Data Ditemukan</h4>
                     <p class="empty-state-subtitle">Maaf, tabel dengan kata kunci atau filter tersebut tidak tersedia.</p>
                     <a href="<?= base_url('home/search') ?>" class="btn-reset-search">
-                        <i class="fa-solid fa-rotate-left"></i>
+                        <i class="bi bi-arrow-counterclockwise"></i>
                         <span>Tampilkan Semua Data</span>
                     </a>
                 </div>

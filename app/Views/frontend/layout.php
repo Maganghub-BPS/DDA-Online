@@ -10,7 +10,27 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= isset($title) ? esc($title) . ' - ' : '' ?>AKSARA Jawa Tengah</title>
+<?php
+    $pageTitleFull = (isset($title) && trim((string)$title) !== '' ? trim((string)$title) . ' - ' : '') . 'AKSARA Jawa Tengah';
+    $pageMetaDesc  = isset($meta_description) && trim((string)$meta_description) !== ''
+        ? mb_strimwidth(preg_replace('/\s+/', ' ', strip_tags((string)$meta_description)), 0, 160, '...')
+        : 'AKSARA (Akses Data Provinsi Jawa Tengah Dalam Angka) — Portal resmi data statistik daerah BPS Provinsi Jawa Tengah.';
+    $pageOgUrl     = current_url();
+    $pageOgImage   = base_url('aset/images/logo-aksara.png');
+?>
+    <title><?= esc($pageTitleFull) ?></title>
+    <meta name="description" content="<?= esc($pageMetaDesc) ?>">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="AKSARA – BPS Provinsi Jawa Tengah">
+    <meta property="og:title" content="<?= esc($pageTitleFull) ?>">
+    <meta property="og:description" content="<?= esc($pageMetaDesc) ?>">
+    <meta property="og:url" content="<?= esc($pageOgUrl) ?>">
+    <meta property="og:image" content="<?= esc($pageOgImage) ?>">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="<?= esc($pageTitleFull) ?>">
+    <meta name="twitter:description" content="<?= esc($pageMetaDesc) ?>">
+    <meta name="twitter:image" content="<?= esc($pageOgImage) ?>">
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="<?= base_url('aset/images/logo-aksara.png') ?>?v=1.0">
     <link rel="shortcut icon" href="<?= base_url('aset/images/logo-aksara.png') ?>?v=1.0">
@@ -30,13 +50,11 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
-    <!-- FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
     
     <style>
         @view-transition {
@@ -100,6 +118,15 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
         /* Headings use Inter */
         h1, h2, h3, h4, h5, h6, .navbar-brand {
             font-family: 'Inter', "Inter Fallback", sans-serif;
+        }
+
+        h1, h2, .stats-section-title, .judul-tabel-ind {
+            text-wrap: balance;
+        }
+
+        /* Angka tabel sejajar presisi (standar publikasi statistik) */
+        table td, table th {
+            font-variant-numeric: tabular-nums;
         }
 
         /* Standardized Simple Button System (No Over-the-Top Bouncing/Shadows) */
@@ -827,6 +854,98 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             -webkit-backdrop-filter: blur(2px);
         }
 
+        .footer-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .footer-back-top {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #e2e8f0;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+        .footer-back-top:hover {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+        }
+        @media (max-width: 767.98px) {
+            .footer-bottom {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+
+        /* Tampilan Cetak Bersih (Ctrl+P) */
+        @media print {
+            @page {
+                margin: 12mm;
+            }
+            body,
+            body.has-fixed-navbar {
+                padding-top: 0 !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .navbar-custom,
+            .offcanvas,
+            .offcanvas-backdrop,
+            .latifa-widget,
+            footer,
+            .site-footer,
+            .table-top-bar,
+            .table-actions,
+            .mobile-scroll-hint,
+            .no-print {
+                display: none !important;
+            }
+            .container {
+                max-width: 100% !important;
+                width: 100% !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+            }
+            .header-modern-v2 {
+                background: #ffffff !important;
+                box-shadow: none !important;
+                border-bottom: 1.5px solid #cbd5e1 !important;
+                padding: 0 0 10px !important;
+                margin-bottom: 12px !important;
+            }
+            .table-responsive,
+            .table-card,
+            .card-table,
+            .data-card {
+                overflow: visible !important;
+                max-height: none !important;
+                box-shadow: none !important;
+                border-color: #cbd5e1 !important;
+            }
+            table {
+                font-size: 9.5pt !important;
+            }
+            thead {
+                display: table-header-group;
+            }
+            tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+
     </style>
 </head>
 <body <?= !$isHome ? 'class="has-fixed-navbar"' : '' ?>>
@@ -841,41 +960,41 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                 </div>
             </a>
             <button class="navbar-toggler shadow-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-label="Buka menu navigasi">
-                <i class="fa-solid fa-bars"></i>
+                <i class="bi bi-list"></i>
             </button>
             <div class="offcanvas-lg offcanvas-end flex-grow-0" tabindex="-1" id="navbarNav" aria-labelledby="navbarDrawerLabel">
                 <div class="offcanvas-header d-lg-none">
                     <span class="offcanvas-title" id="navbarDrawerLabel">Menu AKSARA</span>
                     <button type="button" class="btn-drawer-close" data-bs-dismiss="offcanvas" data-bs-target="#navbarNav" aria-label="Tutup menu">
-                        <i class="fa-solid fa-xmark"></i>
+                        <i class="bi bi-x-lg"></i>
                     </button>
                 </div>
                 <div class="offcanvas-body justify-content-lg-end">
                     <ul class="navbar-nav align-items-lg-center gap-1 gap-lg-3">
                         <li class="nav-item">
                             <a class="nav-link <?= $isBeranda ? 'active' : '' ?>" id="nav-link-beranda" href="<?= base_url() ?>">
-                                <i class="fa-solid fa-house-chimney me-1"></i> Beranda
+                                <i class="bi bi-house-fill me-1"></i> Beranda
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" id="nav-link-instansi" href="<?= base_url('#instansi') ?>">
-                                <i class="fa-solid fa-building-columns me-1"></i> Instansi
+                                <i class="bi bi-bank2 me-1"></i> Instansi
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link <?= $isSearch ? 'active' : '' ?>" id="nav-link-jelajah" href="<?= base_url('home/search') ?>">
-                                <i class="fa-solid fa-compass me-1"></i> Jelajah Data
+                                <i class="bi bi-compass-fill me-1"></i> Jelajah Data
                             </a>
                         </li>
                         <li class="nav-item nav-item-login ms-lg-2">
                             <?php if (!empty(session()->get('admin_valid'))): ?>
                             <a class="btn-nav-login" id="nav-link-login" href="<?= base_url('admin') ?>" title="Masuk ke Dashboard Pengelola">
-                                <i class="fa-solid fa-gauge-high"></i>
+                                <i class="bi bi-speedometer2"></i>
                                 <span>Dashboard</span>
                             </a>
                             <?php else: ?>
                             <a class="btn-nav-login <?= $isLogin ? 'active' : '' ?>" id="nav-link-login" href="<?= base_url('admin/login') ?>" title="Login Portal Pengelola">
-                                <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                                <i class="bi bi-box-arrow-in-right"></i>
                                 <span>Login</span>
                             </a>
                             <?php endif; ?>
@@ -912,10 +1031,10 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                     </p>
                     
                     <div class="social-links">
-                        <a href="https://facebook.com/bpsprovjateng" target="_blank" rel="noopener noreferrer" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-                        <a href="https://twitter.com/bpsprovjateng" target="_blank" rel="noopener noreferrer" title="Twitter / X"><i class="fa-brands fa-x-twitter"></i></a>
-                        <a href="https://instagram.com/bpsprovjateng" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                        <a href="https://www.youtube.com/@BPSProvinsiJawaTengah" target="_blank" rel="noopener noreferrer" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="https://facebook.com/bpsprovjateng" target="_blank" rel="noopener noreferrer" title="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="https://twitter.com/bpsprovjateng" target="_blank" rel="noopener noreferrer" title="Twitter / X"><i class="bi bi-twitter-x"></i></a>
+                        <a href="https://instagram.com/bpsprovjateng" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="https://www.youtube.com/@BPSProvinsiJawaTengah" target="_blank" rel="noopener noreferrer" title="YouTube"><i class="bi bi-youtube"></i></a>
                     </div>
                 </div>
                 
@@ -924,23 +1043,23 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                     <h6 class="footer-title">Navigasi Portal</h6>
                     <div class="footer-links-list">
                         <a href="<?= base_url() ?>" class="footer-link">
-                            <i class="fa-solid fa-chevron-right footer-link-icon"></i>
+                            <i class="bi bi-chevron-right footer-link-icon"></i>
                             <span>Beranda Utama</span>
                         </a>
                         <a href="<?= base_url('#instansi') ?>" class="footer-link">
-                            <i class="fa-solid fa-chevron-right footer-link-icon"></i>
+                            <i class="bi bi-chevron-right footer-link-icon"></i>
                             <span>Jelajah Instansi</span>
                         </a>
                         <a href="<?= base_url('home/search') ?>" class="footer-link">
-                            <i class="fa-solid fa-chevron-right footer-link-icon"></i>
+                            <i class="bi bi-chevron-right footer-link-icon"></i>
                             <span>Jelajah Data</span>
                         </a>
                         <a href="<?= base_url('admin/login') ?>" class="footer-link">
-                            <i class="fa-solid fa-chevron-right footer-link-icon"></i>
+                            <i class="bi bi-chevron-right footer-link-icon"></i>
                             <span>Portal Pengelola Data</span>
                         </a>
                         <a href="<?= base_url('kebijakan-privasi') ?>" class="footer-link">
-                            <i class="fa-solid fa-chevron-right footer-link-icon"></i>
+                            <i class="bi bi-chevron-right footer-link-icon"></i>
                             <span>Kebijakan Privasi</span>
                         </a>
                     </div>
@@ -952,7 +1071,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                     <div class="footer-contact-list">
                         <a href="https://maps.google.com/?q=BPS+Provinsi+Jawa+Tengah" target="_blank" rel="noopener noreferrer" class="footer-contact-item footer-contact-link">
                             <div class="footer-contact-icon">
-                                <i class="fa-solid fa-location-dot"></i>
+                                <i class="bi bi-geo-alt-fill"></i>
                             </div>
                             <div>
                                 <span class="footer-contact-label">Alamat Kantor</span>
@@ -962,7 +1081,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
 
                         <a href="tel:0248412802" class="footer-contact-item footer-contact-link">
                             <div class="footer-contact-icon">
-                                <i class="fa-solid fa-phone"></i>
+                                <i class="bi bi-telephone-fill"></i>
                             </div>
                             <div>
                                 <span class="footer-contact-label">Telepon Kantor</span>
@@ -972,7 +1091,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
 
                         <a href="mailto:jateng@bps.go.id" class="footer-contact-item footer-contact-link">
                             <div class="footer-contact-icon">
-                                <i class="fa-solid fa-envelope"></i>
+                                <i class="bi bi-envelope-fill"></i>
                             </div>
                             <div>
                                 <span class="footer-contact-label">Email Pelayanan</span>
@@ -984,10 +1103,14 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             </div>
             
             <!-- Bottom Copyright Bar -->
-            <div class="footer-bottom text-center">
+            <div class="footer-bottom">
                 <div class="footer-copyright">
                     &copy; <?= date('Y') ?> <strong>Badan Pusat Statistik Provinsi Jawa Tengah</strong>. Hak Cipta Dilindungi.
                 </div>
+                <button type="button" class="footer-back-top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' });" aria-label="Kembali ke atas">
+                    <span>Kembali ke atas</span>
+                    <i class="bi bi-arrow-up"></i>
+                </button>
             </div>
         </div>
     </footer>

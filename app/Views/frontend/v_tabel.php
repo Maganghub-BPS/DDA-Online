@@ -306,127 +306,6 @@ function get_dda_label_nested($col)
         min-height: 480px;
     }
 
-    /* Skeleton Loading Overlay (Identik dengan Spreadsheet) */
-    .table-skeleton-overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        width: 100%;
-        height: 100%;
-        background: #ffffff;
-        z-index: 20;
-        display: flex;
-        flex-direction: column;
-        padding: 24px clamp(20px, 2.5vw, 36px);
-        box-sizing: border-box;
-        border-radius: 14px;
-        transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.45s ease;
-        overflow: hidden;
-        user-select: none;
-        pointer-events: none;
-    }
-
-    .table-skeleton-overlay.is-hidden {
-        opacity: 0;
-        visibility: hidden;
-    }
-
-    /* Skeleton Table Styles */
-    .table-skeleton-overlay .skeleton-table-wrapper {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        height: 100%;
-        min-height: 400px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        overflow: hidden;
-        background: #ffffff;
-    }
-
-    .table-skeleton-overlay .skeleton-table-row {
-        display: flex;
-        align-items: center;
-        padding: 10px 14px;
-        border-bottom: 1px solid #f1f5f9;
-        gap: 16px;
-    }
-
-    .table-skeleton-overlay .skeleton-table-row:nth-child(even) {
-        background-color: #fafbfc;
-    }
-
-    .table-skeleton-overlay .skeleton-header-row {
-        background: #f1f5f9 !important;
-        border-bottom: 2px solid #cbd5e1;
-        padding: 12px 14px;
-    }
-
-    .table-skeleton-overlay .skeleton-header-row .skeleton-cell .skeleton-shimmer {
-        height: 15px;
-        background: linear-gradient(90deg, #cbd5e1 0%, #e2e8f0 50%, #cbd5e1 100%);
-        background-size: 200% 100%;
-    }
-
-    .table-skeleton-overlay .skeleton-footer-row {
-        background: #f8fafc !important;
-        border-top: 2px solid #cbd5e1;
-        border-bottom: none;
-        margin-top: auto;
-        padding: 11px 14px;
-    }
-
-    .table-skeleton-overlay .skeleton-cell {
-        display: flex;
-        align-items: center;
-    }
-
-    .table-skeleton-overlay .skeleton-cell-no {
-        width: 36px;
-        flex-shrink: 0;
-        justify-content: center;
-    }
-
-    .table-skeleton-overlay .skeleton-cell-name {
-        width: 35%;
-        min-width: 140px;
-        flex-grow: 1;
-    }
-
-    .table-skeleton-overlay .skeleton-cell-val {
-        width: 18%;
-        min-width: 80px;
-        justify-content: flex-end;
-    }
-
-    .table-skeleton-overlay .skeleton-cell-total {
-        width: 20%;
-        min-width: 90px;
-        justify-content: flex-end;
-    }
-
-    /* Shimmer Animation */
-    .table-skeleton-overlay .skeleton-shimmer {
-        display: inline-block;
-        height: 12px;
-        width: 100%;
-        border-radius: 4px;
-        background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
-        background-size: 200% 100%;
-        animation: skeleton-shimmer-wave 1.6s infinite linear;
-    }
-
-    @keyframes skeleton-shimmer-wave {
-        0% {
-            background-position: 200% 0;
-        }
-        100% {
-            background-position: -200% 0;
-        }
-    }
-
     /* Force parent containers in the layout to stay within screen width */
     #content, .main-content, .content-body {
         overflow-x: hidden !important;
@@ -1272,7 +1151,7 @@ if ($primary_result):
             <nav aria-label="breadcrumb" class="table-breadcrumb-nav">
                 <ol class="breadcrumb mb-0">
                     <li class="breadcrumb-item">
-                        <a href="<?= base_url('/') ?>"><i class="fa-solid fa-house-chimney me-1"></i>Beranda</a>
+                        <a href="<?= base_url('/') ?>"><i class="bi bi-house-fill me-1"></i>Beranda</a>
                     </li>
                     <li class="breadcrumb-item">
                         <a href="<?= base_url('home/search') ?>">Jelajah Data</a>
@@ -1357,7 +1236,7 @@ if ($primary_result):
             <!-- Title Details -->
             <div class="title-details-col">
                 <div class="table-opd-badge">
-                    <i class="fa-solid fa-building-columns"></i>
+                    <i class="bi bi-bank2"></i>
                     <span><?= htmlspecialchars($unitkerja_nm_main) ?></span>
                 </div>
                 <h1 class="table-main-title"><?= htmlspecialchars($judul_only_main) ?></h1>
@@ -1389,9 +1268,6 @@ if ($primary_result):
                 left: 0;
                 top: 0;
                 width: 100%;
-            }
-            .table-skeleton-overlay {
-                display: none !important;
             }
             .btn-rounded-modern, .dropdown, .page-header, .table-top-bar {
                 display: none !important;
@@ -1516,7 +1392,7 @@ if ($primary_result):
                 <div class="table-top-bar">
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb">
-                            <li class="breadcrumb-item"><a href="<?= base_url() ?>"><i class="fa-solid fa-house me-1"></i>Beranda</a></li>
+                            <li class="breadcrumb-item"><a href="<?= base_url() ?>"><i class="bi bi-house-door-fill me-1"></i>Beranda</a></li>
                             <li class="breadcrumb-item"><a href="<?= base_url('home/search') ?>">Jelajah Data</a></li>
                             <li class="breadcrumb-item active" aria-current="page">Detail Tabel</li>
                         </ol>
@@ -1526,11 +1402,11 @@ if ($primary_result):
         </div>
         <div class="container">
             <div class="alert text-center my-5 p-5" style="background: #f0f7ff; border: 1px dashed #2563eb; border-radius: 16px;">
-                <i class="fa-solid fa-folder-open mb-3" style="font-size: 3rem; color: #2563eb; opacity: 0.6;"></i>
+                <i class="bi bi-folder2-open mb-3" style="font-size: 3rem; color: #2563eb; opacity: 0.6;"></i>
                 <h4 class="mb-2" style="color: #1e40af; font-weight: 700;">Data Tabel Belum Tersedia</h4>
                 <p class="text-muted small mb-4">Data referensi untuk tabel ini belum dapat dimuat dari layanan sumber data.</p>
                 <a href="<?= base_url('home/search') ?>" class="btn btn-sm px-4 py-2 fw-semibold text-white" style="background: #154679; border-radius: 9px;">
-                    <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Jelajah Data
+                    <i class="bi bi-arrow-left me-1"></i> Kembali ke Jelajah Data
                 </a>
             </div>
         </div>
@@ -1796,7 +1672,7 @@ if ($primary_result):
                             <!-- Title Details -->
                             <div class="title-details-col">
                                 <div class="table-opd-badge">
-                                    <i class="fa-solid fa-building-columns"></i>
+                                    <i class="bi bi-bank2"></i>
                                     <span><?= htmlspecialchars($unitkerja_nm) ?></span>
                                 </div>
                                 <h2 class="table-main-title"><?= htmlspecialchars($judul_only) ?></h2>
@@ -1810,14 +1686,14 @@ if ($primary_result):
 
                     <!-- Mobile swipe tip -->
                     <div class="d-block d-md-none text-muted small mb-2 px-1">
-                        <i class="fa-solid fa-arrows-left-right me-1 text-primary"></i>
+                        <i class="bi bi-arrow-left-right me-1 text-primary"></i>
                         <span>Geser tabel ke kanan/kiri untuk melihat seluruh kolom data</span>
                     </div>
 
                     <!-- TABEL DATA UTAMA -->
                     <?php if ($is_empty_data): ?>
                         <div class="alert text-center mt-4 mb-5 p-5" style="background: #f0f7ff; border: 1px dashed #2563eb; border-radius: 16px;">
-                            <i class="fa-solid fa-folder-open mb-3" style="font-size: 3rem; color: #2563eb; opacity: 0.6;"></i>
+                            <i class="bi bi-folder2-open mb-3" style="font-size: 3rem; color: #2563eb; opacity: 0.6;"></i>
                             <h4 class="mb-0" style="color: #1e40af; font-weight: 700;">Data Tabel Belum Tersedia</h4>
                         </div>
                     <?php else: ?>
@@ -2776,19 +2652,6 @@ if ($primary_result):
         let currentSelectedYears = <?php echo json_encode(array_values(array_map('strval', $selected_years ?? [])), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
         window.defaultSelectedYears = <?php echo json_encode(array_values(array_map('strval', $selected_years ?? [])), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
         let currentTableConfig = null;
-        let tableSkeletonDismissed = false;
-
-        function hideTableSkeleton() {
-            if (tableSkeletonDismissed) return;
-            const skeletonEl = document.getElementById('table-skeleton-overlay');
-            if (skeletonEl) {
-                tableSkeletonDismissed = true;
-                skeletonEl.classList.add('is-hidden');
-                setTimeout(function() {
-                    skeletonEl.style.display = 'none';
-                }, 480);
-            }
-        }
 
         // --- 1. AUTO-LOAD DARI DATABASE SAAT HALAMAN DIBUKA ---
         window.addEventListener('DOMContentLoaded', (event) => {

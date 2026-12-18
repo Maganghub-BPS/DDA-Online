@@ -1,115 +1,6 @@
 <!-- Swiper CSS -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12.1.2/swiper-bundle.min.css" integrity="sha384-aA9/9f+9pk384YIQGQEi8EcU945NUJptUsdtffcit9wU/Z083tFDBRQn80B/NdoB" crossorigin="anonymous" />
 <style>
-    /* Select2 Overrides */
-    .select2-container {
-        flex: 1;
-        width: 100% !important;
-        text-align: left !important;
-    }
-    .input-group .select2-container {
-        flex: 1 1 auto;
-        width: 1% !important;
-    }
-    .select2-container--default .select2-selection--single {
-        border: none !important;
-        background: transparent !important;
-        height: auto !important;
-        display: flex !important;
-        align-items: center !important;
-        text-align: left !important;
-        cursor: pointer !important;
-        outline: none !important;
-        box-shadow: none !important;
-    }
-    .select2-container--default .select2-selection--single:focus {
-        outline: none !important;
-    }
-    .select2-container--default .select2-selection--single .select2-selection__rendered {
-        color: #0f172a !important;
-        padding: 8px 0 !important;
-        line-height: normal !important;
-        font-size: 0.95rem !important;
-        font-family: 'Inter', "Inter Fallback", sans-serif !important;
-        font-weight: 600 !important;
-        text-align: left !important;
-        display: block !important;
-        width: 100% !important;
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-    }
-
-    /* Dropdown Options List - Clean, Soft, No Over-Animation */
-    .select2-dropdown {
-        border: 1px solid #e2e8f0 !important;
-        border-radius: 12px !important;
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04) !important;
-        margin-top: 6px !important;
-        background: #ffffff !important;
-        overflow: hidden !important;
-        z-index: 9999 !important;
-    }
-    .select2-search--dropdown {
-        padding: 8px 10px !important;
-        background: #ffffff !important;
-        border-bottom: 1px solid #f1f5f9 !important;
-    }
-    .select2-search--dropdown .select2-search__field {
-        border-radius: 8px !important;
-        border: 1px solid #cbd5e1 !important;
-        padding: 7px 12px !important;
-        font-size: 0.9rem !important;
-        font-family: 'Inter', "Inter Fallback", sans-serif !important;
-        color: #0f172a !important;
-        outline: none !important;
-        box-shadow: none !important;
-        background: #f8fafc !important;
-        transition: border-color 0.15s ease, background-color 0.15s ease !important;
-    }
-    .select2-search--dropdown .select2-search__field:focus {
-        border-color: var(--bps-blue) !important;
-        background: #ffffff !important;
-        outline: none !important;
-        box-shadow: none !important;
-    }
-    .select2-results__options {
-        max-height: 280px !important;
-        padding: 4px 0 !important;
-    }
-    .select2-results__option {
-        padding: 10px 18px !important;
-        font-size: 0.92rem !important;
-        font-family: 'Inter', "Inter Fallback", sans-serif !important;
-        color: #334155 !important;
-        font-weight: 500 !important;
-        line-height: 1.4 !important;
-        border-bottom: 1px solid #f8fafc !important;
-        border-left: none !important;
-        transition: background-color 0.12s ease, color 0.12s ease !important;
-    }
-    .select2-results__option:last-child {
-        border-bottom: none !important;
-    }
-    .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
-        background-color: #f1f5f9 !important;
-        color: #0f172a !important;
-        border-left: none !important;
-    }
-    .select2-container--default .select2-results__option--selected {
-        background-color: #edf4fc !important;
-        color: var(--bps-blue) !important;
-        font-weight: 600 !important;
-        border-left: none !important;
-    }
-    .select2-container--default .select2-results__option--highlighted.select2-results__option--selected {
-        background-color: #e2e8f0 !important;
-        color: var(--bps-blue) !important;
-        border-left: none !important;
-    }
-
-
-
     /* 3D Isometric Video-like Hero Section */
     .hero-airy {
         position: relative;
@@ -189,148 +80,114 @@
         line-height: 1.6;
     }
 
-    /* Clean, Modern 2-Card Metric Section (Simple & Authentic) */
-    .stats-cards-grid {
-        max-width: 940px;
+    /* Unified Metric Strip (Opsi 1 - Portal Data Resmi) */
+    .stats-metric-strip {
+        max-width: 960px;
         margin: 0 auto;
-    }
-
-    .stat-clean-card {
         background: #ffffff;
-        border-radius: 16px;
         border: 1px solid #e2e8f0;
-        padding: 30px 28px 26px;
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-        text-decoration: none;
-        color: inherit;
-        position: relative;
-        box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border-radius: 16px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        overflow: hidden;
+        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
     }
 
-    /* Efek naik saat dihover / diklik */
-    .stat-clean-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.08);
-    }
-
-    .stat-clean-card:active {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.06);
-    }
-
-    /* Header Row: Icon + Action Button */
-    .stat-card-header {
+    .stats-metric-cell {
+        padding: 24px 28px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 22px;
+        gap: 20px;
+        text-decoration: none;
+        color: inherit;
+        transition: background-color 0.15s ease;
     }
 
-    .stat-icon-wrapper {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
+    .stats-metric-cell:first-child {
+        border-right: 1px solid #e2e8f0;
+    }
+
+    .stats-metric-cell:hover {
+        background: #f8fafc;
+        color: inherit;
+    }
+
+    .stats-metric-left {
         display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.35rem;
+        align-items: baseline;
+        gap: 18px;
+        min-width: 0;
+    }
+
+    .stats-metric-num {
+        font-family: 'Inter', "Inter Fallback", -apple-system, sans-serif;
+        font-size: 2.6rem;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        color: #154679;
         flex-shrink: 0;
     }
 
-    .stat-clean-card.stat-blue .stat-icon-wrapper {
-        background: #f0f5fa;
-        color: #154679;
-        border: 1px solid rgba(21, 70, 121, 0.12);
+    .stats-metric-num.is-orange {
+        color: #d95516;
     }
 
-    .stat-clean-card.stat-orange .stat-icon-wrapper {
-        background: #fff5ee;
-        color: #f26522;
-        border: 1px solid rgba(242, 101, 34, 0.15);
-    }
-
-    /* Action button in the top right: clickable button link */
-    .stat-action-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 0.82rem;
-        font-weight: 600;
-        padding: 6px 14px;
-        border-radius: 30px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        color: #475569;
-        text-decoration: none;
-        cursor: pointer;
-        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-    }
-
-    .stat-action-btn:hover {
-        background: #f1f5f9;
-        border-color: #cbd5e1;
-        color: #0f172a;
-    }
-
-    .stat-action-btn:active {
-        background: #e2e8f0;
-    }
-
-    .stat-action-btn i {
-        font-size: 0.75rem;
-    }
-
-    /* Card Body */
-    .stat-card-body {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .stat-number {
+    .stats-metric-meta h3 {
         font-family: 'Inter', "Inter Fallback", -apple-system, sans-serif;
-        font-size: 2.75rem;
-        font-weight: 800;
-        line-height: 1.1;
-        letter-spacing: -0.035em;
-        color: #0f172a;
-        margin-bottom: 6px;
-    }
-
-    .stat-title {
-        font-family: 'Inter', "Inter Fallback", -apple-system, sans-serif;
-        font-size: 1.15rem;
+        font-size: 0.98rem;
         font-weight: 700;
-        color: #1e293b;
-        margin-bottom: 8px;
+        color: #0f172a;
+        margin-bottom: 3px;
     }
 
-    .stat-desc {
-        font-size: 0.9rem;
+    .stats-metric-meta p {
+        font-size: 0.82rem;
         color: #64748b;
-        line-height: 1.6;
+        line-height: 1.45;
         margin-bottom: 0;
     }
 
+    .stats-metric-link {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #154679;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        flex-shrink: 0;
+    }
+
+    .stats-metric-link i {
+        transition: transform 0.15s ease;
+    }
+
+    .stats-metric-cell:hover .stats-metric-link i {
+        transform: translateX(3px);
+    }
+
     @media (max-width: 767.98px) {
-        .stat-clean-card {
-            padding: 22px 20px;
+        .stats-metric-strip {
+            grid-template-columns: 1fr;
             border-radius: 14px;
         }
-        .stat-number {
-            font-size: 2.25rem;
+        .stats-metric-cell {
+            padding: 18px 20px;
+            gap: 14px;
         }
-        .stat-icon-wrapper {
-            width: 42px;
-            height: 42px;
-            font-size: 1.2rem;
+        .stats-metric-cell:first-child {
+            border-right: none;
+            border-bottom: 1px solid #e2e8f0;
         }
-        .stat-action-btn {
-            font-size: 0.78rem;
-            padding: 5px 12px;
+        .stats-metric-left {
+            flex-direction: column;
+            gap: 6px;
+        }
+        .stats-metric-num {
+            font-size: 2.15rem;
         }
     }
 
@@ -527,6 +384,7 @@
         justify-content: space-between;
         padding: 11px 16px;
         border-radius: 12px;
+        background: transparent;
         color: #334155;
         font-weight: 600;
         font-size: 0.9rem;
@@ -646,9 +504,10 @@
         color: #0f172a;
         margin: 0 0 3px 0;
         line-height: 1.35;
-        white-space: nowrap;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
         overflow: hidden;
-        text-overflow: ellipsis;
         transition: color 0.2s ease;
     }
 
@@ -719,6 +578,23 @@
 
     .btn-opd-expand:active {
         opacity: 0.9;
+    }
+
+    /* Gaya outline ringan khusus tombol expand daftar instansi */
+    #btn-load-more-opd.btn-opd-expand {
+        background: #ffffff;
+        color: var(--bps-blue) !important;
+        border: 1.5px solid #cbd5e1 !important;
+        padding: 10px 26px;
+        font-size: 0.9rem;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    #btn-load-more-opd.btn-opd-expand:hover,
+    #btn-load-more-opd.btn-opd-expand:focus {
+        background: #eef5ff;
+        border: 1.5px solid var(--bps-blue) !important;
+        color: var(--bps-blue) !important;
     }
 
     .btn-opd-collapse {
@@ -1174,16 +1050,22 @@
             <!-- Search Content -->
             <form action="<?= base_url('home/search') ?>" method="GET" class="w-100">
                 <div class="hero-search-single">
-                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <i class="bi bi-search search-icon"></i>
                     <input type="text" name="q" id="hero-search-q" value="<?= htmlspecialchars($q ?? '') ?>" placeholder="Cari judul tabel..." autocomplete="off">
                     <button type="button" class="btn-clear-q <?= empty($q) ? 'd-none' : '' ?>" id="btn-clear-hero" title="Hapus pencarian">
-                        <i class="fa-solid fa-xmark"></i>
+                        <i class="bi bi-x-lg"></i>
                     </button>
                     <button type="submit" class="btn-hero-search">
                         Cari
                     </button>
                 </div>
             </form>
+            <div class="hero-quick-chips" aria-label="Pencarian cepat">
+                <span class="hero-quick-label">Coba cari:</span>
+                <?php foreach (['Penduduk', 'Pendidikan', 'Kesehatan', 'Pertanian', 'Pariwisata'] as $chip): ?>
+                    <a href="<?= base_url('home/search?q=' . rawurlencode($chip)) ?>" class="hero-quick-chip"><?= esc($chip) ?></a>
+                <?php endforeach; ?>
+            </div>
         </div>
 
     </div>
@@ -1200,54 +1082,32 @@
             </p>
         </div>
 
-        <div class="row g-4 justify-content-center stats-cards-grid">
-            <!-- Stat 1: Tabel Data -->
-            <div class="col-md-6">
-                <div class="stat-clean-card stat-blue">
-                    <div class="stat-card-header">
-                        <div class="stat-icon-wrapper">
-                            <i class="fa-solid fa-table-cells-large"></i>
-                        </div>
-                        <a href="<?= base_url('home/search') ?>" class="stat-action-btn">
-                            Eksplorasi Data <i class="fa-solid fa-arrow-right"></i>
-                        </a>
+        <div class="stats-metric-strip">
+            <a href="<?= base_url('home/search') ?>" class="stats-metric-cell">
+                <div class="stats-metric-left">
+                    <div class="stats-metric-num">
+                        <?= isset($total_tabel) ? number_format($total_tabel, 0, ',', '.') : '0' ?>
                     </div>
-
-                    <div class="stat-card-body">
-                        <div class="stat-number">
-                            <?= isset($total_tabel) ? number_format($total_tabel, 0, ',', '.') : '0' ?>
-                        </div>
-                        <h3 class="stat-title">Tabel Data Statistik</h3>
-                        <p class="stat-desc">
-                            Kumpulan dataset statistik sektoral siap pakai dari berbagai bidang urusan pemerintahan Jawa Tengah.
-                        </p>
+                    <div class="stats-metric-meta">
+                        <h3>Tabel Data Statistik</h3>
+                        <p>Tabel terpublikasi lintas bidang di Jawa Tengah.</p>
                     </div>
                 </div>
-            </div>
+                <span class="stats-metric-link">Jelajahi <i class="bi bi-arrow-right"></i></span>
+            </a>
 
-            <!-- Stat 2: OPD & Instansi Vertikal -->
-            <div class="col-md-6">
-                <div class="stat-clean-card stat-orange">
-                    <div class="stat-card-header">
-                        <div class="stat-icon-wrapper">
-                            <i class="fa-solid fa-building-columns"></i>
-                        </div>
-                        <a href="#instansi" class="stat-action-btn">
-                            Lihat Instansi <i class="fa-solid fa-arrow-right"></i>
-                        </a>
+            <a href="#instansi" class="stats-metric-cell">
+                <div class="stats-metric-left">
+                    <div class="stats-metric-num is-orange">
+                        <?= isset($total_opd) ? number_format($total_opd, 0, ',', '.') : '0' ?>
                     </div>
-
-                    <div class="stat-card-body">
-                        <div class="stat-number">
-                            <?= isset($total_opd) ? number_format($total_opd, 0, ',', '.') : '0' ?>
-                        </div>
-                        <h3 class="stat-title">OPD & Instansi Vertikal</h3>
-                        <p class="stat-desc">
-                            Organisasi Perangkat Daerah dan Instansi Vertikal resmi penyedia data yang terintegrasi di portal ini.
-                        </p>
+                    <div class="stats-metric-meta">
+                        <h3>OPD &amp; Instansi Vertikal</h3>
+                        <p>Walidata resmi penyedia data daerah.</p>
                     </div>
                 </div>
-            </div>
+                <span class="stats-metric-link">Lihat daftar <i class="bi bi-arrow-right"></i></span>
+            </a>
         </div>
     </div>
 </section>
@@ -1360,62 +1220,62 @@
 
                 // Specific Icon per instansi / tim BPS
                 if (strpos($lower, 'neraca') !== false || $idLower === 'nerwilis') {
-                    $icon = 'fa-solid fa-chart-line';
+                    $icon = 'bi bi-graph-up';
                 } elseif (strpos($lower, 'distribusi') !== false || $idLower === 'distribusi') {
-                    $icon = 'fa-solid fa-boxes-packing';
+                    $icon = 'bi bi-box-seam-fill';
                 } elseif ((strpos($lower, 'produksi') !== false && strpos($lower, 'statistik') !== false) || $idLower === 'produksi') {
-                    $icon = 'fa-solid fa-industry';
+                    $icon = 'bi bi-buildings';
                 } elseif (((strpos($lower, 'statistik sosial') !== false || strpos($lower, 'tim sosial') !== false) || $idLower === 'sosial') && strpos($lower, 'dinas') === false) {
-                    $icon = 'fa-solid fa-users';
+                    $icon = 'bi bi-people-fill';
                 } elseif (strpos($lower, 'kepegawaian') !== false || strpos($lower, 'sdm') !== false || strpos($lower, 'bkd') !== false) {
-                    $icon = 'fa-solid fa-id-card-clip';
+                    $icon = 'bi bi-person-vcard-fill';
                 } elseif (strpos($lower, 'bencana') !== false || strpos($lower, 'bpbd') !== false) {
-                    $icon = 'fa-solid fa-house-fire';
+                    $icon = 'bi bi-fire';
                 } elseif (strpos($lower, 'politik') !== false || strpos($lower, 'kesbangpol') !== false || strpos($lower, 'bangsa') !== false) {
-                    $icon = 'fa-solid fa-landmark-flag';
+                    $icon = 'bi bi-flag-fill';
                 } elseif (strpos($lower, 'keuangan') !== false || strpos($lower, 'aset') !== false || strpos($lower, 'bpkad') !== false) {
-                    $icon = 'fa-solid fa-file-invoice-dollar';
+                    $icon = 'bi bi-receipt';
                 } elseif (strpos($lower, 'pendapatan') !== false || strpos($lower, 'bapenda') !== false || strpos($lower, 'pajak') !== false) {
-                    $icon = 'fa-solid fa-money-bill-trend-up';
+                    $icon = 'bi bi-cash-stack';
                 } elseif (strpos($lower, 'pom') !== false || strpos($lower, 'obat') !== false || strpos($lower, 'makanan') !== false) {
-                    $icon = 'fa-solid fa-arrow-trend-up';
+                    $icon = 'bi bi-graph-up-arrow';
                 } elseif (strpos($lower, 'aliran sungai') !== false || strpos($lower, 'sungai') !== false || strpos($lower, 'das') !== false || strpos($lower, 'air') !== false) {
-                    $icon = 'fa-solid fa-water';
+                    $icon = 'bi bi-water';
                 } elseif (strpos($lower, 'bank') !== false || strpos($lower, 'bi ') !== false || strpos($lower, 'ojk') !== false) {
-                    $icon = 'fa-solid fa-building-columns';
+                    $icon = 'bi bi-bank2';
                 } elseif (strpos($lower, 'kesehatan') !== false || strpos($lower, 'rsud') !== false) {
-                    $icon = 'fa-solid fa-heart-pulse';
+                    $icon = 'bi bi-heart-pulse-fill';
                 } elseif (strpos($lower, 'pendidikan') !== false || strpos($lower, 'sekolah') !== false) {
-                    $icon = 'fa-solid fa-graduation-cap';
+                    $icon = 'bi bi-mortarboard-fill';
                 } elseif (strpos($lower, 'pertanian') !== false || strpos($lower, 'kehutanan') !== false || strpos($lower, 'lingkungan') !== false || strpos($lower, 'pangan') !== false) {
-                    $icon = 'fa-solid fa-leaf';
+                    $icon = 'bi bi-tree-fill';
                 } elseif (strpos($lower, 'komunikasi') !== false || strpos($lower, 'informatika') !== false || strpos($lower, 'diskominfo') !== false) {
-                    $icon = 'fa-solid fa-network-wired';
+                    $icon = 'bi bi-diagram-3-fill';
                 } elseif (strpos($lower, 'perhubungan') !== false || strpos($lower, 'dishub') !== false) {
-                    $icon = 'fa-solid fa-route';
+                    $icon = 'bi bi-signpost-split-fill';
                 } elseif (strpos($lower, 'hukum') !== false || strpos($lower, 'kejaksaan') !== false || strpos($lower, 'pengadilan') !== false) {
-                    $icon = 'fa-solid fa-scale-balanced';
+                    $icon = 'bi bi-briefcase-fill';
                 } elseif (strpos($lower, 'sosial') !== false || strpos($lower, 'dinsos') !== false) {
-                    $icon = 'fa-solid fa-hands-holding-child';
+                    $icon = 'bi bi-people-fill';
                 } elseif (strpos($lower, 'energi') !== false || strpos($lower, 'esdm') !== false) {
-                    $icon = 'fa-solid fa-bolt';
+                    $icon = 'bi bi-lightning-charge-fill';
                 } elseif (strpos($lower, 'kearsipan') !== false || strpos($lower, 'perpustakaan') !== false) {
-                    $icon = 'fa-solid fa-book-bookmark';
+                    $icon = 'bi bi-book-half';
                 } elseif (strpos($lower, 'pariwisata') !== false || strpos($lower, 'budaya') !== false) {
-                    $icon = 'fa-solid fa-masks-theater';
+                    $icon = 'bi bi-palette-fill';
                 } elseif (strpos($lower, 'industri') !== false || strpos($lower, 'perdagangan') !== false) {
-                    $icon = 'fa-solid fa-industry';
+                    $icon = 'bi bi-buildings';
                 } elseif (strpos($lower, 'bappeda') !== false || strpos($lower, 'perencanaan') !== false) {
-                    $icon = 'fa-solid fa-chart-line';
+                    $icon = 'bi bi-graph-up';
                 } elseif (strpos($lower, 'inspektorat') !== false) {
-                    $icon = 'fa-solid fa-clipboard-check';
+                    $icon = 'bi bi-clipboard-check-fill';
                 } else {
                     $palette = [
-                        'fa-solid fa-building-user',
-                        'fa-solid fa-landmark',
-                        'fa-solid fa-city',
-                        'fa-solid fa-building',
-                        'fa-solid fa-house-chimney'
+                        'bi bi-building-fill-check',
+                        'bi bi-bank',
+                        'bi bi-buildings-fill',
+                        'bi bi-building',
+                        'bi bi-house-fill'
                     ];
                     $icon = $palette[$index % count($palette)];
                 }
@@ -1431,10 +1291,10 @@
                 <div class="opd-sidebar-card">
                     <!-- Quick search inside sidebar -->
                     <div class="opd-sidebar-search">
-                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <i class="bi bi-search"></i>
                         <input type="text" id="opdFilterInput" placeholder="Cari instansi..." autocomplete="off">
                         <button type="button" id="opdClearSearch" class="btn-clear-q" style="display: none; margin: 0 4px 0 0;" title="Hapus pencarian">
-                            <i class="fa-solid fa-xmark"></i>
+                            <i class="bi bi-x-lg"></i>
                         </button>
                     </div>
 
@@ -1442,28 +1302,28 @@
                     <div class="opd-sidebar-menu">
                         <button type="button" class="opd-sidebar-item active" data-filter="all">
                             <span class="opd-sidebar-label">
-                                <i class="fa-solid fa-house"></i>
+                                <i class="bi bi-house-door-fill"></i>
                                 <span>Semua Instansi</span>
                             </span>
                             <span class="opd-sidebar-badge"><?= $cat_counts['all'] ?></span>
                         </button>
                         <button type="button" class="opd-sidebar-item" data-filter="opd">
                             <span class="opd-sidebar-label">
-                                <i class="fa-solid fa-landmark"></i>
+                                <i class="bi bi-bank"></i>
                                 <span>OPD</span>
                             </span>
                             <span class="opd-sidebar-badge"><?= $cat_counts['opd'] ?></span>
                         </button>
                         <button type="button" class="opd-sidebar-item" data-filter="vertikal">
                             <span class="opd-sidebar-label">
-                                <i class="fa-solid fa-building-columns"></i>
+                                <i class="bi bi-bank2"></i>
                                 <span>Instansi Vertikal</span>
                             </span>
                             <span class="opd-sidebar-badge"><?= $cat_counts['vertikal'] ?></span>
                         </button>
                         <button type="button" class="opd-sidebar-item" data-filter="bps">
                             <span class="opd-sidebar-label">
-                                <i class="fa-solid fa-chart-pie"></i>
+                                <i class="bi bi-pie-chart-fill"></i>
                                 <span>BPS</span>
                             </span>
                             <span class="opd-sidebar-badge"><?= $cat_counts['bps'] ?></span>
@@ -1495,7 +1355,7 @@
 
                                     <!-- Right Chevron Arrow -->
                                     <div class="opd-strip-arrow">
-                                        <i class="fa-solid fa-chevron-right"></i>
+                                        <i class="bi bi-chevron-right"></i>
                                     </div>
                                 </a>
                             </div>
@@ -1507,7 +1367,7 @@
 
                 <!-- Empty search state -->
                 <div id="opd-empty-state" class="text-center py-5 bg-white rounded-4 border mt-3" style="display: none;">
-                    <i class="fa-solid fa-magnifying-glass fa-2x text-muted mb-2"></i>
+                    <i class="bi bi-search fs-3 text-muted mb-2"></i>
                     <p class="text-muted mb-0 fw-semibold">Tidak ditemukan instansi yang cocok dengan filter atau kata kunci.</p>
                 </div>
 
@@ -1515,11 +1375,11 @@
                 <?php if (!empty($opd_list)) { ?>
                 <div class="text-center mt-4 pt-3" id="opd-actions-container">
                     <button type="button" id="btn-load-more-opd" class="btn-opd-expand" style="<?= count($opd_list) > 8 ? '' : 'display: none;' ?>">
-                        <span>Tampilkan Lebih Banyak (<?= count($opd_list) ?> Instansi)</span>
-                        <i class="fa-solid fa-chevron-down"></i>
+                        <span>Tampilkan Semua (<?= count($opd_list) ?> Instansi)</span>
+                        <i class="bi bi-chevron-down"></i>
                     </button>
                     <button type="button" id="btn-hide-opd" class="btn-opd-collapse" style="display: none;">
-                        <i class="fa-solid fa-chevron-up"></i>
+                        <i class="bi bi-chevron-up"></i>
                         <span>Tutup Kembali</span>
                     </button>
                 </div>
@@ -1588,7 +1448,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     var btnText = loadMoreBtn.querySelector('span');
                     if (btnText) {
                         var catText = (activeFilter === 'opd') ? 'OPD' : ((activeFilter === 'vertikal') ? 'Instansi Vertikal' : ((activeFilter === 'bps') ? 'Tim BPS' : 'Instansi'));
-                        btnText.textContent = 'Tampilkan Lebih Banyak (' + currentMatches.length + ' ' + catText + ')';
+                        btnText.textContent = 'Tampilkan Semua (' + currentMatches.length + ' ' + catText + ')';
                     }
                 } else {
                     loadMoreBtn.style.display = 'none';
@@ -1674,7 +1534,7 @@ document.addEventListener('DOMContentLoaded', function() {
         <!-- Carousel with Floating Side Navigation Arrows -->
         <div class="tt-swiper-wrap">
             <button type="button" class="tt-nav-arrow tt-prev swiper-prev-custom" aria-label="Sebelumnya" title="Geser ke kiri">
-                <i class="fa-solid fa-chevron-left"></i>
+                <i class="bi bi-chevron-left"></i>
             </button>
 
             <!-- Swiper Carousel -->
@@ -1707,7 +1567,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                     <!-- 1. Instansi -->
                                     <div class="tcc-header d-flex align-items-center">
                                         <span class="tcc-agency text-truncate" title="<?= htmlspecialchars(formatInstansiName($row->unitkerja_ind ?? 'Instansi Daerah', $row->id_unitkerja ?? '')) ?>">
-                                            <i class="fa-solid fa-building-columns"></i>
+                                            <i class="bi bi-bank2"></i>
                                             <span><?= htmlspecialchars(formatInstansiName($row->unitkerja_ind ?? 'Instansi Daerah', $row->id_unitkerja ?? '')) ?></span>
                                         </span>
                                     </div>
@@ -1721,7 +1581,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                     <div class="tcc-footer justify-content-end">
                                         <a href="<?= esc($href, 'attr') ?>" class="tcc-btn">
                                             <span>Buka</span>
-                                            <i class="fa-solid fa-arrow-right"></i>
+                                            <i class="bi bi-arrow-right"></i>
                                         </a>
                                     </div>
                                 </div>
@@ -1729,7 +1589,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <?php } ?>
                     <?php } else { ?>
                         <div class="col-12 text-center py-5 bg-white rounded-4 border">
-                            <i class="fa-solid fa-table fa-2x text-muted mb-2"></i>
+                            <i class="bi bi-table fs-3 text-muted mb-2"></i>
                             <p class="text-muted mb-0 fw-semibold">Belum ada dataset yang dipublikasikan.</p>
                         </div>
                     <?php } ?>
@@ -1737,7 +1597,7 @@ document.addEventListener('DOMContentLoaded', function() {
             </div>
 
             <button type="button" class="tt-nav-arrow tt-next swiper-next-custom" aria-label="Selanjutnya" title="Geser ke kanan">
-                <i class="fa-solid fa-chevron-right"></i>
+                <i class="bi bi-chevron-right"></i>
             </button>
         </div>
 
@@ -1748,7 +1608,7 @@ document.addEventListener('DOMContentLoaded', function() {
         <div class="text-center mt-4 pt-1">
             <a href="<?= base_url('home/search') ?>" class="btn-opd-expand text-decoration-none" style="text-decoration: none !important; border-bottom: none !important;">
                 <span style="text-decoration: none !important; border-bottom: none !important;">Lihat Semua</span>
-                <i class="fa-solid fa-arrow-right" style="text-decoration: none !important; border-bottom: none !important;"></i>
+                <i class="bi bi-arrow-right" style="text-decoration: none !important; border-bottom: none !important;"></i>
             </a>
         </div>
     </div>
@@ -1768,28 +1628,28 @@ document.addEventListener('DOMContentLoaded', function() {
         <div class="row g-3 g-lg-4">
             <div class="col-md-6 col-lg-3">
                 <div class="portal-feat-card">
-                    <div class="portal-feat-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    <div class="portal-feat-icon"><i class="bi bi-search"></i></div>
                     <h3 class="portal-feat-title">Pencarian &amp; Filter Instansi</h3>
                     <p class="portal-feat-desc">Cari tabel berdasarkan judul, nomor tabel, atau saring langsung menurut OPD, Instansi Vertikal, dan Tim BPS.</p>
                 </div>
             </div>
             <div class="col-md-6 col-lg-3">
                 <div class="portal-feat-card">
-                    <div class="portal-feat-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="portal-feat-icon"><i class="bi bi-shield-shaded"></i></div>
                     <h3 class="portal-feat-title">Terverifikasi BPS</h3>
                     <p class="portal-feat-desc">Setiap tabel melalui pemeriksaan walidata dan tim pemeriksa BPS sebelum dipublikasikan untuk umum.</p>
                 </div>
             </div>
             <div class="col-md-6 col-lg-3">
                 <div class="portal-feat-card">
-                    <div class="portal-feat-icon"><i class="fa-solid fa-file-arrow-down"></i></div>
+                    <div class="portal-feat-icon"><i class="bi bi-file-earmark-arrow-down-fill"></i></div>
                     <h3 class="portal-feat-title">Unduh Excel &amp; PDF</h3>
                     <p class="portal-feat-desc">Ekspor tabel langsung ke format Excel (.xlsx) untuk olah data atau PDF (.pdf) siap cetak sesuai tata letak resmi.</p>
                 </div>
             </div>
             <div class="col-md-6 col-lg-3">
                 <div class="portal-feat-card">
-                    <div class="portal-feat-icon"><i class="fa-solid fa-calendar-days"></i></div>
+                    <div class="portal-feat-icon"><i class="bi bi-calendar3"></i></div>
                     <h3 class="portal-feat-title">Filter Multi-Tahun</h3>
                     <p class="portal-feat-desc">Pilih satu atau beberapa tahun data sekaligus pada tabel runtun waktu dan bandingkan antarperiode di layar.</p>
                 </div>
@@ -1834,6 +1694,59 @@ document.addEventListener('DOMContentLoaded', function() {
         color: #475569;
         line-height: 1.6;
         margin-bottom: 0;
+    }
+
+    /* Quick Search Chips di bawah Hero Search Bar */
+    .hero-quick-chips {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+    }
+    .hero-quick-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #475569;
+        margin-right: 2px;
+    }
+    .hero-quick-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.84);
+        border: 1px solid #cbd5e1;
+        color: #154679;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .hero-quick-chip:hover {
+        background: #154679;
+        border-color: #154679;
+        color: #ffffff;
+    }
+
+    /* Scroll-reveal ringan (300ms, tanpa library) */
+    .aksara-reveal {
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .aksara-reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .aksara-reveal,
+        .aksara-reveal.is-visible {
+            opacity: 1 !important;
+            transform: none !important;
+            transition: none !important;
+        }
     }
 </style>
 
@@ -1895,6 +1808,26 @@ document.addEventListener('DOMContentLoaded', function() {
             toggleHeroClear();
         });
         toggleHeroClear();
+    }
+
+    // Scroll-reveal ringan 320ms (IntersectionObserver, 1x tampil)
+    var revealTargets = document.querySelectorAll('.stats-overview-section, .instansi-section, .tabel-terbaru-section, .portal-features-section');
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (revealTargets.length > 0 && !reduceMotion && 'IntersectionObserver' in window) {
+        revealTargets.forEach(function(el) {
+            el.classList.add('aksara-reveal');
+        });
+        var revealObserver = new IntersectionObserver(function(entries, obs) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.06, rootMargin: '0px 0px -30px 0px' });
+        revealTargets.forEach(function(el) {
+            revealObserver.observe(el);
+        });
     }
 });
 </script>

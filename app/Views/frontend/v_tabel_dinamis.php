@@ -735,7 +735,7 @@ $isConfigured  = ($indikator && $dimCount >= 2);
             <nav aria-label="breadcrumb" class="table-breadcrumb-nav">
                 <ol class="breadcrumb mb-0">
                     <li class="breadcrumb-item">
-                        <a href="<?= base_url('/'); ?>"><i class="fa-solid fa-house-chimney me-1"></i>Beranda</a>
+                        <a href="<?= base_url('/'); ?>"><i class="bi bi-house-fill me-1"></i>Beranda</a>
                     </li>
                     <li class="breadcrumb-item">
                         <a href="<?= base_url('home/search'); ?>">Jelajah Data</a>
@@ -811,7 +811,7 @@ $isConfigured  = ($indikator && $dimCount >= 2);
             <!-- Title Details -->
             <div class="title-details-col">
                 <div class="table-opd-badge">
-                    <i class="fa-solid fa-building-columns"></i>
+                    <i class="bi bi-bank2"></i>
                     <span><?= esc($unitkerja_nm); ?></span>
                 </div>
                 <h1 class="table-main-title"><?= esc($cleanJudulInd); ?></h1>
@@ -830,7 +830,7 @@ $isConfigured  = ($indikator && $dimCount >= 2);
         <?php if (!$isConfigured): ?>
             <!-- Notifikasi Jika Konfigurasi Dimensi Belum Lengkap -->
             <div class="alert text-center my-4 p-5" style="background: #f0f7ff; border: 1px dashed #2563eb; border-radius: 16px;">
-                <i class="fa-solid fa-folder-open mb-3" style="font-size: 3rem; color: #2563eb; opacity: 0.6;"></i>
+                <i class="bi bi-folder2-open mb-3" style="font-size: 3rem; color: #2563eb; opacity: 0.6;"></i>
                 <h4 class="mb-1" style="color: #1e40af; font-weight: 700;">Data Tabel Belum Tersedia</h4>
                 <p class="text-muted small mb-0">Struktur matriks data tabel ini sedang dikonfigurasi oleh produsen data dan BPS Provinsi Jawa Tengah.</p>
             </div>
@@ -839,7 +839,7 @@ $isConfigured  = ($indikator && $dimCount >= 2);
             <div class="table-wrapper">
                 <!-- Mobile swipe tip -->
                 <div class="d-block d-md-none text-muted small mb-2 px-1">
-                    <i class="fa-solid fa-arrows-left-right me-1 text-primary"></i>
+                    <i class="bi bi-arrow-left-right me-1 text-primary"></i>
                     <span>Geser tabel ke kanan/kiri untuk melihat seluruh kolom data</span>
                 </div>
 

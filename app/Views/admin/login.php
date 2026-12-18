@@ -627,6 +627,8 @@
         @media (max-width: 991.98px) {
             html, body {
                 height: auto;
+                min-height: 100vh;
+                min-height: 100dvh;
                 max-height: none;
                 overflow-y: auto;
             }
@@ -640,10 +642,13 @@
                 padding: 16px 20px 32px;
                 gap: 32px;
                 text-align: center;
-                flex: none;
+                flex: 1 0 auto;
+                justify-content: center;
             }
 
             .hero-left-section {
+                flex: none;
+                width: 100%;
                 max-width: 100%;
             }
 
@@ -658,6 +663,78 @@
                 max-width: 410px;
                 text-align: left;
                 padding: 26px 24px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .top-navbar {
+                padding: 14px 16px 6px;
+            }
+
+            .brand-logo-link {
+                gap: 10px;
+                max-width: 100%;
+                min-width: 0;
+            }
+
+            .brand-logo-icon {
+                width: 40px;
+                height: 40px;
+            }
+
+            .brand-logo-text {
+                min-width: 0;
+            }
+
+            .brand-logo-title {
+                font-size: 1.2rem;
+            }
+
+            .brand-logo-sub {
+                font-size: 0.72rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .main-content {
+                padding: 10px 16px 18px;
+                gap: 14px;
+            }
+
+            .headline-text {
+                font-size: 1.48rem;
+                line-height: 1.2;
+                margin-bottom: 0;
+            }
+
+            .headline-description {
+                display: none;
+            }
+
+            .login-card-frosted {
+                padding: 20px 18px;
+                border-radius: 16px;
+            }
+
+            .card-header-box {
+                margin-bottom: 14px;
+            }
+
+            .card-header-box h4 {
+                font-size: 1.08rem;
+            }
+
+            .btn-google-login,
+            .btn-sso-bps {
+                min-height: 44px;
+                font-size: 0.86rem;
+            }
+
+            .page-footer {
+                padding: 10px 16px 14px;
+                font-size: 0.74rem;
+                line-height: 1.55;
             }
         }
     </style>

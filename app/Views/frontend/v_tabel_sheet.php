@@ -535,7 +535,7 @@ if (strpos($iframe_url, '?') === false && strpos($iframe_url, '#') !== false) {
             <nav aria-label="breadcrumb" class="table-breadcrumb-nav w-100">
                 <ol class="breadcrumb mb-0">
                     <li class="breadcrumb-item">
-                        <a href="<?= base_url('/') ?>"><i class="fa-solid fa-house-chimney me-1"></i>Beranda</a>
+                        <a href="<?= base_url('/') ?>"><i class="bi bi-house-fill me-1"></i>Beranda</a>
                     </li>
                     <li class="breadcrumb-item">
                         <a href="<?= base_url('home/search') ?>">Jelajah Data</a>
@@ -564,7 +564,7 @@ if (strpos($iframe_url, '?') === false && strpos($iframe_url, '#') !== false) {
             <!-- Title Details -->
             <div class="title-details-col">
                 <div class="table-opd-badge">
-                    <i class="fa-solid fa-building-columns"></i>
+                    <i class="bi bi-bank2"></i>
                     <span><?= htmlspecialchars($unitkerja_nm) ?></span>
                 </div>
                 <h1 class="table-main-title"><?= htmlspecialchars($judul_only) ?></h1>
@@ -579,7 +579,7 @@ if (strpos($iframe_url, '?') === false && strpos($iframe_url, '#') !== false) {
 <div class="container">
     <!-- Mobile helpful hint -->
     <div class="d-block d-md-none text-muted small mb-2 px-1">
-        <i class="fa-solid fa-arrows-up-down-left-right me-1 text-primary"></i>
+        <i class="bi bi-arrows-move me-1 text-primary"></i>
         <span>Geser spreadsheet ke samping atau ke bawah untuk melihat seluruh data</span>
     </div>
     <div class="sheet-container">
@@ -649,11 +649,11 @@ if (strpos($iframe_url, '?') === false && strpos($iframe_url, '#') !== false) {
             <div class="zoom-controls d-flex align-items-center gap-2">
                 <span class="text-muted small fw-bold me-1">Ukuran Teks:</span>
                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle" onclick="zoomTabel(-0.1)" title="Perkecil" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; padding: 0;">
-                    <i class="fa-solid fa-minus"></i>
+                    <i class="bi bi-dash-lg"></i>
                 </button>
                 <span id="zoom-level-text" class="fw-bold" style="min-width: 45px; text-align: center;">100%</span>
                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle" onclick="zoomTabel(0.1)" title="Perbesar" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; padding: 0;">
-                    <i class="fa-solid fa-plus"></i>
+                    <i class="bi bi-plus-lg"></i>
                 </button>
                 <button type="button" class="btn btn-sm btn-link text-decoration-none" onclick="resetZoom()" title="Reset">Reset</button>
             </div>

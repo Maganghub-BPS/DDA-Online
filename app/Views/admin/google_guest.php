@@ -227,10 +227,38 @@
         }
         @media (max-width: 576px) {
             .top-navbar {
-                padding: 16px 20px;
+                padding: 14px 16px 6px;
+            }
+            .brand-logo-link {
+                gap: 10px;
+                max-width: 100%;
+                min-width: 0;
+            }
+            .brand-logo-link > div {
+                min-width: 0;
+            }
+            .brand-logo-icon {
+                width: 40px;
+                height: 40px;
+            }
+            .brand-logo-title {
+                font-size: 1.2rem;
+            }
+            .brand-logo-sub {
+                font-size: 0.72rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                display: block;
             }
             .guest-card {
-                padding: 26px 20px;
+                padding: 24px 18px;
+                border-radius: 16px;
+            }
+            .page-footer {
+                padding: 10px 16px 14px;
+                font-size: 0.74rem;
+                line-height: 1.55;
             }
         }
     </style>

@@ -243,7 +243,7 @@
     <form action="<?= base_url('home/instansi') ?>" method="GET">
         <div class="filter-bar-horizontal">
             <div class="fb-group">
-                <i class="fa-solid fa-magnifying-glass"></i>
+                <i class="bi bi-search"></i>
                 <input type="text" name="q" value="<?= htmlspecialchars($q ?? '') ?>" placeholder="Cari nama instansi atau OPD...">
             </div>
             <button type="submit" class="btn-search-bar">
@@ -263,7 +263,7 @@
             <?php foreach($opd_list as $opd): ?>
                 <div class="col-lg-3 col-md-4 col-sm-6">
                     <a href="<?= base_url('home/search?opd_search=' . urlencode($opd->unitkerja_ind)) ?>" class="opd-card">
-                        <div class="opd-icon"><i class="fa-solid fa-building-user"></i></div>
+                        <div class="opd-icon"><i class="bi bi-building-fill-check"></i></div>
                         <div class="opd-content">
                             <h6 class="opd-name" title="<?= htmlspecialchars(formatInstansiName($opd->unitkerja_ind, $opd->id_unitkerja ?? '')) ?>">
                                 <?= htmlspecialchars(formatInstansiName($opd->unitkerja_ind, $opd->id_unitkerja ?? '')) ?>
@@ -275,7 +275,7 @@
             <?php endforeach; ?>
         <?php else: ?>
             <div class="col-12 text-center text-muted py-5">
-                <div class="mb-3" style="font-size: 3rem; color: #cbd5e1;"><i class="fa-regular fa-folder-open"></i></div>
+                <div class="mb-3" style="font-size: 3rem; color: #cbd5e1;"><i class="bi bi-folder2-open"></i></div>
                 <h5>Belum ada data Instansi.</h5>
             </div>
         <?php endif; ?>
