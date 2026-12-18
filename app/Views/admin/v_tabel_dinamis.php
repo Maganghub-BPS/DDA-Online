@@ -745,20 +745,27 @@ $isConfigured  = ($indikator && $dimCount >= 2);
 
 <?php if (can('input_dda_input')): ?>
 <!-- MODAL UPLOAD EXCEL WALIDATA (TABEL DINAMIS) -->
+<style>
+    #modalDialogUploadDinamis.modal-preview-wide {
+        max-width: min(1160px, 95vw);
+    }
+    #modalDialogUploadDinamis.modal-preview-wide .modal-content {
+        height: min(88vh, 820px);
+    }
+</style>
 <div id="ModalUploadExcelDinamis" class="modal fade" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" id="modalDialogUploadDinamis">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
-            <div class="modal-header border-bottom px-4 py-3 bg-white flex-shrink-0" style="border-color: #e2e8f0 !important;">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background: #eef4fb; color: #154679; border: 1px solid #c9dcf0;">
-                        <i class="bi bi-file-earmark-spreadsheet fs-5"></i>
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
+            <div class="modal-header border-bottom px-4 py-3 bg-white flex-shrink-0 align-items-start" style="border-color: #e2e8f0 !important;">
+                <div class="min-w-0 pe-3">
+                    <div class="d-flex flex-wrap align-items-baseline gap-2">
+                        <h5 class="modal-title fw-bold text-dark mb-0" id="modalUploadTitle" style="font-size: 0.96rem;">Upload Berkas Excel</h5>
+                        <span class="text-secondary d-none" id="modalUploadTitleSep" style="font-size: 0.85rem;">|</span>
+                        <span class="text-secondary fw-medium d-none" id="modalUploadTableName" style="font-size: 0.84rem;"></span>
                     </div>
-                    <div>
-                        <h5 class="modal-title fw-bold text-dark mb-0" id="modalUploadTitle" style="font-size: 1rem;">Upload Berkas Excel</h5>
-                        <small class="text-secondary d-none" id="modalUploadSubtitle" style="font-size: 0.78rem;"></small>
-                    </div>
+                    <div class="text-secondary d-none mt-1" id="modalUploadSubtitle" style="font-size: 0.76rem;"></div>
                 </div>
-                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                <button type="button" class="btn-close shadow-none mt-1" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             
             <div id="uploadStep1Container" class="d-flex flex-column flex-grow-1" style="min-height: 0; overflow: hidden;">
@@ -826,7 +833,7 @@ $isConfigured  = ($indikator && $dimCount >= 2);
                     <!-- Catatan Pengisian Ringkas -->
                     <div class="text-secondary px-1" style="font-size: 0.75rem; line-height: 1.5;">
                         <i class="bi bi-info-circle me-1" style="color: #154679;"></i>
-                        Isi hanya pada sel putih di sheet <strong>Data</strong> &middot; Desimal gunakan koma (<code>,</code>) &middot; Simbol BPS: <code>-</code> (kosong), <code>NA</code> (belum tersedia), <code>e</code> (estimasi) &middot; Jangan ubah struktur template.
+                        Jangan ubah struktur template.
                     </div>
 
                     <!-- Progress Bar / Processing State -->
@@ -987,9 +994,11 @@ $(document).ready(function() {
             $('#uploadSuccessAlert').hide().removeClass('d-flex');
             $('#uploadStep2Container').hide().removeClass('d-flex').empty();
             $('#uploadStep1Container').addClass('d-flex').show();
-            $('#modalDialogUploadDinamis').removeClass('modal-xl').addClass('modal-lg');
+            $('#modalDialogUploadDinamis').removeClass('modal-xl modal-preview-wide').addClass('modal-lg');
             $('#modalUploadTitle').text('Upload Berkas Excel');
-            $('#modalUploadSubtitle').text('').addClass('d-none');
+            $('#modalUploadTitleSep').addClass('d-none');
+            $('#modalUploadTableName').text('').addClass('d-none');
+            $('#modalUploadSubtitle').html('').addClass('d-none');
             $('#btnSubmitUpload').prop('disabled', true).html('<i class="bi bi-eye"></i> Lanjut ke Pratinjau');
             $('#btnCancelUpload').prop('disabled', false);
         });
@@ -1029,9 +1038,18 @@ $(document).ready(function() {
                     // Transisi ke Langkah 2: Tampilkan Pratinjau Matriks
                     $('#uploadStep1Container').removeClass('d-flex').hide();
                     $('#uploadStep2Container').html(res.html_preview).addClass('d-flex').show();
-                    $('#modalDialogUploadDinamis').removeClass('modal-lg').addClass('modal-xl');
+                    $('#modalDialogUploadDinamis').removeClass('modal-lg').addClass('modal-xl modal-preview-wide');
                     $('#modalUploadTitle').text('Pratinjau Impor Data');
-                    $('#modalUploadSubtitle').text('Periksa data sebelum disimpan').removeClass('d-none');
+                    var metaEl = $('#uploadStep2Container').find('[data-preview-title]').first();
+                    if (metaEl.length) {
+                        $('#modalUploadTitleSep').removeClass('d-none');
+                        $('#modalUploadTableName').text(metaEl.attr('data-preview-title') || '').removeClass('d-none');
+                        $('#modalUploadSubtitle').text(metaEl.attr('data-preview-meta') || '').removeClass('d-none');
+                    } else {
+                        $('#modalUploadTitleSep').addClass('d-none');
+                        $('#modalUploadTableName').text('').addClass('d-none');
+                        $('#modalUploadSubtitle').text('').addClass('d-none');
+                    }
                 } else {
                     $('#uploadErrorMessage').text(res.message || 'Terjadi kesalahan saat memproses berkas Excel.');
                     $('#uploadErrorAlert').show().addClass('d-flex');
@@ -1060,8 +1078,10 @@ $(document).ready(function() {
     $(document).on('click', '#btnPreviewBackToFile', function() {
         $('#uploadStep2Container').removeClass('d-flex').hide().empty();
         $('#uploadStep1Container').addClass('d-flex').show();
-        $('#modalDialogUploadDinamis').removeClass('modal-xl').addClass('modal-lg');
+        $('#modalDialogUploadDinamis').removeClass('modal-xl modal-preview-wide').addClass('modal-lg');
         $('#modalUploadTitle').text('Upload Berkas Excel');
+        $('#modalUploadTitleSep').addClass('d-none');
+        $('#modalUploadTableName').text('').addClass('d-none');
         $('#modalUploadSubtitle').text('').addClass('d-none');
         $('#btnSubmitUpload').prop('disabled', false);
         $('#btnCancelUpload').prop('disabled', false);
@@ -1107,38 +1127,29 @@ $(document).ready(function() {
                     }
 
                     if (typeof Swal !== 'undefined') {
+                        var filledFormatted = Number(res.filled_cells || 0).toLocaleString('id-ID');
                         Swal.fire({
                             html: `
-                                <div class="text-center pt-2 pb-1">
-                                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 64px; height: 64px; background: #ecfdf5; color: #10b981; box-shadow: 0 0 0 10px #f0fdf4;">
-                                        <i class="bi bi-check-lg" style="font-size: 2.25rem;"></i>
+                                <div class="d-flex align-items-center gap-3 text-start p-1">
+                                    <div class="d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0" style="width: 36px; height: 36px; background: #ecfdf5; color: #059669;">
+                                        <i class="bi bi-check-lg fs-5"></i>
                                     </div>
-                                    <h4 class="fw-bold text-dark mb-1" style="font-size: 1.2rem; letter-spacing: -0.01em;">Impor Data Berhasil!</h4>
-                                    <p class="text-secondary small mb-3 px-2" style="font-size: 0.85rem; line-height: 1.5;">
-                                        Data pengisian tabel dinamis berhasil diverifikasi dan disimpan ke dalam database.
-                                    </p>
-                                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill mb-1" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; font-size: 0.825rem; font-weight: 600;">
-                                        <i class="bi bi-database-check fs-6 text-success"></i>
-                                        <span><b>${res.filled_cells || 0} sel data</b> berhasil diperbarui</span>
+                                    <div class="flex-grow-1 min-w-0">
+                                        <div class="fw-bold text-dark" style="font-size: 0.92rem;">Data berhasil disimpan</div>
+                                        <div class="text-secondary" style="font-size: 0.8rem; margin-top: 2px;">
+                                            <strong class="text-dark">${filledFormatted} sel</strong> telah diperbarui ke tabel.
+                                        </div>
                                     </div>
+                                    <button type="button" class="btn-close shadow-none align-self-start" style="font-size: 0.72rem;" aria-label="Tutup" onclick="Swal.close()"></button>
                                 </div>
                             `,
-                            confirmButtonText: '<i class="bi bi-check2 me-1"></i> Selesai',
+                            showConfirmButton: false,
+                            showCloseButton: false,
                             width: '390px',
+                            padding: '0.85rem 1rem',
                             customClass: {
-                                popup: 'rounded-4 shadow-lg border-0 p-4',
-                                htmlContainer: 'm-0 p-0',
-                                actions: 'mt-3 w-100 justify-content-center border-0 p-0',
-                                confirmButton: 'btn rounded-pill px-5 py-2 text-xs fw-bold text-white shadow-sm'
-                            },
-                            buttonsStyling: false,
-                            didOpen: (popup) => {
-                                const btn = popup.querySelector('.swal2-confirm');
-                                if (btn) {
-                                    btn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
-                                    btn.style.border = 'none';
-                                    btn.style.minWidth = '140px';
-                                }
+                                popup: 'rounded-3 shadow-lg border-0',
+                                htmlContainer: 'm-0 p-0'
                             }
                         }).then(function() {
                             window.location.reload();
