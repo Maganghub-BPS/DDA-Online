@@ -36,6 +36,7 @@ class Home extends BaseController
 
         $data = [
             'title' => 'Portal Data Statistik',
+            'meta_description' => 'AKSARA (Akses Data Provinsi Jawa Tengah Dalam Angka) adalah portal data statistik resmi BPS Provinsi Jawa Tengah untuk menelusuri dan mengunduh tabel statistik daerah.',
             'recent_tables' => $recent_tables,
             'opd_list' => $opd_list,
             'total_tabel' => is_object($stats) ? ($stats->total_tabel ?? 0) : ($stats['total_tabel'] ?? 0),
@@ -62,8 +63,14 @@ class Home extends BaseController
             'opd_search' => $opd_search,
         ], $page, $perPage);
 
+        $searchDesc = 'Jelajahi dan cari tabel data statistik Provinsi Jawa Tengah Dalam Angka (AKSARA) berdasarkan kata kunci maupun instansi/OPD.';
+        if ($q !== '') {
+            $searchDesc = 'Hasil pencarian tabel data statistik untuk "' . $q . '" di portal AKSARA BPS Provinsi Jawa Tengah.';
+        }
+
         $data = [
-            'title' => 'Eksplorasi Data DDA',
+            'title' => $q !== '' ? 'Pencarian: ' . $q : 'Jelajah Data',
+            'meta_description' => $searchDesc,
             'q' => $q,
             'unit' => $unit,
             'opd_search' => $opd_search,
@@ -326,8 +333,13 @@ class Home extends BaseController
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Tabel data tidak ditemukan.');
         }
 
+        $firstTitle = !empty($all_results[0]['judul_ind']) ? trim((string)$all_results[0]['judul_ind']) : 'Lihat Tabel';
+        $firstUnit = !empty($all_results[0]['unitkerja_ind']) ? trim((string)$all_results[0]['unitkerja_ind']) : 'BPS Provinsi Jawa Tengah';
+        $metaDesc = $firstTitle . ' — Sumber: ' . $firstUnit . '. Portal data statistik AKSARA BPS Provinsi Jawa Tengah.';
+
         $data = [
-            'title' => 'Lihat Tabel',
+            'title' => $firstTitle,
+            'meta_description' => $metaDesc,
             'api_results' => $all_results,
             'api_errors' => $api_error_msgs,
             'id_api' => $id_api,
@@ -366,8 +378,12 @@ class Home extends BaseController
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Tabel data tidak ditemukan.');
         }
 
+        $sheetTitle = !empty($dda_info->judul_ind) ? trim((string)$dda_info->judul_ind) : 'Lihat Tabel';
+        $sheetUnit = !empty($dda_info->unitkerja_ind) ? trim((string)$dda_info->unitkerja_ind) : 'BPS Provinsi Jawa Tengah';
+
         $data = [
-            'title' => 'Lihat Tabel',
+            'title' => $sheetTitle,
+            'meta_description' => $sheetTitle . ' — Sumber: ' . $sheetUnit . '. Portal data statistik AKSARA BPS Provinsi Jawa Tengah.',
             'sheet_url' => $trustedUrl,
             'dda_info' => $dda_info,
             'page' => 'frontend/v_tabel_sheet'
@@ -597,8 +613,12 @@ class Home extends BaseController
             ? formatDynamicTableTitle($dda_info->judul_en ?: ($dda_info->judul_ind ?? ''), $selected_years, 'en', $tipePeriodeTabel)
             : ($dda_info->judul_en ?? '');
 
+        $dinamisTitle = trim((string)$display_title) !== '' ? trim((string)$display_title) : 'Lihat Tabel';
+        $dinamisUnit = !empty($dda_info->unitkerja_ind) ? trim((string)$dda_info->unitkerja_ind) : 'BPS Provinsi Jawa Tengah';
+
         $data = [
-            'title'            => 'Lihat Tabel',
+            'title'            => $dinamisTitle,
+            'meta_description' => $dinamisTitle . ' — Sumber: ' . $dinamisUnit . '. Portal data statistik AKSARA BPS Provinsi Jawa Tengah.',
             'display_title'    => $display_title,
             'display_title_en' => $display_title_en,
             'tabel'            => $dda_info,
@@ -631,7 +651,74 @@ class Home extends BaseController
     {
         return view('frontend/layout', [
             'title' => 'Kebijakan Privasi',
+            'meta_description' => 'Kebijakan privasi pengumpulan, penggunaan, dan perlindungan data pengguna pada portal AKSARA BPS Provinsi Jawa Tengah.',
             'page'  => 'frontend/kebijakan_privasi',
         ]);
+    }
+
+    public function sitemap()
+    {
+        $cache = \Config\Services::cache();
+        $cacheKey = 'fe_sitemap_xml';
+        $xml = $cache->get($cacheKey);
+
+        if (!is_string($xml) || $xml === '') {
+            $urls = [
+                ['loc' => base_url('/'), 'changefreq' => 'daily', 'priority' => '1.0'],
+                ['loc' => base_url('search'), 'changefreq' => 'daily', 'priority' => '0.9'],
+                ['loc' => base_url('kebijakan-privasi'), 'changefreq' => 'monthly', 'priority' => '0.3'],
+            ];
+
+            $rows = $this->frontendModel->getPublishedTablesForSitemap();
+            foreach ($rows as $row) {
+                $linkTabel = (string)($row->link_tabel ?? '');
+                $isDynamic = (int)($row->is_dynamic ?? 0) === 1;
+                $loc = '';
+
+                if (!$isDynamic && strpos($linkTabel, 'view_portal_tabel') !== false && preg_match('/view_portal_tabel\/([^\/\?&]+)/', $linkTabel, $m)) {
+                    $loc = base_url('home/view_tabel?id=' . rawurlencode($m[1]) . '&table_id=' . (int)$row->id);
+                } elseif (!$isDynamic && strpos($linkTabel, 'docs.google.com/spreadsheets') !== false) {
+                    $loc = base_url('home/view_sheet?table_id=' . (int)$row->id);
+                } else {
+                    $loc = base_url('home/view_dinamis/' . (int)$row->id);
+                }
+
+                $entry = [
+                    'loc'        => $loc,
+                    'changefreq' => 'weekly',
+                    'priority'   => '0.7',
+                ];
+                if (!empty($row->published_at)) {
+                    $ts = strtotime((string)$row->published_at);
+                    if ($ts !== false) {
+                        $entry['lastmod'] = date('Y-m-d', $ts);
+                    }
+                }
+                $urls[] = $entry;
+            }
+
+            $lines = [
+                '<?xml version="1.0" encoding="UTF-8"?>',
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+            ];
+            foreach ($urls as $u) {
+                $lines[] = '  <url>';
+                $lines[] = '    <loc>' . htmlspecialchars($u['loc'], ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</loc>';
+                if (!empty($u['lastmod'])) {
+                    $lines[] = '    <lastmod>' . $u['lastmod'] . '</lastmod>';
+                }
+                $lines[] = '    <changefreq>' . $u['changefreq'] . '</changefreq>';
+                $lines[] = '    <priority>' . $u['priority'] . '</priority>';
+                $lines[] = '  </url>';
+            }
+            $lines[] = '</urlset>';
+            $xml = implode("\n", $lines) . "\n";
+
+            $cache->save($cacheKey, $xml, 3600);
+        }
+
+        return $this->response
+            ->setHeader('Content-Type', 'application/xml; charset=UTF-8')
+            ->setBody($xml);
     }
 }

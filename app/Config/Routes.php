@@ -7,6 +7,7 @@ use CodeIgniter\Router\RouteCollection;
  */
 $routes->get('/', 'Home::index');
 $routes->get('kebijakan-privasi', 'Home::kebijakan_privasi');
+$routes->get('sitemap.xml', 'Home::sitemap');
 $routes->setAutoRoute(true);
 
 $routes->get('admin/login', 'Admin::login');

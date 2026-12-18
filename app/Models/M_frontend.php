@@ -27,7 +27,7 @@ class M_frontend extends Model
     {
         try {
             $cache = \Config\Services::cache();
-            foreach (['fe_recent_15_all', 'fe_recent_5_all', 'fe_stats_all', 'fe_units_all', 'fe_instansi_all'] as $key) {
+            foreach (['fe_recent_15_all', 'fe_recent_5_all', 'fe_stats_all', 'fe_units_all', 'fe_instansi_all', 'fe_sitemap_xml'] as $key) {
                 $cache->delete($key);
             }
         } catch (\Throwable $e) {
@@ -700,5 +700,19 @@ class M_frontend extends Model
             return $row;
         }
         return null;
+    }
+
+    /**
+     * Daftar ringkas tabel Published untuk /sitemap.xml (hanya aktif & publish global).
+     */
+    public function getPublishedTablesForSitemap(): array
+    {
+        $builder = $this->db->table('m_list_tabel');
+        $builder->select("m_list_tabel.id, m_list_tabel.jenis_sumber, COALESCE(ka.link_api, '') as link_tabel, s.published_at, (CASE WHEN m_list_tabel.jenis_sumber = 'api_kominfo' THEN 0 WHEN m_list_tabel.jenis_sumber = 'dinamis' THEN 1 WHEN mi.id IS NOT NULL THEN 1 ELSE 0 END) as is_dynamic");
+        $this->applyPublishedStatusJoin($builder, null);
+        $builder->groupBy('m_list_tabel.id');
+        $builder->orderBy('m_list_tabel.id', 'ASC');
+
+        return $builder->get()->getResult();
     }
 }
