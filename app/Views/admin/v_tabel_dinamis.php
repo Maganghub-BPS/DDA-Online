@@ -777,18 +777,18 @@ $isConfigured  = ($indikator && $dimCount >= 2);
                     <input type="hidden" name="target_unitkerja" id="uploadTargetUnitkerja" value="<?= esc($sumber_aktif ?? '', 'attr'); ?>">
                 
                 <div class="modal-body p-4" style="overflow-y: auto; flex: 1 1 auto; min-height: 0;">
-                    <!-- Ringkasan Tabel & Unduh Template (1 baris ringkas) -->
-                    <div class="p-3 rounded-3 mb-3 border d-flex flex-wrap align-items-center justify-content-between gap-2" style="background: #f8fafc; border-color: #e2e8f0 !important;">
-                        <div class="min-w-0">
-                            <div class="fw-bold text-dark" style="font-size: 0.9rem; line-height: 1.35;"><?= esc($tabel->judul_ind); ?></div>
-                            <div class="text-secondary mt-1" style="font-size: 0.76rem;">
+                    <!-- Ringkasan Tabel & Unduh Template (2 kolom sejajar di desktop) -->
+                    <div class="p-3 rounded-3 mb-3 border d-flex flex-wrap flex-md-nowrap align-items-center justify-content-between gap-3" style="background: #f8fafc; border-color: #e2e8f0 !important;">
+                        <div class="min-w-0 flex-grow-1">
+                            <div class="fw-bold text-dark" style="font-size: 0.9rem; line-height: 1.4;"><?= esc($tabel->judul_ind); ?></div>
+                            <div class="mt-1" style="font-size: 0.78rem; color: #475569;">
                                 Data Tahun <strong class="text-dark"><?= esc($thDataOtomatis); ?></strong>
                                 <span class="mx-1">&middot;</span>
                                 Publikasi DDA <strong class="text-dark"><?= esc($ta); ?></strong>
                             </div>
                         </div>
-                        <a href="<?= base_url('admin/download_template_tabel/' . $tabel->id . '/' . $thDataOtomatis) . ($tplSumberQuery ?? ''); ?>" class="btn btn-sm text-nowrap d-inline-flex align-items-center gap-1 fw-semibold flex-shrink-0 shadow-none" style="font-size: 0.76rem; border-radius: 8px; background: #eef4fb; color: #154679; border: 1px solid #c9dcf0;">
-                            <i class="bi bi-download"></i> Unduh Template (<?= esc($thDataOtomatis); ?>)
+                        <a href="<?= base_url('admin/download_template_tabel/' . $tabel->id . '/' . $thDataOtomatis) . ($tplSumberQuery ?? ''); ?>" class="btn btn-sm text-nowrap d-inline-flex align-items-center gap-2 fw-semibold flex-shrink-0 shadow-none px-3 py-2" style="font-size: 0.8rem; border-radius: 8px; background: #ffffff; color: #154679; border: 1px solid #cbd5e1;">
+                            <i class="bi bi-download"></i> Unduh Template
                         </a>
                     </div>
 
@@ -796,44 +796,47 @@ $isConfigured  = ($indikator && $dimCount >= 2);
                     <input type="file" id="file_excel_input" name="file_excel" accept=".xlsx" style="display: none;">
 
                     <!-- Drag & Drop Zone -->
-                    <div id="dropZoneExcel" class="upload-dropzone p-4 text-center rounded-3 mb-3" style="border: 1.5px dashed #94a3b8; background: #f8fafc; cursor: pointer; transition: all 0.2s ease;">
+                    <div id="dropZoneExcel" class="upload-dropzone p-4 text-center rounded-3 mb-3" style="border: 1.5px dashed #cbd5e1; background: #ffffff; cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease;">
                         <div id="dropZonePrompt" class="py-1" style="cursor: pointer;">
-                            <div class="d-inline-flex align-items-center justify-content-center rounded-3 mb-2" style="width: 48px; height: 48px; background: #eef4fb; color: #154679; border: 1px solid #c9dcf0;">
-                                <i class="bi bi-file-earmark-excel fs-4"></i>
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-3 mb-2" style="width: 44px; height: 44px; background: #f1f5f9; color: #154679;">
+                                <i class="bi bi-file-earmark-spreadsheet fs-4"></i>
                             </div>
-                            <div class="fw-bold text-dark mb-1" style="font-size: 0.92rem;">
+                            <div class="fw-bold text-dark mb-1" style="font-size: 0.94rem;">
                                 Pilih berkas Excel atau seret ke sini
                             </div>
-                            <div class="text-secondary mb-3" style="font-size: 0.78rem;">
-                                Berkas template resmi <strong>.xlsx</strong> (Data Tahun <strong><?= esc($thDataOtomatis); ?></strong>)
+                            <div class="mb-3" style="font-size: 0.82rem; color: #475569;">
+                                Format <strong>.xlsx</strong> sesuai template resmi
                             </div>
-                            <button type="button" id="btnBrowseFile" class="btn btn-sm text-white px-3 py-2 fw-semibold shadow-none" style="background: #154679; border-radius: 8px; font-size: 0.78rem; cursor: pointer;">
+                            <button type="button" id="btnBrowseFile" class="btn btn-sm px-3 py-2 fw-semibold shadow-none" style="background: #ffffff; color: #154679; border: 1.5px solid #154679; border-radius: 8px; font-size: 0.82rem; cursor: pointer;">
                                 <i class="bi bi-folder2-open me-1"></i> Telusuri Berkas
                             </button>
                         </div>
 
-                        <div id="dropZoneFileInfo" style="display: none;" class="py-1">
-                            <div class="p-3 bg-white rounded-3 border d-flex align-items-center justify-content-between gap-3 text-start" style="border-color: #e2e8f0 !important;">
+                        <div id="dropZoneFileInfo" style="display: none;">
+                            <div class="p-3 rounded-3 border d-flex align-items-center justify-content-between gap-3 text-start" style="background: #f0fdf4; border-color: #bbf7d0 !important;">
                                 <div class="d-flex align-items-center gap-3 min-w-0">
-                                    <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
-                                        <i class="bi bi-file-earmark-spreadsheet-fill fs-5"></i>
+                                    <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; background: #dcfce7; color: #166534;">
+                                        <i class="bi bi-file-earmark-excel-fill fs-5"></i>
                                     </div>
                                     <div class="min-w-0">
-                                        <div class="fw-bold text-dark text-truncate" id="selectedFileName" style="max-width: 380px; font-size: 0.86rem;">file.xlsx</div>
-                                        <div class="text-secondary" id="selectedFileSize" style="font-size: 0.75rem;">0 KB</div>
+                                        <div class="fw-bold text-dark text-truncate" id="selectedFileName" style="max-width: 380px; font-size: 0.88rem;">file.xlsx</div>
+                                        <div style="font-size: 0.78rem; color: #166534; font-weight: 500;"><span id="selectedFileSize">0 KB</span> &middot; Siap dilanjutkan ke pratinjau</div>
                                     </div>
                                 </div>
-                                <button type="button" class="btn btn-sm btn-outline-danger rounded-2 d-flex align-items-center justify-content-center flex-shrink-0" id="btnRemoveFile" style="width: 30px; height: 30px; padding: 0;" title="Hapus berkas terpilih">
-                                    <i class="bi bi-x-lg"></i>
-                                </button>
+                                <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                                    <button type="button" class="btn btn-sm bg-white border fw-semibold shadow-none" id="btnChangeFile" style="font-size: 0.78rem; border-radius: 7px; border-color: #cbd5e1 !important; color: #334155;">Ganti</button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger border-0 rounded-2 d-flex align-items-center justify-content-center flex-shrink-0" id="btnRemoveFile" style="width: 30px; height: 30px; padding: 0;" title="Hapus berkas terpilih" aria-label="Hapus berkas terpilih">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
 
                     <!-- Catatan Pengisian Ringkas -->
-                    <div class="text-secondary px-1" style="font-size: 0.75rem; line-height: 1.5;">
+                    <div class="px-1" style="font-size: 0.75rem; line-height: 1.5; color: #475569;">
                         <i class="bi bi-info-circle me-1" style="color: #154679;"></i>
-                        Jangan ubah struktur template.
+                        Jangan ubah struktur kolom dan baris template.
                     </div>
 
                     <!-- Progress Bar / Processing State -->
@@ -917,8 +920,9 @@ $(document).ready(function() {
             dropZone.addEventListener(eventName, function(e) {
                 e.preventDefault();
                 e.stopPropagation();
-                dropZone.style.borderColor = '#10b981';
-                dropZone.style.backgroundColor = '#ecfdf5';
+                dropZone.style.borderStyle = 'solid';
+                dropZone.style.borderColor = '#154679';
+                dropZone.style.backgroundColor = '#eff6ff';
             }, false);
         });
 
@@ -926,8 +930,9 @@ $(document).ready(function() {
             dropZone.addEventListener(eventName, function(e) {
                 e.preventDefault();
                 e.stopPropagation();
-                dropZone.style.borderColor = '#94a3b8';
-                dropZone.style.backgroundColor = '#f8fafc';
+                dropZone.style.borderStyle = 'dashed';
+                dropZone.style.borderColor = '#cbd5e1';
+                dropZone.style.backgroundColor = '#ffffff';
             }, false);
         });
 
@@ -953,11 +958,17 @@ $(document).ready(function() {
         });
     }
 
+    $(document).on('click', '#btnChangeFile', function(e) {
+        e.stopPropagation();
+        if (fileInput) fileInput.click();
+    });
+
     $(document).on('click', '#btnRemoveFile', function(e) {
         e.stopPropagation();
         if (fileInput) fileInput.value = '';
         $('#dropZonePrompt').show();
         $('#dropZoneFileInfo').hide();
+        $('#dropZoneExcel').css({ border: '1.5px dashed #cbd5e1', padding: '' }).addClass('p-4');
         $('#btnSubmitUpload').prop('disabled', true);
     });
 
@@ -979,6 +990,7 @@ $(document).ready(function() {
         $('#selectedFileSize').text(sizeKb > 1024 ? (sizeKb / 1024).toFixed(2) + ' MB' : sizeKb + ' KB');
         $('#dropZonePrompt').hide();
         $('#dropZoneFileInfo').show();
+        $('#dropZoneExcel').removeClass('p-4').css({ border: 'none', padding: '0' });
         $('#btnSubmitUpload').prop('disabled', false);
     };
 
@@ -989,6 +1001,7 @@ $(document).ready(function() {
             if (fileInput) fileInput.value = '';
             $('#dropZonePrompt').show();
             $('#dropZoneFileInfo').hide();
+            $('#dropZoneExcel').addClass('p-4').css({ border: '1.5px dashed #cbd5e1', background: '#ffffff', padding: '' });
             $('#uploadProgressContainer').hide();
             $('#uploadErrorAlert').hide().removeClass('d-flex');
             $('#uploadSuccessAlert').hide().removeClass('d-flex');

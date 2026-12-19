@@ -2103,6 +2103,23 @@
                     }
                 }
             });
+
+            // Shortcut keyboard '/' untuk langsung fokus ke kotak pencarian halaman aktif
+            document.addEventListener('keydown', function(e) {
+                if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+                var active = document.activeElement;
+                if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT' || active.isContentEditable)) return;
+                var candidates = document.querySelectorAll('#searchOPD, #inputSearchUsulan, input[type="search"], input[placeholder*="Cari" i]');
+                for (var i = 0; i < candidates.length; i++) {
+                    var el = candidates[i];
+                    if (el.offsetParent !== null && !el.disabled && !el.readOnly) {
+                        e.preventDefault();
+                        el.focus();
+                        el.select();
+                        break;
+                    }
+                }
+            });
         });
     </script>
 </body>

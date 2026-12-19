@@ -16,6 +16,56 @@
     .card-stat:hover .stat-icon {
         transform: scale(1.06);
     }
+
+    .card-stat h3,
+    #leaderboardBody td {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .action-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 10px 16px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .action-strip-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #475569;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-right: 4px;
+    }
+    .action-strip-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        color: #0d2c4d;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .action-strip-link:hover {
+        background: #eff6ff;
+        border-color: #154679;
+        color: #154679;
+    }
+    .action-strip-link .count-num {
+        font-variant-numeric: tabular-nums;
+        color: #154679;
+        font-weight: 800;
+    }
 </style>
 
 <!-- Info Cards -->
@@ -94,6 +144,55 @@
     </div>
 </div>
 
+<?php
+$actionItems = [];
+$dashScope = $user_role_scope ?? '';
+$pendingUsulan = (int)($pending_usulan_count ?? 0);
+if (!empty($can_review_usulan) && $pendingUsulan > 0) {
+    $actionItems[] = [
+        'count' => $pendingUsulan,
+        'label' => 'usulan tabel menunggu telaah',
+        'url'   => base_url('admin/master_tabel_opd'),
+        'icon'  => 'bi-file-earmark-plus',
+    ];
+}
+if ($dashScope === 'lo' && $val_belum_diverifikasi > 0) {
+    $actionItems[] = [
+        'count' => $val_belum_diverifikasi,
+        'label' => 'tabel instansi binaan menunggu pemeriksaan',
+        'url'   => base_url('admin/dda'),
+        'icon'  => 'bi-hourglass-split',
+    ];
+} elseif ($dashScope === 'walidata' && $val_belum_diisi > 0) {
+    $actionItems[] = [
+        'count' => $val_belum_diisi,
+        'label' => 'tabel belum diisi',
+        'url'   => base_url('admin/dda'),
+        'icon'  => 'bi-exclamation-circle',
+    ];
+} elseif ($dashScope !== 'walidata' && $val_belum_diverifikasi > 0) {
+    $actionItems[] = [
+        'count' => $val_belum_diverifikasi,
+        'label' => 'tabel menunggu verifikasi',
+        'url'   => base_url('admin/dda'),
+        'icon'  => 'bi-hourglass-split',
+    ];
+}
+?>
+<?php if (!empty($actionItems)): ?>
+<div class="action-strip mb-4" aria-label="Perlu tindakan">
+    <span class="action-strip-label"><i class="bi bi-bell" style="color: #154679;"></i> Perlu Tindakan:</span>
+    <?php foreach ($actionItems as $act): ?>
+        <a href="<?php echo esc($act['url'], 'attr'); ?>" class="action-strip-link">
+            <i class="bi <?php echo esc($act['icon'], 'attr'); ?>" aria-hidden="true"></i>
+            <span class="count-num"><?php echo number_format($act['count']); ?></span>
+            <span><?php echo esc($act['label']); ?></span>
+            <i class="bi bi-arrow-right" style="font-size: 0.72rem; opacity: 0.7;"></i>
+        </a>
+    <?php endforeach; ?>
+</div>
+<?php endif; ?>
+
 <!-- Chart Row 1: Pie Charts -->
 <div class="row g-3 mb-4">
     <div class="col-md-6">
@@ -167,12 +266,8 @@
                             Progres per Instansi
                         <?php endif; ?>
                     </h6>
+                    <?php if (!isset($user_role_scope) || $user_role_scope !== 'walidata'): ?>
                     <div class="d-flex gap-2">
-                        <?php if (isset($user_role_scope) && $user_role_scope === 'walidata'): ?>
-                            <a href="<?= base_url('admin/dda'); ?>" class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-table me-1"></i><?= (function_exists('current_user_role') && current_user_role() === 'walidata_opd') ? 'Lihat Data DDA' : 'Input Data DDA'; ?>
-                            </a>
-                        <?php else: ?>
                             <div class="input-group input-group-sm flex-nowrap" style="width: 220px; height: 34px;">
                                 <span class="input-group-text bg-light border-0 text-muted px-2.5" style="border-radius: 8px 0 0 8px; font-size: var(--fs-sm);"><i class="bi bi-search"></i></span>
                                 <input type="text" class="form-control bg-light border-0 ps-0 pe-2" id="searchOPD" placeholder="Cari instansi..." autocomplete="off" style="border-radius: 0 8px 8px 0; font-size: var(--fs-sm); height: 34px;">
@@ -190,8 +285,8 @@
                                     <li><button type="button" class="dropdown-item d-flex align-items-center justify-content-between rounded-2 py-2 px-2 sort-opd-opt" data-val="progress-asc" data-label="Progres Terendah" style="font-size: var(--fs-sm); color: #334155; font-weight: 600;"><span>Progres Terendah</span></button></li>
                                 </ul>
                             </div>
-                        <?php endif; ?>
                     </div>
+                    <?php endif; ?>
                 </div>
             </div>
             <div class="card-body p-0">
@@ -384,7 +479,10 @@
             if (!tbody) return;
             var html = '';
             if (data.length === 0) {
-                html = '<tr><td colspan="7" class="text-center py-4 text-muted">Tidak ada data</td></tr>';
+                html = '<tr><td colspan="7" class="text-center py-4 text-muted">' +
+                    '<i class="bi bi-search me-1"></i> Instansi tidak ditemukan.' +
+                    (document.getElementById('searchOPD') ? ' <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline fw-semibold" id="btnResetSearchOPD" style="color: #154679;">Reset</button>' : '') +
+                    '</td></tr>';
             } else {
                 data.forEach(function(item, idx) {
                     var accPct = item.total > 0 ? ((item.acc / item.total) * 100).toFixed(1) : 0;
@@ -409,6 +507,14 @@
                 });
             }
             tbody.innerHTML = html;
+            var resetBtn = document.getElementById('btnResetSearchOPD');
+            if (resetBtn && searchInput) {
+                resetBtn.addEventListener('click', function() {
+                    searchInput.value = '';
+                    filterAndSort();
+                    searchInput.focus();
+                });
+            }
             // Initialize tooltips
             var tooltipList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
             tooltipList.map(function(el) {
@@ -416,11 +522,12 @@
             });
         }
 
-        renderLeaderboard(leaderboardData);
-
         // Search & Sort
         var searchInput = document.getElementById('searchOPD');
         var sortSelect = document.getElementById('sortOPD');
+        var opdSearchTimer = null;
+
+        renderLeaderboard(leaderboardData);
 
         function filterAndSort() {
             var keyword = searchInput ? searchInput.value.toLowerCase().trim() : '';
@@ -438,7 +545,10 @@
             renderLeaderboard(filtered);
         }
 
-        if (searchInput) searchInput.addEventListener('keyup', filterAndSort);
+        if (searchInput) searchInput.addEventListener('input', function() {
+            clearTimeout(opdSearchTimer);
+            opdSearchTimer = setTimeout(filterAndSort, 150);
+        });
         document.querySelectorAll('.sort-opd-opt').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 var val = btn.getAttribute('data-val') || 'name-asc';

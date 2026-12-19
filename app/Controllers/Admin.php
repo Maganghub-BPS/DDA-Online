@@ -190,9 +190,14 @@ class Admin extends BaseController
 		$a['grafik_tim_menunggu'] = json_encode($tim_menunggu);
 		$a['grafik_tim_belum']    = json_encode($tim_belum);
 
-		$a['user_role_scope']     = $user_role_scope;
-		$a['scope_label']         = $scope_label;
-		$a['is_bps']              = ($unitkerjalogin == 'bps');
+		$a['user_role_scope']      = $user_role_scope;
+		$a['scope_label']          = $scope_label;
+		$a['is_bps']               = ($unitkerjalogin == 'bps');
+		$a['can_review_usulan']    = can('master_tabel');
+		$a['pending_usulan_count'] = 0;
+		if ($a['can_review_usulan'] && $this->db->tableExists('m_master_tabel_usulan')) {
+			$a['pending_usulan_count'] = (int) ($this->db->table('m_master_tabel_usulan')->where('is_setujui', '0')->countAllResults() ?? 0);
+		}
 
 		$a['page']	= "d_amain";
 		return view('admin/index', $a);
@@ -3904,7 +3909,18 @@ class Admin extends BaseController
 			$waktusekarang = date("H:i");
 			if ($this->upload->do_upload('file_tabel')) {
 				$up_data = $this->upload->data();
-				$this->db->query("INSERT INTO m_master_tabel_usulan VALUES (NULL, ?, ?, ?, ?, ?, ?)", [$judul_ind, $judul_en, $up_data['file_name'], $is_setujui, $unitkerja, $addby]);
+				$insertData = [
+					'judul_ind'    => $judul_ind,
+					'judul_en'     => $judul_en,
+					'file_tabel'   => $up_data['file_name'],
+					'is_setujui'   => $is_setujui,
+					'id_unitkerja' => $unitkerja,
+					'addby'        => $addby,
+				];
+				if ($this->db->fieldExists('created_at', 'm_master_tabel_usulan')) {
+					$insertData['created_at'] = date('Y-m-d H:i:s');
+				}
+				$this->db->table('m_master_tabel_usulan')->insert($insertData);
 				$newUsulanId = (int)$this->db->insertID();
 				ActivityLogService::record('master', 'Ajukan Usulan Tabel', 'Mengajukan usulan tabel baru: ' . mb_strimwidth((string)$judul_ind, 0, 220, '...'), [
 					'target_type' => 'usulan_tabel',
@@ -3991,7 +4007,27 @@ class Admin extends BaseController
 			]);
 
 			// Langkah 4: Tandai tabel usulan sebagai telah disetujui (is_setujui = '1')
-			$this->db->query("UPDATE m_master_tabel_usulan SET is_setujui = '1', judul_ind = ?, judul_en = ?, id_unitkerja = ? WHERE id = ?", [$judul_ind, $judul_en, $id_unitkerja, $idp]);
+			$updateUsulan = [
+				'is_setujui'   => '1',
+				'judul_ind'    => $judul_ind,
+				'judul_en'     => $judul_en,
+				'id_unitkerja' => $id_unitkerja,
+			];
+			$usulanFields = $this->db->getFieldNames('m_master_tabel_usulan');
+			if (in_array('approved_at', $usulanFields, true)) {
+				$updateUsulan['approved_at'] = date('Y-m-d H:i:s');
+			}
+			if (in_array('approved_by', $usulanFields, true)) {
+				$updateUsulan['approved_by'] = (string) ($this->session->get('admin_nama') ?: $this->session->get('admin_user') ?: 'Admin BPS');
+			}
+			if (in_array('id_master_tabel', $usulanFields, true)) {
+				$updateUsulan['id_master_tabel'] = (int) $m_id;
+			}
+			if (in_array('catatan_telaah', $usulanFields, true)) {
+				$catatanTelaah = trim((string) $this->request->getPost('catatan_telaah'));
+				$updateUsulan['catatan_telaah'] = $catatanTelaah !== '' ? $catatanTelaah : null;
+			}
+			$this->db->table('m_master_tabel_usulan')->where('id', (int)$idp)->update($updateUsulan);
 
 			ActivityLogService::record('master', 'Setujui Usulan Tabel', 'Menyetujui usulan tabel OPD dan menautkan ke Master Tabel #' . $m_id . ': ' . mb_strimwidth((string)$judul_ind, 0, 180, '...'), [
 				'target_type' => 'usulan_tabel',

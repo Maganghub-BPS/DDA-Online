@@ -65,9 +65,9 @@
            MENGGUNAKAN GAMBAR ASLI HERO SECTION BERANDA
         ------------------------------------------------------------- */
         html, body {
-            height: 100vh;
-            max-height: 100vh;
-            overflow: hidden;
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
         }
 
         body {
@@ -91,8 +91,33 @@
             text-rendering: optimizeLegibility;
         }
 
+        .nav-back-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #154679;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(21, 70, 121, 0.16);
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .nav-back-home:hover {
+            background: #ffffff;
+            border-color: #154679;
+            color: #0d2c4d;
+        }
+        .btn-login-loading {
+            pointer-events: none;
+            opacity: 0.78;
+        }
+
         /* -------------------------------------------------------------
-           2. TOP HEADER NAVBAR (Hanya Logo & Instansi, Tanpa Tombol Kembali)
+           2. TOP HEADER NAVBAR
         ------------------------------------------------------------- */
         .top-navbar {
             position: relative;
@@ -742,7 +767,7 @@
 
 <body>
 
-    <!-- 1. TOP HEADER NAVBAR (Hanya Logo & Instansi, Tanpa Tombol Kembali) -->
+    <!-- 1. TOP HEADER NAVBAR -->
     <header class="top-navbar">
         <a href="<?php echo base_url(); ?>" class="brand-logo-link" title="AKSARA: Akses Data Provinsi Jawa Tengah Dalam Angka">
             <img src="<?php echo base_url('aset/images/logo-aksara.png'); ?>?v=1.0" 
@@ -752,6 +777,10 @@
                 <span class="brand-logo-title">AKSARA</span>
                 <span class="brand-logo-sub">Akses Data Provinsi Jawa Tengah Dalam Angka</span>
             </div>
+        </a>
+        <a href="<?php echo base_url(); ?>" class="nav-back-home" aria-label="Kembali ke Beranda AKSARA">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span>Beranda</span>
         </a>
     </header>
 
@@ -959,6 +988,52 @@
                         if (chk) chk.classList.toggle('d-none', !act);
                     });
                 });
+            });
+
+            // Loading state pada tombol login (Google, SSO BPS, dan form password)
+            const authTargets = [];
+            function attachLinkLoading(el, label) {
+                if (!el) return;
+                const origHtml = el.innerHTML;
+                authTargets.push(function() {
+                    el.classList.remove('btn-login-loading');
+                    el.removeAttribute('aria-disabled');
+                    el.innerHTML = origHtml;
+                });
+                el.addEventListener('click', function(e) {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                    if (el.classList.contains('btn-login-loading')) {
+                        e.preventDefault();
+                        return;
+                    }
+                    el.classList.add('btn-login-loading');
+                    el.setAttribute('aria-disabled', 'true');
+                    el.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span>' + label + '</span>';
+                });
+            }
+            attachLinkLoading(btnGoogle, 'Menghubungkan ke Google...');
+            attachLinkLoading(btnSso, 'Menghubungkan ke SSO BPS...');
+
+            const localForm = document.querySelector('.login-card-frosted form');
+            if (localForm) {
+                const submitBtn = localForm.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    const origBtnHtml = submitBtn.innerHTML;
+                    authTargets.push(function() {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = origBtnHtml;
+                    });
+                    localForm.addEventListener('submit', function() {
+                        if (typeof localForm.checkValidity === 'function' && !localForm.checkValidity()) return;
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span>Memproses...</span>';
+                    });
+                }
+            }
+            window.addEventListener('pageshow', function(e) {
+                if (e.persisted) {
+                    authTargets.forEach(function(reset) { reset(); });
+                }
             });
         });
     </script>

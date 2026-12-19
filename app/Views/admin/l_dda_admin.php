@@ -141,7 +141,7 @@ $unitkerjalogin = session()->get('admin_unitkerja');
                         foreach ($data as $b) {
                     ?>
                     <tr class="opd-row" data-jenis="<?php echo esc($b->jenis_instansi ?? 'vertikal', 'attr'); ?>">
-                        <td class="text-center opd-no"><?php echo $no;?></td>
+                        <td class="text-center opd-no" style="font-variant-numeric: tabular-nums;"><?php echo $no;?></td>
                         <td>
                             <a href="<?php echo base_URL()?>index.php/admin/dda/periksa_tabel?id=<?php echo esc($b->id_unitkerja, 'url');?>" class="text-decoration-none fw-medium text-dark d-inline-flex align-items-center">
                                 <i class="bi bi-folder-check me-2 text-primary"></i><?php echo esc($b->unitkerja_ind);?>
@@ -159,7 +159,13 @@ $unitkerjalogin = session()->get('admin_unitkerja');
                     }
                     ?>
                     <tr class="no-result-row d-none" id="noResultRow">
-                        <td colspan="3" class="text-center py-5 text-secondary font-weight-bold opacity-7"><i class="bi bi-search fs-2 d-block mb-2 text-muted"></i>Tidak ada instansi yang cocok dengan pencarian</td>
+                        <td colspan="3" class="text-center py-5 text-secondary">
+                            <i class="bi bi-search fs-2 d-block mb-2 text-muted"></i>
+                            <div class="mb-2">Tidak ada instansi yang cocok dengan pencarian</div>
+                            <button type="button" class="btn btn-sm bg-white border fw-semibold shadow-none" id="btnResetDdaSearch" style="border-radius: 8px; border-color: #cbd5e1; color: #154679;">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i> Reset pencarian
+                            </button>
+                        </td>
                     </tr>
                 </tbody>
             </table>
@@ -212,5 +218,19 @@ $(document).ready(function() {
         clearTimeout(searchOpdTimer);
         searchOpdTimer = setTimeout(applyDdaFilter, 150);
     });
+
+    $('#btnResetDdaSearch').on('click', function() {
+        $('#searchOPD').val('').focus();
+        applyDdaFilter();
+    });
+
+    // Terapkan ?q= dari klik baris instansi di Dashboard
+    try {
+        var initQ = new URLSearchParams(window.location.search).get('q');
+        if (initQ) {
+            $('#searchOPD').val(initQ);
+            applyDdaFilter();
+        }
+    } catch (e) {}
 });
 </script>
