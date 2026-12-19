@@ -3841,6 +3841,7 @@ class Admin extends BaseController
 			$rowDel = $this->db->query("select * from m_master_tabel_usulan where id=?", [$id])->getRow();
 			if ($rowDel && ($this->isAdminBps() || $rowDel->id_unitkerja === $unitkerja)) {
 				$this->db->query("DELETE FROM m_master_tabel_usulan WHERE id = ?", [$id]);
+				$this->deleteUsulanFile($rowDel->file_tabel ?? null);
 				ActivityLogService::record('master', 'Hapus Usulan Tabel', 'Menghapus usulan tabel: ' . mb_strimwidth((string)($rowDel->judul_ind ?? ''), 0, 220, '...'), [
 					'status'      => 'warning',
 					'target_type' => 'usulan_tabel',
@@ -3960,8 +3961,13 @@ class Admin extends BaseController
 
 			// Langkah 1: Cek apakah ada file lampiran baru yang diunggah
 			if ($this->upload->do_upload('file_tabel')) {
+				$oldUsulan = $this->db->query("SELECT file_tabel FROM m_master_tabel_usulan WHERE id = ? LIMIT 1", [$idp])->getRow();
 				$up_data = $this->upload->data();
-				$this->db->query("UPDATE m_master_tabel_usulan SET file_tabel = ? WHERE id = ?", [$up_data['file_name'], $idp]);
+				$newFileName = (string)($up_data['file_name'] ?? '');
+				$this->db->query("UPDATE m_master_tabel_usulan SET file_tabel = ? WHERE id = ?", [$newFileName, $idp]);
+				if ($oldUsulan && !empty($oldUsulan->file_tabel) && $oldUsulan->file_tabel !== $newFileName) {
+					$this->deleteUsulanFile($oldUsulan->file_tabel);
+				}
 			}
 
 			// Langkah 2: Daftarkan atau Tautkan ke Induk Master Tabel (m_list_tabel)
@@ -4092,6 +4098,7 @@ class Admin extends BaseController
 		if ($mau_ke == "del") {
 			$ukDel = $this->db->query("SELECT id_unitkerja, unitkerja_ind FROM m_unitkerja WHERE id_unitkerja = ? LIMIT 1", [$idu])->getRow();
 			$this->db->query("DELETE FROM m_unitkerja WHERE id_unitkerja = ?", [$idu]);
+			$this->deleteInstansiCustomLogo((string)$idu);
 			ActivityLogService::record('master', 'Hapus Instansi', 'Menghapus Master Instansi: ' . ($ukDel->unitkerja_ind ?? $idu), [
 				'status'      => 'warning',
 				'target_type' => 'instansi',
@@ -4120,6 +4127,7 @@ class Admin extends BaseController
 				return redirect()->to('admin/master_opd');
 			} else {
 				$this->db->query("INSERT INTO m_unitkerja (id_unitkerja, unitkerja_ind, unitkerja_en, jenis_instansi, user_wali, user_spv) VALUES (?, ?, ?, ?, ?, ?)", [$id_unitkerja, $unitkerja_ind, $unitkerja_en, $jenis_instansi, $user_wali, $user_spv]);
+				$logoErr = $this->saveInstansiLogo((string)$id_unitkerja);
 				ActivityLogService::record('master', 'Tambah Instansi', "Menambahkan Master Instansi {$unitkerja_ind} ({$id_unitkerja})", [
 					'target_type' => 'instansi',
 					'target_id'   => (string)$id_unitkerja,
@@ -4128,11 +4136,37 @@ class Admin extends BaseController
 						'Jenis'         => (string)$jenis_instansi,
 					],
 				]);
-				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been added</div>");
+				if ($logoErr !== null) {
+					$this->session->setFlashdata("k", "<div class=\"alert alert-warning\" id=\"alert\">Data instansi berhasil ditambahkan, namun logo gagal disimpan: " . esc($logoErr) . "</div>");
+				} else {
+					$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been added</div>");
+				}
 				return redirect()->to('admin/master_opd');
 			}
 		} else if ($mau_ke == "act_edt") {
 			$this->db->query("UPDATE m_unitkerja SET id_unitkerja = ?, unitkerja_ind = ?, unitkerja_en = ?, jenis_instansi = ?, user_wali = ?, user_spv = ? WHERE id_unitkerja = ?", [$id_unitkerja, $unitkerja_ind, $unitkerja_en, $jenis_instansi, $user_wali, $user_spv, $idp]);
+			if ($this->input->post('hapus_logo') === '1') {
+				$this->deleteInstansiCustomLogo((string)$idp);
+				$this->deleteInstansiCustomLogo((string)$id_unitkerja);
+			}
+			$logoErr = $this->saveInstansiLogo((string)$id_unitkerja);
+			// Jika kode instansi berubah & tidak hapus/upload logo baru, pindahkan berkas logo lama
+			$oldSafeKey = preg_replace('/[^a-z0-9_-]/', '', strtolower(trim((string)$idp)));
+			$newSafeKey = preg_replace('/[^a-z0-9_-]/', '', strtolower(trim((string)$id_unitkerja)));
+			if ($oldSafeKey !== '' && $newSafeKey !== '' && $oldSafeKey !== $newSafeKey) {
+				$baseLogoDir = FCPATH . 'aset/images/instansi/';
+				foreach (['.webp', '.png'] as $lExt) {
+					$oldLogoPath = $baseLogoDir . $oldSafeKey . $lExt;
+					$newLogoPath = $baseLogoDir . $newSafeKey . $lExt;
+					if (is_file($oldLogoPath)) {
+						if (!is_file($newLogoPath) && $this->input->post('hapus_logo') !== '1') {
+							@rename($oldLogoPath, $newLogoPath);
+						} else {
+							@unlink($oldLogoPath);
+						}
+					}
+				}
+			}
 			ActivityLogService::record('master', 'Edit Instansi', "Memperbarui Master Instansi {$unitkerja_ind} ({$id_unitkerja})", [
 				'target_type' => 'instansi',
 				'target_id'   => (string)$id_unitkerja,
@@ -4142,7 +4176,11 @@ class Admin extends BaseController
 				],
 			]);
 
-			$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been updated </div>");
+			if ($logoErr !== null) {
+				$this->session->setFlashdata("k", "<div class=\"alert alert-warning\" id=\"alert\">Data instansi diperbarui, namun logo gagal disimpan: " . esc($logoErr) . "</div>");
+			} else {
+				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Data has been updated </div>");
+			}
 			return redirect()->to('admin/master_opd');
 		} else {
 			$a['data']		= $this->db->query("SELECT * FROM m_unitkerja ORDER BY unitkerja_ind ASC")->getResult();
@@ -4150,6 +4188,102 @@ class Admin extends BaseController
 		}
 
 		return view('admin/index', $a);
+	}
+
+	private function deleteUsulanFile(?string $fileName): void
+	{
+		$safeName = basename(trim((string)$fileName));
+		if ($safeName === '' || $safeName === '.' || $safeName === '..') {
+			return;
+		}
+		$path = FCPATH . 'upload/tabel_usulan/' . $safeName;
+		if (is_file($path)) {
+			@unlink($path);
+		}
+	}
+
+	private function deleteInstansiCustomLogo(string $idUnitKerja): void
+	{
+		$safeKey = preg_replace('/[^a-z0-9_-]/', '', strtolower(trim($idUnitKerja)));
+		if ($safeKey === '') {
+			return;
+		}
+		$baseDir = FCPATH . 'aset/images/instansi/';
+		foreach (['.webp', '.png'] as $ext) {
+			$path = $baseDir . $safeKey . $ext;
+			if (is_file($path)) {
+				@unlink($path);
+			}
+		}
+	}
+
+	private function saveInstansiLogo(string $idUnitKerja): ?string
+	{
+		$file = $this->request->getFile('logo_instansi');
+		if (!$file || $file->getError() === UPLOAD_ERR_NO_FILE) {
+			return null;
+		}
+		if (!$file->isValid()) {
+			return 'Berkas logo tidak valid.';
+		}
+		if ($file->getSize() > 1048576) {
+			return 'Ukuran logo maksimal 1 MB.';
+		}
+		$ext = strtolower($file->getClientExtension());
+		if (!in_array($ext, ['png', 'jpg', 'jpeg', 'webp'], true)) {
+			return 'Format logo harus PNG, JPG, atau WebP.';
+		}
+		$safeKey = preg_replace('/[^a-z0-9_-]/', '', strtolower(trim($idUnitKerja)));
+		if ($safeKey === '') {
+			return 'Kode instansi tidak valid untuk nama berkas logo.';
+		}
+
+		$tmpPath = $file->getTempName();
+		$imgInfo = @getimagesize($tmpPath);
+		if (!$imgInfo || !in_array($imgInfo['mime'] ?? '', ['image/png', 'image/jpeg', 'image/webp'], true)) {
+			return 'Isi berkas bukan gambar PNG/JPG/WebP yang valid.';
+		}
+
+		$src = match ($imgInfo['mime']) {
+			'image/png'  => @imagecreatefrompng($tmpPath),
+			'image/jpeg' => @imagecreatefromjpeg($tmpPath),
+			'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($tmpPath) : false,
+			default      => false,
+		};
+		if (!$src) {
+			return 'Gagal membaca berkas gambar logo.';
+		}
+
+		$srcW = imagesx($src);
+		$srcH = imagesy($src);
+		$maxDim = 128;
+		$scale = min($maxDim / max(1, $srcW), $maxDim / max(1, $srcH), 1.0);
+		$dstW = max(1, (int) round($srcW * $scale));
+		$dstH = max(1, (int) round($srcH * $scale));
+
+		$dst = imagecreatetruecolor($dstW, $dstH);
+		imagealphablending($dst, false);
+		imagesavealpha($dst, true);
+		$transparent = imagecolorallocatealpha($dst, 0, 0, 0, 127);
+		imagefilledrectangle($dst, 0, 0, $dstW, $dstH, $transparent);
+		imagecopyresampled($dst, $src, 0, 0, 0, 0, $dstW, $dstH, $srcW, $srcH);
+
+		$baseDir = FCPATH . 'aset/images/instansi/';
+		if (!is_dir($baseDir)) {
+			@mkdir($baseDir, 0755, true);
+		}
+		$this->deleteInstansiCustomLogo($safeKey);
+
+		$saved = false;
+		if (function_exists('imagewebp')) {
+			$saved = @imagewebp($dst, $baseDir . $safeKey . '.webp', 88);
+		} else {
+			$saved = @imagepng($dst, $baseDir . $safeKey . '.png', 6);
+		}
+		imagedestroy($src);
+		imagedestroy($dst);
+
+		return $saved ? null : 'Gagal menyimpan berkas logo ke server.';
 	}
 
 	public function set_tahun($tahun = null)

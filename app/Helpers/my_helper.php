@@ -405,6 +405,19 @@ if (!function_exists('getOpdLogoFile')) {
     function getOpdLogoFile($idUnitKerja, $catSlug): string
     {
         $key = strtolower(trim((string) $idUnitKerja));
+        $safeKey = preg_replace('/[^a-z0-9_-]/', '', $key);
+        $baseDir = FCPATH . 'aset/images/instansi/';
+
+        // Prioritas 1: logo khusus yang diupload via Master Instansi
+        if ($safeKey !== '') {
+            if (is_file($baseDir . $safeKey . '.webp')) {
+                return $safeKey . '.webp';
+            }
+            if (is_file($baseDir . $safeKey . '.png')) {
+                return $safeKey . '.png';
+            }
+        }
+
         $map = [
             'bpbd'            => 'bpbd.webp',
             'achmadyani'      => 'angkasapura.webp',
@@ -468,7 +481,12 @@ if (!function_exists('getOpdLogoUrl')) {
     {
         $catSlug = getInstansiCategorySlug($idUnitKerja, $name);
         $file = getOpdLogoFile($idUnitKerja, $catSlug);
-        return $file !== '' ? base_url('aset/images/instansi/' . $file) . '?v=1.0' : '';
+        if ($file === '') {
+            return '';
+        }
+        $fullPath = FCPATH . 'aset/images/instansi/' . $file;
+        $ver = is_file($fullPath) ? (string) filemtime($fullPath) : '1';
+        return base_url('aset/images/instansi/' . $file) . '?v=' . $ver;
     }
 }
 

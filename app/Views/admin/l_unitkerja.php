@@ -366,13 +366,23 @@
                             $isOpd = (($b->jenis_instansi ?? 'vertikal') === 'opd');
                             $waliUpper = strtoupper(trim((string) ($b->user_wali ?? '')));
                             $isWaliEmpty = ($waliUpper === '' || $waliUpper === 'KOSONG');
+                            $logoUrl = function_exists('getOpdLogoUrl') ? getOpdLogoUrl($b->id_unitkerja ?? '', $b->unitkerja_ind ?? '') : '';
+                            $safeLogoKey = preg_replace('/[^a-z0-9_-]/', '', strtolower(trim((string) ($b->id_unitkerja ?? ''))));
+                            $hasCustomLogo = ($safeLogoKey !== '' && (is_file(FCPATH . 'aset/images/instansi/' . $safeLogoKey . '.webp') || is_file(FCPATH . 'aset/images/instansi/' . $safeLogoKey . '.png')));
                     ?>
                     <tr class="hover:bg-gray-50 transition-colors opd-row" data-klas="<?= $isOpd ? 'opd' : 'vertikal' ?>">
                         <td class="text-center">
                             <span class="instansi-code-chip"><?php echo esc($b->id_unitkerja); ?></span>
                         </td>
                         <td>
-                            <div class="instansi-name-id text-wrap"><?php echo esc($b->unitkerja_ind); ?></div>
+                            <div class="d-flex align-items-center gap-2">
+                                <?php if ($logoUrl !== ''): ?>
+                                    <img src="<?= esc($logoUrl, 'attr') ?>" alt="" width="26" height="26" loading="lazy" style="width: 26px; height: 26px; object-fit: contain; border-radius: 6px; border: 1px solid #e2e8f0; background: #fff; padding: 2px; flex-shrink: 0;">
+                                <?php else: ?>
+                                    <span class="d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 26px; height: 26px; border-radius: 6px; border: 1px solid #e2e8f0; background: #f8fafc; color: #64748b; font-size: 0.78rem;"><i class="bi bi-bank2"></i></span>
+                                <?php endif; ?>
+                                <div class="instansi-name-id text-wrap"><?php echo esc($b->unitkerja_ind); ?></div>
+                            </div>
                         </td>
                         <td>
                             <div class="instansi-name-en text-wrap"><?php echo esc($b->unitkerja_en); ?></div>
@@ -401,6 +411,8 @@
                                     data-en="<?= esc($b->unitkerja_en, 'attr') ?>"
                                     data-jenis="<?= esc($b->jenis_instansi ?? 'vertikal', 'attr') ?>"
                                     data-wali="<?= esc($b->user_wali ?? '', 'attr') ?>"
+                                    data-logo="<?= esc($logoUrl, 'attr') ?>"
+                                    data-has-custom-logo="<?= $hasCustomLogo ? '1' : '0' ?>"
                                     title="Edit Instansi">
                                     <i class="bi bi-pencil"></i>
                                 </button>
@@ -612,9 +624,10 @@ $(document).ready(function () {
 
 <div class="modal fade modal-aksara-instansi" id="modalMasterInstansi" tabindex="-1" aria-labelledby="modalMasterInstansiLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <form action="<?= base_URL('index.php/admin/master_opd/act_add'); ?>" method="post" accept-charset="utf-8" id="modalMasterInstansiForm" class="modal-content shadow-lg">
+        <form action="<?= base_URL('index.php/admin/master_opd/act_add'); ?>" method="post" enctype="multipart/form-data" accept-charset="utf-8" id="modalMasterInstansiForm" class="modal-content shadow-lg">
             <?= csrf_field() ?>
             <input type="hidden" name="idp" id="modalInstansiIdp" value="">
+            <input type="hidden" name="hapus_logo" id="modalHapusLogo" value="0">
 
             <div class="modal-header bg-white border-bottom py-3 px-4" style="border-color: #e2e8f0 !important;">
                 <h5 class="modal-title mb-0 fw-semibold text-dark" id="modalMasterInstansiLabel" style="font-size: 0.95rem;">Tambah Instansi</h5>
@@ -677,6 +690,28 @@ $(document).ready(function () {
                                 ?>
                             </select>
                         </div>
+
+                        <div class="mt-3">
+                            <label class="aksara-label">Logo Instansi <span class="text-muted fw-normal">(Opsional)</span></label>
+                            <div class="d-flex align-items-center gap-3 p-2 rounded-3" style="border: 1px dashed #cbd5e1; background: #f8fafc;">
+                                <div class="d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden bg-white border" style="width: 48px; height: 48px; border-radius: 10px; border-color: #e2e8f0 !important; color: #64748b;">
+                                    <i class="bi bi-bank2 fs-5" id="modalLogoFallback"></i>
+                                    <img id="modalLogoPreview" src="" alt="Preview logo" style="width: 100%; height: 100%; object-fit: contain; padding: 3px; display: none;">
+                                </div>
+                                <div class="min-w-0 flex-grow-1">
+                                    <input type="file" name="logo_instansi" id="modalLogoInput" accept=".png,.jpg,.jpeg,.webp" class="d-none">
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                        <button type="button" id="btnPickInstansiLogo" class="btn btn-sm bg-white border fw-semibold shadow-none" style="font-size: 0.76rem; border-radius: 7px; border-color: #cbd5e1 !important; color: #154679;">
+                                            <i class="bi bi-upload me-1"></i>Pilih Logo
+                                        </button>
+                                        <button type="button" id="btnRemoveInstansiLogo" class="btn btn-sm btn-link text-danger text-decoration-none p-0 fw-semibold d-none" style="font-size: 0.75rem;">
+                                            <i class="bi bi-trash3 me-1"></i>Hapus logo khusus
+                                        </button>
+                                    </div>
+                                    <div style="font-size: 0.72rem; color: #64748b; line-height: 1.3;">PNG/JPG/WebP, maks. 1 MB (otomatis 128px WebP)</div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -709,6 +744,52 @@ document.addEventListener('DOMContentLoaded', function () {
     var titleEl = document.getElementById('modalMasterInstansiLabel');
     var iconEl = document.getElementById('modalInstansiHeaderIcon');
     var submitBtn = document.getElementById('modalInstansiSubmitBtn');
+    var logoInput = document.getElementById('modalLogoInput');
+    var logoPreview = document.getElementById('modalLogoPreview');
+    var logoFallback = document.getElementById('modalLogoFallback');
+    var btnPickLogo = document.getElementById('btnPickInstansiLogo');
+    var btnRemoveLogo = document.getElementById('btnRemoveInstansiLogo');
+    var hapusLogoIn = document.getElementById('modalHapusLogo');
+
+    function setLogoPreview(url, canRemove) {
+        if (url) {
+            logoPreview.src = url;
+            logoPreview.style.display = 'block';
+            logoFallback.style.display = 'none';
+        } else {
+            logoPreview.src = '';
+            logoPreview.style.display = 'none';
+            logoFallback.style.display = 'block';
+        }
+        if (btnRemoveLogo) {
+            btnRemoveLogo.classList.toggle('d-none', !canRemove);
+        }
+    }
+
+    if (btnPickLogo && logoInput) {
+        btnPickLogo.addEventListener('click', function () {
+            logoInput.click();
+        });
+    }
+    if (logoInput) {
+        logoInput.addEventListener('change', function () {
+            var file = this.files && this.files[0] ? this.files[0] : null;
+            if (!file) return;
+            if (hapusLogoIn) hapusLogoIn.value = '0';
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+                setLogoPreview(ev.target.result, true);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+    if (btnRemoveLogo) {
+        btnRemoveLogo.addEventListener('click', function () {
+            if (logoInput) logoInput.value = '';
+            if (hapusLogoIn) hapusLogoIn.value = '1';
+            setLogoPreview('', false);
+        });
+    }
 
     var addActionUrl = '<?= base_URL('index.php/admin/master_opd/act_add'); ?>';
     var editActionUrl = '<?= base_URL('index.php/admin/master_opd/act_edt'); ?>';
@@ -736,6 +817,9 @@ document.addEventListener('DOMContentLoaded', function () {
         var mode = (btn && btn.dataset && btn.dataset.mode === 'edit') ? 'edit' : 'add';
 
         if (formEl) formEl.reset();
+        if (hapusLogoIn) hapusLogoIn.value = '0';
+        if (logoInput) logoInput.value = '';
+        setLogoPreview('', false);
         if (waliSel) {
             Array.prototype.slice.call(waliSel.querySelectorAll('option[data-temp-wali="1"]')).forEach(function (opt) {
                 opt.remove();
@@ -748,6 +832,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (kodeIn) kodeIn.value = btn.dataset.id || '';
             if (namaIndIn) namaIndIn.value = btn.dataset.ind || '';
             if (namaEnIn) namaEnIn.value = btn.dataset.en || '';
+            setLogoPreview(btn.dataset.logo || '', btn.dataset.hasCustomLogo === '1');
 
             var jenis = (btn.dataset.jenis === 'opd') ? 'opd' : 'vertikal';
             if (radioOpd) radioOpd.checked = (jenis === 'opd');
