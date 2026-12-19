@@ -928,10 +928,10 @@
 </style>
 
 <!-- ===== HERO SECTION (Dedicated Illustration Background) ===== -->
-<section class="hero-section text-center position-relative overflow-hidden d-flex align-items-center justify-content-center" style="min-height: 100vh; padding: 120px 20px 80px;">
+<section class="hero-section text-center position-relative d-flex align-items-center justify-content-center" style="min-height: 100vh; padding: 120px 20px 80px; z-index: 20;">
     
     <!-- Hero Illustration Background Container -->
-    <div class="position-absolute top-0 start-0 w-100 h-100 hero-illustration-bg" style="z-index: 0;">
+    <div class="position-absolute top-0 start-0 w-100 h-100 hero-illustration-bg overflow-hidden" style="z-index: 0;">
         <!-- Soft light radial glow in the center so the title & search box pop crisply while leaving map & Lawang Sewu vibrant -->
         <div class="position-absolute top-0 start-0 w-100 h-100" style="background: radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 50%, transparent 75%); pointer-events: none;"></div>
     </div>
@@ -949,21 +949,24 @@
         </p>
 
         <!-- SEARCH BAR -->
-        <div class="search-hero-box mx-auto" style="max-width: 860px; width: 100%;">
-            <!-- Search Content -->
-            <form action="<?= base_url('home/search') ?>" method="GET" class="w-100">
-                <div class="hero-search-single">
-                    <i class="bi bi-search search-icon"></i>
-                    <input type="text" name="q" id="hero-search-q" value="<?= htmlspecialchars($q ?? '') ?>" placeholder="Cari judul tabel..." autocomplete="off">
-                    <button type="button" class="btn-clear-q <?= empty($q) ? 'd-none' : '' ?>" id="btn-clear-hero" title="Hapus pencarian">
-                        <i class="bi bi-x-lg"></i>
-                    </button>
-                    <button type="submit" class="btn-hero-search">
-                        <i class="bi bi-search" aria-hidden="true"></i>
-                        <span>Cari</span>
-                    </button>
-                </div>
-            </form>
+        <div class="search-hero-box mx-auto" id="hero-search-wrap" style="max-width: 860px; width: 100%;">
+            <div class="position-relative w-100">
+                <!-- Search Content -->
+                <form action="<?= base_url('home/search') ?>" method="GET" class="w-100" id="hero-search-form">
+                    <div class="hero-search-single">
+                        <i class="bi bi-search search-icon"></i>
+                        <input type="text" name="q" id="hero-search-q" value="<?= htmlspecialchars($q ?? '') ?>" placeholder="Cari judul tabel..." autocomplete="off" aria-autocomplete="list" aria-controls="hero-ac-dropdown" aria-expanded="false">
+                        <button type="button" class="btn-clear-q <?= empty($q) ? 'd-none' : '' ?>" id="btn-clear-hero" title="Hapus pencarian">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                        <button type="submit" class="btn-hero-search">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                            <span>Cari</span>
+                        </button>
+                    </div>
+                </form>
+                <div class="hero-ac-dropdown" id="hero-ac-dropdown" role="listbox" aria-label="Saran tabel"></div>
+            </div>
             <div class="hero-quick-chips" aria-label="Pencarian cepat">
                 <span class="hero-quick-label">Coba cari:</span>
                 <?php foreach (['Penduduk', 'Pendidikan', 'Kesehatan', 'Pertanian', 'Pariwisata'] as $chip): ?>
@@ -1013,6 +1016,13 @@
                 <span class="stats-metric-link">Lihat daftar <i class="bi bi-arrow-right"></i></span>
             </a>
         </div>
+
+        <?php if (!empty($last_updated)): ?>
+            <div class="stats-updated-note">
+                <i class="bi bi-clock-history" aria-hidden="true"></i>
+                <span>Pembaruan data terakhir: <strong><?= esc($last_updated) ?></strong></span>
+            </div>
+        <?php endif; ?>
     </div>
 </section>
 
@@ -1023,12 +1033,12 @@
         <div class="text-center mb-4 pb-1">
             <h2 class="stats-section-title">Instansi Penyedia Data</h2>
             <p class="stats-section-subtitle">
-                Sebagian dari <?= !empty($opd_list) ? count($opd_list) : 'berbagai' ?> OPD, Instansi Vertikal, dan Tim Kerja BPS penyedia tabel statistik resmi di Jawa Tengah.
+                Berbagai OPD, Instansi Vertikal, dan Tim Kerja BPS penyedia tabel statistik resmi di Jawa Tengah.
             </p>
         </div>
 
         <?php $previewInstansi = !empty($opd_list) ? array_slice($opd_list, 0, 8) : []; ?>
-        <div class="mx-auto" style="max-width: 960px;">
+        <div>
             <div class="row g-3">
                 <?php if (!empty($previewInstansi)) { ?>
                     <?php foreach ($previewInstansi as $index => $opd) {
@@ -1308,6 +1318,123 @@
             transition: none !important;
         }
     }
+
+    /* Info pembaruan data terakhir di bawah metric strip */
+    .stats-updated-note {
+        text-align: center;
+        margin-top: 14px;
+        font-size: 0.82rem;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+    .stats-updated-note strong {
+        color: #334155;
+        font-weight: 600;
+    }
+
+    /* Autocomplete dropdown di kotak pencarian Hero */
+    .hero-ac-dropdown {
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 0;
+        right: 0;
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        border-radius: 18px;
+        box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.04);
+        text-align: left;
+        overflow: hidden;
+        z-index: 60;
+        display: none;
+    }
+    .hero-ac-dropdown.open {
+        display: block;
+    }
+    .hero-ac-list {
+        padding: 6px;
+    }
+    .hero-ac-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 12px;
+        border-radius: 12px;
+        text-decoration: none;
+        color: inherit;
+        transition: background 0.12s ease;
+    }
+    .hero-ac-item:hover,
+    .hero-ac-item.active {
+        background: #f1f5f9;
+        color: inherit;
+    }
+    .hero-ac-logo {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+    .hero-ac-ico {
+        width: 24px;
+        text-align: center;
+        color: #64748b;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+    .hero-ac-text {
+        min-width: 0;
+        flex: 1;
+    }
+    .hero-ac-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #0f172a;
+        line-height: 1.35;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .hero-ac-title mark {
+        background: transparent;
+        color: #d65518;
+        padding: 0;
+        font-weight: 700;
+    }
+    .hero-ac-meta {
+        font-size: 0.76rem;
+        color: #64748b;
+        margin-top: 1px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .hero-ac-empty {
+        padding: 16px 18px;
+        font-size: 0.88rem;
+        color: #64748b;
+        text-align: center;
+    }
+    .hero-ac-footer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px 16px;
+        background: #f8fafc;
+        border-top: 1px solid #eef2f6;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: #154679;
+        text-decoration: none;
+        transition: background 0.12s ease;
+    }
+    .hero-ac-footer:hover {
+        background: #eff6ff;
+        color: #0d2c4d;
+    }
 </style>
 
 <!-- Swiper JS -->
@@ -1353,19 +1480,141 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Hero search clear (X) button logic (vanilla JS)
+    // Hero search clear (X) button & live autocomplete logic (vanilla JS)
+    var heroWrap = document.getElementById('hero-search-wrap');
     var heroQ = document.getElementById('hero-search-q');
     var heroClear = document.getElementById('btn-clear-hero');
+    var heroDropdown = document.getElementById('hero-ac-dropdown');
+    var suggestUrl = <?= json_encode(base_url('home/suggest')) ?>;
+    var searchBaseUrl = <?= json_encode(base_url('home/search')) ?>;
+    var acTimer = null;
+    var acController = null;
+    var acActiveIdx = -1;
+    var acCache = {};
+
+    function escapeAcHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, function(s) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s];
+        });
+    }
+    function highlightAcText(text, term) {
+        var safe = escapeAcHtml(text);
+        if (!term) return safe;
+        var escTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return safe.replace(new RegExp('(' + escTerm + ')', 'ig'), '<mark>$1</mark>');
+    }
+    function closeAcDropdown() {
+        if (!heroDropdown || !heroQ) return;
+        heroDropdown.classList.remove('open');
+        heroQ.setAttribute('aria-expanded', 'false');
+        acActiveIdx = -1;
+    }
+    function renderAcItems(items, term) {
+        if (!heroDropdown || !heroQ) return;
+        acActiveIdx = -1;
+        if (!items || !items.length) {
+            heroDropdown.innerHTML = '<div class="hero-ac-empty">Tidak ada saran cepat untuk "<strong>' + escapeAcHtml(term) + '</strong>". Tekan Enter untuk pencarian lengkap.</div>';
+            heroDropdown.classList.add('open');
+            heroQ.setAttribute('aria-expanded', 'true');
+            return;
+        }
+        var html = '<div class="hero-ac-list">';
+        items.forEach(function(item) {
+            var iconHtml = item.logo
+                ? '<img src="' + escapeAcHtml(item.logo) + '" alt="" width="24" height="24" class="hero-ac-logo" loading="lazy">'
+                : '<i class="bi bi-bank2 hero-ac-ico" aria-hidden="true"></i>';
+            html += '<a class="hero-ac-item" href="' + escapeAcHtml(item.url) + '" role="option" title="' + escapeAcHtml(item.title) + '">' +
+                iconHtml +
+                '<div class="hero-ac-text">' +
+                    '<div class="hero-ac-title">' + highlightAcText(item.title, term) + '</div>' +
+                    '<div class="hero-ac-meta">' + escapeAcHtml(item.agency) + '</div>' +
+                '</div>' +
+            '</a>';
+        });
+        html += '</div>';
+        html += '<a class="hero-ac-footer" href="' + escapeAcHtml(searchBaseUrl + '?q=' + encodeURIComponent(term)) + '">' +
+            '<span>Lihat semua hasil untuk "' + escapeAcHtml(term) + '"</span>' +
+            '<i class="bi bi-arrow-right" aria-hidden="true"></i>' +
+        '</a>';
+        heroDropdown.innerHTML = html;
+        heroDropdown.classList.add('open');
+        heroQ.setAttribute('aria-expanded', 'true');
+    }
+    function fetchAcSuggestions(term) {
+        var key = term.toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(acCache, key)) {
+            renderAcItems(acCache[key], term);
+            return;
+        }
+        if (acController && typeof acController.abort === 'function') {
+            acController.abort();
+        }
+        acController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        fetch(suggestUrl + '?q=' + encodeURIComponent(term), acController ? { signal: acController.signal } : {})
+            .then(function(res) { return res.ok ? res.json() : { items: [] }; })
+            .then(function(data) {
+                var items = (data && Array.isArray(data.items)) ? data.items : [];
+                acCache[key] = items;
+                if (heroQ && heroQ.value.trim().toLowerCase() === key) {
+                    renderAcItems(items, term);
+                }
+            })
+            .catch(function() {
+                // Abaikan request yang dibatalkan atau gagal ringan
+            });
+    }
     function toggleHeroClear() {
         if (!heroQ || !heroClear) return;
         heroClear.classList.toggle('d-none', !heroQ.value.length);
     }
     if (heroQ && heroClear) {
-        heroQ.addEventListener('input', toggleHeroClear);
+        heroQ.addEventListener('input', function() {
+            toggleHeroClear();
+            if (acTimer) clearTimeout(acTimer);
+            var term = heroQ.value.trim();
+            if (term.length < 2) {
+                closeAcDropdown();
+                return;
+            }
+            acTimer = setTimeout(function() {
+                fetchAcSuggestions(term);
+            }, 250);
+        });
+        heroQ.addEventListener('focus', function() {
+            var term = heroQ.value.trim();
+            if (term.length >= 2) {
+                fetchAcSuggestions(term);
+            }
+        });
+        heroQ.addEventListener('keydown', function(e) {
+            if (!heroDropdown || !heroDropdown.classList.contains('open')) return;
+            var items = heroDropdown.querySelectorAll('.hero-ac-item');
+            if (!items.length) return;
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                acActiveIdx = (acActiveIdx + 1) % items.length;
+                items.forEach(function(el, i) { el.classList.toggle('active', i === acActiveIdx); });
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                acActiveIdx = (acActiveIdx - 1 + items.length) % items.length;
+                items.forEach(function(el, i) { el.classList.toggle('active', i === acActiveIdx); });
+            } else if (e.key === 'Enter' && acActiveIdx >= 0 && items[acActiveIdx]) {
+                e.preventDefault();
+                window.location.href = items[acActiveIdx].getAttribute('href');
+            } else if (e.key === 'Escape') {
+                closeAcDropdown();
+            }
+        });
         heroClear.addEventListener('click', function() {
             heroQ.value = '';
             heroQ.focus();
             toggleHeroClear();
+            closeAcDropdown();
+        });
+        document.addEventListener('click', function(e) {
+            if (heroWrap && !heroWrap.contains(e.target)) {
+                closeAcDropdown();
+            }
         });
         toggleHeroClear();
     }

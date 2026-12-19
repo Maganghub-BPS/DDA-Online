@@ -1005,11 +1005,11 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
 
     <footer class="footer-mega">
         <div class="container footer-content">
-            <div class="row gx-3 gx-sm-4 gx-lg-5 gy-4 justify-content-between mb-2">
+            <div class="row gx-3 gx-sm-4 gx-lg-4 gy-4 justify-content-between mb-2">
                 <!-- Kolom 1: Profil / Brand -->
-                <div class="col-12 col-lg-5 pe-lg-4">
+                <div class="col-12 col-lg-4 pe-lg-3">
                     <div class="d-flex align-items-center gap-3 mb-3">
-                        <img src="<?= base_url('aset/images/logo-aksara.png') ?>?v=1.0" alt="Logo AKSARA" width="64" height="64" class="footer-logo-img">
+                        <img src="<?= base_url('aset/images/logo-aksara.png') ?>?v=1.0" alt="Logo AKSARA" width="56" height="56" class="footer-logo-img">
                         <div>
                             <div class="footer-brand-title">
                                 AKSARA
@@ -1020,8 +1020,8 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                         </div>
                     </div>
                     
-                    <p class="footer-desc mb-4">
-                        Portal resmi AKSARA (Akses Data Provinsi Jawa Tengah Dalam Angka) yang menyediakan akses cepat, akurat, dan terstruktur ke basis data indikator statistik se-Jawa Tengah untuk mendukung perumusan kebijakan berbasis data.
+                    <p class="footer-desc mb-3">
+                        Basis data tabel statistik daerah resmi Provinsi Jawa Tengah untuk mendukung penelitian dan perumusan kebijakan berbasis data.
                     </p>
                     
                     <div class="social-links">
@@ -1032,35 +1032,46 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                     </div>
                 </div>
                 
-                <!-- Kolom 2: Navigasi Cepat -->
-                <div class="col-5 col-sm-5 col-md-5 col-lg-3 ps-lg-4">
-                    <h6 class="footer-title">Navigasi Portal</h6>
+                <!-- Kolom 2: Navigasi -->
+                <div class="col-6 col-md-4 col-lg-2">
+                    <h6 class="footer-title">Navigasi</h6>
                     <div class="footer-links-list">
                         <a href="<?= base_url() ?>" class="footer-link">
-                            <i class="bi bi-chevron-right footer-link-icon"></i>
-                            <span>Beranda Utama</span>
+                            <span>Beranda</span>
                         </a>
                         <a href="<?= base_url('instansi') ?>" class="footer-link">
-                            <i class="bi bi-chevron-right footer-link-icon"></i>
-                            <span>Jelajah Instansi</span>
+                            <span>Instansi</span>
                         </a>
                         <a href="<?= base_url('home/search') ?>" class="footer-link">
-                            <i class="bi bi-chevron-right footer-link-icon"></i>
                             <span>Jelajah Data</span>
                         </a>
                         <a href="<?= base_url('admin/login') ?>" class="footer-link">
-                            <i class="bi bi-chevron-right footer-link-icon"></i>
-                            <span>Portal Pengelola Data</span>
+                            <span>Portal Pengelola</span>
                         </a>
-                        <a href="<?= base_url('kebijakan-privasi') ?>" class="footer-link">
-                            <i class="bi bi-chevron-right footer-link-icon"></i>
-                            <span>Kebijakan Privasi</span>
+                    </div>
+                </div>
+
+                <!-- Kolom 3: Tautan Terkait -->
+                <div class="col-6 col-md-4 col-lg-2">
+                    <h6 class="footer-title">Tautan Terkait</h6>
+                    <div class="footer-links-list">
+                        <a href="https://jateng.bps.go.id/" target="_blank" rel="noopener noreferrer" class="footer-link d-inline-flex align-items-center gap-2">
+                            <span>BPS Prov. Jateng</span>
+                            <i class="bi bi-box-arrow-up-right flex-shrink-0" style="font-size: 0.7rem; opacity: 0.65; margin-top: 1px;"></i>
+                        </a>
+                        <a href="https://satudata.jatengprov.go.id/" target="_blank" rel="noopener noreferrer" class="footer-link d-inline-flex align-items-center gap-2">
+                            <span>Satu Data Jateng</span>
+                            <i class="bi bi-box-arrow-up-right flex-shrink-0" style="font-size: 0.7rem; opacity: 0.65; margin-top: 1px;"></i>
+                        </a>
+                        <a href="https://latifa.jateng.pro/" target="_blank" rel="noopener noreferrer" class="footer-link d-inline-flex align-items-center gap-2">
+                            <span>LATIFA BPS Jateng</span>
+                            <i class="bi bi-box-arrow-up-right flex-shrink-0" style="font-size: 0.7rem; opacity: 0.65; margin-top: 1px;"></i>
                         </a>
                     </div>
                 </div>
                 
-                <!-- Kolom 3: Hubungi Kami -->
-                <div class="col-7 col-sm-7 col-md-7 col-lg-4 ps-lg-3">
+                <!-- Kolom 4: Hubungi Kami -->
+                <div class="col-12 col-md-4 col-lg-4 ps-lg-3">
                     <h6 class="footer-title">Hubungi Kami</h6>
                     <div class="footer-contact-list">
                         <a href="https://maps.google.com/?q=BPS+Provinsi+Jawa+Tengah" target="_blank" rel="noopener noreferrer" class="footer-contact-item footer-contact-link">
@@ -1098,8 +1109,10 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             
             <!-- Bottom Copyright Bar -->
             <div class="footer-bottom">
-                <div class="footer-copyright">
-                    &copy; <?= date('Y') ?> <strong>Badan Pusat Statistik Provinsi Jawa Tengah</strong>. Hak Cipta Dilindungi.
+                <div class="footer-copyright d-flex flex-wrap align-items-center gap-2">
+                    <span>&copy; <?= date('Y') ?> <strong>BPS Provinsi Jawa Tengah</strong></span>
+                    <span aria-hidden="true" style="opacity: 0.45;">&bull;</span>
+                    <a href="<?= base_url('kebijakan-privasi') ?>" style="color: #e2e8f0; text-decoration: none;">Kebijakan Privasi</a>
                 </div>
                 <button type="button" class="footer-back-top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' });" aria-label="Kembali ke atas">
                     <span>Kembali ke atas</span>

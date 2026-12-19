@@ -1031,6 +1031,151 @@
     .btn-reset-search:hover i {
         transform: rotate(-180deg);
     }
+
+    /* Active Filter Chips & Sort Dropdown */
+    .active-filters-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+    .active-filters-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #64748b;
+        margin-right: 2px;
+    }
+    .filter-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #0d2c4d;
+        font-size: 0.82rem;
+        font-weight: 600;
+        padding: 4px 7px 4px 12px;
+        border-radius: 999px;
+    }
+    .filter-chip .chip-key {
+        color: #64748b;
+        font-weight: 500;
+    }
+    .filter-chip-remove {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #f1f5f9;
+        color: #334155;
+        text-decoration: none;
+        font-size: 0.85rem;
+        line-height: 1;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+    .filter-chip-remove:hover {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+    .filter-reset-link {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--bps-blue);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        padding: 4px 6px;
+    }
+    .filter-reset-link:hover {
+        color: #0d2c4d;
+    }
+    .sort-dropdown {
+        position: relative;
+    }
+    .sort-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: #334155;
+        font-family: inherit;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .sort-trigger:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+    }
+    .sort-trigger[aria-expanded="true"] {
+        border-color: var(--bps-blue);
+        box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.12);
+    }
+    .sort-trigger .sort-ico {
+        color: #64748b;
+        font-size: 0.82rem;
+    }
+    .sort-trigger .sort-label-prefix {
+        color: #64748b;
+        font-weight: 500;
+    }
+    .sort-trigger .sort-caret {
+        color: #64748b;
+        font-size: 0.7rem;
+        transition: transform 0.15s ease;
+    }
+    .sort-trigger[aria-expanded="true"] .sort-caret {
+        transform: rotate(180deg);
+    }
+    .sort-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        min-width: 175px;
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        border-radius: 14px;
+        padding: 5px;
+        box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.04);
+        z-index: 40;
+        display: none;
+    }
+    .sort-menu.open {
+        display: block;
+    }
+    .sort-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 11px;
+        border-radius: 9px;
+        font-size: 0.84rem;
+        font-weight: 500;
+        color: #334155;
+        text-decoration: none;
+        transition: background 0.12s ease, color 0.12s ease;
+    }
+    .sort-option:hover {
+        background: #f1f5f9;
+        color: #0d2c4d;
+    }
+    .sort-option.active {
+        background: #eff6ff;
+        color: #154679;
+        font-weight: 600;
+    }
+    .sort-option i {
+        font-size: 0.9rem;
+        color: #154679;
+    }
 </style>
 
 <div class="page-header text-center">
@@ -1061,6 +1206,7 @@
         <!-- SEARCH BAR (Modern Unified Capsule) -->
         <div class="mx-auto" style="max-width: 820px; width: 100%;">
             <form action="<?= base_url('home/search') ?>" method="GET" id="search-form">
+                <input type="hidden" name="sort" id="input-sort" value="<?= esc($sort ?? 'nomor', 'attr') ?>">
                 <div class="filter-bar-horizontal">
                     
                     <div class="fb-group fb-keyword">
@@ -1117,6 +1263,63 @@
     }
     ?>
 
+    <?php
+    $activeQ = trim((string)($q ?? ''));
+    $activeOpd = trim((string)($opd_search ?? ''));
+    $activeUnit = trim((string)($unit ?? ''));
+    $currentSort = (string)($sort ?? 'nomor');
+    $hasActiveFilter = ($activeQ !== '' || $activeOpd !== '' || $activeUnit !== '');
+
+    $buildFilterUrl = static function (array $overrides) use ($activeQ, $activeOpd, $activeUnit, $currentSort): string {
+        $params = [
+            'q' => $activeQ,
+            'opd_search' => $activeOpd,
+            'unit' => $activeUnit,
+            'sort' => $currentSort !== 'nomor' ? $currentSort : '',
+        ];
+        foreach ($overrides as $k => $v) {
+            $params[$k] = $v;
+        }
+        $params = array_filter($params, static fn($v) => $v !== null && $v !== '');
+        $qs = http_build_query($params);
+        return base_url('home/search') . ($qs !== '' ? '?' . $qs : '');
+    };
+    $activeUnitLabel = $activeUnit;
+    if ($activeUnit !== '' && !empty($unique_units)) {
+        foreach ($unique_units as $uu) {
+            if (($uu->id_unitkerja ?? '') === $activeUnit) {
+                $activeUnitLabel = formatInstansiName($uu->unitkerja_ind ?? $activeUnit, $activeUnit);
+                break;
+            }
+        }
+    }
+    ?>
+
+    <?php if ($hasActiveFilter): ?>
+    <div class="active-filters-bar" aria-label="Filter aktif">
+        <span class="active-filters-label">Filter aktif:</span>
+        <?php if ($activeQ !== ''): ?>
+            <span class="filter-chip">
+                <span class="chip-key">Kata kunci:</span> <?= esc($activeQ) ?>
+                <a href="<?= esc($buildFilterUrl(['q' => '']), 'attr') ?>" class="filter-chip-remove" title="Hapus filter kata kunci" aria-label="Hapus filter kata kunci">&times;</a>
+            </span>
+        <?php endif; ?>
+        <?php if ($activeOpd !== ''): ?>
+            <span class="filter-chip">
+                <span class="chip-key">Instansi:</span> <?= esc(formatInstansiName($activeOpd)) ?>
+                <a href="<?= esc($buildFilterUrl(['opd_search' => '']), 'attr') ?>" class="filter-chip-remove" title="Hapus filter instansi" aria-label="Hapus filter instansi">&times;</a>
+            </span>
+        <?php endif; ?>
+        <?php if ($activeUnit !== ''): ?>
+            <span class="filter-chip">
+                <span class="chip-key">Instansi:</span> <?= esc($activeUnitLabel) ?>
+                <a href="<?= esc($buildFilterUrl(['unit' => '']), 'attr') ?>" class="filter-chip-remove" title="Hapus filter instansi" aria-label="Hapus filter instansi">&times;</a>
+            </span>
+        <?php endif; ?>
+        <a href="<?= base_url('home/search') ?>" class="filter-reset-link">Reset semua</a>
+    </div>
+    <?php endif; ?>
+
     <?php if (!empty($results)): ?>
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <!-- Result Count Text (Pure Text) -->
@@ -1124,10 +1327,41 @@
             Menampilkan <span class="highlight-num"><?= number_format($start_item, 0, ',', '.') ?>–<?= number_format($end_item, 0, ',', '.') ?></span> dari <span class="highlight-num"><?= number_format($total_count, 0, ',', '.') ?></span> tabel data
         </div>
 
-        <!-- View Toggle Buttons -->
-        <div class="view-toggle d-flex bg-white p-1 rounded-pill shadow-sm" style="border: 1px solid #e2e8f0;">
-            <button class="btn btn-sm view-btn grid-btn" onclick="switchView('grid')" title="Tampilan Grid" style="border-radius: 50px; width: 36px; height: 32px; background: transparent; color: var(--bps-blue); display: flex; align-items: center; justify-content: center; padding: 0; transition: 0.2s;"><i class="bi bi-grid-3x3"></i></button>
-            <button class="btn btn-sm view-btn list-btn" onclick="switchView('list')" title="Tampilan List" style="border-radius: 50px; width: 36px; height: 32px; background: var(--bps-blue); color: white; display: flex; align-items: center; justify-content: center; padding: 0;"><i class="bi bi-list-ul"></i></button>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <?php
+            $sortOptions = [
+                'nomor'   => 'Nomor Tabel',
+                'terbaru' => 'Terbaru',
+                'judul'   => 'Judul A–Z',
+            ];
+            $currentSortLabel = $sortOptions[$currentSort] ?? 'Nomor Tabel';
+            ?>
+            <div class="sort-dropdown" id="sort-dropdown">
+                <button type="button" class="sort-trigger" id="sort-trigger" aria-haspopup="listbox" aria-expanded="false">
+                    <i class="bi bi-arrow-down-up sort-ico" aria-hidden="true"></i>
+                    <span><span class="sort-label-prefix">Urutkan:</span> <?= esc($currentSortLabel) ?></span>
+                    <i class="bi bi-chevron-down sort-caret" aria-hidden="true"></i>
+                </button>
+                <div class="sort-menu" id="sort-menu" role="listbox" aria-label="Urutkan tabel">
+                    <?php foreach ($sortOptions as $sKey => $sLabel): ?>
+                        <a href="<?= esc($buildFilterUrl(['sort' => $sKey === 'nomor' ? '' : $sKey]), 'attr') ?>"
+                           class="sort-option <?= $currentSort === $sKey ? 'active' : '' ?>"
+                           role="option"
+                           aria-selected="<?= $currentSort === $sKey ? 'true' : 'false' ?>">
+                            <span><?= esc($sLabel) ?></span>
+                            <?php if ($currentSort === $sKey): ?>
+                                <i class="bi bi-check2" aria-hidden="true"></i>
+                            <?php endif; ?>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
+            <!-- View Toggle Buttons -->
+            <div class="view-toggle d-flex bg-white p-1 rounded-pill shadow-sm" style="border: 1px solid #e2e8f0;">
+                <button class="btn btn-sm view-btn grid-btn" onclick="switchView('grid')" title="Tampilan Grid" style="border-radius: 50px; width: 36px; height: 32px; background: transparent; color: var(--bps-blue); display: flex; align-items: center; justify-content: center; padding: 0; transition: 0.2s;"><i class="bi bi-grid-3x3"></i></button>
+                <button class="btn btn-sm view-btn list-btn" onclick="switchView('list')" title="Tampilan List" style="border-radius: 50px; width: 36px; height: 32px; background: var(--bps-blue); color: white; display: flex; align-items: center; justify-content: center; padding: 0;"><i class="bi bi-list-ul"></i></button>
+            </div>
         </div>
     </div>
     <?php endif; ?>
@@ -1427,6 +1661,29 @@ document.addEventListener('DOMContentLoaded', function() {
     const savedView = localStorage.getItem('dda_view_pref');
     if (savedView === 'grid') {
         switchView('grid');
+    }
+
+    const sortDropdown = document.getElementById('sort-dropdown');
+    const sortTrigger = document.getElementById('sort-trigger');
+    const sortMenu = document.getElementById('sort-menu');
+    if (sortDropdown && sortTrigger && sortMenu) {
+        sortTrigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isOpen = sortMenu.classList.toggle('open');
+            sortTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+        document.addEventListener('click', function(e) {
+            if (!sortDropdown.contains(e.target)) {
+                sortMenu.classList.remove('open');
+                sortTrigger.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && sortMenu.classList.contains('open')) {
+                sortMenu.classList.remove('open');
+                sortTrigger.setAttribute('aria-expanded', 'false');
+            }
+        });
     }
 });
 </script>

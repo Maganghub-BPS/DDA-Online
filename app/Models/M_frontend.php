@@ -211,17 +211,18 @@ class M_frontend extends Model
         $cacheKey = ($tahun === null) ? 'fe_stats_all' : null;
         if ($cacheKey !== null) {
             $cached = cache($cacheKey);
-            if (is_object($cached)) {
+            if (is_object($cached) && property_exists($cached, 'last_updated')) {
                 return $cached;
             }
         }
 
         $db = \Config\Database::connect();
 
-        $tabelBuilder = $db->table('m_list_tabel')->select('COUNT(DISTINCT m_list_tabel.id) as total');
+        $tabelBuilder = $db->table('m_list_tabel')->select('COUNT(DISTINCT m_list_tabel.id) as total, MAX(s.published_at) as last_updated');
         $this->applyPublishedStatusJoin($tabelBuilder, $tahun);
         $rowTabel = $tabelBuilder->get()->getRow();
         $totalTabel = $rowTabel ? (int)$rowTabel->total : 0;
+        $lastUpdated = $rowTabel && !empty($rowTabel->last_updated) ? (string)$rowTabel->last_updated : null;
 
         $totalOpd = count($this->getInstansiList(null, $tahun));
 
@@ -235,10 +236,11 @@ class M_frontend extends Model
                        ->getRow();
 
         $statsObj = (object)[
-            'total_tabel' => $totalTabel,
-            'total_opd'   => $totalOpd,
-            'max_tahun'   => $tahunRow->max_tahun ?? date('Y'),
-            'min_tahun'   => $tahunRow->min_tahun ?? date('Y')
+            'total_tabel'  => $totalTabel,
+            'total_opd'    => $totalOpd,
+            'max_tahun'    => $tahunRow->max_tahun ?? date('Y'),
+            'min_tahun'    => $tahunRow->min_tahun ?? date('Y'),
+            'last_updated' => $lastUpdated,
         ];
 
         if ($cacheKey !== null) {
@@ -258,6 +260,41 @@ class M_frontend extends Model
                         ->orderBy('tahun', 'DESC')
                         ->get()
                         ->getResult();
+    }
+
+    /**
+     * Saran cepat autocomplete untuk kotak pencarian hero publik.
+     * Hanya mengembalikan tabel berstatus publikasi sah.
+     */
+    public function suggestTables(string $q, int $limit = 5): array
+    {
+        $q = trim($q);
+        if (mb_strlen($q) < 2) {
+            return [];
+        }
+
+        $limit = max(1, min(10, $limit));
+        $builder = $this->db->table('m_list_tabel')->select($this->getBaseTableSelect());
+        $this->applyPublishedStatusJoin($builder, null);
+
+        $builder->groupStart()
+                    ->like('m_list_tabel.judul_ind', $q)
+                    ->orLike('m_list_tabel.no_tabel', $q)
+                    ->orLike('m_unitkerja.unitkerja_ind', $q)
+                ->groupEnd()
+                ->orderBy('s.published_at', 'DESC')
+                ->orderBy('m_list_tabel.id', 'DESC')
+                ->limit($limit);
+
+        $results = $builder->get()->getResult();
+        if (!empty($results)) {
+            foreach ($results as $r) {
+                if (!empty($r->judul_ind)) {
+                    $r->judul_ind = preg_replace('/,\s*\d{4}(\s*[-–\/]\s*\d{4})?$/u', '', $r->judul_ind);
+                }
+            }
+        }
+        return $results ?: [];
     }
 
     public function getUniqueUnits($tahun = null)
@@ -346,6 +383,7 @@ class M_frontend extends Model
         $opd_search = $filters['opd_search'] ?? ($filters['opd'] ?? '');
         $tahun      = $filters['tahun'] ?? '';
         $bab        = $filters['bab'] ?? '';
+        $sort       = (string) ($filters['sort'] ?? 'nomor');
 
         $builder = $this->db->table('m_list_tabel')->select($this->getBaseTableSelect());
         $this->applyPublishedStatusJoin($builder, $tahun);
@@ -406,11 +444,20 @@ class M_frontend extends Model
                     ->groupEnd();
         }
 
-        $builder->orderBy("CAST(SUBSTRING_INDEX(COALESCE(m_list_tabel.no_tabel, '999'), '.', 1) AS UNSIGNED)", 'ASC', false)
-               ->orderBy("CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(CONCAT(COALESCE(m_list_tabel.no_tabel, '999'),'.0'), '.', 2), '.', -1) AS UNSIGNED)", 'ASC', false)
-               ->orderBy("CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(CONCAT(COALESCE(m_list_tabel.no_tabel, '999'),'.0.0'), '.', 3), '.', -1) AS UNSIGNED)", 'ASC', false)
-               ->orderBy("CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(CONCAT(COALESCE(m_list_tabel.no_tabel, '999'),'.0.0.0'), '.', 4), '.', -1) AS UNSIGNED)", 'ASC', false)
-               ->orderBy('m_list_tabel.id', 'ASC');
+        if ($sort === 'terbaru') {
+            $builder->orderBy('s.published_at', 'DESC')
+                    ->orderBy('s.tahun', 'DESC')
+                    ->orderBy('m_list_tabel.id', 'DESC');
+        } elseif ($sort === 'judul') {
+            $builder->orderBy('m_list_tabel.judul_ind', 'ASC')
+                    ->orderBy('m_list_tabel.id', 'ASC');
+        } else {
+            $builder->orderBy("CAST(SUBSTRING_INDEX(COALESCE(m_list_tabel.no_tabel, '999'), '.', 1) AS UNSIGNED)", 'ASC', false)
+                   ->orderBy("CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(CONCAT(COALESCE(m_list_tabel.no_tabel, '999'),'.0'), '.', 2), '.', -1) AS UNSIGNED)", 'ASC', false)
+                   ->orderBy("CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(CONCAT(COALESCE(m_list_tabel.no_tabel, '999'),'.0.0'), '.', 3), '.', -1) AS UNSIGNED)", 'ASC', false)
+                   ->orderBy("CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(CONCAT(COALESCE(m_list_tabel.no_tabel, '999'),'.0.0.0'), '.', 4), '.', -1) AS UNSIGNED)", 'ASC', false)
+                   ->orderBy('m_list_tabel.id', 'ASC');
+        }
 
         // Hitung total data sebelum limit untuk paginasi
         $total = $builder->countAllResults(false);

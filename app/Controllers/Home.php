@@ -34,6 +34,20 @@ class Home extends BaseController
         $opd_list = $this->frontendModel->getInstansiList();
         $stats = $this->frontendModel->getPortalStats();
 
+        $lastUpdatedRaw = is_object($stats) ? ($stats->last_updated ?? null) : ($stats['last_updated'] ?? null);
+        $lastUpdatedLabel = null;
+        if (!empty($lastUpdatedRaw)) {
+            $ts = strtotime((string) $lastUpdatedRaw);
+            if ($ts !== false) {
+                $bulanId = [
+                    1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                    5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                    9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+                ];
+                $lastUpdatedLabel = date('j', $ts) . ' ' . ($bulanId[(int) date('n', $ts)] ?? date('F', $ts)) . ' ' . date('Y', $ts);
+            }
+        }
+
         $data = [
             'title' => 'Portal Data Statistik',
             'meta_description' => 'AKSARA (Akses Data Provinsi Jawa Tengah Dalam Angka) adalah portal data statistik resmi BPS Provinsi Jawa Tengah untuk menelusuri dan mengunduh tabel statistik daerah.',
@@ -41,10 +55,55 @@ class Home extends BaseController
             'opd_list' => $opd_list,
             'total_tabel' => is_object($stats) ? ($stats->total_tabel ?? 0) : ($stats['total_tabel'] ?? 0),
             'total_opd' => is_object($stats) ? ($stats->total_opd ?? 0) : ($stats['total_opd'] ?? 0),
+            'last_updated' => $lastUpdatedLabel,
             'page' => 'frontend/home'
         ];
 
         return view('frontend/layout', $data);
+    }
+
+    public function suggest()
+    {
+        $q = $this->sanitizeSearchInput($this->request->getGet('q'));
+        if (mb_strlen($q) < 2) {
+            return $this->response->setJSON(['items' => []]);
+        }
+
+        $rows = $this->frontendModel->suggestTables($q, 5);
+        $items = [];
+        foreach ($rows as $row) {
+            if (strpos($row->link_tabel ?? '', 'view_portal_tabel') !== false) {
+                $portal_id = $row->link_tabel;
+                if (preg_match('/[?&]id=([^&]+)/', $row->link_tabel, $m_id)) {
+                    $portal_id = $m_id[1];
+                }
+                $href = base_url('home/view_tabel?id=' . urlencode($portal_id) . '&table_id=' . (int) $row->id);
+            } else {
+                $href = base_url('home/view_dinamis/' . (int) $row->id);
+            }
+
+            $raw_judul = (string) ($row->judul_ind ?? '');
+            if (stripos($raw_judul, '[PERIODE]') !== false && function_exists('format_judul_tabel')) {
+                $raw_judul = format_judul_tabel($raw_judul, $row->periode_id ?? '');
+            }
+            $no_tabel_clean = trim((string) ($row->no_tabel ?? ''));
+            $display_title = (!empty($no_tabel_clean) && !preg_match('/^' . preg_quote($no_tabel_clean, '/') . '\b/i', $raw_judul) ? $no_tabel_clean . ' ' : '') . $raw_judul;
+
+            $items[] = [
+                'title'  => trim($display_title),
+                'agency' => function_exists('formatInstansiName')
+                    ? formatInstansiName($row->unitkerja_ind ?? 'Instansi Daerah', $row->id_unitkerja ?? '')
+                    : trim((string) ($row->unitkerja_ind ?? 'Instansi Daerah')),
+                'logo'   => function_exists('getOpdLogoUrl')
+                    ? getOpdLogoUrl($row->id_unitkerja ?? '', $row->unitkerja_ind ?? '')
+                    : '',
+                'url'    => $href,
+            ];
+        }
+
+        return $this->response
+            ->setHeader('Cache-Control', 'public, max-age=120')
+            ->setJSON(['items' => $items]);
     }
 
     public function search()
@@ -52,6 +111,8 @@ class Home extends BaseController
         $q = $this->sanitizeSearchInput($this->request->getGet('q'));
         $unit = $this->sanitizeSearchInput($this->request->getGet('unit'));
         $opd_search = $this->sanitizeSearchInput($this->request->getGet('opd_search'));
+        $rawSort = (string) ($this->request->getGet('sort') ?? 'nomor');
+        $sort = in_array($rawSort, ['nomor', 'terbaru', 'judul'], true) ? $rawSort : 'nomor';
         $page = max(1, (int)($this->request->getVar('page') ?? 1));
         $perPage = 12;
 
@@ -61,6 +122,7 @@ class Home extends BaseController
             'q' => $q,
             'unit' => $unit,
             'opd_search' => $opd_search,
+            'sort' => $sort,
         ], $page, $perPage);
 
         $searchDesc = 'Jelajahi dan cari tabel data statistik Provinsi Jawa Tengah Dalam Angka (AKSARA) berdasarkan kata kunci maupun instansi/OPD.';
@@ -74,6 +136,7 @@ class Home extends BaseController
             'q' => $q,
             'unit' => $unit,
             'opd_search' => $opd_search,
+            'sort' => $sort,
             'unique_units' => $unique_units,
             'results' => $searchData['results'] ?? [],
             'pager' => \Config\Services::pager(),
