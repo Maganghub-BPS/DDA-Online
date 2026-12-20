@@ -358,7 +358,7 @@ $heroSearchBg = is_file(FCPATH . 'aset/images/hero-search-bg.webp')
                     $logoFile = getOpdLogoFile($opd->id_unitkerja ?? '', $meta['catSlug']);
                     $searchText = strtolower($displayName . ' ' . $opd->unitkerja_ind);
                 ?>
-                    <a href="<?= base_url('home/search?opd_search=' . urlencode($opd->unitkerja_ind)) ?>"
+                    <a href="<?= base_url('jelajah?opd_search=' . urlencode($opd->unitkerja_ind)) ?>"
                        class="inst-dir-card inst-dir-item"
                        data-category="<?= esc($meta['catSlug']) ?>"
                        data-name="<?= esc($searchText) ?>"

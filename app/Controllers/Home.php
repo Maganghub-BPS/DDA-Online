@@ -771,7 +771,7 @@ class Home extends BaseController
             $urls = [
                 ['loc' => base_url('/'), 'changefreq' => 'daily', 'priority' => '1.0'],
                 ['loc' => base_url('instansi'), 'changefreq' => 'weekly', 'priority' => '0.8'],
-                ['loc' => base_url('search'), 'changefreq' => 'daily', 'priority' => '0.9'],
+                ['loc' => base_url('jelajah'), 'changefreq' => 'daily', 'priority' => '0.9'],
                 ['loc' => base_url('kebijakan-privasi'), 'changefreq' => 'monthly', 'priority' => '0.3'],
             ];
 

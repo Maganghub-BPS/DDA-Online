@@ -1,9 +1,9 @@
 <?php
 $uri = uri_string();
-$isHome = ($uri == '' || $uri == '/' || strpos($uri, 'search') !== false || strpos($uri, 'instansi') !== false);
+$isHome = ($uri == '' || $uri == '/' || strpos($uri, 'search') !== false || strpos($uri, 'jelajah') !== false || strpos($uri, 'instansi') !== false || strpos($uri, 'kebijakan-privasi') !== false);
 $isBeranda = ($uri == '' || $uri == '/' || $uri == 'home' || $uri == 'home/index' || current_url() == base_url() || current_url() == base_url('home'));
 $isInstansi = (strpos($uri, 'instansi') !== false || strpos(current_url(), 'instansi') !== false);
-$isSearch = (strpos($uri, 'search') !== false || strpos(current_url(), 'search') !== false);
+$isSearch = (strpos($uri, 'search') !== false || strpos($uri, 'jelajah') !== false || strpos(current_url(), 'search') !== false || strpos(current_url(), 'jelajah') !== false);
 $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !== false);
 ?>
 <!DOCTYPE html>
@@ -12,7 +12,11 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php
-    $pageTitleFull = (isset($title) && trim((string)$title) !== '' ? trim((string)$title) . ' - ' : '') . 'AKSARA Jawa Tengah';
+    if ($isBeranda) {
+        $pageTitleFull = 'AKSARA — Portal Data Statistik Jawa Tengah';
+    } else {
+        $pageTitleFull = (isset($title) && trim((string)$title) !== '' ? trim((string)$title) . ' — ' : '') . 'AKSARA';
+    }
     $pageMetaDesc  = isset($meta_description) && trim((string)$meta_description) !== ''
         ? mb_strimwidth(preg_replace('/\s+/', ' ', strip_tags((string)$meta_description)), 0, 160, '...')
         : 'AKSARA (Akses Data Provinsi Jawa Tengah Dalam Angka) — Portal resmi data statistik daerah BPS Provinsi Jawa Tengah.';
@@ -976,7 +980,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link <?= $isSearch ? 'active' : '' ?>" id="nav-link-jelajah" href="<?= base_url('home/search') ?>">
+                            <a class="nav-link <?= $isSearch ? 'active' : '' ?>" id="nav-link-jelajah" href="<?= base_url('jelajah') ?>">
                                 <i class="bi bi-compass-fill d-lg-none me-1"></i> Jelajah Data
                             </a>
                         </li>
@@ -1042,7 +1046,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                         <a href="<?= base_url('instansi') ?>" class="footer-link">
                             <span>Instansi</span>
                         </a>
-                        <a href="<?= base_url('home/search') ?>" class="footer-link">
+                        <a href="<?= base_url('jelajah') ?>" class="footer-link">
                             <span>Jelajah Data</span>
                         </a>
                         <a href="<?= base_url('admin/login') ?>" class="footer-link">

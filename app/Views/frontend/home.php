@@ -952,7 +952,7 @@
         <div class="search-hero-box mx-auto" id="hero-search-wrap" style="max-width: 860px; width: 100%;">
             <div class="position-relative w-100">
                 <!-- Search Content -->
-                <form action="<?= base_url('home/search') ?>" method="GET" class="w-100" id="hero-search-form">
+                <form action="<?= base_url('jelajah') ?>" method="GET" class="w-100" id="hero-search-form">
                     <div class="hero-search-single">
                         <i class="bi bi-search search-icon"></i>
                         <input type="text" name="q" id="hero-search-q" value="<?= htmlspecialchars($q ?? '') ?>" placeholder="Cari judul tabel..." autocomplete="off" aria-autocomplete="list" aria-controls="hero-ac-dropdown" aria-expanded="false">
@@ -970,7 +970,7 @@
             <div class="hero-quick-chips" aria-label="Pencarian cepat">
                 <span class="hero-quick-label">Coba cari:</span>
                 <?php foreach (['Penduduk', 'Pendidikan', 'Kesehatan', 'Pertanian', 'Pariwisata'] as $chip): ?>
-                    <a href="<?= base_url('home/search?q=' . rawurlencode($chip)) ?>" class="hero-quick-chip"><?= esc($chip) ?></a>
+                    <a href="<?= base_url('jelajah?q=' . rawurlencode($chip)) ?>" class="hero-quick-chip"><?= esc($chip) ?></a>
                 <?php endforeach; ?>
             </div>
         </div>
@@ -990,7 +990,7 @@
         </div>
 
         <div class="stats-metric-strip">
-            <a href="<?= base_url('home/search') ?>" class="stats-metric-cell">
+            <a href="<?= base_url('jelajah') ?>" class="stats-metric-cell">
                 <div class="stats-metric-left">
                     <div class="stats-metric-num">
                         <?= isset($total_tabel) ? number_format($total_tabel, 0, ',', '.') : '0' ?>
@@ -1047,7 +1047,7 @@
                         $logoFile = getOpdLogoFile($opd->id_unitkerja ?? '', $meta['catSlug']);
                     ?>
                         <div class="col-md-6 col-12">
-                            <a href="<?= base_url('home/search?opd_search=' . urlencode($opd->unitkerja_ind)) ?>" class="opd-strip-card" title="<?= esc($displayName) ?>">
+                            <a href="<?= base_url('jelajah?opd_search=' . urlencode($opd->unitkerja_ind)) ?>" class="opd-strip-card" title="<?= esc($displayName) ?>">
                                 <div class="opd-strip-icon <?= $logoFile !== '' ? 'has-logo' : '' ?>">
                                     <?php if ($logoFile !== ''): ?>
                                         <img src="<?= base_url('aset/images/instansi/' . $logoFile) ?>?v=1.0" alt="Logo <?= esc($displayName) ?>" width="34" height="34" loading="lazy" class="opd-strip-logo-img">
@@ -1176,7 +1176,7 @@
 
         <!-- Centered "Lihat Semua" Button -->
         <div class="text-center mt-4 pt-1">
-            <a href="<?= base_url('home/search') ?>" class="btn-opd-expand text-decoration-none" style="text-decoration: none !important; border-bottom: none !important;">
+            <a href="<?= base_url('jelajah') ?>" class="btn-opd-expand text-decoration-none" style="text-decoration: none !important; border-bottom: none !important;">
                 <span style="text-decoration: none !important; border-bottom: none !important;">Lihat Semua</span>
                 <i class="bi bi-arrow-right" style="text-decoration: none !important; border-bottom: none !important;"></i>
             </a>
@@ -1486,7 +1486,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var heroClear = document.getElementById('btn-clear-hero');
     var heroDropdown = document.getElementById('hero-ac-dropdown');
     var suggestUrl = <?= json_encode(base_url('home/suggest')) ?>;
-    var searchBaseUrl = <?= json_encode(base_url('home/search')) ?>;
+    var searchBaseUrl = <?= json_encode(base_url('jelajah')) ?>;
     var acTimer = null;
     var acController = null;
     var acActiveIdx = -1;

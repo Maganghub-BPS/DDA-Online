@@ -1,9 +1,48 @@
+<?php
+$docRoleKey = function_exists('current_user_role') ? current_user_role() : '';
+$docPageKey = isset($page) && is_scalar($page) ? (string) $page : 'dashboard';
+$docTitleMap = [
+    'dashboard'          => 'Dashboard',
+    'd_amain'            => 'Dashboard',
+    'l_dda'              => ($docRoleKey === 'walidata_opd') ? 'Lihat Data DDA' : 'Input Data DDA',
+    'l_dda_admin'        => ($docRoleKey === 'lo') ? 'Pemeriksaan Data DDA' : 'Input Data DDA',
+    'l_dda_new'          => 'Input Data DDA Baru',
+    'l_dda_periksa'      => ($docRoleKey === 'walidata_opd') ? 'Lihat Data DDA' : (($docRoleKey === 'walidata_vertikal') ? 'Input Data DDA' : 'Pemeriksaan Data DDA'),
+    'l_master_tabel'     => 'Master Tabel DDA',
+    'l_master_bab'       => 'Master Bab & Sub-Bab',
+    'f_master_tabel'     => 'Form Master Tabel',
+    'l_master_dimensi'   => 'Master Dimensi Tabel',
+    'l_master_tabel_opd' => (session()->get('admin_unitkerja') !== 'bps') ? 'Usulan Tabel Baru' : 'Review Usulan Tabel',
+    'l_unitkerja'        => 'Master Instansi',
+    'f_unitkerja'        => 'Form Master Instansi',
+    'l_manage_admin'     => 'Manajemen User',
+    'f_manage_admin'     => 'Form Manajemen User',
+    'l_master_tim'       => 'Master Tim',
+    'f_pengguna'         => 'Instansi Pengguna',
+    'l_forum'            => 'Forum Diskusi',
+    'l_forum_topik'      => in_array($docRoleKey, ['walidata_opd', 'walidata_vertikal'], true) ? 'Forum Diskusi' : 'Forum Topik',
+    'l_forum_komen'      => 'Forum Komentar',
+    'l_oi'               => 'Organization Info',
+    'report'             => 'Laporan Rekap',
+    'v_export_excel'     => 'Export Excel Multi-Tabel',
+    'matching_pdf'       => 'Matching PDF',
+    'f_passwod'          => 'Ganti Password',
+    'f_profil'           => 'Profil Saya',
+    'v_portal_tabel'     => 'View Portal Tabel',
+    'v_preview_bulk'     => 'Preview Bulk Update',
+    'f_generator_tabel'  => 'Generator Tabel Dinamis',
+    'v_tabel_dinamis'    => 'View Tabel Dinamis',
+    'l_log_aktivitas'    => 'Log Aktivitas',
+    'l_dokumen_surat'    => 'Surat Pengantar',
+];
+$docPageTitle = $docTitleMap[$docPageKey] ?? ucfirst(str_replace('_', ' ', $docPageKey));
+?>
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <title>.:: Jateng Dalam Angka ::.</title>
+    <title><?= esc($docPageTitle) ?> — AKSARA</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta charset="utf-8">
     <meta name="<?= csrf_token() ?>" content="<?= csrf_hash() ?>" id="meta-csrf">

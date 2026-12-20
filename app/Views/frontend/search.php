@@ -1205,7 +1205,7 @@
 
         <!-- SEARCH BAR (Modern Unified Capsule) -->
         <div class="mx-auto" style="max-width: 820px; width: 100%;">
-            <form action="<?= base_url('home/search') ?>" method="GET" id="search-form">
+            <form action="<?= base_url('jelajah') ?>" method="GET" id="search-form">
                 <input type="hidden" name="sort" id="input-sort" value="<?= esc($sort ?? 'nomor', 'attr') ?>">
                 <div class="filter-bar-horizontal">
                     
@@ -1282,7 +1282,7 @@
         }
         $params = array_filter($params, static fn($v) => $v !== null && $v !== '');
         $qs = http_build_query($params);
-        return base_url('home/search') . ($qs !== '' ? '?' . $qs : '');
+        return base_url('jelajah') . ($qs !== '' ? '?' . $qs : '');
     };
     $activeUnitLabel = $activeUnit;
     if ($activeUnit !== '' && !empty($unique_units)) {
@@ -1316,7 +1316,7 @@
                 <a href="<?= esc($buildFilterUrl(['unit' => '']), 'attr') ?>" class="filter-chip-remove" title="Hapus filter instansi" aria-label="Hapus filter instansi">&times;</a>
             </span>
         <?php endif; ?>
-        <a href="<?= base_url('home/search') ?>" class="filter-reset-link">Reset semua</a>
+        <a href="<?= base_url('jelajah') ?>" class="filter-reset-link">Reset semua</a>
     </div>
     <?php endif; ?>
 
@@ -1529,7 +1529,7 @@
                     $makePageUrl = function($p) use ($queryParams) {
                         $params = $queryParams;
                         $params['page'] = (int)$p;
-                        return base_url('home/search') . '?' . http_build_query($params);
+                        return base_url('jelajah') . '?' . http_build_query($params);
                     };
                     ?>
                     <div class="pagination-container">
@@ -1609,7 +1609,7 @@
                     <img src="<?= base_url('aset/img/empty-box.svg') ?>" alt="Data tidak ditemukan" class="empty-state-img">
                     <h4 class="empty-state-title">Tidak Ada Data Ditemukan</h4>
                     <p class="empty-state-subtitle">Maaf, tabel dengan kata kunci atau filter tersebut tidak tersedia.</p>
-                    <a href="<?= base_url('home/search') ?>" class="btn-reset-search">
+                    <a href="<?= base_url('jelajah') ?>" class="btn-reset-search">
                         <i class="bi bi-arrow-counterclockwise"></i>
                         <span>Tampilkan Semua Data</span>
                     </a>

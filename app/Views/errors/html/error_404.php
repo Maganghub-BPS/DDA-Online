@@ -12,7 +12,7 @@ $heading   = $isCustomTableMsg ? 'Tabel data tidak ditemukan' : 'Halaman tidak d
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 - <?= $escFn($heading) ?> | AKSARA Jawa Tengah</title>
+    <title><?= $escFn($heading) ?> (404) — AKSARA</title>
     <link rel="icon" type="image/png" href="<?= $escFn($logoUrl) ?>">
     <style>
         *, *::before, *::after {
