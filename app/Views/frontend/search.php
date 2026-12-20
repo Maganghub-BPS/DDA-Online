@@ -133,7 +133,7 @@
         ?>
         background-color: #eaf3fb;
         background-image: url('<?= base_url($searchBgFile) ?>?v=<?= $searchBgVer ?>');
-        background-size: cover;
+        background-size: 100% 100%;
         background-position: center bottom;
         background-repeat: no-repeat;
         z-index: 0;

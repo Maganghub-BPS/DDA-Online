@@ -28,10 +28,16 @@ $heroSearchBg = is_file(FCPATH . 'aset/images/hero-search-bg.webp')
         text-align: center;
         background-color: #eaf3fb;
         background-image: url('<?= $heroSearchBg ?>');
-        background-size: cover;
+        background-size: 100% 100%;
         background-position: center bottom;
         background-repeat: no-repeat;
         border-bottom: none;
+    }
+    @media (max-width: 991px) {
+        .instansi-hero {
+            background-size: cover;
+            background-position: center bottom;
+        }
     }
 
     .instansi-hero-inner {
