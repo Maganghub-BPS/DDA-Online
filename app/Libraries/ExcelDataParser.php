@@ -37,15 +37,17 @@ class ExcelDataParser
         }
 
         // 1. Muat Berkas Excel menggunakan PhpSpreadsheet
+        $spreadsheet = null;
         try {
             $reader = IOFactory::createReader('Xlsx');
-            // Hanya baca data, jangan format formula agar cepat & hemat memori
+            // Format angka/persen tetap dibaca untuk deteksi tipe sel di bawah
             $reader->setReadDataOnly(false);
             $spreadsheet = $reader->load($filePath);
         } catch (\Throwable $e) {
             throw new \Exception("Gagal membaca berkas Excel. Pastikan berkas berformat .xlsx yang valid. Error: " . $e->getMessage());
         }
 
+        try {
         // 2. Verifikasi Lembar Kerja Tersembunyi __METADATA_DDA__
         $metaSheet = $spreadsheet->getSheetByName('__METADATA_DDA__');
         if (!$metaSheet) {
@@ -984,6 +986,12 @@ class ExcelDataParser
             'skipped_cat_rows'  => $skippedCatRows,
             'cells_data'        => $cellsToUpsert,
         ];
+        } finally {
+            if ($spreadsheet instanceof Spreadsheet) {
+                $spreadsheet->disconnectWorksheets();
+            }
+            unset($spreadsheet);
+        }
     }
 
     /**

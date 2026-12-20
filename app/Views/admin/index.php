@@ -1379,6 +1379,28 @@
             }
         } catch (e) {}
     </script>
+    <style>
+        #aksaraTopProgress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: linear-gradient(90deg, #154679 0%, #2563eb 75%, #F26522 100%);
+            z-index: 2050;
+            pointer-events: none;
+            opacity: 0;
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+        }
+        #aksaraTopProgress.is-active {
+            opacity: 1;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #aksaraTopProgress {
+                transition: none;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -2120,6 +2142,84 @@
                     }
                 }
             });
+
+            // Top Progress Bar tipis dengan delay 150ms (tidak berkedip pada navigasi cepat)
+            (function() {
+                var bar = document.getElementById('aksaraTopProgress');
+                if (!bar) {
+                    bar = document.createElement('div');
+                    bar.id = 'aksaraTopProgress';
+                    bar.setAttribute('aria-hidden', 'true');
+                    document.body.appendChild(bar);
+                }
+                var showTimer = null;
+                var trickleTimer = null;
+                var safetyTimer = null;
+                var width = 0;
+
+                function startProgress(delayMs) {
+                    clearTimeout(showTimer);
+                    clearTimeout(safetyTimer);
+                    showTimer = setTimeout(function() {
+                        width = 18;
+                        bar.classList.add('is-active');
+                        bar.style.width = width + '%';
+                        clearInterval(trickleTimer);
+                        trickleTimer = setInterval(function() {
+                            if (width < 88) {
+                                width += Math.max(1, (90 - width) * 0.14);
+                                bar.style.width = width.toFixed(1) + '%';
+                            }
+                        }, 220);
+                        safetyTimer = setTimeout(finishProgress, 12000);
+                    }, typeof delayMs === 'number' ? delayMs : 150);
+                }
+
+                function finishProgress() {
+                    clearTimeout(showTimer);
+                    clearTimeout(safetyTimer);
+                    clearInterval(trickleTimer);
+                    if (!bar.classList.contains('is-active')) return;
+                    bar.style.width = '100%';
+                    setTimeout(function() {
+                        bar.classList.remove('is-active');
+                        setTimeout(function() { bar.style.width = '0%'; }, 200);
+                    }, 120);
+                }
+
+                function isDownloadOrExternalLink(a) {
+                    if (!a) return true;
+                    var rawHref = (a.getAttribute('href') || '').trim();
+                    if (!rawHref || rawHref === '#' || rawHref.charAt(0) === '#') return true;
+                    if (/^(javascript:|mailto:|tel:)/i.test(rawHref)) return true;
+                    if (a.hasAttribute('download')) return true;
+                    if ((a.getAttribute('target') || '').toLowerCase() === '_blank') return true;
+                    if (a.hasAttribute('data-bs-toggle') || a.hasAttribute('data-bs-dismiss')) return true;
+                    if (/download_template|export_excel|export_log|do_export|\.(xlsx|xls|pdf|docx|doc|csv|zip)(\?|$)/i.test(rawHref)) return true;
+                    try {
+                        var url = new URL(a.href, window.location.href);
+                        if (url.origin !== window.location.origin) return true;
+                        if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return true;
+                    } catch (err) {
+                        return true;
+                    }
+                    return false;
+                }
+
+                document.addEventListener('click', function(e) {
+                    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+                    if (!a || isDownloadOrExternalLink(a)) return;
+                    startProgress(150);
+                });
+
+                window.addEventListener('pageshow', finishProgress);
+
+                if (window.jQuery) {
+                    jQuery(document).on('ajaxStart', function() { startProgress(250); });
+                    jQuery(document).on('ajaxStop ajaxError', finishProgress);
+                }
+            })();
         });
     </script>
 </body>

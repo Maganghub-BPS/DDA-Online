@@ -669,8 +669,14 @@ class Admin extends BaseController
 		}
 
 		try {
-			$spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($file->getTempName());
+			$reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReaderForFile($file->getTempName());
+			if (method_exists($reader, 'setReadDataOnly')) {
+				$reader->setReadDataOnly(true);
+			}
+			$spreadsheet = $reader->load($file->getTempName());
 			$sheetRows = $spreadsheet->getActiveSheet()->toArray(null, false, false, false);
+			$spreadsheet->disconnectWorksheets();
+			unset($spreadsheet, $reader);
 		} catch (\Throwable $e) {
 			return $this->response->setStatusCode(400)->setJSON([
 				'status'     => 'error',
@@ -1036,8 +1042,14 @@ class Admin extends BaseController
 		}
 
 		try {
-			$spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($file->getTempName());
+			$reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReaderForFile($file->getTempName());
+			if (method_exists($reader, 'setReadDataOnly')) {
+				$reader->setReadDataOnly(true);
+			}
+			$spreadsheet = $reader->load($file->getTempName());
 			$sheetRows = $spreadsheet->getActiveSheet()->toArray(null, false, false, false);
+			$spreadsheet->disconnectWorksheets();
+			unset($spreadsheet, $reader);
 		} catch (\Throwable $e) {
 			return $this->response->setStatusCode(400)->setJSON([
 				'status'     => 'error',
