@@ -26,7 +26,7 @@
         padding: 0 24px 0 0 !important;
         line-height: normal !important;
         font-size: 0.95rem !important;
-        font-family: 'Inter', "Inter Fallback", sans-serif !important;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
         font-weight: 600 !important;
         text-align: left !important;
         display: block !important;
@@ -59,7 +59,7 @@
         border: 1px solid #cbd5e1 !important;
         padding: 7px 12px !important;
         font-size: 0.9rem !important;
-        font-family: 'Inter', "Inter Fallback", sans-serif !important;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
         color: #0f172a !important;
         outline: none !important;
         box-shadow: none !important;
@@ -79,7 +79,7 @@
     .select2-results__option {
         padding: 10px 18px !important;
         font-size: 0.92rem !important;
-        font-family: 'Inter', "Inter Fallback", sans-serif !important;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
         color: #334155 !important;
         font-weight: 500 !important;
         line-height: 1.4 !important;
@@ -147,7 +147,7 @@
 
     /* Hero Title & Typography matching Beranda */
     .hero-title {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: clamp(2.1rem, 3.8vw, 3rem);
         font-weight: 800;
         letter-spacing: -0.04em;
@@ -170,7 +170,7 @@
         max-width: 680px;
         font-weight: 500;
         line-height: 1.65;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         margin: 0 auto 36px;
     }
 
@@ -288,7 +288,7 @@
         width: 100%;
         outline: none;
         font-size: 0.95rem;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         color: #0f172a;
         font-weight: 500;
     }
@@ -304,7 +304,7 @@
         width: 100%;
         outline: none;
         font-size: 0.95rem;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         color: #0f172a;
         font-weight: 500;
         cursor: pointer;
@@ -357,7 +357,7 @@
         border: none;
         padding: 12px 28px;
         border-radius: 50px;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-weight: 700;
         font-size: 0.95rem;
         letter-spacing: 0.3px;
@@ -414,7 +414,7 @@
 
     .tcc-agency {
         color: #475569;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 0.78rem;
         font-weight: 600;
         line-height: 1.35;
@@ -445,7 +445,7 @@
     }
 
     .tcc-title {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 1.05rem;
         font-weight: 700;
         color: #0f172a;
@@ -496,7 +496,7 @@
         border: 1px solid rgba(21, 70, 121, 0.12);
         border-radius: 50px;
         padding: 7px 18px;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 0.84rem;
         font-weight: 700;
         text-decoration: none;
@@ -598,7 +598,7 @@
     }
 
     .ln-number {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 1.25rem;
         font-weight: 800;
         color: var(--text-main);
@@ -645,13 +645,13 @@
 
     /* Result Count Text (Pure Text) */
     .result-count-text {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 0.95rem;
         color: #475569;
         font-weight: 500;
     }
     .result-count-text .highlight-num {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-weight: 700;
         color: var(--bps-blue);
         margin: 0 2px;
@@ -695,7 +695,7 @@
         align-items: center;
         justify-content: center;
         text-decoration: none;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-weight: 700;
         font-size: 0.95rem;
         color: #475569;
@@ -801,7 +801,7 @@
     }
     
     .rc-number {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 1.45rem;
         font-weight: 800;
         color: #cbd5e1;
@@ -819,7 +819,7 @@
     }
     
     .rc-title {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 1.12rem;
         font-weight: 700;
         color: var(--bps-blue);
@@ -1246,7 +1246,7 @@
     }
 
     .empty-state-title {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 1.35rem;
         font-weight: 700;
         color: #1e293b;
@@ -1255,7 +1255,7 @@
     }
 
     .empty-state-subtitle {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 0.94rem;
         color: #64748b;
         margin-bottom: 24px;
@@ -1269,7 +1269,7 @@
         gap: 8px;
         padding: 9.5px 26px;
         border-radius: 50px;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 0.92rem;
         font-weight: 600;
         color: var(--bps-blue);

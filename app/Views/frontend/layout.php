@@ -60,7 +60,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <!-- Bootstrap Icons -->
@@ -119,11 +119,11 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
         }
 
         *, body, button, input, select, textarea, h1, h2, h3, h4, h5, h6, .navbar-brand, .nav-link {
-            font-family: 'Inter', "Inter Fallback", sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         }
 
         body {
-            font-family: 'Inter', "Inter Fallback", sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             background-color: var(--bg-body);
             color: var(--text-main);
             display: flex;
@@ -132,9 +132,9 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             overflow-x: clip;
         }
 
-        /* Headings use Inter */
+        /* Headings use Plus Jakarta Sans */
         h1, h2, h3, h4, h5, h6, .navbar-brand {
-            font-family: 'Inter', "Inter Fallback", sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         }
 
         h1, h2, .stats-section-title, .judul-tabel-ind {
@@ -188,7 +188,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
 
         /* Brand Logo Typography & Modern Logo Mark */
         .navbar-brand {
-            font-family: 'Inter', "Inter Fallback", sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             font-weight: 800;
             font-size: 1.45rem;
             display: flex;
@@ -222,7 +222,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             font-size: 0.8rem;
             font-weight: 600;
             letter-spacing: 0.1px;
-            font-family: 'Inter', "Inter Fallback", sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             line-height: 1.2;
             margin-top: 2px;
             color: #64748b;
@@ -230,7 +230,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
 
         /* Clean Standard Navbar Navigation */
         .navbar-custom .nav-link {
-            font-family: 'Inter', "Inter Fallback", sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             font-weight: 600;
             font-size: 0.98rem;
             padding: 8px 16px !important;
@@ -300,7 +300,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             justify-content: center;
             gap: 8px;
             padding: 8px 22px !important;
-            font-family: 'Inter', "Inter Fallback", sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             font-weight: 700;
             font-size: 0.93rem;
             line-height: 1.2;
@@ -538,7 +538,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
         }
 
         .footer-brand-title {
-            font-family: 'Inter', "Inter Fallback", sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             font-weight: 800;
             font-size: 1.55rem;
             letter-spacing: -0.4px;
@@ -547,7 +547,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
         }
 
         .footer-brand-subtitle {
-            font-family: 'Inter', "Inter Fallback", sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             font-size: 0.84rem;
             font-weight: 600;
             color: #94a3b8;
@@ -557,7 +557,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
         }
 
         .footer-desc {
-            font-family: 'Inter', "Inter Fallback", sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             font-size: 0.92rem;
             color: #cbd5e1;
             line-height: 1.65;
@@ -595,7 +595,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
         /* Headings */
         .footer-title {
             color: #ffffff;
-            font-family: 'Inter', "Inter Fallback", sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             font-weight: 700;
             font-size: 1.05rem;
             letter-spacing: -0.2px;
@@ -616,7 +616,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             align-items: flex-start;
             font-size: 0.92rem;
             font-weight: 500;
-            font-family: 'Inter', "Inter Fallback", sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             transition: all 0.22s ease;
             width: fit-content;
             line-height: 1.4;
@@ -679,14 +679,14 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             color: #94a3b8;
             font-weight: 700;
             margin-bottom: 2px;
-            font-family: 'Inter', "Inter Fallback", sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         }
 
         .footer-contact-val {
             font-size: 0.9rem;
             color: #f1f5f9;
             line-height: 1.5;
-            font-family: 'Inter', "Inter Fallback", sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             font-weight: 500;
             transition: color 0.2s ease;
         }
@@ -758,7 +758,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
         .footer-copyright {
             font-size: 0.88rem;
             color: #94a3b8;
-            font-family: 'Inter', "Inter Fallback", sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         }
         .footer-copyright strong {
             color: #e2e8f0;
@@ -814,7 +814,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             pointer-events: none;
             transition: all 0.25s ease;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            font-family: 'Inter', "Inter Fallback", sans-serif;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         }
         .latifa-tooltip::after {
             content: '';

@@ -19,7 +19,7 @@
     }
 
     .hero-title-airy {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 3.8rem;
         font-weight: 800;
         color: white;
@@ -64,7 +64,7 @@
     }
 
     .stats-section-title {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 2rem;
         font-weight: 800;
         color: #0f172a;
@@ -121,7 +121,7 @@
     }
 
     .stats-metric-num {
-        font-family: 'Inter', "Inter Fallback", -apple-system, sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 2.6rem;
         font-weight: 800;
         letter-spacing: -0.04em;
@@ -136,7 +136,7 @@
     }
 
     .stats-metric-meta h3 {
-        font-family: 'Inter', "Inter Fallback", -apple-system, sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 0.98rem;
         font-weight: 700;
         color: #0f172a;
@@ -251,7 +251,7 @@
         border-radius: 8px;
         font-weight: 700;
         transition: background-color 0.15s ease;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         letter-spacing: 0.5px;
         font-size: 1.1rem;
         padding: 12px 24px;
@@ -308,7 +308,7 @@
         transition: 0.3s;
     }
 
-    .feature-compact h5 { font-family: 'Inter', "Inter Fallback", sans-serif; font-weight: 700; font-size: 1.3rem; color: var(--text-main); margin-bottom: 12px; }
+    .feature-compact h5 { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; font-weight: 700; font-size: 1.3rem; color: var(--text-main); margin-bottom: 12px; }
     .feature-compact p { font-size: 0.95rem; color: var(--text-muted); margin: 0; line-height: 1.6; }
 
     /* ===== CREATIVE MODERN INSTANSI DIRECTORY (SIDEBAR + SLIM HORIZONTAL CARDS) ===== */
@@ -394,7 +394,7 @@
     }
 
     .opd-strip-name {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-weight: 700;
         font-size: 0.92rem;
         color: #0f172a;
@@ -437,7 +437,7 @@
         border: none;
         border-radius: 50px;
         padding: 12px 36px;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-weight: 700;
         font-size: 0.96rem;
         letter-spacing: 0.3px;
@@ -499,7 +499,7 @@
         border: 1px solid #e2e8f0;
         border-radius: 50px;
         padding: 12px 34px;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-weight: 700;
         font-size: 0.95rem;
         display: inline-flex;
@@ -624,7 +624,7 @@
 
     .tcc-agency {
         color: #475569;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 0.78rem;
         font-weight: 600;
         line-height: 1.35;
@@ -656,7 +656,7 @@
 
     /* 2. Judul (Title) */
     .tcc-title {
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 1.05rem;
         font-weight: 700;
         color: #0f172a;
@@ -708,7 +708,7 @@
         border: 1px solid rgba(21, 70, 121, 0.12);
         border-radius: 50px;
         padding: 7px 18px;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 0.84rem;
         font-weight: 700;
         text-decoration: none;
@@ -761,7 +761,7 @@
         border-radius: 10px;
     }
 
-    .section-title h3 { font-size: 2.2rem; font-weight: 800; color: var(--bps-blue); margin-bottom: 8px; font-family: 'Inter', "Inter Fallback", sans-serif;}
+    .section-title h3 { font-size: 2.2rem; font-weight: 800; color: var(--bps-blue); margin-bottom: 8px; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;}
     .section-title p { color: var(--text-muted); font-size: 0.9rem; }
 
     @media (max-width: 991px) {
@@ -833,7 +833,7 @@
         background: transparent;
         outline: none;
         font-size: 1.02rem;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         color: #0f172a;
         flex: 1;
         min-width: 0;
@@ -889,7 +889,7 @@
         height: 44px;
         padding: 0 32px;
         border-radius: 50px;
-        font-family: 'Inter', "Inter Fallback", sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-weight: 700;
         font-size: 0.98rem;
         letter-spacing: 0.2px;
