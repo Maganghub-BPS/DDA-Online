@@ -42,7 +42,7 @@ $docPageTitle = $docTitleMap[$docPageKey] ?? ucfirst(str_replace('_', ' ', $docP
 
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <title><?= esc($docPageTitle) ?> — AKSARA</title>
+    <title><?= esc($docPageTitle) ?> - AKSARA</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta charset="utf-8">
     <meta name="<?= csrf_token() ?>" content="<?= csrf_hash() ?>" id="meta-csrf">
@@ -1727,7 +1727,7 @@ $docPageTitle = $docTitleMap[$docPageKey] ?? ucfirst(str_replace('_', ' ', $docP
 
             <div class="sidebar-footer">
                 <div class="sidebar-copyright">
-                    <span>BPS Provinsi Jawa Tengah — AKSARA</span>
+                    <span>BPS Provinsi Jawa Tengah - AKSARA</span>
                 </div>
             </div>
         </aside>

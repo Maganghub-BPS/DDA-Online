@@ -9,7 +9,7 @@ $escFn   = static fn(string $v): string => function_exists('esc') ? esc($v) : ht
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <title>Gangguan Sementara — AKSARA</title>
+    <title>Gangguan Sementara - AKSARA</title>
     <link rel="icon" type="image/png" href="<?= $escFn($logoUrl) ?>">
     <style>
         *, *::before, *::after {

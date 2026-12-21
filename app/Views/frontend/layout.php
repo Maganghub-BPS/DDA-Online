@@ -14,13 +14,13 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php
     if ($isBeranda) {
-        $pageTitleFull = 'AKSARA — Portal Data Statistik Jawa Tengah';
+        $pageTitleFull = 'AKSARA - Portal Data Statistik Jawa Tengah';
     } else {
-        $pageTitleFull = (isset($title) && trim((string)$title) !== '' ? trim((string)$title) . ' — ' : '') . 'AKSARA';
+        $pageTitleFull = (isset($title) && trim((string)$title) !== '' ? trim((string)$title) . ' - ' : '') . 'AKSARA';
     }
     $pageMetaDesc  = isset($meta_description) && trim((string)$meta_description) !== ''
         ? mb_strimwidth(preg_replace('/\s+/', ' ', strip_tags((string)$meta_description)), 0, 160, '...')
-        : 'AKSARA (Akses Data Provinsi Jawa Tengah Dalam Angka) — Portal resmi data statistik daerah BPS Provinsi Jawa Tengah.';
+        : 'AKSARA (Akses Data Provinsi Jawa Tengah Dalam Angka) - Portal resmi data statistik daerah BPS Provinsi Jawa Tengah.';
     $pageOgUrl     = isset($canonical_url) && trim((string)$canonical_url) !== '' ? trim((string)$canonical_url) : current_url();
     $pageOgImage   = base_url('aset/images/logo-aksara.png');
 ?>
@@ -29,7 +29,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
     <link rel="canonical" href="<?= esc($pageOgUrl) ?>">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="id_ID">
-    <meta property="og:site_name" content="AKSARA – BPS Provinsi Jawa Tengah">
+    <meta property="og:site_name" content="AKSARA - BPS Provinsi Jawa Tengah">
     <meta property="og:title" content="<?= esc($pageTitleFull) ?>">
     <meta property="og:description" content="<?= esc($pageMetaDesc) ?>">
     <meta property="og:url" content="<?= esc($pageOgUrl) ?>">
