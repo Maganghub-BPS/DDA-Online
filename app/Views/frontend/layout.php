@@ -3,6 +3,7 @@ $uri = uri_string();
 $isHome = ($uri == '' || $uri == '/' || strpos($uri, 'search') !== false || strpos($uri, 'jelajah') !== false || strpos($uri, 'instansi') !== false || strpos($uri, 'kebijakan-privasi') !== false);
 $isBeranda = ($uri == '' || $uri == '/' || $uri == 'home' || $uri == 'home/index' || current_url() == base_url() || current_url() == base_url('home'));
 $isInstansi = (strpos($uri, 'instansi') !== false || strpos(current_url(), 'instansi') !== false);
+$isPrivacy = (strpos($uri, 'kebijakan-privasi') !== false || strpos(current_url(), 'kebijakan-privasi') !== false);
 $isSearch = (strpos($uri, 'search') !== false || strpos($uri, 'jelajah') !== false || strpos(current_url(), 'search') !== false || strpos(current_url(), 'jelajah') !== false);
 $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !== false);
 ?>
@@ -48,7 +49,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
         $preloadHeroFile = '';
         if ($isBeranda) {
             $preloadHeroFile = is_file(FCPATH . 'aset/images/hero-home-bg.webp') ? 'aset/images/hero-home-bg.webp' : 'aset/images/hero-home-bg.jpeg';
-        } elseif ($isSearch || $isInstansi) {
+        } elseif ($isSearch || $isInstansi || $isPrivacy) {
             $preloadHeroFile = is_file(FCPATH . 'aset/images/hero-search-bg.webp') ? 'aset/images/hero-search-bg.webp' : 'aset/images/hero-search-bg.jpeg';
         }
         if ($preloadHeroFile !== '' && is_file(FCPATH . $preloadHeroFile)):
@@ -69,10 +70,17 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
         @view-transition {
             navigation: auto;
         }
+        html {
+            background-color: #f8fafc;
+        }
+        ::view-transition {
+            background-color: #f8fafc;
+        }
         ::view-transition-old(root),
         ::view-transition-new(root) {
             animation-duration: 115ms;
             animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+            mix-blend-mode: normal;
         }
         @media (min-width: 992px) {
             .navbar-custom {
