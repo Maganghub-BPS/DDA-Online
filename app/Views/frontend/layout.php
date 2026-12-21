@@ -893,6 +893,17 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             color: #ffffff;
         }
         @media (max-width: 767.98px) {
+            footer {
+                padding-bottom: 28px !important;
+            }
+            footer .footer-link {
+                padding: 3px 0;
+            }
+            footer .row > .col-6,
+            footer .row > .col-12.col-md-4 {
+                padding-top: 16px;
+                border-top: 1px solid rgba(255, 255, 255, 0.08);
+            }
             .footer-bottom {
                 justify-content: center;
                 text-align: center;

@@ -911,18 +911,170 @@
         color: #ffffff;
         outline: none;
     }
-    @media (max-width: 576px) {
+    @media (max-width: 767.98px) {
+        .hero-section {
+            padding: 96px 14px 44px !important;
+            min-height: auto !important;
+        }
+        .hero-section .hero-title {
+            font-size: 2.1rem !important;
+            line-height: 1.14 !important;
+            margin-bottom: 10px !important;
+        }
+        .hero-section .hero-desc {
+            font-size: 0.94rem !important;
+            line-height: 1.48 !important;
+            margin-bottom: 18px !important;
+            padding-bottom: 0 !important;
+        }
         .hero-search-single {
-            padding: 4px 6px 4px 16px;
-            min-height: 48px;
+            border-radius: 14px;
+            padding: 5px 5px 5px 13px;
+            min-height: 50px;
+            height: 50px;
+        }
+        .hero-search-single .search-icon {
+            font-size: 1rem;
+            margin-right: 9px;
         }
         .hero-search-single input {
+            font-size: 16px;
+            padding: 0;
+        }
+        .hero-search-single input::placeholder {
             font-size: 0.92rem;
         }
         .btn-hero-search {
             height: 40px;
-            padding: 0 22px;
+            padding: 0 18px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+        }
+        .hero-quick-chips {
+            display: none !important;
+        }
+        .hero-ac-dropdown {
+            max-height: 50vh;
+            overflow-y: auto;
+            border-radius: 14px;
+        }
+        .stats-overview-section {
+            padding: 32px 0 26px;
+        }
+        .stats-section-title {
+            font-size: 1.45rem;
+            margin-bottom: 6px;
+        }
+        .stats-section-subtitle {
+            font-size: 0.84rem;
+            line-height: 1.45;
+        }
+        .stats-metric-cell {
+            padding: 15px 16px;
+            gap: 12px;
+        }
+        .stats-metric-left {
+            flex-direction: row;
+            align-items: center;
+            gap: 13px;
+        }
+        .stats-metric-num {
+            font-size: 1.9rem;
+            min-width: 72px;
+        }
+        .stats-metric-meta h3 {
             font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+        .stats-metric-meta p {
+            font-size: 0.78rem;
+            line-height: 1.35;
+        }
+        .stats-metric-link {
+            font-size: 0;
+            gap: 0;
+        }
+        .stats-metric-link i {
+            font-size: 1rem;
+        }
+        .instansi-section,
+        .tabel-terbaru-section,
+        .portal-features-section {
+            padding-top: 32px !important;
+            padding-bottom: 32px !important;
+        }
+        .opd-strip-card {
+            padding: 11px 13px;
+            min-height: 62px;
+            gap: 11px;
+            border-radius: 13px;
+            transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+        }
+        .opd-strip-card:active {
+            transform: scale(0.99);
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+        }
+        .opd-strip-icon,
+        .opd-strip-icon.has-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+        }
+        .opd-strip-name {
+            font-size: 0.86rem;
+        }
+        .opd-strip-meta {
+            font-size: 0.76rem;
+            font-variant-numeric: tabular-nums;
+        }
+        .tabel-terbaru-swiper .table-clean-card {
+            padding: 16px 15px 14px;
+            border-radius: 14px;
+        }
+        .tabel-terbaru-swiper .tcc-title {
+            font-size: 0.94rem;
+            line-height: 1.42;
+            min-height: 0;
+            margin-bottom: 12px;
+        }
+        .tabel-terbaru-swiper .tcc-footer {
+            padding-top: 11px;
+        }
+        .portal-features-section .row > [class*="col-"] {
+            flex: 0 0 50%;
+            max-width: 50%;
+        }
+        .portal-feat-card {
+            padding: 15px 13px;
+            border-radius: 13px;
+        }
+        .portal-feat-icon {
+            width: 36px;
+            height: 36px;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+        .portal-feat-title {
+            font-size: 0.84rem;
+            line-height: 1.3;
+            margin-bottom: 5px;
+        }
+        .portal-feat-desc {
+            font-size: 0.75rem;
+            line-height: 1.42;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .hero-search-single {
+            padding: 5px 5px 5px 13px;
+            min-height: 50px;
+        }
+        .btn-hero-search {
+            height: 40px;
+            padding: 0 18px;
+            font-size: 0.88rem;
         }
     }
 </style>
@@ -1455,8 +1607,8 @@ document.addEventListener('DOMContentLoaded', function() {
         var slideCount = swiperEl.querySelectorAll('.swiper-slide').length;
         if (slideCount > 0) {
             new Swiper('.tabel-terbaru-swiper', {
-                slidesPerView: 1,
-                spaceBetween: 20,
+                slidesPerView: 1.15,
+                spaceBetween: 12,
                 loop: slideCount > 4,
                 autoplay: slideCount > 1 ? {
                     delay: 3500,

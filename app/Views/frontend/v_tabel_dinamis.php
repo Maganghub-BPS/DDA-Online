@@ -561,6 +561,7 @@ $isConfigured  = ($indikator && $dimCount >= 2);
         text-align: right !important;
         padding-right: 12px !important;
         padding-left: 8px !important;
+        font-variant-numeric: tabular-nums;
     }
 
     /* Baris Kategori Wilayah / Master Divider */
@@ -726,6 +727,16 @@ $isConfigured  = ($indikator && $dimCount >= 2);
             font-size: 0.82rem;
             line-height: 1.44;
         }
+        .dda-body {
+            padding: 14px 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            min-height: 0;
+        }
+        .table-responsive-dda {
+            margin-bottom: 16px;
+            border-radius: 10px;
+        }
     }
 
     /* Print Styles */
@@ -879,7 +890,7 @@ $isConfigured  = ($indikator && $dimCount >= 2);
 
             <div class="table-wrapper">
                 <!-- Mobile swipe tip -->
-                <div class="d-block d-md-none text-muted small mb-2 px-1">
+                <div class="d-block d-md-none text-muted small mb-2 px-1 mobile-scroll-hint">
                     <i class="bi bi-arrow-left-right me-1 text-primary"></i>
                     <span>Geser tabel ke kanan/kiri untuk melihat seluruh kolom data</span>
                 </div>

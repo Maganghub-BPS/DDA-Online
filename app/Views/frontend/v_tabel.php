@@ -1036,6 +1036,19 @@ function get_dda_label_nested($col)
                 font-size: 0.82rem;
                 line-height: 1.44;
             }
+            .dda-body {
+                padding: 14px 12px 20px;
+                border-radius: 12px;
+                margin-bottom: 24px;
+                min-height: 0;
+            }
+            .table-responsive-dda {
+                margin-bottom: 16px;
+                border-radius: 10px;
+            }
+            .main-table tbody td {
+                font-variant-numeric: tabular-nums;
+            }
         }
 
         @media (max-width: 480px) {

@@ -306,6 +306,114 @@ $heroSearchBg = is_file(FCPATH . 'aset/images/hero-search-bg.webp')
             grid-column: span 1;
         }
     }
+
+    @media (max-width: 767.98px) {
+        .privacy-hero {
+            padding: 92px 14px 52px;
+            text-align: left;
+        }
+        .privacy-hero h1 {
+            font-size: 1.65rem;
+            margin-bottom: 6px;
+        }
+        .privacy-hero p {
+            font-size: 0.88rem;
+            line-height: 1.48;
+            margin: 0 0 12px;
+        }
+        .privacy-updated {
+            font-size: 0.78rem;
+            background: rgba(255, 255, 255, 0.88);
+            color: #334155;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(203, 213, 225, 0.75);
+        }
+        .privacy-wrap {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
+            padding: 0 0 36px;
+        }
+        .privacy-toc {
+            position: sticky;
+            top: 64px;
+            z-index: 15;
+            min-width: 0;
+            max-width: 100%;
+            margin: 0 -12px;
+            border-radius: 0;
+            border-left: 0;
+            border-right: 0;
+            border-top: 0;
+            background: rgba(248, 250, 252, 0.96);
+            backdrop-filter: blur(8px);
+            padding: 10px 12px;
+            overflow: hidden;
+        }
+        .privacy-toc-title {
+            display: none;
+        }
+        .privacy-toc-list {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            gap: 8px;
+            max-width: 100%;
+        }
+        .privacy-toc-list::-webkit-scrollbar {
+            display: none;
+        }
+        .privacy-toc-list a {
+            white-space: nowrap;
+            flex-shrink: 0;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .privacy-toc-list a.active {
+            background: #eff6ff;
+            border-color: rgba(21, 70, 121, 0.28);
+            color: #154679;
+        }
+        .privacy-doc {
+            min-width: 0;
+            max-width: 100%;
+            padding: 20px 16px;
+            border-radius: 14px;
+        }
+        .privacy-section {
+            scroll-margin-top: 126px;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        .privacy-section h2 {
+            font-size: 1.04rem;
+        }
+        .privacy-section p,
+        .privacy-section li {
+            font-size: 0.9rem;
+            line-height: 1.66;
+            overflow-wrap: anywhere;
+        }
+        .privacy-doc-footer {
+            flex-direction: column;
+            align-items: stretch;
+            text-align: center;
+            gap: 10px;
+            margin-top: 22px;
+            padding-top: 16px;
+        }
+        .btn-privacy-back {
+            width: 100%;
+            min-height: 44px;
+            justify-content: center;
+            border-radius: 12px;
+        }
+    }
 </style>
 
 <section class="privacy-hero">
@@ -346,9 +454,9 @@ $heroSearchBg = is_file(FCPATH . 'aset/images/hero-search-bg.webp')
                         Untuk akun <strong>Walidata</strong> yang masuk menggunakan layanan <em>Login dengan Google</em> (OAuth 2.0), AKSARA hanya meminta informasi profil dasar (scope <code>openid</code>, <code>email</code>, dan <code>profile</code>), meliputi:
                     </p>
                     <ul>
-                        <li><strong>Alamat Email Google</strong> — digunakan untuk mencocokkan akun dengan daftar Walidata terdaftar (<em>whitelist</em>) pada sistem AKSARA.</li>
-                        <li><strong>ID Akun Google (<code>sub</code>)</strong> — disimpan untuk menautkan identitas akun secara aman agar mencegah penyalahgunaan akses.</li>
-                        <li><strong>Nama &amp; Foto Profil Dasar</strong> — digunakan untuk menampilkan identitas pengguna di antarmuka portal pengelola data.</li>
+                        <li><strong>Alamat Email Google:</strong> digunakan untuk mencocokkan akun dengan daftar Walidata terdaftar (<em>whitelist</em>) pada sistem AKSARA.</li>
+                        <li><strong>ID Akun Google (<code>sub</code>):</strong> disimpan untuk menautkan identitas akun secara aman agar mencegah penyalahgunaan akses.</li>
+                        <li><strong>Nama &amp; Foto Profil Dasar:</strong> digunakan untuk menampilkan identitas pengguna di antarmuka portal pengelola data.</li>
                     </ul>
                     <div class="privacy-callout">
                         AKSARA <strong>tidak</strong> mengakses, membaca, mengubah, atau menyimpan data pribadi lain dari akun Google Anda (seperti Gmail, Google Drive, Kalender, atau Kontak). Penggunaan informasi yang diterima dari Google API mematuhi <em>Google API Services User Data Policy</em>, termasuk ketentuan <em>Limited Use</em>.
