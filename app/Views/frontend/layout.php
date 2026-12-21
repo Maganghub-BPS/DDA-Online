@@ -404,6 +404,10 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                 height: 64px;
                 padding: 0 16px;
                 border-bottom: 1px solid #e2e8f0;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
             }
             #navbarNav .offcanvas-title {
                 font-size: 0.95rem;
@@ -420,6 +424,8 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
+                flex-shrink: 0;
+                margin-left: auto;
             }
             #navbarNav .offcanvas-body {
                 padding: 14px;

@@ -297,13 +297,91 @@ $heroSearchBg = is_file(FCPATH . 'aset/images/hero-search-bg.webp')
         }
     }
 
-    @media (max-width: 575.98px) {
+    @media (max-width: 767.98px) {
         .instansi-hero {
-            padding: 108px 16px 36px;
+            min-height: auto;
+            padding: 92px 14px 22px;
+            text-align: left;
+        }
+        .instansi-hero h1 {
+            font-size: 1.65rem;
+            margin-bottom: 6px;
+        }
+        .instansi-hero p {
+            font-size: 0.88rem;
+            line-height: 1.4;
+            margin: 0 0 14px;
+        }
+        .inst-search-bar {
+            max-width: 100%;
+            border-radius: 14px;
+            padding: 0 10px 0 14px;
+            height: 46px;
+        }
+        .inst-search-bar input {
+            font-size: 16px;
+            padding: 0;
         }
         .instansi-directory-body {
-            padding: 24px 0 48px;
+            padding: 14px 0 42px;
         }
+        .inst-filter-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+            margin-bottom: 12px;
+            border-bottom: none;
+        }
+        .inst-cat-pills {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            gap: 18px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .inst-cat-pills::-webkit-scrollbar {
+            display: none;
+        }
+        .inst-cat-pill {
+            white-space: nowrap;
+            flex-shrink: 0;
+            font-size: 0.86rem;
+            padding: 8px 2px 10px;
+        }
+        .inst-result-count {
+            font-size: 0.8rem;
+            padding-bottom: 0;
+        }
+        .inst-dir-grid {
+            gap: 9px;
+        }
+        .inst-dir-card {
+            padding: 12px 13px;
+            gap: 12px;
+            border-radius: 13px;
+            transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+        }
+        .inst-dir-card:active {
+            transform: scale(0.99);
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+        }
+        .inst-dir-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+        }
+        .inst-dir-name {
+            font-size: 0.88rem;
+        }
+        .inst-dir-meta {
+            font-size: 0.79rem;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    @media (max-width: 575.98px) {
         .inst-dir-grid {
             grid-template-columns: 1fr;
         }
