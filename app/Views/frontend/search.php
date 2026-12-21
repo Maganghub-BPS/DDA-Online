@@ -909,16 +909,74 @@
     @media (max-width: 768px) {
         .result-card {
             flex-direction: column;
-            align-items: flex-start;
-            padding: 20px;
-            gap: 16px;
+            align-items: stretch;
+            padding: 15px 15px 13px;
+            gap: 8px;
+            border-radius: 14px;
+            transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
         }
-        .rc-number {
-            font-size: 1.25rem;
-            text-align: left;
+        .result-card:active {
+            transform: scale(0.99);
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+        }
+        .result-card .rc-number {
+            display: none;
+        }
+        .result-card .rc-content {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .result-card .rc-meta {
+            order: -1;
+            gap: 6px;
+        }
+        .result-card .rc-title {
+            font-size: 0.96rem;
+            line-height: 1.42;
+            margin-bottom: 2px;
+            color: #0d2c4d;
+        }
+        .result-card .rc-title::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            border-radius: 14px;
+        }
+        .rc-badge-opd {
+            font-size: 0.76rem;
+            max-width: 100%;
+        }
+        .rc-badge-opd span {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .rc-action {
             display: none;
+        }
+        .rc-mobile-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 9px;
+            margin-top: 2px;
+            border-top: 1px solid #f1f5f9;
+            font-size: 0.78rem;
+        }
+        .rc-mobile-num {
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            color: #64748b;
+        }
+        .rc-mobile-open {
+            font-weight: 700;
+            color: var(--bps-blue);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
     }
 
@@ -952,6 +1010,218 @@
             height: 48px;
             border-radius: 12px;
         }
+    }
+
+    @media (max-width: 767.98px) {
+        .page-header {
+            padding: 92px 14px 26px;
+            text-align: left !important;
+        }
+        .page-header .hero-title {
+            font-size: 1.65rem;
+            margin-bottom: 6px !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+        }
+        .page-header .hero-subtitle {
+            font-size: 0.88rem;
+            line-height: 1.4;
+            margin-bottom: 14px !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+        }
+        .filter-bar-horizontal {
+            flex-direction: row;
+            flex-wrap: wrap;
+            border-radius: 16px;
+            padding: 10px;
+            gap: 8px;
+        }
+        .fb-group.fb-keyword {
+            flex: 1 0 100%;
+            width: 100%;
+            height: 44px;
+            padding: 0 12px;
+            border-radius: 11px;
+        }
+        .fb-group.fb-keyword input {
+            font-size: 16px;
+        }
+        .fb-group.fb-opd {
+            flex: 1 1 0;
+            width: auto;
+            min-width: 0 !important;
+            height: 42px;
+            padding: 0 10px;
+            border-radius: 11px;
+        }
+        .fb-group.fb-opd .select2-container--default .select2-selection--single .select2-selection__rendered {
+            font-size: 0.86rem !important;
+            padding-right: 20px !important;
+        }
+        .fb-group.select-group::after {
+            right: 10px;
+        }
+        .btn-search-bar {
+            width: auto;
+            height: 42px;
+            padding: 0 16px;
+            border-radius: 11px;
+            font-size: 0.88rem;
+            gap: 6px;
+        }
+        .select2-search--dropdown .select2-search__field {
+            font-size: 16px !important;
+            padding: 9px 12px !important;
+        }
+        .select2-results__options {
+            max-height: 45vh !important;
+        }
+        .select2-results__option {
+            padding: 12px 16px !important;
+            font-size: 0.9rem !important;
+        }
+        #search-results-container {
+            padding-top: 18px !important;
+            padding-bottom: 36px !important;
+        }
+        .active-filters-bar {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            padding-bottom: 4px;
+            margin-bottom: 12px;
+        }
+        .active-filters-bar::-webkit-scrollbar {
+            display: none;
+        }
+        .active-filters-label {
+            display: none;
+        }
+        .filter-chip {
+            max-width: 270px;
+            flex-shrink: 0;
+            font-size: 0.78rem;
+            padding: 4px 6px 4px 11px;
+        }
+        .filter-chip-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .filter-reset-link {
+            white-space: nowrap;
+            flex-shrink: 0;
+            font-size: 0.8rem;
+        }
+        .results-toolbar {
+            flex-wrap: nowrap !important;
+            gap: 10px !important;
+            margin-bottom: 14px !important;
+        }
+        .result-count-text {
+            font-size: 0.84rem;
+            white-space: nowrap;
+        }
+        .result-count-text .highlight-num {
+            font-size: 0.88rem;
+        }
+        .view-toggle {
+            display: none !important;
+        }
+        #view-grid {
+            display: none !important;
+        }
+        #view-list {
+            display: flex !important;
+        }
+        .sort-trigger {
+            padding: 7px 12px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+        .sort-trigger .sort-label-prefix {
+            display: none;
+        }
+        .sort-backdrop.open {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.42);
+            z-index: 1040;
+            display: block;
+        }
+        .sort-menu.open {
+            position: fixed;
+            top: auto;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            min-width: 0;
+            width: 100%;
+            border-radius: 20px 20px 0 0;
+            padding: 12px 16px 22px;
+            z-index: 1045;
+            box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.18);
+        }
+        .sort-menu::before {
+            content: "";
+            display: block;
+            width: 38px;
+            height: 4px;
+            border-radius: 99px;
+            background: #cbd5e1;
+            margin: 0 auto 12px;
+        }
+        .sort-option {
+            padding: 12px 14px;
+            font-size: 0.92rem;
+            min-height: 44px;
+        }
+        .result-cards-container {
+            gap: 10px;
+        }
+        .pagination-container {
+            margin-top: 24px;
+            margin-bottom: 10px;
+        }
+        .mobile-pagination {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .mobile-page-btn {
+            min-height: 44px;
+            min-width: 96px;
+            padding: 0 16px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--bps-blue);
+            font-size: 0.86rem;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .mobile-page-btn.disabled {
+            opacity: 0.4;
+            color: #64748b;
+            pointer-events: none;
+        }
+        .mobile-page-info {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #475569;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+    .sort-backdrop {
+        display: none;
     }
 
     /* Empty State Styling & Spacing */
@@ -1300,19 +1570,19 @@
         <span class="active-filters-label">Filter aktif:</span>
         <?php if ($activeQ !== ''): ?>
             <span class="filter-chip">
-                <span class="chip-key">Kata kunci:</span> <?= esc($activeQ) ?>
+                <span class="filter-chip-text"><span class="chip-key">Kata kunci:</span> <?= esc($activeQ) ?></span>
                 <a href="<?= esc($buildFilterUrl(['q' => '']), 'attr') ?>" class="filter-chip-remove" title="Hapus filter kata kunci" aria-label="Hapus filter kata kunci">&times;</a>
             </span>
         <?php endif; ?>
         <?php if ($activeOpd !== ''): ?>
             <span class="filter-chip">
-                <span class="chip-key">Instansi:</span> <?= esc(formatInstansiName($activeOpd)) ?>
+                <span class="filter-chip-text"><span class="chip-key">Instansi:</span> <?= esc(formatInstansiName($activeOpd)) ?></span>
                 <a href="<?= esc($buildFilterUrl(['opd_search' => '']), 'attr') ?>" class="filter-chip-remove" title="Hapus filter instansi" aria-label="Hapus filter instansi">&times;</a>
             </span>
         <?php endif; ?>
         <?php if ($activeUnit !== ''): ?>
             <span class="filter-chip">
-                <span class="chip-key">Instansi:</span> <?= esc($activeUnitLabel) ?>
+                <span class="filter-chip-text"><span class="chip-key">Instansi:</span> <?= esc($activeUnitLabel) ?></span>
                 <a href="<?= esc($buildFilterUrl(['unit' => '']), 'attr') ?>" class="filter-chip-remove" title="Hapus filter instansi" aria-label="Hapus filter instansi">&times;</a>
             </span>
         <?php endif; ?>
@@ -1321,10 +1591,10 @@
     <?php endif; ?>
 
     <?php if (!empty($results)): ?>
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 results-toolbar">
         <!-- Result Count Text (Pure Text) -->
         <div class="result-count-text">
-            Menampilkan <span class="highlight-num"><?= number_format($start_item, 0, ',', '.') ?>–<?= number_format($end_item, 0, ',', '.') ?></span> dari <span class="highlight-num"><?= number_format($total_count, 0, ',', '.') ?></span> tabel data
+            <span class="d-none d-md-inline">Menampilkan </span><span class="highlight-num"><?= number_format($start_item, 0, ',', '.') ?>-<?= number_format($end_item, 0, ',', '.') ?></span> dari <span class="highlight-num"><?= number_format($total_count, 0, ',', '.') ?></span> tabel<span class="d-none d-md-inline"> data</span>
         </div>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
@@ -1332,7 +1602,7 @@
             $sortOptions = [
                 'nomor'   => 'Nomor Tabel',
                 'terbaru' => 'Terbaru',
-                'judul'   => 'Judul A–Z',
+                'judul'   => 'Judul A-Z',
             ];
             $currentSortLabel = $sortOptions[$currentSort] ?? 'Nomor Tabel';
             ?>
@@ -1342,6 +1612,7 @@
                     <span><span class="sort-label-prefix">Urutkan:</span> <?= esc($currentSortLabel) ?></span>
                     <i class="bi bi-chevron-down sort-caret" aria-hidden="true"></i>
                 </button>
+                <div class="sort-backdrop" id="sort-backdrop"></div>
                 <div class="sort-menu" id="sort-menu" role="listbox" aria-label="Urutkan tabel">
                     <?php foreach ($sortOptions as $sKey => $sLabel): ?>
                         <a href="<?= esc($buildFilterUrl(['sort' => $sKey === 'nomor' ? '' : $sKey]), 'attr') ?>"
@@ -1506,6 +1777,11 @@
                                     <i class="bi bi-arrow-right"></i>
                                 </a>
                             </div>
+
+                            <div class="rc-mobile-foot d-flex d-md-none">
+                                <span class="rc-mobile-num">#<?= str_pad($start_no + $idx, 2, '0', STR_PAD_LEFT) ?></span>
+                                <span class="rc-mobile-open">Buka tabel <i class="bi bi-arrow-right"></i></span>
+                            </div>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -1526,6 +1802,9 @@
                     if (!empty($unit)) {
                         $queryParams['unit'] = $unit;
                     }
+                    if (!empty($sort) && $sort !== 'nomor') {
+                        $queryParams['sort'] = $sort;
+                    }
                     $makePageUrl = function($p) use ($queryParams) {
                         $params = $queryParams;
                         $params['page'] = (int)$p;
@@ -1533,8 +1812,33 @@
                     };
                     ?>
                     <div class="pagination-container">
-                        <!-- Floating Capsule Navigation -->
-                        <nav aria-label="Navigasi Halaman">
+                        <!-- Mobile Compact Pagination -->
+                        <nav aria-label="Navigasi Halaman" class="mobile-pagination d-flex d-sm-none">
+                            <?php if ($current_page > 1): ?>
+                                <a href="<?= esc($makePageUrl($current_page - 1), 'attr') ?>" class="mobile-page-btn page-btn" aria-label="Halaman Sebelumnya">
+                                    <i class="bi bi-arrow-left"></i> Prev
+                                </a>
+                            <?php else: ?>
+                                <span class="mobile-page-btn disabled" aria-disabled="true">
+                                    <i class="bi bi-arrow-left"></i> Prev
+                                </span>
+                            <?php endif; ?>
+
+                            <span class="mobile-page-info">Hal <?= (int)$current_page ?> / <?= (int)$total_pages ?></span>
+
+                            <?php if ($current_page < $total_pages): ?>
+                                <a href="<?= esc($makePageUrl($current_page + 1), 'attr') ?>" class="mobile-page-btn page-btn" aria-label="Halaman Berikutnya">
+                                    Next <i class="bi bi-arrow-right"></i>
+                                </a>
+                            <?php else: ?>
+                                <span class="mobile-page-btn disabled" aria-disabled="true">
+                                    Next <i class="bi bi-arrow-right"></i>
+                                </span>
+                            <?php endif; ?>
+                        </nav>
+
+                        <!-- Floating Capsule Navigation (Desktop/Tablet) -->
+                        <nav aria-label="Navigasi Halaman" class="d-none d-sm-block">
                             <div class="pagination-capsule">
                                 <!-- First & Prev Controls -->
                                 <?php if ($current_page > 1): ?>
@@ -1663,28 +1967,41 @@ document.addEventListener('DOMContentLoaded', function() {
         switchView('grid');
     }
 
-    const sortDropdown = document.getElementById('sort-dropdown');
-    const sortTrigger = document.getElementById('sort-trigger');
-    const sortMenu = document.getElementById('sort-menu');
-    if (sortDropdown && sortTrigger && sortMenu) {
-        sortTrigger.addEventListener('click', function(e) {
-            e.stopPropagation();
-            const isOpen = sortMenu.classList.toggle('open');
-            sortTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        });
-        document.addEventListener('click', function(e) {
-            if (!sortDropdown.contains(e.target)) {
-                sortMenu.classList.remove('open');
-                sortTrigger.setAttribute('aria-expanded', 'false');
-            }
-        });
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && sortMenu.classList.contains('open')) {
-                sortMenu.classList.remove('open');
-                sortTrigger.setAttribute('aria-expanded', 'false');
-            }
-        });
+    function closeSortMenu() {
+        const sortTrigger = document.getElementById('sort-trigger');
+        const sortMenu = document.getElementById('sort-menu');
+        const sortBackdrop = document.getElementById('sort-backdrop');
+        if (sortMenu) sortMenu.classList.remove('open');
+        if (sortBackdrop) sortBackdrop.classList.remove('open');
+        if (sortTrigger) sortTrigger.setAttribute('aria-expanded', 'false');
     }
+
+    document.addEventListener('click', function(e) {
+        const trigger = e.target.closest('#sort-trigger');
+        if (trigger) {
+            e.stopPropagation();
+            const sortMenu = document.getElementById('sort-menu');
+            const sortBackdrop = document.getElementById('sort-backdrop');
+            if (!sortMenu) return;
+            const isOpen = sortMenu.classList.toggle('open');
+            if (sortBackdrop) sortBackdrop.classList.toggle('open', isOpen);
+            trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            return;
+        }
+        if (e.target.closest('#sort-backdrop')) {
+            closeSortMenu();
+            return;
+        }
+        if (!e.target.closest('#sort-dropdown')) {
+            closeSortMenu();
+        }
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeSortMenu();
+        }
+    });
 });
 </script>
 
