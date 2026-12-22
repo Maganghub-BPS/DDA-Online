@@ -370,7 +370,10 @@ $renderStatusFilterDropdown = static function (): string {
                                                 <div class="d-inline-flex gap-1">
                                                     <a href="<?= base_url('admin/dokumen_surat/lihat_surat_opd/' . (int) $opd->id_surat) ?>"
                                                        target="_blank" rel="noopener"
-                                                       class="ds-btn-ghost">
+                                                       class="ds-btn-ghost js-preview-surat"
+                                                       data-pdf-url="<?= esc(base_url('admin/dokumen_surat/lihat_surat_opd/' . (int) $opd->id_surat), 'attr') ?>"
+                                                       data-download-url="<?= esc(base_url('admin/dokumen_surat/unduh_surat_opd/' . (int) $opd->id_surat), 'attr') ?>"
+                                                       data-title="<?= esc($opd->nama_file_asli, 'attr') ?>">
                                                         <i class="bi bi-eye"></i> Lihat
                                                     </a>
                                                     <a href="<?= base_url('admin/dokumen_surat/unduh_surat_opd/' . (int) $opd->id_surat) ?>"
@@ -527,7 +530,10 @@ $renderStatusFilterDropdown = static function (): string {
                                 <div class="d-flex gap-1">
                                     <a href="<?= base_url('admin/dokumen_surat/lihat_surat_opd/' . (int) $surat_saya->id) ?>"
                                        target="_blank" rel="noopener"
-                                       class="ds-btn-ghost">
+                                       class="ds-btn-ghost js-preview-surat"
+                                       data-pdf-url="<?= esc(base_url('admin/dokumen_surat/lihat_surat_opd/' . (int) $surat_saya->id), 'attr') ?>"
+                                       data-download-url="<?= esc(base_url('admin/dokumen_surat/unduh_surat_opd/' . (int) $surat_saya->id), 'attr') ?>"
+                                       data-title="<?= esc($surat_saya->nama_file_asli, 'attr') ?>">
                                         <i class="bi bi-eye"></i> Lihat
                                     </a>
                                     <a href="<?= base_url('admin/dokumen_surat/unduh_surat_opd/' . (int) $surat_saya->id) ?>"
@@ -657,8 +663,375 @@ $renderStatusFilterDropdown = static function (): string {
 </div>
 <?php endif; ?>
 
+<!-- Modal Pratinjau PDF Surat Pengantar (PDF.js, 1 Modal Bersama, Khusus Desktop) -->
+<style>
+    #modalPreviewSuratPdf {
+        overflow: hidden !important;
+    }
+    .pdf-prev-modal {
+        max-width: 900px;
+        margin: 24px auto;
+    }
+    .pdf-prev-content {
+        border-radius: 16px;
+        overflow: hidden;
+        height: calc(100vh - 48px);
+        max-height: 860px;
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        display: flex;
+        flex-direction: column;
+    }
+    .pdf-prev-header {
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 12px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-shrink: 0;
+    }
+    .pdf-prev-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: #fef2f2;
+        color: #dc2626;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+    .pdf-prev-act {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #475569;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.96rem;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .pdf-prev-act:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+    .pdf-prev-divider {
+        width: 1px;
+        height: 20px;
+        background: #e2e8f0;
+        margin: 0 2px;
+    }
+    .pdf-prev-toolbar {
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 7px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.8rem;
+        color: #334155;
+        flex-shrink: 0;
+    }
+    .pdf-tool-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        cursor: pointer;
+    }
+    .pdf-tool-btn:hover:not(:disabled) {
+        background: #eef4fb;
+        border-color: #94a3b8;
+    }
+    .pdf-tool-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+    .pdf-page-pill {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        padding: 0 6px;
+        color: #0f172a;
+        min-width: 48px;
+        text-align: center;
+    }
+    .pdf-canvas-area {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        padding: 24px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+    }
+    .pdf-paper-canvas {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.14);
+        display: block;
+    }
+</style>
+
+<div class="modal fade" id="modalPreviewSuratPdf" tabindex="-1" aria-labelledby="modalPreviewSuratPdfLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered pdf-prev-modal">
+        <div class="modal-content shadow-lg pdf-prev-content">
+            <div class="pdf-prev-header">
+                <div class="d-flex align-items-center gap-2 min-w-0 me-2">
+                    <span class="pdf-prev-icon"><i class="bi bi-file-earmark-pdf-fill"></i></span>
+                    <div class="min-w-0">
+                        <h6 class="fw-bold text-dark text-truncate mb-0" id="modalPreviewSuratPdfLabel" style="font-size: 0.88rem;">Pratinjau Surat Pengantar</h6>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                    <button type="button" id="btnPreviewPrint" class="pdf-prev-act" title="Cetak PDF" aria-label="Cetak PDF">
+                        <i class="bi bi-printer"></i>
+                    </button>
+                    <a href="#" id="btnPreviewOpenTab" target="_blank" rel="noopener" class="pdf-prev-act" title="Buka di tab baru" aria-label="Buka di tab baru">
+                        <i class="bi bi-box-arrow-up-right"></i>
+                    </a>
+                    <a href="#" id="btnPreviewDownload" class="pdf-prev-act" title="Unduh PDF" aria-label="Unduh PDF">
+                        <i class="bi bi-download"></i>
+                    </a>
+                    <span class="pdf-prev-divider" aria-hidden="true"></span>
+                    <button type="button" class="pdf-prev-act" data-bs-dismiss="modal" title="Tutup" aria-label="Tutup">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="pdf-prev-toolbar">
+                <div class="d-inline-flex align-items-center gap-1">
+                    <button type="button" class="pdf-tool-btn" id="pdfPrevPage" title="Halaman sebelumnya" aria-label="Halaman sebelumnya">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                    <span class="pdf-page-pill" id="pdfPageInfo">- / -</span>
+                    <button type="button" class="pdf-tool-btn" id="pdfNextPage" title="Halaman berikutnya" aria-label="Halaman berikutnya">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+                <div class="d-inline-flex align-items-center gap-1">
+                    <button type="button" class="pdf-tool-btn" id="pdfZoomOut" title="Perkecil" aria-label="Perkecil">
+                        <i class="bi bi-dash"></i>
+                    </button>
+                    <span class="pdf-page-pill" id="pdfZoomInfo">100%</span>
+                    <button type="button" class="pdf-tool-btn" id="pdfZoomIn" title="Perbesar" aria-label="Perbesar">
+                        <i class="bi bi-plus"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="pdf-canvas-area" id="pdfCanvasArea">
+                <div id="pdfPreviewState" class="text-center text-muted py-5" style="font-size: 0.86rem;"></div>
+                <canvas id="pdfPreviewCanvas" class="pdf-paper-canvas d-none"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    // Hybrid PDF.js Preview: desktop pakai modal kertas putih, mobile (< 768px) tetap tab baru
+    var previewModalEl = document.getElementById('modalPreviewSuratPdf');
+    var previewTitle = document.getElementById('modalPreviewSuratPdfLabel');
+    var previewOpenTab = document.getElementById('btnPreviewOpenTab');
+    var previewDownload = document.getElementById('btnPreviewDownload');
+    var previewPrint = document.getElementById('btnPreviewPrint');
+    var currentPdfUrl = '';
+    var pdfCanvas = document.getElementById('pdfPreviewCanvas');
+    var pdfState = document.getElementById('pdfPreviewState');
+    var pdfPageInfo = document.getElementById('pdfPageInfo');
+    var pdfZoomInfo = document.getElementById('pdfZoomInfo');
+    var btnPrevPage = document.getElementById('pdfPrevPage');
+    var btnNextPage = document.getElementById('pdfNextPage');
+    var btnZoomOut = document.getElementById('pdfZoomOut');
+    var btnZoomIn = document.getElementById('pdfZoomIn');
+
+    var pdfjsPromise = null;
+    var currentPdfDoc = null;
+    var currentPageNum = 1;
+    var currentScale = 1.15;
+    var currentRenderTask = null;
+
+    function loadPdfJs() {
+        if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+        if (pdfjsPromise) return pdfjsPromise;
+        pdfjsPromise = new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+            s.crossOrigin = 'anonymous';
+            s.onload = function () {
+                if (window.pdfjsLib) {
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+                    resolve(window.pdfjsLib);
+                } else {
+                    reject(new Error('PDF.js gagal dimuat'));
+                }
+            };
+            s.onerror = function () {
+                pdfjsPromise = null;
+                reject(new Error('Gagal memuat pustaka PDF.js'));
+            };
+            document.head.appendChild(s);
+        });
+        return pdfjsPromise;
+    }
+
+    function updateControls() {
+        var total = currentPdfDoc ? currentPdfDoc.numPages : 0;
+        if (pdfPageInfo) pdfPageInfo.textContent = total > 0 ? (currentPageNum + ' / ' + total) : '- / -';
+        if (pdfZoomInfo) pdfZoomInfo.textContent = Math.round((currentScale / 1.15) * 100) + '%';
+        if (btnPrevPage) btnPrevPage.disabled = (currentPageNum <= 1);
+        if (btnNextPage) btnNextPage.disabled = (total === 0 || currentPageNum >= total);
+        if (btnZoomOut) btnZoomOut.disabled = (!currentPdfDoc || currentScale <= 0.7);
+        if (btnZoomIn) btnZoomIn.disabled = (!currentPdfDoc || currentScale >= 2.3);
+    }
+
+    function renderPdfPage(num) {
+        if (!currentPdfDoc || !pdfCanvas) return;
+        if (currentRenderTask) {
+            try { currentRenderTask.cancel(); } catch (e) {}
+            currentRenderTask = null;
+        }
+        currentPdfDoc.getPage(num).then(function (page) {
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            var viewport = page.getViewport({ scale: currentScale });
+            pdfCanvas.width = Math.floor(viewport.width * dpr);
+            pdfCanvas.height = Math.floor(viewport.height * dpr);
+            pdfCanvas.style.width = Math.floor(viewport.width) + 'px';
+            pdfCanvas.style.height = Math.floor(viewport.height) + 'px';
+            var ctx = pdfCanvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            if (pdfState) pdfState.classList.add('d-none');
+            pdfCanvas.classList.remove('d-none');
+            currentRenderTask = page.render({ canvasContext: ctx, viewport: viewport });
+            return currentRenderTask.promise;
+        }).then(function () {
+            currentRenderTask = null;
+            updateControls();
+        }).catch(function (err) {
+            if (err && err.name === 'RenderingCancelledException') return;
+        });
+        updateControls();
+    }
+
+    if (previewModalEl && pdfCanvas) {
+        if (previewPrint) previewPrint.addEventListener('click', function () {
+            if (!currentPdfUrl) return;
+            var printFrame = document.getElementById('hiddenPdfPrintFrame');
+            if (printFrame) printFrame.remove();
+            printFrame = document.createElement('iframe');
+            printFrame.id = 'hiddenPdfPrintFrame';
+            printFrame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+            printFrame.src = currentPdfUrl;
+            printFrame.onload = function () {
+                try {
+                    printFrame.contentWindow.focus();
+                    printFrame.contentWindow.print();
+                } catch (err) {
+                    window.open(currentPdfUrl, '_blank', 'noopener');
+                }
+            };
+            document.body.appendChild(printFrame);
+        });
+        if (btnPrevPage) btnPrevPage.addEventListener('click', function () {
+            if (currentPdfDoc && currentPageNum > 1) {
+                currentPageNum--;
+                renderPdfPage(currentPageNum);
+            }
+        });
+        if (btnNextPage) btnNextPage.addEventListener('click', function () {
+            if (currentPdfDoc && currentPageNum < currentPdfDoc.numPages) {
+                currentPageNum++;
+                renderPdfPage(currentPageNum);
+            }
+        });
+        if (btnZoomOut) btnZoomOut.addEventListener('click', function () {
+            if (currentPdfDoc && currentScale > 0.7) {
+                currentScale = Math.max(0.7, +(currentScale - 0.2).toFixed(2));
+                renderPdfPage(currentPageNum);
+            }
+        });
+        if (btnZoomIn) btnZoomIn.addEventListener('click', function () {
+            if (currentPdfDoc && currentScale < 2.3) {
+                currentScale = Math.min(2.3, +(currentScale + 0.2).toFixed(2));
+                renderPdfPage(currentPageNum);
+            }
+        });
+
+        previewModalEl.addEventListener('hidden.bs.modal', function () {
+            if (currentRenderTask) {
+                try { currentRenderTask.cancel(); } catch (e) {}
+                currentRenderTask = null;
+            }
+            if (currentPdfDoc) {
+                try { currentPdfDoc.destroy(); } catch (e) {}
+                currentPdfDoc = null;
+            }
+            pdfCanvas.classList.add('d-none');
+            var ctx = pdfCanvas.getContext('2d');
+            if (ctx) ctx.clearRect(0, 0, pdfCanvas.width, pdfCanvas.height);
+            updateControls();
+        });
+
+        document.addEventListener('click', function (e) {
+            var trigger = e.target.closest('.js-preview-surat');
+            if (!trigger) return;
+            if (window.innerWidth < 768 || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) {
+                return;
+            }
+            e.preventDefault();
+            var pdfUrl = trigger.getAttribute('data-pdf-url') || trigger.getAttribute('href') || '';
+            var dlUrl = trigger.getAttribute('data-download-url') || pdfUrl;
+            var docTitle = trigger.getAttribute('data-title') || 'Pratinjau Surat Pengantar';
+            currentPdfUrl = pdfUrl;
+            if (previewTitle) previewTitle.textContent = docTitle;
+            if (previewOpenTab) previewOpenTab.href = pdfUrl;
+            if (previewDownload) previewDownload.href = dlUrl;
+
+            currentPageNum = 1;
+            currentScale = 1.15;
+            pdfCanvas.classList.add('d-none');
+            if (pdfState) {
+                pdfState.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Memuat pratinjau PDF...';
+                pdfState.classList.remove('d-none');
+            }
+            updateControls();
+
+            if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                bootstrap.Modal.getOrCreateInstance(previewModalEl).show();
+            }
+
+            loadPdfJs().then(function (pdfjs) {
+                return pdfjs.getDocument({ url: pdfUrl, withCredentials: true }).promise;
+            }).then(function (doc) {
+                currentPdfDoc = doc;
+                renderPdfPage(1);
+            }).catch(function () {
+                if (pdfState) {
+                    pdfState.innerHTML = '<div class="mb-2">Gagal menampilkan pratinjau PDF.</div>'
+                        + '<a href="' + pdfUrl.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener" class="ds-btn-ghost">Buka di Tab Baru</a>';
+                    pdfState.classList.remove('d-none');
+                }
+            });
+        });
+    }
     // Admin & LO: Filter Monitoring Surat OPD
     var searchOpd = document.getElementById('searchSuratOpd');
     var filterStatus = document.getElementById('filterStatusSuratOpd');
