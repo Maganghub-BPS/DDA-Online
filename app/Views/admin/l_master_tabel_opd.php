@@ -157,7 +157,6 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
     }
     dialog.usulan-dialog::backdrop {
         background: rgba(15, 23, 42, 0.45);
-        backdrop-filter: blur(2px);
         overflow: hidden;
         overscroll-behavior: contain;
     }
@@ -242,15 +241,80 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
         border-color: #154679;
         box-shadow: 0 0 0 3px rgba(21, 70, 121, 0.14);
     }
+    .usulan-dialog-input.is-invalid {
+        border-color: #dc2626 !important;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1) !important;
+    }
+    .usulan-field-error {
+        display: none;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #b91c1c;
+        margin-top: 5px;
+    }
+    .usulan-field-error.show {
+        display: flex;
+    }
+    .usulan-series-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        background: #f1f6fc;
+        border: 1px solid #d7e5f5;
+        border-radius: 9px;
+        padding: 9px 12px;
+        font-size: 0.78rem;
+        color: #154679;
+        line-height: 1.45;
+        margin-bottom: 10px;
+    }
+    .usulan-series-note i {
+        margin-top: 2px;
+        flex-shrink: 0;
+    }
     .usulan-file-drop {
         position: relative;
         border: 1.5px dashed #cbd5e1;
         border-radius: 10px;
         background: #f8fafc;
-        padding: 16px;
-        text-align: center;
+        padding: 12px 14px;
+        text-align: left;
         transition: border-color 0.15s ease, background-color 0.15s ease;
         cursor: pointer;
+    }
+    .usulan-file-drop.is-invalid {
+        border-color: #dc2626;
+        background: #fef2f2;
+    }
+    .usulan-upload-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .usulan-upload-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        background: #e8f0fa;
+        color: #154679;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+    .usulan-upload-btn {
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #1e293b;
+        font-size: 0.78rem;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
     .usulan-file-drop:hover,
     .usulan-file-drop.is-dragover {
@@ -856,17 +920,14 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
 <?php if (!$is_bps): ?>
 <!-- Modal Usulan Tabel Baru (Native Top-Layer Dialog) -->
 <dialog id="modalUsulanTabel" class="usulan-dialog" aria-labelledby="modalUsulanTitle">
-    <div class="usulan-dialog-header">
-        <div>
-            <h1 id="modalUsulanTitle" class="usulan-dialog-title">Usulkan Tabel Baru</h1>
-            <p class="usulan-dialog-subtitle">Ajukan draf tabel baru untuk ditelaah oleh Tim BPS.</p>
-        </div>
+    <div class="usulan-dialog-header" style="align-items: center;">
+        <h1 id="modalUsulanTitle" class="usulan-dialog-title">Usulkan Tabel Baru</h1>
         <button type="button" class="usulan-dialog-close" data-close-usulan command="close" commandfor="modalUsulanTabel" aria-label="Tutup modal">
             <i class="bi bi-x-lg"></i>
         </button>
     </div>
 
-    <form id="formUsulanTabel" action="<?php echo base_url('index.php/admin/master_tabel_opd/act_add'); ?>" method="post" enctype="multipart/form-data">
+    <form id="formUsulanTabel" action="<?php echo base_url('index.php/admin/master_tabel_opd/act_add'); ?>" method="post" enctype="multipart/form-data" novalidate>
         <?= csrf_field() ?>
         <div class="usulan-dialog-body">
             <div class="mb-3">
@@ -874,7 +935,11 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
                     Judul Bahasa Indonesia <span class="text-danger">*</span>
                 </label>
                 <textarea id="usulanJudulInd" name="judul_ind" rows="2" required autofocus class="usulan-dialog-input" placeholder="Contoh: Jumlah Penduduk Menurut Kabupaten/Kota di Provinsi Jawa Tengah"></textarea>
-                <div class="text-muted mt-1" style="font-size: 0.74rem;">Periode data akan ditambahkan otomatis saat tabel disetujui.</div>
+                <div class="text-muted mt-1" style="font-size: 0.75rem;">Tulis judul tanpa tahun periode.</div>
+                <div id="usulanJudulError" class="usulan-field-error">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <span>Judul Bahasa Indonesia wajib diisi.</span>
+                </div>
             </div>
 
             <div class="mb-3">
@@ -886,12 +951,21 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
                 <label for="usulanFileTabel" class="usulan-dialog-label">
                     Berkas Draf Tabel <span class="text-danger">*</span>
                 </label>
+                <div class="usulan-series-note">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <span>Data pada berkas usulan wajib tersedia dalam format <strong>series minimal 5 tahun</strong> secara berturut-turut.</span>
+                </div>
                 <div id="usulanFileDrop" class="usulan-file-drop">
                     <input type="file" id="usulanFileTabel" name="file_tabel" class="usulan-file-input" accept=".xls,.xlsx,.doc,.docx" required>
-                    <div id="usulanFileIdle">
-                        <i class="bi bi-cloud-arrow-up fs-4 d-block mb-1" style="color: #154679;"></i>
-                        <div class="fw-semibold text-dark" style="font-size: 0.84rem;">Pilih atau seret berkas ke sini</div>
-                        <div class="mt-1" style="font-size: 0.75rem; color: #475569;">Format: .xls, .xlsx, .doc, .docx (Maks. 10 MB)</div>
+                    <div id="usulanFileIdle" class="usulan-upload-row">
+                        <div class="usulan-upload-icon">
+                            <i class="bi bi-file-earmark-arrow-up"></i>
+                        </div>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="fw-semibold text-dark" style="font-size: 0.84rem;">Seret atau pilih berkas draf</div>
+                            <div style="font-size: 0.75rem; color: #64748b;">.xls, .xlsx, .doc, .docx (Maks. 10 MB)</div>
+                        </div>
+                        <span class="usulan-upload-btn">Pilih Berkas</span>
                     </div>
                     <div id="usulanFileSelected" class="d-none">
                         <div class="d-flex align-items-center justify-content-between gap-2">
@@ -907,6 +981,10 @@ $is_bps = isset($is_bps) ? (bool)$is_bps : (session()->get('admin_unitkerja') ==
                             <span class="btn btn-sm bg-white border fw-semibold flex-shrink-0" style="font-size: 0.76rem; border-radius: 7px; border-color: #cbd5e1; color: #334155;">Ganti</span>
                         </div>
                     </div>
+                </div>
+                <div id="usulanFileError" class="usulan-field-error">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <span>Berkas draf tabel wajib dipilih.</span>
                 </div>
             </div>
         </div>
@@ -1117,7 +1195,46 @@ $(document).ready(function () {
         }
 
         if (usulanForm && btnSubmit) {
-            usulanForm.addEventListener('submit', function () {
+            var usulanJudulInput = document.getElementById('usulanJudulInd');
+            var usulanJudulError = document.getElementById('usulanJudulError');
+            var usulanFileInput = document.getElementById('usulanFileTabel');
+            var usulanFileDropEl = document.getElementById('usulanFileDrop');
+            var usulanFileError = document.getElementById('usulanFileError');
+
+            if (usulanJudulInput) {
+                usulanJudulInput.addEventListener('input', function () {
+                    if (usulanJudulInput.value.trim() !== '') {
+                        usulanJudulInput.classList.remove('is-invalid');
+                        if (usulanJudulError) usulanJudulError.classList.remove('show');
+                    }
+                });
+            }
+            if (usulanFileInput) {
+                usulanFileInput.addEventListener('change', function () {
+                    if (usulanFileInput.files && usulanFileInput.files.length > 0) {
+                        if (usulanFileDropEl) usulanFileDropEl.classList.remove('is-invalid');
+                        if (usulanFileError) usulanFileError.classList.remove('show');
+                    }
+                });
+            }
+
+            usulanForm.addEventListener('submit', function (e) {
+                var valid = true;
+                if (usulanJudulInput && usulanJudulInput.value.trim() === '') {
+                    usulanJudulInput.classList.add('is-invalid');
+                    if (usulanJudulError) usulanJudulError.classList.add('show');
+                    usulanJudulInput.focus();
+                    valid = false;
+                }
+                if (usulanFileInput && (!usulanFileInput.files || usulanFileInput.files.length === 0)) {
+                    if (usulanFileDropEl) usulanFileDropEl.classList.add('is-invalid');
+                    if (usulanFileError) usulanFileError.classList.add('show');
+                    valid = false;
+                }
+                if (!valid) {
+                    e.preventDefault();
+                    return;
+                }
                 btnSubmit.disabled = true;
                 btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span>Mengirim...</span>';
             });
@@ -1126,6 +1243,14 @@ $(document).ready(function () {
         usulanDialog.addEventListener('close', function () {
             usulanDialog.returnValue = '';
             if (usulanForm) usulanForm.reset();
+            var jIn = document.getElementById('usulanJudulInd');
+            var jErr = document.getElementById('usulanJudulError');
+            var fDrop = document.getElementById('usulanFileDrop');
+            var fErr = document.getElementById('usulanFileError');
+            if (jIn) jIn.classList.remove('is-invalid');
+            if (jErr) jErr.classList.remove('show');
+            if (fDrop) fDrop.classList.remove('is-invalid');
+            if (fErr) fErr.classList.remove('show');
             updateFilePreview(null);
             if (btnSubmit) {
                 btnSubmit.disabled = false;
