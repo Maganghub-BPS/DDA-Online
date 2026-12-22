@@ -2591,6 +2591,31 @@ class Admin extends BaseController
 			}
 
 			return redirect()->to('admin/forum_diskusi/view_comment?id_unitkerja=' . urlencode((string)$id_unitkerja) . '&id_topik=' . $id_topik);
+		} else if ($mau_ke == 'del_topik') {
+			$id_topik     = (int)$this->input->post('id_topik');
+			$id_unitkerja = ($unitkerjalogin == 'bps' || $this->session->get('admin_level') == 'kominfo')
+				? trim((string)$this->input->post('id_unitkerja'))
+				: (string)$unitkerjalogin;
+			$currentUser  = trim((string)($this->session->get('admin_user') ?? ''));
+
+			$topikRow = $id_topik > 0
+				? $this->db->query("SELECT id_topik, id_unitkerja, user_id FROM m_forumtopic WHERE id_topik = ? LIMIT 1", [$id_topik])->getRow()
+				: null;
+
+			if (!$topikRow) {
+				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Topik diskusi tidak ditemukan.</div>");
+			} elseif ($unitkerjalogin != 'bps' && $this->session->get('admin_level') != 'kominfo' && $topikRow->id_unitkerja != $unitkerjalogin) {
+				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Akses ditolak: Anda tidak memiliki izin pada topik ini.</div>");
+			} elseif ($currentUser === '' || strcasecmp(trim((string)$topikRow->user_id), $currentUser) !== 0) {
+				$this->session->setFlashdata("k", "<div class=\"alert alert-danger\" id=\"alert\">Akses ditolak: Anda hanya dapat menghapus topik milik sendiri.</div>");
+			} else {
+				$this->db->query("DELETE FROM forumcomment WHERE id_topik = ?", [$id_topik]);
+				$this->db->query("DELETE FROM m_forumtopic WHERE id_topik = ? AND user_id = ?", [$id_topik, $topikRow->user_id]);
+				$this->session->setFlashdata("k", "<div class=\"alert alert-success\" id=\"alert\">Topik diskusi berhasil dihapus.</div>");
+				$id_unitkerja = (string)$topikRow->id_unitkerja;
+			}
+
+			return redirect()->to('admin/forum_diskusi/view_topik?id=' . urlencode((string)$id_unitkerja));
 		} else {
 			if ($unitkerjalogin == 'bps') {
 				$level = $this->session->get('admin_level');

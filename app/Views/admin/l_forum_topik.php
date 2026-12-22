@@ -7,8 +7,9 @@ $db              = \Config\Database::connect();
 $query_unitkerja = $db->query('SELECT * FROM m_unitkerja WHERE id_unitkerja = ? LIMIT 1', [$id_unitkerja])->getRow();
 $nama_opd        = $query_unitkerja ? $query_unitkerja->unitkerja_ind : 'Forum OPD';
 
-$topikList  = is_array($data ?? null) ? $data : [];
-$topikCount = count($topikList);
+$topikList        = is_array($data ?? null) ? $data : [];
+$topikCount       = count($topikList);
+$currentForumUser = trim((string) (session()->get('admin_user') ?? ''));
 
 $commentCounts = [];
 if (!empty($topikList)) {
@@ -213,7 +214,6 @@ $formatIndoDate = static function (?string $rawDate): string {
         gap: 16px;
         padding: 14px 22px;
         border-bottom: 1px solid #f1f5f9;
-        text-decoration: none;
         color: inherit;
         transition: background-color 0.15s ease;
     }
@@ -223,9 +223,58 @@ $formatIndoDate = static function (?string $rawDate): string {
     .ft-item:hover {
         background-color: #f8fafc;
     }
+    .ft-item-main {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+        flex: 1 1 auto;
+        text-decoration: none;
+        color: inherit;
+    }
     .ft-item:hover .ft-item-chevron {
         color: #154679;
         transform: translateX(2px);
+    }
+    .btn-ft-del {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #64748b;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.86rem;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-ft-del:hover,
+    .btn-ft-del:focus {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #b91c1c;
+    }
+    .btn-ft-danger {
+        height: 34px;
+        padding: 0 14px;
+        border-radius: 8px;
+        background: #dc2626;
+        border: 1px solid #dc2626;
+        color: #ffffff;
+        font-size: var(--fs-sm, 0.8125rem);
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+    .btn-ft-danger:hover {
+        background: #b91c1c;
+        border-color: #b91c1c;
     }
     .ft-icon-box {
         width: 36px;
@@ -403,13 +452,14 @@ $formatIndoDate = static function (?string $rawDate): string {
         <?php else: ?>
             <div id="topikListContainer">
                 <?php foreach ($topikList as $b):
-                    $jmlhcomment = $commentCounts[(int) $b->id_topik] ?? 0;
-                    $topikUrl    = base_URL() . 'index.php/admin/forum_diskusi/view_comment?id_unitkerja=' . urlencode((string) $id_unitkerja) . '&id_topik=' . (int) $b->id_topik;
-                    $authorUser  = trim((string) ($b->user_id ?? ''));
-                    $tglTopik    = $formatIndoDate($b->tgl_buat ?? '');
+                    $jmlhcomment    = $commentCounts[(int) $b->id_topik] ?? 0;
+                    $topikUrl       = base_URL() . 'index.php/admin/forum_diskusi/view_comment?id_unitkerja=' . urlencode((string) $id_unitkerja) . '&id_topik=' . (int) $b->id_topik;
+                    $authorUser     = trim((string) ($b->user_id ?? ''));
+                    $tglTopik       = $formatIndoDate($b->tgl_buat ?? '');
+                    $canDeleteTopik = ($currentForumUser !== '' && $authorUser !== '' && strcasecmp($authorUser, $currentForumUser) === 0);
                 ?>
-                    <a href="<?= esc($topikUrl, 'attr'); ?>" class="ft-item topik-item" data-search="<?= esc(mb_strtolower(($b->nama_topik ?? '') . ' ' . $authorUser, 'UTF-8'), 'attr'); ?>">
-                        <div class="d-flex align-items-center gap-3 min-w-0">
+                    <div class="ft-item topik-item" data-search="<?= esc(mb_strtolower(($b->nama_topik ?? '') . ' ' . $authorUser, 'UTF-8'), 'attr'); ?>">
+                        <a href="<?= esc($topikUrl, 'attr'); ?>" class="ft-item-main">
                             <div class="ft-icon-box" aria-hidden="true">
                                 <i class="bi bi-chat-left-text"></i>
                             </div>
@@ -421,14 +471,31 @@ $formatIndoDate = static function (?string $rawDate): string {
                                     Oleh <strong><?= esc($authorUser !== '' ? $authorUser : '-'); ?></strong> &middot; <?= esc($tglTopik); ?>
                                 </div>
                             </div>
+                        </a>
+                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                            <a href="<?= esc($topikUrl, 'attr'); ?>" class="text-decoration-none">
+                                <span class="ft-count-chip <?= $jmlhcomment > 0 ? 'ft-count-active' : 'ft-count-zero'; ?>">
+                                    <?= $jmlhcomment; ?> komentar
+                                </span>
+                            </a>
+                            <?php if ($canDeleteTopik): ?>
+                                <button type="button"
+                                        class="btn-ft-del"
+                                        title="Hapus topik ini"
+                                        aria-label="Hapus topik"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#ModalHapusTopik"
+                                        data-id="<?= (int) $b->id_topik; ?>"
+                                        data-title="<?= esc($b->nama_topik, 'attr'); ?>"
+                                        data-comments="<?= $jmlhcomment; ?>">
+                                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                                </button>
+                            <?php endif; ?>
+                            <a href="<?= esc($topikUrl, 'attr'); ?>" class="text-decoration-none d-inline-flex align-items-center ps-1" aria-label="Buka topik">
+                                <i class="bi bi-chevron-right ft-item-chevron" aria-hidden="true"></i>
+                            </a>
                         </div>
-                        <div class="d-flex align-items-center gap-3 flex-shrink-0">
-                            <span class="ft-count-chip <?= $jmlhcomment > 0 ? 'ft-count-active' : 'ft-count-zero'; ?>">
-                                <?= $jmlhcomment; ?> komentar
-                            </span>
-                            <i class="bi bi-chevron-right ft-item-chevron" aria-hidden="true"></i>
-                        </div>
-                    </a>
+                    </div>
                 <?php endforeach; ?>
             </div>
             <div id="topikNoResult" class="ft-empty-wrap d-none">
@@ -481,8 +548,63 @@ $formatIndoDate = static function (?string $rawDate): string {
     </div>
 </div>
 
+<!-- Modal Hapus Topik Diskusi (1 Modal Bersama) -->
+<div class="modal fade" id="ModalHapusTopik" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+        <div class="modal-content shadow-lg ft-modal-content">
+            <div class="modal-header ft-modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="ft-icon-box" style="width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; background: #fef2f2; color: #b91c1c;" aria-hidden="true">
+                        <i class="bi bi-trash3"></i>
+                    </span>
+                    <h6 class="ft-modal-title">Hapus Topik Diskusi</h6>
+                </div>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close" style="font-size: 0.75rem;"></button>
+            </div>
+            <form action="<?= base_URL(); ?>index.php/admin/forum_diskusi/del_topik" method="post">
+                <?= csrf_field(); ?>
+                <input type="hidden" name="id_unitkerja" value="<?= esc($id_unitkerja, 'attr'); ?>">
+                <input type="hidden" name="id_topik" id="hapusIdTopik" value="">
+                <div class="modal-body p-4">
+                    <p class="mb-2" style="font-size: 0.86rem; color: #334155;">
+                        Yakin ingin menghapus topik diskusi berikut?
+                    </p>
+                    <div id="hapusJudulTopik" class="ft-readonly-chip mb-2" style="color: #0f172a; font-weight: 600;"></div>
+                    <p id="hapusInfoKomentar" class="mb-0" style="font-size: 0.78rem; color: #b91c1c;"></p>
+                </div>
+                <div class="modal-footer ft-modal-footer">
+                    <button type="button" class="btn btn-ft-cancel shadow-none" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn-ft-danger">
+                        <i class="bi bi-trash3" aria-hidden="true"></i>
+                        <span>Hapus Topik</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    var hapusModal = document.getElementById('ModalHapusTopik');
+    if (hapusModal) {
+        hapusModal.addEventListener('show.bs.modal', function (event) {
+            var btn = event.relatedTarget;
+            if (!btn) return;
+            var idTopik = btn.getAttribute('data-id') || '';
+            var judul = btn.getAttribute('data-title') || '';
+            var comments = parseInt(btn.getAttribute('data-comments') || '0', 10);
+            document.getElementById('hapusIdTopik').value = idTopik;
+            document.getElementById('hapusJudulTopik').textContent = judul;
+            var infoEl = document.getElementById('hapusInfoKomentar');
+            if (infoEl) {
+                infoEl.textContent = comments > 0
+                    ? comments + ' komentar di dalam topik ini juga akan ikut terhapus.'
+                    : 'Tindakan ini tidak dapat dibatalkan.';
+            }
+        });
+    }
+
     var searchInput = document.getElementById('searchTopik');
     var items = document.querySelectorAll('.topik-item');
     var noResult = document.getElementById('topikNoResult');
