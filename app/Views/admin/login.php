@@ -573,12 +573,12 @@
         }
 
         .login-audience-label {
-            font-size: 0.68rem;
+            font-size: 0.75rem;
             font-weight: 700;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.05em;
             text-transform: uppercase;
-            color: #64748b;
-            margin-bottom: 5px;
+            color: #475569;
+            margin-bottom: 6px;
             display: block;
         }
 
@@ -691,9 +691,14 @@
             }
         }
 
+        .brand-sub-mobile {
+            display: none;
+        }
+
         @media (max-width: 576px) {
             .top-navbar {
-                padding: 14px 16px 6px;
+                padding: 14px 16px 8px;
+                gap: 10px;
             }
 
             .brand-logo-link {
@@ -712,24 +717,33 @@
             }
 
             .brand-logo-title {
-                font-size: 1.2rem;
+                font-size: 1.18rem;
             }
 
             .brand-logo-sub {
-                font-size: 0.72rem;
+                font-size: 0.75rem;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
             }
 
+            .brand-sub-desktop {
+                display: none;
+            }
+
+            .brand-sub-mobile {
+                display: inline;
+            }
+
             .main-content {
-                padding: 10px 16px 18px;
-                gap: 14px;
+                justify-content: flex-start;
+                padding: 20px 16px 24px;
+                gap: 16px;
             }
 
             .headline-text {
                 font-size: 1.48rem;
-                line-height: 1.2;
+                line-height: 1.22;
                 margin-bottom: 0;
             }
 
@@ -739,7 +753,7 @@
 
             .login-card-frosted {
                 padding: 20px 18px;
-                border-radius: 16px;
+                border-radius: 18px;
             }
 
             .card-header-box {
@@ -753,15 +767,29 @@
             .btn-google-login,
             .btn-sso-bps {
                 min-height: 44px;
-                font-size: 0.86rem;
+                font-size: 0.875rem;
+            }
+
+            .form-control-custom {
+                font-size: 16px;
+            }
+
+            .footer-beranda-mobile-hide {
+                display: none;
             }
 
             .page-footer {
-                padding: 10px 16px 14px;
-                font-size: 0.74rem;
-                line-height: 1.55;
+                background: rgba(255, 255, 255, 0.9);
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+                border-top: 1px solid rgba(21, 70, 121, 0.1);
+                padding: 11px 16px 14px;
+                font-size: 0.75rem;
+                line-height: 1.45;
+                color: #334155;
             }
         }
+
     </style>
 </head>
 
@@ -775,7 +803,10 @@
                  class="brand-logo-icon">
             <div class="brand-logo-text">
                 <span class="brand-logo-title">AKSARA</span>
-                <span class="brand-logo-sub">Akses Data Provinsi Jawa Tengah Dalam Angka</span>
+                <span class="brand-logo-sub">
+                    <span class="brand-sub-desktop">Akses Data Provinsi Jawa Tengah Dalam Angka</span>
+                    <span class="brand-sub-mobile">BPS Provinsi Jawa Tengah</span>
+                </span>
             </div>
         </a>
         <a href="<?php echo base_url(); ?>" class="nav-back-home" aria-label="Kembali ke Beranda AKSARA">
@@ -926,8 +957,10 @@
     <footer class="page-footer">
         AKSARA &copy; <?php echo date('Y'); ?>
         <a href="https://jateng.bps.go.id" target="_blank" rel="noopener noreferrer">BPS Provinsi Jawa Tengah</a>
-        <span style="color: #94a3b8; margin: 0 7px;">&middot;</span>
-        <a href="<?php echo base_url(); ?>">Beranda</a>
+        <span class="footer-beranda-mobile-hide">
+            <span style="color: #94a3b8; margin: 0 7px;">&middot;</span>
+            <a href="<?php echo base_url(); ?>">Beranda</a>
+        </span>
         <span style="color: #94a3b8; margin: 0 7px;">&middot;</span>
         <a href="<?php echo base_url('kebijakan-privasi'); ?>">Kebijakan Privasi</a>
     </footer>
