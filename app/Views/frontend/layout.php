@@ -387,6 +387,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
 
         @media (max-width: 991.98px) {
             .navbar-custom > .container {
+                position: relative;
                 flex-wrap: nowrap;
                 gap: 10px;
             }
@@ -394,47 +395,30 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                 flex: 1 1 auto;
                 margin-right: 0;
             }
-            #navbarNav.offcanvas-lg {
-                width: 280px;
-                max-width: 84vw;
-                border-left: 1px solid #e2e8f0;
-                box-shadow: -8px 0 28px rgba(15, 23, 42, 0.14);
+            .navbar-custom .navbar-toggler .icon-close {
+                display: none;
             }
-            #navbarNav .offcanvas-header {
-                height: 64px;
-                padding: 0 16px;
-                border-bottom: 1px solid #e2e8f0;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 12px;
+            .navbar-custom .navbar-toggler[aria-expanded="true"] .icon-open {
+                display: none;
             }
-            #navbarNav .offcanvas-title {
-                font-size: 0.95rem;
-                font-weight: 800;
-                color: var(--bps-blue);
+            .navbar-custom .navbar-toggler[aria-expanded="true"] .icon-close {
+                display: inline-block;
+                font-size: 1.05rem;
             }
-            #navbarNav .btn-drawer-close {
-                width: 34px;
-                height: 34px;
-                border-radius: 8px;
+            #navbarNav.navbar-collapse {
+                position: absolute;
+                top: calc(100% + 12px);
+                left: 12px;
+                right: 12px;
+                background: #ffffff;
                 border: 1px solid #e2e8f0;
-                background: #f8fafc;
-                color: #475569;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                flex-shrink: 0;
-                margin-left: auto;
-            }
-            #navbarNav .offcanvas-body {
-                padding: 14px;
-                display: flex;
-                flex-direction: column;
+                border-radius: 16px;
+                box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.24);
+                padding: 10px;
+                z-index: 1060;
             }
             #navbarNav .navbar-nav {
                 width: 100%;
-                flex: 1;
                 align-items: stretch !important;
                 gap: 4px !important;
             }
@@ -451,7 +435,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                 font-size: 0.92rem;
             }
             #navbarNav .nav-link i {
-                width: 18px;
+                width: 20px;
                 text-align: center;
                 color: #64748b;
             }
@@ -466,14 +450,15 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                 display: none !important;
             }
             #navbarNav .nav-item-login {
-                margin-top: auto;
-                padding-top: 14px;
+                margin-top: 6px;
+                padding-top: 10px;
                 border-top: 1px solid #e2e8f0;
             }
             #navbarNav .btn-nav-login {
                 width: 100%;
+                min-height: 44px;
                 justify-content: center;
-                padding: 11px 16px !important;
+                padding: 10px 16px !important;
                 border-radius: 10px;
             }
         }
@@ -640,96 +625,99 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             transform: translateX(2px);
         }
 
-        /* Contact Details */
-        .footer-contact-list {
+        /* Inline Contact Row below Social Icons */
+        .footer-inline-contact {
             display: flex;
-            flex-direction: column;
-            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 18px;
+            margin-top: 16px;
+            font-size: 0.875rem;
+            color: #e2e8f0;
+        }
+        .footer-inline-contact a {
+            color: #e2e8f0;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: 500;
+            transition: color 0.15s ease;
+        }
+        .footer-inline-contact a:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+        .footer-inline-contact i {
+            color: var(--bps-orange);
+            font-size: 0.88rem;
+            flex-shrink: 0;
         }
 
-        .footer-contact-item {
+        /* Google Maps Card */
+        .footer-map-card {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: #13355c;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+            position: relative;
+            width: 100%;
+            height: 168px;
+        }
+        .footer-map-card iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100% !important;
+            height: 100% !important;
+            min-width: 100%;
+            min-height: 100%;
+            border: 0;
+            display: block;
+        }
+        .footer-map-address {
+            margin: 10px 0 0;
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            line-height: 1.45;
             display: flex;
             align-items: flex-start;
-            gap: 14px;
-            text-decoration: none;
-            color: inherit;
-            transition: all 0.22s ease;
+            gap: 7px;
         }
-
-        .footer-contact-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+        .footer-map-address i {
             color: var(--bps-orange);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.95rem;
+            margin-top: 2px;
             flex-shrink: 0;
-            transition: all 0.22s ease;
         }
 
-        .footer-contact-label {
-            display: block;
-            font-size: 0.74rem;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: #94a3b8;
-            font-weight: 700;
-            margin-bottom: 2px;
-            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-        }
-
-        .footer-contact-val {
-            font-size: 0.9rem;
-            color: #f1f5f9;
-            line-height: 1.5;
-            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-            font-weight: 500;
-            transition: color 0.2s ease;
-        }
-
-        .footer-contact-link:hover .footer-contact-icon {
-            background: rgba(242, 101, 34, 0.18);
-            border-color: rgba(242, 101, 34, 0.4);
-            transform: scale(1.05);
-        }
-        .footer-contact-link:hover .footer-contact-val {
-            color: #ffffff;
-        }
-
-        /* Responsive Mobile Footer: Kolom Navigasi & Hubungi Kami Bersebelahan */
+        /* Responsive Mobile Footer */
         @media (max-width: 767.98px) {
             .footer-mega {
-                padding: 45px 0 24px;
-            }
-            .footer-contact-item {
-                gap: 10px;
-            }
-            .footer-contact-icon {
-                width: 30px;
-                height: 30px;
-                font-size: 0.8rem;
-                border-radius: 8px;
-            }
-            .footer-contact-label {
-                font-size: 0.75rem;
-                letter-spacing: 0.4px;
-                margin-bottom: 1px;
-            }
-            .footer-contact-val {
-                font-size: 0.8rem;
-                line-height: 1.35;
-                word-break: break-word;
+                padding: 40px 0 24px;
             }
             .footer-link {
-                font-size: 0.82rem;
+                font-size: 0.85rem;
             }
             .footer-title {
                 font-size: 0.96rem;
                 margin-bottom: 12px;
+            }
+            .footer-inline-contact {
+                font-size: 0.82rem;
+                gap: 8px 16px;
+                margin-top: 14px;
+            }
+            .footer-nav-grid {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px 16px;
+            }
+            .footer-map-card {
+                height: 170px;
+            }
+            .footer-map-address {
+                font-size: 0.8rem;
             }
             .latifa-widget {
                 bottom: 14px;
@@ -739,12 +727,6 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                 width: 44px;
                 height: 44px;
                 border-width: 2px;
-            }
-            .footer-links-list {
-                gap: 10px;
-            }
-            .footer-contact-list {
-                gap: 12px;
             }
         }
 
@@ -899,9 +881,8 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             footer .footer-link {
                 padding: 3px 0;
             }
-            footer .row > .col-6,
-            footer .row > .col-12.col-md-4 {
-                padding-top: 16px;
+            footer .footer-section-divider {
+                padding-top: 20px;
                 border-top: 1px solid rgba(255, 255, 255, 0.08);
             }
             .footer-bottom {
@@ -982,48 +963,41 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                     <span class="brand-subtitle">Akses Data Provinsi Jawa Tengah Dalam Angka</span>
                 </div>
             </a>
-            <button class="navbar-toggler shadow-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-label="Buka menu navigasi">
-                <i class="bi bi-list"></i>
+            <button class="navbar-toggler shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Buka menu navigasi">
+                <i class="bi bi-list icon-open"></i>
+                <i class="bi bi-x-lg icon-close"></i>
             </button>
-            <div class="offcanvas-lg offcanvas-end flex-grow-0" tabindex="-1" id="navbarNav" aria-labelledby="navbarDrawerLabel">
-                <div class="offcanvas-header d-lg-none">
-                    <span class="offcanvas-title" id="navbarDrawerLabel">Menu AKSARA</span>
-                    <button type="button" class="btn-drawer-close" data-bs-dismiss="offcanvas" data-bs-target="#navbarNav" aria-label="Tutup menu">
-                        <i class="bi bi-x-lg"></i>
-                    </button>
-                </div>
-                <div class="offcanvas-body justify-content-lg-end">
-                    <ul class="navbar-nav align-items-lg-center gap-1 gap-lg-3">
-                        <li class="nav-item">
-                            <a class="nav-link <?= $isBeranda ? 'active' : '' ?>" id="nav-link-beranda" href="<?= base_url() ?>">
-                                <i class="bi bi-house-fill d-lg-none me-1"></i> Beranda
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link <?= $isInstansi ? 'active' : '' ?>" id="nav-link-instansi" href="<?= base_url('instansi') ?>">
-                                <i class="bi bi-bank2 d-lg-none me-1"></i> Instansi
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link <?= $isSearch ? 'active' : '' ?>" id="nav-link-jelajah" href="<?= base_url('jelajah') ?>">
-                                <i class="bi bi-compass-fill d-lg-none me-1"></i> Jelajah Data
-                            </a>
-                        </li>
-                        <li class="nav-item nav-item-login ms-lg-2">
-                            <?php if (!empty(session()->get('admin_valid'))): ?>
-                            <a class="btn-nav-login" id="nav-link-login" href="<?= base_url('admin') ?>" title="Masuk ke Dashboard Pengelola">
-                                <i class="bi bi-speedometer2"></i>
-                                <span>Dashboard</span>
-                            </a>
-                            <?php else: ?>
-                            <a class="btn-nav-login <?= $isLogin ? 'active' : '' ?>" id="nav-link-login" href="<?= base_url('admin/login') ?>" title="Login Portal Pengelola">
-                                <i class="bi bi-box-arrow-in-right"></i>
-                                <span>Login</span>
-                            </a>
-                            <?php endif; ?>
-                        </li>
-                    </ul>
-                </div>
+            <div class="collapse navbar-collapse justify-content-lg-end flex-grow-0" id="navbarNav">
+                <ul class="navbar-nav align-items-lg-center gap-1 gap-lg-3">
+                    <li class="nav-item">
+                        <a class="nav-link <?= $isBeranda ? 'active' : '' ?>" id="nav-link-beranda" href="<?= base_url() ?>">
+                            <i class="bi bi-house-fill d-lg-none me-1"></i> Beranda
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= $isInstansi ? 'active' : '' ?>" id="nav-link-instansi" href="<?= base_url('instansi') ?>">
+                            <i class="bi bi-bank2 d-lg-none me-1"></i> Instansi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?= $isSearch ? 'active' : '' ?>" id="nav-link-jelajah" href="<?= base_url('jelajah') ?>">
+                            <i class="bi bi-compass-fill d-lg-none me-1"></i> Jelajah Data
+                        </a>
+                    </li>
+                    <li class="nav-item nav-item-login ms-lg-2">
+                        <?php if (!empty(session()->get('admin_valid'))): ?>
+                        <a class="btn-nav-login" id="nav-link-login" href="<?= base_url('admin') ?>" title="Masuk ke Dashboard Pengelola">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <?php else: ?>
+                        <a class="btn-nav-login <?= $isLogin ? 'active' : '' ?>" id="nav-link-login" href="<?= base_url('admin/login') ?>" title="Login Portal Pengelola">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            <span>Login</span>
+                        </a>
+                        <?php endif; ?>
+                    </li>
+                </ul>
             </div>
         </div>
     </nav>
@@ -1034,11 +1008,11 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
 
     <footer class="footer-mega">
         <div class="container footer-content">
-            <div class="row gx-3 gx-sm-4 gx-lg-4 gy-4 justify-content-between mb-2">
-                <!-- Kolom 1: Profil / Brand -->
-                <div class="col-12 col-lg-4 pe-lg-3">
+            <div class="row gx-3 gx-sm-4 gx-lg-5 gy-4 justify-content-between align-items-start mb-2">
+                <!-- Kolom 1: Profil / Brand & Kontak Ringkas -->
+                <div class="col-12 col-lg-5 pe-lg-3">
                     <div class="d-flex align-items-center gap-3 mb-3">
-                        <img src="<?= base_url('aset/images/logo-aksara.png') ?>?v=1.0" alt="Logo AKSARA" width="56" height="56" class="footer-logo-img">
+                        <img src="<?= base_url('aset/images/logo-aksara.png') ?>?v=1.0" alt="Logo AKSARA" width="52" height="52" class="footer-logo-img">
                         <div>
                             <div class="footer-brand-title">
                                 AKSARA
@@ -1048,23 +1022,28 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                             </div>
                         </div>
                     </div>
-                    
+
                     <p class="footer-desc mb-3">
                         Basis data tabel statistik daerah resmi Provinsi Jawa Tengah untuk mendukung penelitian dan perumusan kebijakan berbasis data.
                     </p>
-                    
+
                     <div class="social-links">
-                        <a href="https://facebook.com/bpsprovjateng" target="_blank" rel="noopener noreferrer" title="Facebook"><i class="bi bi-facebook"></i></a>
-                        <a href="https://twitter.com/bpsprovjateng" target="_blank" rel="noopener noreferrer" title="Twitter / X"><i class="bi bi-twitter-x"></i></a>
-                        <a href="https://instagram.com/bpsprovjateng" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="bi bi-instagram"></i></a>
-                        <a href="https://www.youtube.com/@BPSProvinsiJawaTengah" target="_blank" rel="noopener noreferrer" title="YouTube"><i class="bi bi-youtube"></i></a>
+                        <a href="https://facebook.com/bpsprovjateng" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="https://twitter.com/bpsprovjateng" target="_blank" rel="noopener noreferrer" title="Twitter / X" aria-label="Twitter / X"><i class="bi bi-twitter-x"></i></a>
+                        <a href="https://instagram.com/bpsprovjateng" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a href="https://www.youtube.com/@BPSProvinsiJawaTengah" target="_blank" rel="noopener noreferrer" title="YouTube" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+                    </div>
+
+                    <div class="footer-inline-contact">
+                        <a href="tel:0248412802"><i class="bi bi-telephone-fill"></i> (024) 8412802 / 8412804</a>
+                        <a href="mailto:jateng@bps.go.id"><i class="bi bi-envelope-fill"></i> jateng@bps.go.id</a>
                     </div>
                 </div>
-                
+
                 <!-- Kolom 2: Navigasi -->
-                <div class="col-6 col-md-4 col-lg-2">
+                <div class="col-12 col-md-4 col-lg-3 ps-lg-5 footer-section-divider">
                     <h6 class="footer-title">Navigasi</h6>
-                    <div class="footer-links-list">
+                    <div class="footer-links-list footer-nav-grid">
                         <a href="<?= base_url() ?>" class="footer-link">
                             <span>Beranda</span>
                         </a>
@@ -1080,59 +1059,22 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
                     </div>
                 </div>
 
-                <!-- Kolom 3: Tautan Terkait -->
-                <div class="col-6 col-md-4 col-lg-2">
-                    <h6 class="footer-title">Tautan Terkait</h6>
-                    <div class="footer-links-list">
-                        <a href="https://jateng.bps.go.id/" target="_blank" rel="noopener noreferrer" class="footer-link d-inline-flex align-items-center gap-2">
-                            <span>BPS Prov. Jateng</span>
-                            <i class="bi bi-box-arrow-up-right flex-shrink-0" style="font-size: 0.7rem; opacity: 0.65; margin-top: 1px;"></i>
-                        </a>
-                        <a href="https://satudata.jatengprov.go.id/" target="_blank" rel="noopener noreferrer" class="footer-link d-inline-flex align-items-center gap-2">
-                            <span>Satu Data Jateng</span>
-                            <i class="bi bi-box-arrow-up-right flex-shrink-0" style="font-size: 0.7rem; opacity: 0.65; margin-top: 1px;"></i>
-                        </a>
-                        <a href="https://latifa.jateng.pro/" target="_blank" rel="noopener noreferrer" class="footer-link d-inline-flex align-items-center gap-2">
-                            <span>LATIFA BPS Jateng</span>
-                            <i class="bi bi-box-arrow-up-right flex-shrink-0" style="font-size: 0.7rem; opacity: 0.65; margin-top: 1px;"></i>
-                        </a>
+                <!-- Kolom 3: Lokasi Kami -->
+                <div class="col-12 col-md-8 col-lg-4 footer-section-divider">
+                    <h6 class="footer-title">Lokasi Kami</h6>
+                    <div class="footer-map-card">
+                        <iframe
+                            title="Peta Lokasi BPS Provinsi Jawa Tengah"
+                            src="https://maps.google.com/maps?q=Badan+Pusat+Statistik+Provinsi+Jawa+Tengah,+Jl.+Pahlawan+No.+6,+Semarang&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                            width="100%"
+                            height="170"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            allowfullscreen></iframe>
                     </div>
-                </div>
-                
-                <!-- Kolom 4: Hubungi Kami -->
-                <div class="col-12 col-md-4 col-lg-4 ps-lg-3">
-                    <h6 class="footer-title">Hubungi Kami</h6>
-                    <div class="footer-contact-list">
-                        <a href="https://maps.google.com/?q=BPS+Provinsi+Jawa+Tengah" target="_blank" rel="noopener noreferrer" class="footer-contact-item footer-contact-link">
-                            <div class="footer-contact-icon">
-                                <i class="bi bi-geo-alt-fill"></i>
-                            </div>
-                            <div>
-                                <span class="footer-contact-label">Alamat Kantor</span>
-                                <span class="footer-contact-val">Jl. Pahlawan No. 6, Pleburan, Kec. Semarang Selatan, Kota Semarang, Jawa Tengah 50241</span>
-                            </div>
-                        </a>
-
-                        <a href="tel:0248412802" class="footer-contact-item footer-contact-link">
-                            <div class="footer-contact-icon">
-                                <i class="bi bi-telephone-fill"></i>
-                            </div>
-                            <div>
-                                <span class="footer-contact-label">Telepon Kantor</span>
-                                <span class="footer-contact-val">(024) 8412802 / 8412804</span>
-                            </div>
-                        </a>
-
-                        <a href="mailto:jateng@bps.go.id" class="footer-contact-item footer-contact-link">
-                            <div class="footer-contact-icon">
-                                <i class="bi bi-envelope-fill"></i>
-                            </div>
-                            <div>
-                                <span class="footer-contact-label">Email Pelayanan</span>
-                                <span class="footer-contact-val">jateng@bps.go.id</span>
-                            </div>
-                        </a>
-                    </div>
+                    <p class="footer-map-address">
+                        <i class="bi bi-geo-alt-fill"></i>
+                        <span>Jl. Pahlawan No. 6, Pleburan, Kec. Semarang Selatan, Kota Semarang, Jawa Tengah 50241</span>
+                    </p>
                 </div>
             </div>
             
@@ -1162,6 +1104,16 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
     <script>
+        // Tutup panel dropdown menu mobile saat klik di luar navbar
+        document.addEventListener('click', function(e) {
+            const navCollapse = document.getElementById('navbarNav');
+            const navbar = document.getElementById('mainNavbar');
+            if (!navCollapse || !navbar || !navCollapse.classList.contains('show')) return;
+            if (!navbar.contains(e.target) && typeof bootstrap !== 'undefined' && bootstrap.Collapse) {
+                const instance = bootstrap.Collapse.getInstance(navCollapse);
+                if (instance) instance.hide();
+            }
+        });
 
         // Sticky Navbar: Seamless over Hero, Clean Pure White on Scroll
         <?php if ($isHome): ?>
