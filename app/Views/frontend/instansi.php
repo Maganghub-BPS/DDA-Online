@@ -58,9 +58,7 @@ $heroSearchBg = is_file(FCPATH . 'aset/images/hero-search-bg.webp')
     }
 
     .hero-orange-gradient {
-        background: linear-gradient(135deg, #F26522 0%, #D65518 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        color: #F26522;
     }
 
     .instansi-hero p {

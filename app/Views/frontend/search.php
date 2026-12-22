@@ -157,11 +157,8 @@
         margin-bottom: 12px;
     }
 
-    /* Orange Gradient matching Hero Beranda */
     .hero-orange-gradient {
-        background: linear-gradient(135deg, #F26522 0%, #D65518 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        color: #F26522;
     }
 
     .hero-subtitle {
@@ -355,8 +352,8 @@
         background: var(--bps-blue);
         color: #ffffff;
         border: none;
-        padding: 12px 28px;
-        border-radius: 50px;
+        padding: 12px 26px;
+        border-radius: 10px;
         font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-weight: 700;
         font-size: 0.95rem;
@@ -493,8 +490,8 @@
     .tcc-btn {
         background: #eef5ff;
         color: var(--bps-blue);
-        border: 1px solid rgba(21, 70, 121, 0.12);
-        border-radius: 50px;
+        border: 1px solid rgba(21, 70, 121, 0.14);
+        border-radius: 9px;
         padding: 7px 18px;
         font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 0.84rem;

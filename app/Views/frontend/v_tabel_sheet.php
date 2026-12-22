@@ -157,7 +157,7 @@ if (strpos($iframe_url, '?') === false && strpos($iframe_url, '#') !== false) {
     }
     .tabel-label-box .tabel-en {
         font-style: italic; 
-        font-size: 0.72rem;
+        font-size: 0.75rem;
         font-weight: 600;
         color: #64748b;
         line-height: 1.1;
@@ -269,7 +269,7 @@ if (strpos($iframe_url, '?') === false && strpos($iframe_url, '#') !== false) {
             display: none;
         }
         .tabel-label-box .tabel-ind {
-            font-size: 0.74rem;
+            font-size: 0.75rem;
             font-weight: 700;
             color: #ffffff;
             border-bottom: none;
@@ -278,7 +278,7 @@ if (strpos($iframe_url, '?') === false && strpos($iframe_url, '#') !== false) {
             line-height: 1.2;
         }
         .tabel-label-box .tabel-number {
-            font-size: 0.74rem;
+            font-size: 0.75rem;
             font-weight: 700;
             color: #ffffff;
             line-height: 1.2;
@@ -300,7 +300,7 @@ if (strpos($iframe_url, '?') === false && strpos($iframe_url, '#') !== false) {
         }
         .table-opd-badge i {
             color: #64748b;
-            font-size: 0.74rem;
+            font-size: 0.75rem;
         }
         .table-main-title {
             font-size: 1.02rem;
@@ -315,7 +315,7 @@ if (strpos($iframe_url, '?') === false && strpos($iframe_url, '#') !== false) {
 
     @media (max-width: 480px) {
         .table-breadcrumb-nav .breadcrumb {
-            font-size: 0.74rem;
+            font-size: 0.75rem;
         }
         .table-breadcrumb-nav .breadcrumb-item.active {
             max-width: 90px;

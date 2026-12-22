@@ -217,9 +217,7 @@
         }
 
         .headline-text span.text-orange {
-            background: linear-gradient(135deg, #F26522 0%, #D65518 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #F26522;
             display: inline-block;
         }
 
@@ -588,7 +586,7 @@
             gap: 12px;
             margin: 12px 0 10px;
             color: var(--text-muted);
-            font-size: 0.74rem;
+            font-size: 0.75rem;
             font-weight: 700;
             letter-spacing: 0.08em;
             text-transform: uppercase;

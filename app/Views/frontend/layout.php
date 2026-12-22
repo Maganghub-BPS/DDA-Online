@@ -293,7 +293,7 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             opacity: 1;
         }
 
-        /* ===== SOLID NAVY BLUE LOGIN CTA BUTTON (SIMPLE & CLEAN) ===== */
+        /* Login CTA Button */
         .navbar-custom .btn-nav-login {
             display: inline-flex;
             align-items: center;
@@ -308,8 +308,8 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             text-decoration: none;
             background: var(--bps-blue) !important;
             border: none !important;
-            border-radius: 50px;
-            box-shadow: 0 2px 6px rgba(21, 70, 121, 0.2);
+            border-radius: 10px;
+            box-shadow: none;
             transition: background-color 0.15s ease, opacity 0.15s ease !important;
             cursor: pointer;
             transform: none !important;
@@ -607,22 +607,9 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             line-height: 1.4;
         }
 
-        .footer-link-icon {
-            font-size: 0.72rem;
-            color: #94a3b8;
-            transition: all 0.22s ease;
-            margin-right: 8px;
-            margin-top: 3px;
-            flex-shrink: 0;
-        }
-
         .footer-link:hover {
             color: #ffffff;
             transform: translateX(4px);
-        }
-        .footer-link:hover .footer-link-icon {
-            color: var(--bps-orange);
-            transform: translateX(2px);
         }
 
         /* Inline Contact Row below Social Icons */
@@ -832,20 +819,16 @@ $isLogin = (strpos($uri, 'login') !== false || strpos(current_url(), 'login') !=
             }
         }
 
-        /* Aksen blur backdrop seragam untuk seluruh modal */
+        /* Backdrop gelap bersih seragam untuk seluruh modal (ringan tanpa blur GPU) */
         .modal-backdrop {
             --bs-backdrop-bg: rgba(15, 23, 42, 0.45);
             background-color: rgba(15, 23, 42, 0.45) !important;
-            backdrop-filter: blur(2px);
-            -webkit-backdrop-filter: blur(2px);
         }
         .modal-backdrop.show {
             opacity: 1 !important;
         }
         dialog::backdrop {
             background: rgba(15, 23, 42, 0.45);
-            backdrop-filter: blur(2px);
-            -webkit-backdrop-filter: blur(2px);
         }
 
         .footer-bottom {

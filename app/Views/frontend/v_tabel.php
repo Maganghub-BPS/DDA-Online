@@ -378,7 +378,7 @@ function get_dda_label_nested($col)
         font-weight: bold;
         padding: 6px 4px;
         background: #154679;
-        font-size: 11px;
+        font-size: 12px;
         color: white;
         border: 1px solid rgba(255, 255, 255, 0.25);
     }
@@ -596,7 +596,7 @@ function get_dda_label_nested($col)
     }
 
     .export-status {
-        font-size: 11px;
+        font-size: 12px;
         color: #7f8c8d;
         display: flex;
         justify-content: space-between;
@@ -663,7 +663,7 @@ function get_dda_label_nested($col)
     .badge-pivot {
         background: #e0f2fe;
         color: #0369a1;
-        font-size: 10px;
+        font-size: 12px;
         padding: 2px 8px;
         border-radius: 4px;
         font-weight: 700;
@@ -744,27 +744,26 @@ function get_dda_label_nested($col)
         }
 
         .btn-download-modern {
-            background: #0b3c68;
+            background: #154679;
             color: #ffffff;
             border: none;
-            border-radius: 50px;
+            border-radius: 10px;
             font-weight: 600;
             font-size: 13px;
-            box-shadow: 0 2px 6px rgba(11, 60, 104, 0.25);
-            transition: all 0.2s ease;
+            box-shadow: none;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
             white-space: nowrap;
         }
         .btn-download-modern:hover,
         .btn-download-modern:focus,
         .btn-download-modern[aria-expanded="true"] {
-            background: #082d4f;
+            background: #113861;
             color: #ffffff;
-            box-shadow: 0 4px 10px rgba(11, 60, 104, 0.35);
+            box-shadow: none;
         }
         .btn-download-modern i {
-            color: #bbc9d5;
+            color: #ffffff;
             font-size: 15px;
-            transition: color 0.2s ease;
         }
         .btn-download-modern:hover i,
         .btn-download-modern:focus i,
@@ -858,7 +857,7 @@ function get_dda_label_nested($col)
         }
         .tabel-label-box .tabel-en {
             font-style: italic; 
-            font-size: 0.72rem;
+            font-size: 0.75rem;
             font-weight: 600;
             color: #64748b;
             line-height: 1.1;
@@ -961,7 +960,7 @@ function get_dda_label_nested($col)
                 justify-content: center;
                 padding: 7px 12px !important;
                 font-size: 12px !important;
-                border-radius: 50px !important;
+                border-radius: 10px !important;
             }
             .table-top-actions .btn-year-filter {
                 background: #ffffff !important;
@@ -994,7 +993,7 @@ function get_dda_label_nested($col)
                 display: none;
             }
             .tabel-label-box .tabel-ind {
-                font-size: 0.74rem;
+                font-size: 0.75rem;
                 font-weight: 700;
                 color: #ffffff;
                 border-bottom: none;
@@ -1003,7 +1002,7 @@ function get_dda_label_nested($col)
                 line-height: 1.2;
             }
             .tabel-label-box .tabel-number {
-                font-size: 0.74rem;
+                font-size: 0.75rem;
                 font-weight: 700;
                 color: #ffffff;
                 line-height: 1.2;
@@ -1025,7 +1024,7 @@ function get_dda_label_nested($col)
             }
             .table-opd-badge i {
                 color: #64748b;
-                font-size: 0.74rem;
+                font-size: 0.75rem;
             }
             .table-main-title {
                 font-size: 1.02rem;
@@ -1053,14 +1052,14 @@ function get_dda_label_nested($col)
 
         @media (max-width: 480px) {
             .table-breadcrumb-nav .breadcrumb {
-                font-size: 0.74rem;
+                font-size: 0.75rem;
             }
             .table-breadcrumb-nav .breadcrumb-item.active {
                 max-width: 90px;
             }
             .table-top-actions .btn-download-modern {
                 padding: 6px 10px !important;
-                font-size: 11.5px !important;
+                font-size: 12px !important;
             }
         }
     </style>

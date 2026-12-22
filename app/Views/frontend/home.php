@@ -1,66 +1,13 @@
 <!-- Swiper CSS -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12.1.2/swiper-bundle.min.css" integrity="sha384-aA9/9f+9pk384YIQGQEi8EcU945NUJptUsdtffcit9wU/Z083tFDBRQn80B/NdoB" crossorigin="anonymous" />
 <style>
-    /* 3D Isometric Video-like Hero Section */
-    .hero-airy {
-        position: relative;
-        padding: 80px 0 120px;
-        background: var(--bps-blue);
-        display: flex;
-        align-items: center;
-        min-height: 100vh; /* Changed from 70vh to 100vh */
-        overflow: hidden;
-    }
-
-    .hero-content-left {
-        position: relative;
-        z-index: 10;
-        padding-right: 40px;
-    }
-
-    .hero-title-airy {
-        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-        font-size: 3.8rem;
-        font-weight: 800;
-        color: white;
-        line-height: 1.15;
-        letter-spacing: -1.5px;
-        margin-bottom: 20px;
-    }
-
-    .hero-title-airy span {
-        color: var(--bps-orange);
-    }
-
-    .hero-desc-airy {
-        font-size: 1.1rem;
-        color: rgba(255, 255, 255, 0.85);
-        line-height: 1.7;
-        margin-bottom: 35px;
-        max-width: 550px;
-    }
-
-    /* ===== BENTO STAT CARDS & STATS OVERVIEW SECTION ===== */
+    /* Stats Overview Section */
     .stats-overview-section {
         padding: 55px 0 40px;
         background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
         position: relative;
         z-index: 10;
         border-bottom: 1px solid rgba(226, 232, 240, 0.6);
-    }
-
-    .stats-pill-badge {
-        display: inline-flex;
-        align-items: center;
-        background: rgba(21, 70, 121, 0.08);
-        color: var(--bps-blue);
-        font-size: 0.82rem;
-        font-weight: 700;
-        padding: 5px 16px;
-        border-radius: 50px;
-        border: 1px solid rgba(21, 70, 121, 0.14);
-        letter-spacing: 0.3px;
-        margin-bottom: 12px;
     }
 
     .stats-section-title {
@@ -192,126 +139,7 @@
     }
 
 
-    /* Hero Search Tab Box */
-    .search-tabs-wrapper {
-        margin-top: -44px; /* Centered without tabs */
-        position: relative;
-        z-index: 40;
-        margin-bottom: 20px;
-    }
-    
-    .tab-content-search {
-        background: white;
-        border-radius: 12px;
-        box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.15);
-    }
-    
-    .search-tabs-wrapper .form-label {
-        font-size: 0.8rem;
-        letter-spacing: 1px;
-        color: var(--bps-orange);
-        margin-bottom: 5px;
-    }
-    .search-tabs-wrapper .input-group {
-        border: 1px solid #e2e8f0 !important;
-        border-radius: 8px !important;
-        background: #f8fafc;
-        transition: 0.3s;
-    }
-    .search-tabs-wrapper .input-group:focus-within {
-        border-color: var(--bps-blue) !important;
-        background: #ffffff;
-        box-shadow: 0 0 0 0.25rem rgba(21, 70, 121, 0.1);
-    }
-    .search-tabs-wrapper .input-group-text {
-        background: transparent;
-        padding-left: 12px;
-        color: #64748b;
-        border: none;
-        font-size: 0.95rem; /* Matched with Jelajah Data */
-    }
-    .search-tabs-wrapper .form-control, .search-tabs-wrapper .form-select {
-        background: transparent;
-        border: none;
-        padding-left: 8px;
-        padding-top: 10px;
-        padding-bottom: 10px;
-        font-weight: 500;
-        color: #0f172a;
-        box-shadow: none !important;
-        font-size: 0.95rem; /* Matched with Jelajah Data */
-    }
-    .search-tabs-wrapper .form-control::placeholder {
-        color: #94a3b8;
-        font-weight: 400;
-    }
-    .search-tabs-wrapper .btn-search {
-        background: var(--bps-blue);
-        color: white;
-        border-radius: 8px;
-        font-weight: 700;
-        transition: background-color 0.15s ease;
-        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-        letter-spacing: 0.5px;
-        font-size: 1.1rem;
-        padding: 12px 24px;
-        min-height: 48px;
-        border: none;
-    }
-    .search-tabs-wrapper .btn-search:hover {
-        background: #113861;
-    }
-
-    @media (max-width: 576px) {
-        .custom-tabs { display: flex; width: 100%; }
-        .custom-tabs .nav-item { flex: 1; }
-        .custom-tabs .nav-link { padding: 12px 10px; font-size: 0.95rem; text-align: center; }
-        .custom-tabs .nav-item:first-child .nav-link { border-radius: 12px 0 0 0; }
-        .custom-tabs .nav-item:last-child .nav-link { border-radius: 0 12px 0 0; }
-        .tab-content-search { border-radius: 0 0 12px 12px; padding: 25px !important; }
-    }
-
-    @media (max-width: 991px) {
-        .stats-bar-wrapper { flex-direction: column; border-radius: 24px; gap: 20px; padding: 25px; }
-        .stat-divider { width: 100%; height: 1px; margin: 5px 0; }
-        .hero-title-airy { font-size: 2.5rem; }
-        .hero-airy { padding: 100px 0 180px; }
-        .scene-container { right: -50%; opacity: 0.4; }
-    }
-
-    /* Compact Features / Layanan Kami */
-    .feature-compact {
-        background: white;
-        border-radius: 24px;
-        padding: 40px 30px;
-        border: none;
-        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        height: 100%;
-        text-align: center;
-        box-shadow: 0 10px 40px rgba(0,0,0,0.03);
-        position: relative;
-        overflow: hidden;
-    }
-    .feature-compact:hover { 
-        box-shadow: 0 20px 50px rgba(21, 70, 121, 0.08); 
-        transform: translateY(-8px);
-    }
-
-    .fc-icon {
-        width: 70px; height: 70px;
-        margin: 0 auto 20px;
-        background: rgba(21, 70, 121, 0.05);
-        color: var(--bps-blue);
-        border-radius: 20px;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 2rem;
-        transition: 0.3s;
-    }
-
-    .feature-compact h5 { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; font-weight: 700; font-size: 1.3rem; color: var(--text-main); margin-bottom: 12px; }
-    .feature-compact p { font-size: 0.95rem; color: var(--text-muted); margin: 0; line-height: 1.6; }
-
-    /* ===== CREATIVE MODERN INSTANSI DIRECTORY (SIDEBAR + SLIM HORIZONTAL CARDS) ===== */
+    /* Instansi Directory Section */
     .instansi-section {
         background: #f8fafc;
         position: relative;
@@ -430,22 +258,21 @@
         color: var(--bps-blue);
     }
 
-    /* Button from Image 2 */
     .btn-opd-expand {
-        background: var(--bps-blue);
-        color: #ffffff !important;
-        border: none;
-        border-radius: 50px;
-        padding: 12px 36px;
+        background: #ffffff;
+        color: var(--bps-blue) !important;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 10px 26px;
         font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-weight: 700;
-        font-size: 0.96rem;
-        letter-spacing: 0.3px;
+        font-size: 0.9rem;
+        letter-spacing: 0.2px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 10px;
-        transition: background-color 0.15s ease;
+        gap: 8px;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
         cursor: pointer;
         text-decoration: none !important;
     }
@@ -463,12 +290,12 @@
     .btn-opd-expand:hover * {
         text-decoration: none !important;
         text-decoration-line: none !important;
-        border-bottom: none !important;
     }
 
     .btn-opd-expand:hover {
-        background: #113861;
-        color: #ffffff !important;
+        background: #f1f5f9;
+        border-color: #94a3b8;
+        color: var(--bps-blue) !important;
         text-decoration: none !important;
     }
 
@@ -516,7 +343,7 @@
         border-color: #cbd5e1;
     }
 
-    /* ===== MODERN TABEL TERBARU SECTION & CLEAN CARDS ===== */
+    /* Tabel Terbaru Section */
     .tabel-terbaru-section {
         background: #ffffff;
         position: relative;
@@ -705,8 +532,8 @@
     .tcc-btn {
         background: #eef5ff;
         color: var(--bps-blue);
-        border: 1px solid rgba(21, 70, 121, 0.12);
-        border-radius: 50px;
+        border: 1px solid rgba(21, 70, 121, 0.14);
+        border-radius: 9px;
         padding: 7px 18px;
         font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-size: 0.84rem;
@@ -764,13 +591,6 @@
     .section-title h3 { font-size: 2.2rem; font-weight: 800; color: var(--bps-blue); margin-bottom: 8px; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;}
     .section-title p { color: var(--text-muted); font-size: 0.9rem; }
 
-    @media (max-width: 991px) {
-        .hero-pill-shape { display: none; }
-        .hero-airy { min-height: auto; text-align: center; padding-top: 100px; }
-        .hero-content-left { padding-right: 0; }
-        .badge-float { display: none; }
-    }
-
     @media (max-width: 768px) {
         .hero-section {
             padding: 110px 16px 60px !important;
@@ -800,7 +620,7 @@
     /* Hero Search Bar - Simple, Bersih, Tanpa Efek Lompat/Animasi Berlebih */
     .hero-search-single {
         background: #ffffff;
-        border-radius: 50px;
+        border-radius: 14px;
         padding: 6px 8px 6px 24px;
         display: flex;
         align-items: center;
@@ -887,8 +707,8 @@
         color: #ffffff;
         border: none;
         height: 44px;
-        padding: 0 32px;
-        border-radius: 50px;
+        padding: 0 28px;
+        border-radius: 10px;
         font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         font-weight: 700;
         font-size: 0.98rem;
@@ -998,8 +818,7 @@
             font-size: 1rem;
         }
         .instansi-section,
-        .tabel-terbaru-section,
-        .portal-features-section {
+        .tabel-terbaru-section {
             padding-top: 32px !important;
             padding-bottom: 32px !important;
         }
@@ -1041,29 +860,6 @@
         .tabel-terbaru-swiper .tcc-footer {
             padding-top: 11px;
         }
-        .portal-features-section .row > [class*="col-"] {
-            flex: 0 0 50%;
-            max-width: 50%;
-        }
-        .portal-feat-card {
-            padding: 15px 13px;
-            border-radius: 13px;
-        }
-        .portal-feat-icon {
-            width: 36px;
-            height: 36px;
-            margin-bottom: 10px;
-            font-size: 0.95rem;
-        }
-        .portal-feat-title {
-            font-size: 0.84rem;
-            line-height: 1.3;
-            margin-bottom: 5px;
-        }
-        .portal-feat-desc {
-            font-size: 0.75rem;
-            line-height: 1.42;
-        }
     }
 
     @media (max-width: 576px) {
@@ -1079,25 +875,22 @@
     }
 </style>
 
-<!-- ===== HERO SECTION (Dedicated Illustration Background) ===== -->
+<!-- Hero Section -->
 <section class="hero-section text-center position-relative d-flex align-items-center justify-content-center" style="min-height: 100vh; padding: 120px 20px 80px; z-index: 20;">
     
     <!-- Hero Illustration Background Container -->
     <div class="position-absolute top-0 start-0 w-100 h-100 hero-illustration-bg overflow-hidden" style="z-index: 0;">
-        <!-- Soft light radial glow in the center so the title & search box pop crisply while leaving map & Lawang Sewu vibrant -->
         <div class="position-absolute top-0 start-0 w-100 h-100" style="background: radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 50%, transparent 75%); pointer-events: none;"></div>
     </div>
 
     <div class="container hero-container position-relative" style="z-index: 2; width: 100%; max-width: 960px;">
-        <!-- JUDUL -->
         <h1 class="hero-title mx-auto mb-3" style="font-size: clamp(2.9rem, 5.4vw, 4.4rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.14; max-width: 920px; color: #0d2c4d;">
             Satu Data <br>
-            <span style="background: linear-gradient(135deg, #F26522 0%, #D65518 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Daerah Dalam Angka</span>
+            <span style="color: #F26522;">Daerah Dalam Angka</span>
         </h1>
         
-        <!-- SUB JUDUL -->
         <p class="hero-desc mx-auto mb-4 pb-2" style="font-size: 1.22rem; color: #334155; max-width: 760px; font-weight: 500; line-height: 1.65;">
-            Platform terpadu untuk menelusuri dan mengunduh data statistik dari seluruh Organisasi Perangkat Daerah dan Instansi Vertikal di Jawa Tengah.
+            Portal resmi untuk menelusuri dan mengunduh tabel statistik dari OPD dan Instansi Vertikal di Jawa Tengah.
         </p>
 
         <!-- SEARCH BAR -->
@@ -1130,14 +923,13 @@
     </div>
 </section>
 
-<!-- ===== STATS OVERVIEW SECTION ===== -->
+<!-- Stats Overview Section -->
 <section class="stats-overview-section">
     <div class="container">
-        <!-- Section Header to fill the top nicely -->
         <div class="text-center stats-header-wrap mb-4 pb-1">
             <h2 class="stats-section-title">Statistik Terpadu Jawa Tengah</h2>
             <p class="stats-section-subtitle">
-                Akses terbuka dan terintegrasi ke seluruh indikator data statistik sektoral yang dikelola secara resmi oleh Instansi Pemerintah Provinsi Jawa Tengah.
+                Indikator statistik resmi yang dikelola oleh instansi pemerintah di Provinsi Jawa Tengah.
             </p>
         </div>
 
@@ -1179,7 +971,7 @@
 </section>
 
 
-<!-- ===== CUPLIKAN INSTANSI PENYEDIA DATA ===== -->
+<!-- Instansi Penyedia Data -->
 <section id="instansi" class="instansi-section py-5">
     <div class="container py-2">
         <div class="text-center mb-4 pb-1">
@@ -1234,14 +1026,13 @@
     </div>
 </section>
 
-<!-- ===== DATASET TABULAR TERBARU ===== -->
+<!-- Tabel Terbaru -->
 <section class="tabel-terbaru-section py-5">
     <div class="container py-2">
-        <!-- Section Header matching Gambar 2 (Centered) -->
         <div class="text-center mb-4 pb-2">
             <h2 class="stats-section-title">Tabel Terbaru</h2>
             <p class="stats-section-subtitle">
-                Rilis dataset tabular statistik sektoral teraktual dari berbagai instansi di Jawa Tengah.
+                Tabel statistik terbaru dari instansi penyedia data di Jawa Tengah.
             </p>
         </div>
 
@@ -1328,96 +1119,15 @@
 
         <!-- Centered "Lihat Semua" Button -->
         <div class="text-center mt-4 pt-1">
-            <a href="<?= base_url('jelajah') ?>" class="btn-opd-expand text-decoration-none" style="text-decoration: none !important; border-bottom: none !important;">
-                <span style="text-decoration: none !important; border-bottom: none !important;">Lihat Semua</span>
-                <i class="bi bi-arrow-right" style="text-decoration: none !important; border-bottom: none !important;"></i>
+            <a href="<?= base_url('jelajah') ?>" class="btn-opd-expand text-decoration-none">
+                <span>Lihat Semua</span>
+                <i class="bi bi-arrow-right"></i>
             </a>
         </div>
     </div>
 </section>
 
-
-<!-- KEUNGGULAN (Kenali Fitur Portal) -->
-<section class="portal-features-section py-5" style="background-color: #f8fafc;">
-    <div class="container py-3">
-        <div class="text-center mb-4 pb-1">
-            <h2 class="stats-section-title">Kenali Fitur Portal</h2>
-            <p class="stats-section-subtitle">
-                Fasilitas utama AKSARA untuk mencari, memeriksa, dan mengunduh tabel statistik Jawa Tengah Dalam Angka.
-            </p>
-        </div>
-
-        <div class="row g-3 g-lg-4">
-            <div class="col-md-6 col-lg-3">
-                <div class="portal-feat-card">
-                    <div class="portal-feat-icon"><i class="bi bi-search"></i></div>
-                    <h3 class="portal-feat-title">Pencarian &amp; Filter Instansi</h3>
-                    <p class="portal-feat-desc">Cari tabel berdasarkan judul, nomor tabel, atau saring langsung menurut OPD, Instansi Vertikal, dan Tim BPS.</p>
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-3">
-                <div class="portal-feat-card">
-                    <div class="portal-feat-icon"><i class="bi bi-shield-shaded"></i></div>
-                    <h3 class="portal-feat-title">Terverifikasi BPS</h3>
-                    <p class="portal-feat-desc">Setiap tabel melalui pemeriksaan walidata dan tim pemeriksa BPS sebelum dipublikasikan untuk umum.</p>
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-3">
-                <div class="portal-feat-card">
-                    <div class="portal-feat-icon"><i class="bi bi-file-earmark-arrow-down-fill"></i></div>
-                    <h3 class="portal-feat-title">Unduh Excel &amp; PDF</h3>
-                    <p class="portal-feat-desc">Ekspor tabel langsung ke format Excel (.xlsx) untuk olah data atau PDF (.pdf) siap cetak sesuai tata letak resmi.</p>
-                </div>
-            </div>
-            <div class="col-md-6 col-lg-3">
-                <div class="portal-feat-card">
-                    <div class="portal-feat-icon"><i class="bi bi-calendar3"></i></div>
-                    <h3 class="portal-feat-title">Filter Multi-Tahun</h3>
-                    <p class="portal-feat-desc">Pilih satu atau beberapa tahun data sekaligus pada tabel runtun waktu dan bandingkan antarperiode di layar.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
 <style>
-    .portal-feat-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 24px 22px;
-        height: 100%;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .portal-feat-card:hover {
-        border-color: #cbd5e1;
-        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
-    }
-    .portal-feat-icon {
-        width: 42px;
-        height: 42px;
-        border-radius: 10px;
-        background: #eff6ff;
-        color: #154679;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.05rem;
-        margin-bottom: 16px;
-    }
-    .portal-feat-title {
-        font-size: 1rem;
-        font-weight: 700;
-        color: #0f172a;
-        margin-bottom: 8px;
-    }
-    .portal-feat-desc {
-        font-size: 0.875rem;
-        color: #475569;
-        line-height: 1.6;
-        margin-bottom: 0;
-    }
-
     /* Quick Search Chips di bawah Hero Search Bar */
     .hero-quick-chips {
         display: flex;
@@ -1772,7 +1482,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Scroll-reveal ringan 320ms (IntersectionObserver, 1x tampil)
-    var revealTargets = document.querySelectorAll('.stats-overview-section, .instansi-section, .tabel-terbaru-section, .portal-features-section');
+    var revealTargets = document.querySelectorAll('.stats-overview-section, .instansi-section, .tabel-terbaru-section');
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (revealTargets.length > 0 && !reduceMotion && 'IntersectionObserver' in window) {
         revealTargets.forEach(function(el) {

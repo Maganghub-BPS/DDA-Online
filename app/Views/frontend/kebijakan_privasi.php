@@ -44,9 +44,7 @@ $heroSearchBg = is_file(FCPATH . 'aset/images/hero-search-bg.webp')
         text-wrap: balance;
     }
     .privacy-hero h1 span {
-        background: linear-gradient(135deg, #F26522 0%, #D65518 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        color: #F26522;
     }
     .privacy-hero p {
         font-size: 1rem;
